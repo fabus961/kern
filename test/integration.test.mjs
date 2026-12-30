@@ -142,3 +142,28 @@ test('K-05 · fehlerhafter Patch meldet nur Testpfad und Anzahl',async t=>{
   assert.equal(err.path,'/tests/0');
   assert.doesNotMatch(err.message,/MARK/);
 });
+
+test('K-07 · Plan zeigt beide Zweige ohne Anfragen, Pfade, Token oder Eingabewerte',async t=>{
+  const {invoke}=await workspace(t);
+  let requests=0;
+  const server=createServer((req,res)=>{requests++;res.end('1')});
+  server.listen(0,'127.0.0.1');await once(server,'listening');
+  t.after(()=>{server.closeAllConnections();server.close()});
+  const origin='http://127.0.0.1:'+server.address().port;
+  const api={type:'num',path:[]};
+  const source=JSON.stringify({kern:1,in:{id:'num'},api:{yes:api,no:api},
+    let:{pick:['if',true,'$yes','$no']},out:{value:'$pick'}});
+  const config={yes:{url:origin+'/private?key=hidden',tokenEnv:'KERN_NOT_SET'},
+    no:{url:origin+'/also-private',fields:['id'],method:'POST'}};
+  const plan=file=>['plan',file,'--services',JSON.stringify(config)];
+  await invoke(['compile',source,'sample.kbc']);
+  for(const file of [source,'sample.kbc'])assert.deepEqual(await invoke(plan(file)),[
+    {name:'yes',method:'GET',origin,fields:[]},{name:'no',method:'POST',origin,fields:['id']}
+  ]);
+  assert.equal((await invoke(['plan',source],true)).code,'E_USAGE');
+  config.no.fields=['absent'];
+  assert.equal((await invoke(plan(source),true)).code,'SERVICE_CONFIG');
+  delete config.no;
+  assert.equal((await invoke(plan(source),true)).code,'SERVICE');
+  assert.equal(requests,0);
+});

@@ -55,7 +55,7 @@ async function responseJSON(response, path) {
   }
 }
 
-function bindService(name, config) {
+function serviceSpec(name, config) {
   requireConfig(id(name), '/services');
   const path = '/services/' + name;
   const allowed = ['url', 'method', 'timeoutMs', 'tokenEnv', 'fields'];
@@ -66,7 +66,23 @@ function bindService(name, config) {
   requireConfig(Number.isInteger(timeoutMs) && timeoutMs > 0 && timeoutMs <= 60_000, path + '/timeoutMs');
   requireConfig(tokenEnv === undefined || (typeof tokenEnv === 'string' && /^[a-zA-Z_][a-zA-Z_0-9]*$/.test(tokenEnv)), path + '/tokenEnv');
   requireConfig(Array.isArray(fields) && fields.every(id) && new Set(fields).size === fields.length, path + '/fields');
-  const selected = [...fields];
+  return {path,target,method,timeoutMs,tokenEnv,selected:[...fields]};
+}
+
+export function planServices(shape, config) {
+  requireConfig(object(config), '/services');
+  const specs = new Map(Object.entries(config).map(([k,v]) => [k,serviceSpec(k,v)]));
+  return Object.keys(shape.api).map(name => {
+    const spec = specs.get(name);
+    if (!spec) throw new HostError('SERVICE', '/api/'+name, 'Dienst nicht freigegeben');
+    const {target,method,selected,path} = spec;
+    requireConfig(selected.every(k => Object.hasOwn(shape.inputs,k)), path+'/fields');
+    return {name,method,origin:new URL(target).origin,fields:selected};
+  });
+}
+
+function bindService(name, config) {
+  const {path,target,method,timeoutMs,tokenEnv,selected}=serviceSpec(name,config);
 
   return async function request(input, { signal } = {}) {
     const url = new URL(target);

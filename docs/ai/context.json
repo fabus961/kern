@@ -206,6 +206,7 @@
     ],
     "host": [
       "createServices",
+      "planServices",
       "withState"
     ]
   },
@@ -213,6 +214,7 @@
     "Kern 1.0 · Programm, Bytecode und Laufzeit",
     "",
     "  node cli.mjs check PROGRAMM",
+    "  node cli.mjs plan PROGRAMM --services KONFIG",
     "  node cli.mjs run PROGRAMM [EINGABEN] [--trace] [--state DATEI]",
     "                   [--mock ANTWORTEN | --services KONFIG] [--timeout MS]",
     "  node cli.mjs test PROGRAMM",
@@ -224,8 +226,8 @@
     "  node cli.mjs ops [NAME]",
     "",
     "JSON-Argumente akzeptieren eine Datei, direktes JSON oder einmal - für stdin.",
-    "run und check akzeptieren auch eine .kbc-Datei. Ohne Eingaben gilt {}.",
-    "Netzwerkzugriff nur über --services. Zustand nur über --state speichern.",
+    "run, plan und check akzeptieren auch eine .kbc-Datei. Ohne Eingaben gilt {}.",
+    "plan zeigt alle Dienste ohne Anfrage. Netzwerkzugriff nur bei run mit --services. Zustand nur über --state speichern.",
     "compile prüft eingebettete Tests und erzeugt eine neue Datei ohne Tests.",
     "slice, patch und decompile liefern das Programm auf stdout.",
     "Vor der Weitergabe Tests, Rohantworten, Zustände, Trace und Ausgaben prüfen.",
@@ -320,9 +322,9 @@
   "sources": {
     "src/kern.mjs": "60b6c97ec17940dacf3ba5d0a8e67524f07e8f4b5866b8a9499d007ff6cca839",
     "src/codec.mjs": "ce63c86a494e61d5121ab953feca033b4659b143bd2f254ec399da800fc38de1",
-    "src/host.mjs": "c0672a2157f8ec4fec74238c423071031e969de573dc3dfa28ed16c26f61103a",
+    "src/host.mjs": "abb443b206e73855fc78397fa244440b3381a54777f2be57c0362a093274fc2a",
     "kern.schema.json": "6758d711f7f4f1f1bc5711bc59113cb1b0cd8bff0ea358a57b6eb71e12621938",
-    "cli.mjs": "1a3d2d24f9cc45fad15615d570036193c7581b1814da62c882c8c099a92c2c38",
+    "cli.mjs": "d9bcc1cb88b7b2798cc934b9b863386b91591c813b7bd4fe06a114374c7d984d",
     "web/app.js": "773a624a828b10ab87f7c617d1b55d7465ed49db872ed1d81565d48dbb19fcfc",
     "web/index.html": "fefbf140917bbb5f6d4268ff2f3dc8d58d6475eb6a568133e266c81b2efb1d48",
     "web/style.css": "b06acbf9e7871141641c81be113be2e3a1b8079ebc1aedbc424934598843315b",

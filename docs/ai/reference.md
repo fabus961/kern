@@ -74,7 +74,7 @@ Die Eingabegrenze zählt auch Zustände und APIs. Textgrößen sind in UTF-16-Co
 
 [Laufzeit](../../src/kern.mjs) exportiert `catalog`, `check`, `compile`, `decompile`, `disassemble`, `load`, `parse`, `patch`, `run`, `runAsync`, `slice`, `test`.
 
-[Node-Host](../../src/host.mjs) exportiert `createServices`, `withState`.
+[Node-Host](../../src/host.mjs) exportiert `createServices`, `planServices`, `withState`.
 
 ## CLI
 
@@ -82,6 +82,7 @@ Die Eingabegrenze zählt auch Zustände und APIs. Textgrößen sind in UTF-16-Co
 Kern 1.0 · Programm, Bytecode und Laufzeit
 
   node cli.mjs check PROGRAMM
+  node cli.mjs plan PROGRAMM --services KONFIG
   node cli.mjs run PROGRAMM [EINGABEN] [--trace] [--state DATEI]
                    [--mock ANTWORTEN | --services KONFIG] [--timeout MS]
   node cli.mjs test PROGRAMM
@@ -93,8 +94,8 @@ Kern 1.0 · Programm, Bytecode und Laufzeit
   node cli.mjs ops [NAME]
 
 JSON-Argumente akzeptieren eine Datei, direktes JSON oder einmal - für stdin.
-run und check akzeptieren auch eine .kbc-Datei. Ohne Eingaben gilt {}.
-Netzwerkzugriff nur über --services. Zustand nur über --state speichern.
+run, plan und check akzeptieren auch eine .kbc-Datei. Ohne Eingaben gilt {}.
+plan zeigt alle Dienste ohne Anfrage. Netzwerkzugriff nur bei run mit --services. Zustand nur über --state speichern.
 compile prüft eingebettete Tests und erzeugt eine neue Datei ohne Tests.
 slice, patch und decompile liefern das Programm auf stdout.
 Vor der Weitergabe Tests, Rohantworten, Zustände, Trace und Ausgaben prüfen.

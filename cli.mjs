@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 import { readFileSync, writeFileSync } from 'node:fs';
 import { parse, check, runAsync, test, slice, patch, catalog, compile, load, decompile, disassemble } from './src/kern.mjs';
-import { createServices, withState } from './src/host.mjs';
+import { planServices, createServices, withState } from './src/host.mjs';
 
 const help = `Kern 1.0 · Programm, Bytecode und Laufzeit
 
   node cli.mjs check PROGRAMM
+  node cli.mjs plan PROGRAMM --services KONFIG
   node cli.mjs run PROGRAMM [EINGABEN] [--trace] [--state DATEI]
                    [--mock ANTWORTEN | --services KONFIG] [--timeout MS]
   node cli.mjs test PROGRAMM
@@ -17,8 +18,8 @@ const help = `Kern 1.0 · Programm, Bytecode und Laufzeit
   node cli.mjs ops [NAME]
 
 JSON-Argumente akzeptieren eine Datei, direktes JSON oder einmal - für stdin.
-run und check akzeptieren auch eine .kbc-Datei. Ohne Eingaben gilt {}.
-Netzwerkzugriff nur über --services. Zustand nur über --state speichern.
+run, plan und check akzeptieren auch eine .kbc-Datei. Ohne Eingaben gilt {}.
+plan zeigt alle Dienste ohne Anfrage. Netzwerkzugriff nur bei run mit --services. Zustand nur über --state speichern.
 compile prüft eingebettete Tests und erzeugt eine neue Datei ohne Tests.
 slice, patch und decompile liefern das Programm auf stdout.
 Vor der Weitergabe Tests, Rohantworten, Zustände, Trace und Ausgaben prüfen.
@@ -39,6 +40,10 @@ function readJSON(source) {
   if (/^\s*[\[{]/u.test(source)) return parse(source);
   return parse(readFileSync(source === '-' ? 0 : source, 'utf8'));
 }
+function readServices(source) {
+  try { return readJSON(source); }
+  catch { throw Object.assign(new Error('Dienstdatei nicht lesbar oder ungültiges JSON'),{code:'SERVICE_CONFIG',path:'/services'}); }
+}
 function byteFile(name) {return /\.kbc$/i.test(name)}
 function argumentsFor(command,argv) {
   const pos=[],opts={};
@@ -46,13 +51,15 @@ function argumentsFor(command,argv) {
     const arg=argv[i];
     if(!arg.startsWith('--')){pos.push(arg);continue}
     const k=arg.slice(2);
-    if(command!=='run'||!['state','services','mock','trace','timeout'].includes(k)||Object.hasOwn(opts,k))
+    const allowed=command==='run'?['state','services','mock','trace','timeout']:command==='plan'?['services']:[];
+    if(!allowed.includes(k)||Object.hasOwn(opts,k))
       usage('Unbekannte oder doppelte Option.');
     if(k==='trace'){opts.trace=true;continue}
     const v=argv[++i];
     if(!v||v.startsWith('--')||(k==='state'&&v==='-'))usage('Wert für '+arg+' fehlt.');
     opts[k]=v;
   }
+  if(command==='plan'&&!opts.services)usage('--services fehlt.');
   if(opts.services&&opts.mock)usage('Nur --mock oder --services verwenden.');
   if(opts.timeout&&(!/^\d+$/.test(opts.timeout)||+opts.timeout<1||+opts.timeout>60000))usage('Zeitlimit von 1 bis 60000 ms erwartet.');
   if([...pos,opts.mock,opts.services].filter(x=>x==='-').length>1)usage('Standardeingabe nur einmal verwenden.');
@@ -62,7 +69,7 @@ function argumentsFor(command,argv) {
 async function main([command,...args]) {
   if(!command||command==='--help'||command==='-h'){process.stdout.write(help);return}
   if(command==='--version'){process.stdout.write('1.0.0\n');return}
-  const arity={check:[1],run:[1,2],test:[1],slice:[2],patch:[2],compile:[2],disasm:[1],decompile:[1],ops:[0,1]};
+  const arity={plan:[1],check:[1],run:[1,2],test:[1],slice:[2],patch:[2],compile:[2],disasm:[1],decompile:[1],ops:[0,1]};
   if(!Object.hasOwn(arity,command))usage('Unbekannter Befehl.');
   const {pos,opts}=argumentsFor(command,args);
   if(!arity[command].includes(pos.length))usage('Falsche Anzahl an Argumenten.');
@@ -77,10 +84,11 @@ async function main([command,...args]) {
     if(command==='disasm')return disassemble(readFileSync(file));
     if(command==='decompile')return decompile(readFileSync(file));
     const binary=byteFile(file);
-    if(binary&&!['run','check'].includes(command))usage('Dieser Befehl benötigt ein JSON-Quellprogramm.');
+    if(binary&&!['run','check','plan'].includes(command))usage('Dieser Befehl benötigt ein JSON-Quellprogramm.');
     const vm=binary?load(readFileSync(file)):null;
     const p=binary?null:readJSON(file);
     switch(command){
+      case 'plan':return planServices(vm?vm.check():check(p),readServices(opts.services));
       case 'check':return vm?vm.check():check(p);
       case 'test':{
         const report=test(p);
@@ -104,12 +112,7 @@ async function main([command,...args]) {
         const options={trace:!!opts.trace};
         if(opts.timeout)options.timeoutMs=Number(opts.timeout);
         if(opts.mock) options.mock=readJSON(opts.mock);
-        if(opts.services){
-          let config;
-          try { config=readJSON(opts.services); }
-          catch { throw Object.assign(new Error('Dienstdatei nicht lesbar oder ungültiges JSON'),{code:'SERVICE_CONFIG',path:'/services'}); }
-          options.services=createServices(config);
-        }
+        if(opts.services)options.services=createServices(readServices(opts.services));
         const execute=state=>vm?vm.runAsync(input,{...options,state}):runAsync(p,input,{...options,state});
         return opts.state?withState(opts.state,execute):execute(undefined);
       }

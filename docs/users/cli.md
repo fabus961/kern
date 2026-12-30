@@ -24,6 +24,7 @@ Die Latenzprüfung entfernt `-1` aus den fünf Messwerten und vergleicht den Mit
 | `--version` | Versionsnummer |
 | `ops` | Typen, Signaturen aller Operationen und Grenzen als JSON |
 | `ops NAME` | Ausführbares Beispielprogramm mit eingebetteten Tests für eine Operation |
+| `plan PROGRAMM --services KONFIG` | [Dienstvorschau](services.md#dienstvorschau) ohne Anfrage für JSON oder Bytecode |
 | `check PROGRAMM` | Struktur, abgeleitete Typen, Abhängigkeiten und Anzahl der Tests |
 | `test QUELLE` | Bericht mit `passed`, `failed` und `results`. Bei null Tests sind beide Zähler 0. |
 | `run PROGRAMM [EINGABEN]` | Aktuelles Ergebnis, Schrittzahl und gegebenenfalls Folgezustand |

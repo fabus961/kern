@@ -182,3 +182,9 @@ console.log(result.out, result.state)
 ```
 
 Eigene Dienstfunktionen erhalten jeweils eine eigene Kopie **aller Eingaben** und ein `AbortSignal`. Die Auswahl über `fields` gilt für den mitgelieferten HTTP-Adapter. Reiche das Signal bei längeren Operationen weiter, etwa an `fetch`. Bei Fehler, Abbruch oder Zeitüberschreitung beendet Kern das Warten und signalisiert den anderen Diensten den Abbruch. Ob sie ihre Arbeit tatsächlich einstellen, hängt von ihrer Implementierung ab.
+
+## Dienstvorschau
+
+`node cli.mjs plan examples/monitor.kern.json --services examples/monitor.services.json` zeigt den Namen `samples`, GET, `http://127.0.0.1:4387` und eine leere Feldliste. Der Server darf ausgeschaltet sein. Das funktioniert auch mit Bytecode. In Node liefert `planServices(check(program), config)` aus dem Host die gleiche Übersicht.
+
+Die Vorschau prüft die Konfiguration, Bindungen und Feldnamen aller deklarierten APIs, auch in unbenutzten Zweigen. Sie liest keine Token und sendet nichts. Sie zeigt nur Schema, Host und Port der Ziele. Prüfe deshalb Pfade und feste Abfrageparameter in der vertrauenswürdigen Konfiguration selbst. Ein erfolgreicher Plan belegt weder Erreichbarkeit noch gültige Zugangsdaten.

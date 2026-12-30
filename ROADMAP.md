@@ -82,7 +82,7 @@ Bei einer Änderung bleibt die ID erhalten. Verlinke Prüfnachweis und betroffen
 
 | ID und Ziel | Setzt voraus | Überprüfbares Ergebnis |
 | --- | --- | --- |
-| **K-07** Dienstaufrufe vorab anzeigen | K-05 | Eine lokale Vorschau listet für jede deklarierte API Methode, bereinigtes Ziel und Feldnamen. Ein Test mit ungenutztem Zweig zeigt auch dessen Dienst. Die Vorschau führt keine Anfrage aus und gibt weder Werte noch Token aus. |
+| **K-07** Dienstaufrufe vorab anzeigen | K-05 | Eine lokale Vorschau listet für jede deklarierte API Methode, bereinigtes Ziel und Feldnamen. Ein Test mit ungenutztem Zweig zeigt auch dessen Dienst. Die Vorschau führt keine Anfrage aus und gibt weder Werte noch Token aus. **Umgesetzt** mit [plan](docs/users/services.md#dienstvorschau) und [Loopback-Prüfung](test/integration.test.mjs). |
 | **K-08** Zustand sicher wechseln | K-02, K-05 | Ein dokumentierter Trockenlauf erkennt fremde Instanzen und inkompatible Schemata. Ein Test migriert eine Kopie, simuliert Abbruch und stellt den alten Stand wieder her. Bestehende Dateien der Version 1 bleiben lesbar oder erhalten einen expliziten Umstieg. |
 | **K-09** Diagnose für CLI und Entwicklungsumgebungen | K-01, K-03 | Verweise auf betroffene IDs, JSON-Pfade und Quellpositionen stimmen für UTF-8, BOM, CRLF und doppelte Schlüssel. Ein Client kann Fehler über Code und Pfad auswerten. Bisherige Exitcodes bleiben durch Tests abgesichert. |
 | **K-10** Editor barriereärmer machen | K-04 | Tests in echten Browsern dokumentieren Navigation per Tastatur, sichtbaren Fokus, Rückkehr aus Dialogen, verständliche Fehler und eine Textalternative mit den Abhängigkeiten eines Knotens. Die Hauptabläufe gelingen bei 200 % Zoom und mit einem dokumentierten Screenreader. |
