@@ -46,6 +46,12 @@ Bei den letzten vier Operationen ist der erste Operand ein nullbasierter Funktio
 
 Objektschlüssel sind Texte. Die Länge von UTF-8-Texten zählt Bytes. Listen zählen Elemente, Objekte zählen Paare. Ganze Zahlen im sicheren JavaScript-Bereich werden mit den Ganzzahl-Tags gespeichert, außer negativer Null. Der Decoder prüft unter anderem die Grenzen von 4 MiB, 160 Containerebenen, einer Million Werten einschließlich Objektschlüsseln und 32.768 UTF-16-Codeeinheiten je Text.
 
+## Feste Referenzen für Version 1
+
+Die [Kompatibilitätstests](test/compatibility.test.mjs) enthalten zwei von Hand kodierte Dateien. Die erste berechnet `round(x)`. Die zweite liest den Zustand `s` (anfangs 10) und die Antwort `a.data[0]`. Funktion `f` zieht den Messwert vom Zustand ab. Register 2 liefert die Differenz, Register 3 addiert die Konstante 1 für den Folgezustand. Bei Messwerten 3 und 5 folgen die Ausgaben 7 und 3 sowie die Zustände 8 und 4.
+
+Diese Vektoren bleiben für Leser der Version 1 unverändert. Eine inkompatible Änderung benötigt eine eigene Version und einen dokumentierten Umstieg.
+
 ## Reproduzieren
 
 ~~~sh

@@ -25,7 +25,7 @@ Der [Codec](../../src/codec.mjs) validiert Hülle, Länge, Datentypen und Grenze
 
 Kern hat mehrere Versionsachsen. `kern: 1` bezeichnet die Sprache. Das fünfte Byte `01` bezeichnet das [Binärformat](../../BYTECODE.md). `kernState` und `kernSession` betreffen gespeicherte Daten. Die Versionsnummer des Pakets beschreibt eine gelieferte Implementierung.
 
-Die Reihenfolge der Opcodes ist Teil des Formats. Eine Umnummerierung kann ein altes Programm unbemerkt verändern. Für K-02 sollen feste Referenzvektoren dies erkennen. Änderungen mit anderer Bedeutung brauchen eine dokumentierte Versionsentscheidung. Alte Beispieldateien während eines Tests mit dem aktuellen Compiler neu zu erzeugen würde genau diese Fehler verdecken.
+Die Reihenfolge der Opcodes ist Teil des Formats. Eine Umnummerierung kann ein altes Programm unbemerkt verändern. Die [festen Referenzvektoren](../../test/compatibility.test.mjs) prüfen dies in K-02. Änderungen mit anderer Bedeutung brauchen eine dokumentierte Versionsentscheidung. Alte Beispieldateien während eines Tests mit dem aktuellen Compiler neu zu erzeugen würde genau diese Fehler verdecken.
 
 ## Alternativen und Preis
 
@@ -36,7 +36,7 @@ Die Reihenfolge der Opcodes ist Teil des Formats. Eine Umnummerierung kann ein a
 ## Nachweis
 
 ~~~sh
-node --test test/codec.test.mjs test/vm.test.mjs test/integration.test.mjs
+node --test test/compatibility.test.mjs test/codec.test.mjs test/vm.test.mjs test/integration.test.mjs
 ~~~
 
 Die Größen in der [Formatspezifikation](../../BYTECODE.md) vergleichen ausführbare Daten ohne eingebettete Tests. Der Modellkontext ist eine eigene Messgröße. Die Binärdatei ist für die Ausführung vorgesehen.

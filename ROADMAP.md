@@ -18,7 +18,7 @@
 
 Für die lokale Bestandsaufnahme dienen `npm run verify`, `npm run demo` und `node cli.mjs ops`. Die Demo nutzt einen lokalen HTTP-Dienst. Ein erfolgreicher lokaler Lauf belegt noch keinen veröffentlichten Release oder erfolgreichen Lauf auf GitHub.
 
-**Ein kleiner erster Beitrag** lässt sich bei K-02 abgrenzen. Erstelle für ein Programm mit `round` anhand der [Binärreferenz](BYTECODE.md) eine feste Hexfolge und prüfe das Ergebnis für `-1.5` und `1.5`. Die [Sprachentwicklung](docs/roles/language/README.md) und die [Qualitätssicherung](docs/roles/qa/README.md) helfen bei der Einordnung.
+**Ein kleiner erster Beitrag** ergänzt die [festen Binärbeispiele](test/compatibility.test.mjs) um einen zusätzlichen Grenzfall, etwa einen Text mit führendem Dollarzeichen. Die [Sprachentwicklung](docs/roles/language/README.md) und die [Qualitätssicherung](docs/roles/qa/README.md) helfen bei der Einordnung.
 
 ## So liest du die Prioritäten
 
@@ -37,6 +37,8 @@ Bei einer Änderung bleibt die ID erhalten. Verlinke Prüfnachweis und betroffen
 **Abnahme** — Für jede Operation gibt es einen zulässigen Fall mit unabhängig berechnetem Ergebnis und einen gezielten Fehlerfall. Eine Abweichung bei Name, Anzahl oder Reihenfolge der Operanden fällt auf. Wo das Schema bewusst mehr zulässt, zeigt ein Test, welche semantische Prüfung greift. Grenzfälle umfassen leere Listen, `0` als Divisor und die Schreibweise von Dollarzeichen.
 
 ### K-02 · Bestehende Binärdateien lesbar halten
+
+**Umgesetzt** — Zwei [feste Vektoren](test/compatibility.test.mjs) prüfen Version 1 einschließlich einer Negativkontrolle mit vertauschten Opcodes. [Format und erwartete Ergebnisse](BYTECODE.md#feste-referenzen-für-version-1).
 
 **Abhängigkeit** — K-01 und [ADR-002](docs/decisions/ADR-002-bytecode.md). Sichere kleine, von der aktuellen Implementierung unabhängige Referenzdateien oder Hexfolgen der Version 1. Ein Beispiel soll Zustand, Funktion und API-Pfad kombinieren.
 
