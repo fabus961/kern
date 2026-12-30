@@ -25,7 +25,7 @@ function format(o,n=0){
   if(n>0&&flat.length<65&&!lines.some(x=>x.includes('\n'))&&!Array.isArray(o)&&Object.values(o).every(x=>typeof x!=='object'))return '{'+lines.join(', ')+'}';
   return (Array.isArray(o)?'[':'{')+'\n'+indent+'  '+lines.join(',\n'+indent+'  ')+'\n'+indent+(Array.isArray(o)?']':'}');
 }
-function err(e){return [e.code,e.path,e.message].filter(Boolean).join(' · ')}
+function err(e){return [e.code,e.path,e.location&&('Zeile '+e.location.line+' · Spalte '+e.location.column),e.message].filter(Boolean).join(' · ')}
 let timer;
 function notify(msg){
   clearTimeout(timer);
@@ -349,6 +349,7 @@ function execute(advance=false){
     $('score').className=checks.failed?'bad':'';
     state(checks.failed?'Programm ausgeführt · Tests fehlgeschlagen':'✓ Ausgeführt · '+Object.keys(shape.nodes).length+' Knoten',checks.failed?'error':'');
   }catch(e){
+    if(stage==='Programm'||e.path?.includes('/let/'))e=Kern.diagnose(texts.program,e);
     $('problem').textContent=stage+'\n\n'+err(e);
     $('tip').textContent='Korrigiere das Programm oder die Eingaben und führe es erneut aus.';
     state('Fehler · '+stage,'error');

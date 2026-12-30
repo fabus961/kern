@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { readFileSync, writeFileSync } from 'node:fs';
-import { parse, check, runAsync, test, slice, patch, catalog, compile, load, decompile, disassemble } from './src/kern.mjs';
+import { parse, diagnose, check, runAsync, test, slice, patch, catalog, compile, load, decompile, disassemble } from './src/kern.mjs';
 import { inspectState, planServices, createServices, withState } from './src/host.mjs';
 
 const help = `Kern 1.0 · Programm, Bytecode und Laufzeit
@@ -30,6 +30,7 @@ ops zeigt den Katalog, ops NAME ein Beispielprogramm mit Tests.
   node cli.mjs ops round | node cli.mjs test -
   node cli.mjs run examples/monitor.kern.json examples/monitor.input.json --mock examples/monitor.mock.json --state monitor.state.json
 
+Fehler enthalten Code und Pfad, bei zuordenbarer Quelle auch Zeile und Spalte.
 Exitcodes  0 Erfolg · 1 Fehler oder fehlgeschlagene Tests · 2 Ungültiger Aufruf
 `;
 
@@ -38,9 +39,12 @@ function usage(message) {
     code: 'E_USAGE', path: 'argv', usage: true
   });
 }
+function readText(source) {
+  if (/^\s*[\[{]/u.test(source)) return source;
+  return readFileSync(source === '-' ? 0 : source, 'utf8');
+}
 function readJSON(source) {
-  if (/^\s*[\[{]/u.test(source)) return parse(source);
-  return parse(readFileSync(source === '-' ? 0 : source, 'utf8'));
+  return parse(readText(source));
 }
 function readServices(source) {
   try { return readJSON(source); }
@@ -90,12 +94,16 @@ async function main([command,...args]) {
     const binary=byteFile(file);
     if(binary&&!['run','check','plan','state-check','state-migrate'].includes(command))usage('Dieser Befehl benötigt ein JSON-Quellprogramm.');
     const vm=binary?load(readFileSync(file)):null;
-    const p=binary?null:readJSON(file);
+    const source=binary?null:readText(file);
+    const p=binary?null:parse(source);
+    let shape;
+    try{shape=vm?vm.check():check(p);}
+    catch(error){throw Object.assign(error,diagnose(source,error));}
     switch(command){
       case 'state-check':
-      case 'state-migrate':return inspectState(second,{shape:vm?vm.check():check(p),instance:opts.instance},pos[2]);
-      case 'plan':return planServices(vm?vm.check():check(p),readServices(opts.services));
-      case 'check':return vm?vm.check():check(p);
+      case 'state-migrate':return inspectState(second,{shape,instance:opts.instance},pos[2]);
+      case 'plan':return planServices(shape,readServices(opts.services));
+      case 'check':return shape;
       case 'test':{
         const report=test(p);
         if(report.failed)process.exitCode=1;
@@ -112,14 +120,24 @@ async function main([command,...args]) {
       case 'slice':return slice(p,second);
       case 'patch':return patch(p,readJSON(second));
       case 'run':{
-        const shape=vm?vm.check():check(p);
         if(opts.state&&!Object.keys(shape.state).length)usage('Dieses Programm hat keine Zustandsfelder.');
-        const input=second===undefined?{}:readJSON(second);
+        const inputText=second===undefined?'{}':readText(second);
+        const input=parse(inputText);
         const options={trace:!!opts.trace};
         if(opts.timeout)options.timeoutMs=Number(opts.timeout);
         if(opts.mock) options.mock=readJSON(opts.mock);
         if(opts.services)options.services=createServices(readServices(opts.services));
-        const execute=state=>vm?vm.runAsync(input,{...options,state}):runAsync(p,input,{...options,state});
+        const execute=async state=>{
+          try{return await (vm?vm.runAsync(input,{...options,state}):runAsync(p,input,{...options,state}));}
+          catch(error){
+            if(error.path?.startsWith('/in/')){
+              const original=error.path;
+              const info=diagnose(inputText,{...error,message:error.message,path:original.slice(3)});
+              if(info.location)error.location=info.location;
+            }else if(error.path?.includes('/let/')) Object.assign(error,diagnose(source,error));
+            throw error;
+          }
+        };
         return opts.state?withState(opts.state,execute,opts.instance?{shape,instance:opts.instance}:undefined):execute(undefined);
       }
     }
@@ -130,6 +148,6 @@ async function main([command,...args]) {
 try { await main(process.argv.slice(2)) }
 catch(error){
   const {code='E_CLI',path='',message}=error;
-  process.stderr.write(JSON.stringify({error:{code,path,message}})+'\n');
+  process.stderr.write(JSON.stringify({error:{code,path,message,node:error.node,location:error.location}})+'\n');
   process.exitCode=error.usage?2:1;
 }

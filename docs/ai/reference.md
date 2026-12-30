@@ -72,7 +72,7 @@ Die Eingabegrenze zählt auch Zustände und APIs. Textgrößen sind in UTF-16-Co
 
 ## JavaScript
 
-[Laufzeit](../../src/kern.mjs) exportiert `catalog`, `check`, `compile`, `decompile`, `disassemble`, `load`, `parse`, `patch`, `run`, `runAsync`, `slice`, `test`.
+[Laufzeit](../../src/kern.mjs) exportiert `catalog`, `check`, `compile`, `decompile`, `diagnose`, `disassemble`, `load`, `parse`, `patch`, `run`, `runAsync`, `slice`, `test`.
 
 [Node-Host](../../src/host.mjs) exportiert `createServices`, `inspectState`, `planServices`, `withState`.
 
@@ -106,6 +106,7 @@ ops zeigt den Katalog, ops NAME ein Beispielprogramm mit Tests.
   node cli.mjs ops round | node cli.mjs test -
   node cli.mjs run examples/monitor.kern.json examples/monitor.input.json --mock examples/monitor.mock.json --state monitor.state.json
 
+Fehler enthalten Code und Pfad, bei zuordenbarer Quelle auch Zeile und Spalte.
 Exitcodes  0 Erfolg · 1 Fehler oder fehlgeschlagene Tests · 2 Ungültiger Aufruf
 ```
 

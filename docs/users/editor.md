@@ -26,7 +26,7 @@ Bei einer normalen Eingabe schaltet ein Klick einen booleschen Wert um oder öff
 
 **Neues Programm** startet mit einer Verdopplung von `x` und einem Testfall. Ersetze bei Bedarf den gesamten Quelltext. Unter **Eingaben → Testwerte laden** übernimmt der Editor den ersten Testfall einschließlich seiner Laufzeitdaten. Bei Programmen ohne Tests trägst du die Werte selbst ein.
 
-Beim Tippen bleibt das Ergebnis des letzten Laufs sichtbar. Drücke **Ausführen**, unter Windows und Linux **Strg+Enter** oder auf dem Mac **⌘+Enter**. Dabei werden auch die eingebetteten Tests ausgewertet. Das Kopiersymbol beim Textbereich kopiert den aktiven Tab. Das Symbol bei **Ausgaben** kopiert nur die Ergebnisfelder.
+Bei Programmfehlern zeigt der Editor nach Möglichkeit [Zeile und Spalte](troubleshooting.md#quellpositionen) an. Beim Tippen bleibt das Ergebnis des letzten Laufs sichtbar. Drücke **Ausführen**, unter Windows und Linux **Strg+Enter** oder auf dem Mac **⌘+Enter**. Dabei werden auch die eingebetteten Tests ausgewertet. Das Kopiersymbol beim Textbereich kopiert den aktiven Tab. Das Symbol bei **Ausgaben** kopiert nur die Ergebnisfelder.
 
 ## Vorschau und gespeicherter Zustand
 

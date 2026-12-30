@@ -133,4 +133,4 @@ Bei einer Ablehnung mit `TEST` nennt die Diagnose die Anzahl und den ersten betr
 | `1` bei fehlgeschlagenen Testfällen von `test` | Mindestens ein Sollwert wurde verfehlt oder ein Fall konnte nicht ausgeführt werden | Testbericht auf stdout |
 | `2` | Ungültiger CLI-Aufruf | Fehler mit `E_USAGE` auf stderr |
 
-Die Ergebnisindizes in `results` beginnen bei 0. Ein Bericht mit `passed = 0` und `failed = 0` ist möglich. Wenn dein Build mindestens einen Test erfordert, überprüfe zusätzlich den Zähler. Die [Fehlersuche](troubleshooting.md) ordnet Fehlercodes konkreten Korrekturen zu.
+Fehler können zusätzlich [Quellposition und Knoten-ID](troubleshooting.md#quellpositionen) enthalten. Die Ergebnisindizes in `results` beginnen bei 0. Ein Bericht mit `passed = 0` und `failed = 0` ist möglich. Wenn dein Build mindestens einen Test erfordert, überprüfe zusätzlich den Zähler. Die [Fehlersuche](troubleshooting.md) ordnet Fehlercodes konkreten Korrekturen zu.

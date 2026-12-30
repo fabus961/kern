@@ -22,6 +22,12 @@ Ein typischer CLI-Fehler sieht so aus.
 
 Hier erwartet der Upload-Planer eine Zahl. `{"sizeMB":"51"}` enthält einen Text. Verwende `{"sizeMB":51}`. Ein Pfad wie `/let/ratio/2` bezeichnet das dritte Element der Liste von `ratio`. Bei `["div","$mb",10]` ist das der Divisor. `/tests/2` bezeichnet den dritten Test.
 
+## Quellpositionen
+
+Bei `check` und der Programmprüfung liefert `error` zusätzlich zum stabilen Code und Pfad nach Möglichkeit eine Knoten-ID `node` und eine `location`. Zeile `line` und Spalte `column` beginnen bei 1. `offset` und `byteOffset` beginnen bei 0. Die Spalte und `offset` zählen UTF-16-Codeeinheiten, `byteOffset` zählt UTF-8-Bytes. Alle Positionen beziehen sich auf den unveränderten Text einschließlich BOM. CRLF zählt als ein Zeilenwechsel. Bei doppelten Schlüsseln zeigt die Position auf das zweite öffnende Anführungszeichen. Ein Editor kann Zeilenenden beim Einfügen normalisieren.
+
+Bei einer falschen Eingabe für `run` bezieht sich die Stelle auf das Eingabeobjekt. Für fehlende Werte, Bytecode und Syntaxfehler ohne bekannte Position kann das Feld entfallen. Node-Clients erhalten die gleiche Zuordnung mit `diagnose(text, error)` aus der Laufzeit nach einem fehlgeschlagenen `check(parse(text))`.
+
 ## Browser und Dateien
 
 | Beobachtung | Nächster Schritt |
