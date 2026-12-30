@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {compile, decompile, disassemble, load} from '../src/kern.mjs';
@@ -40,4 +41,15 @@ test('K-02 · ungültige Version oder Adresse vor jedem Dienstaufruf ablehnen', 
     await assert.rejects(async()=>load(bad).runAsync({}, {services}),{code:'BYTECODE'});
   }
   assert.equal(calls,0);
+});
+
+test('K-02 · unveränderte Programme aus dem ersten Kern-1.0-Commit laden und rückübersetzen',()=>{
+  const {commit,fixtures}=JSON.parse(readFileSync(new URL('./fixtures/kern-1.0.json',import.meta.url)));
+  assert.equal(commit,'944815bd593eee48ad8aeba1ec58cfe347cdd5b4');
+  assert.deepEqual(Object.keys(fixtures),['batch','latency','monitor','sync','upload']);
+  for(const [name,{hex,input,options,result}] of Object.entries(fixtures)){
+    const bytes=Uint8Array.from(Buffer.from(hex,'hex'));
+    assert.deepEqual(load(bytes).run(input,options),result,name);
+    assert.deepEqual(compile(decompile(bytes)),bytes,name);
+  }
 });

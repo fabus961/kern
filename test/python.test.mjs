@@ -145,3 +145,15 @@ print("true")
 `,Buffer.from(blob).toString('hex'));
   if(result!==undefined)assert.equal(result,true);
 });
+
+test('K-16 · Python führt fünf Originalabbilder von Kern 1.0 direkt aus',t=>{
+  const {fixtures}=JSON.parse(readFileSync(new URL('./fixtures/kern-1.0.json',import.meta.url)));
+  const jobs=Object.values(fixtures);
+  const actual=python(t,`
+import sys,json
+from src.kern_vm import load
+cases=json.load(sys.stdin)
+print(json.dumps([load(bytes.fromhex(c["hex"]))(c["input"],**c["options"]) for c in cases]))
+`,jobs.map(({hex,input,options})=>({hex,input,options})));
+  if(actual)assert.deepEqual(actual,jobs.map(job=>job.result));
+});

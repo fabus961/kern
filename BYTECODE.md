@@ -52,6 +52,12 @@ Die [Kompatibilitätstests](test/compatibility.test.mjs) enthalten zwei von Hand
 
 Diese Vektoren bleiben für Leser der Version 1 unverändert. Eine inkompatible Änderung benötigt eine eigene Version und einen dokumentierten Umstieg.
 
+## Kompatibilität in 1.1
+
+Der [ursprüngliche Compiler](https://github.com/fabus961/kern/tree/944815bd593eee48ad8aeba1ec58cfe347cdd5b4) hat die fünf [historischen Abbilder](test/fixtures/kern-1.0.json) aus den damaligen Beispielen erzeugt. Die damalige VM lieferte für die zugehörigen Eingaben und den Monitor-Mock Ausgaben, Schrittzahlen und den Folgezustand. Die Kompatibilitätsprüfung für 1.1 lädt diese Bytes direkt in JavaScript und Python und prüft die gespeicherten Werte. Eine Rückübersetzung mit erneuter Kompilierung muss dieselben Bytes liefern. Erzeuge die historischen Abbilder bei Änderungen am Compiler nicht neu.
+
+Für ein Update von 1.0 auf 1.1 ist keine Bytecode-Migration erforderlich. Bewahre die Quellen mit Tests und die ursprünglichen Binärdateien für den Rückweg auf. Eine fremde Versionskennung wird vor der Ausführung abgelehnt. Ändere das Versionsbyte nie von Hand. Weitere Formatgenerationen und deren Unterstützungsdauer sind noch nicht festgelegt.
+
 ## Reproduzieren
 
 ~~~sh
