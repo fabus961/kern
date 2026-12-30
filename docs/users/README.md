@@ -55,3 +55,5 @@ Die Demo kompiliert den Monitor, startet einen lokalen HTTP-Dienst auf einem fre
 Beginne mit einer Eingabe, einem erwarteten Ergebnis und einem Grenzfall. Die [Sprachreferenz](language.md) enthält ein vollständiges Beispiel. Wenn ein Sprachmodell die erste Fassung erzeugen soll, kopiere [AI.md](../../AI.md) und ergänze deine Aufgabe. Prüfe mindestens einen selbst berechneten Fall zusätzlich zu den vom Modell gelieferten Tests.
 
 Für die Arbeit mit einem Agenten gibt es ein [eigenes Handbuch](../ai/README.md). Wie das ausführbare Programm in einer `.kbc`-Datei gespeichert wird, erklärt die [Bytecode-Spezifikation](../../BYTECODE.md).
+
+Sichere im [Editor](editor.md) die **Sitzung** für die Fortsetzung mit aktuellen Werten und den **Patch** als separate Textdatei. Prüfe die [Exportinhalte](exports.md) vor jeder Weitergabe.

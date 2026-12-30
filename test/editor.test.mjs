@@ -24,7 +24,7 @@ class Stub {
   append(...a){this.children.push(...a)}
   replaceChildren(...a){this.children=a}
 }
-function start(copies=[]) {
+function start(copies=[],confirm=()=>true,window={addEventListener(){}}) {
   const ui=Object.fromEntries([...html.matchAll(/ id="([^"]+)"/g)].map(m=>[m[1],new Stub()]));
   ui.sources.append(...['program','input','patch','context'].map(k=>new Stub(k)));
   ui.views.append(...['graph','trace','tests','list'].map(k=>new Stub(k)));
@@ -33,9 +33,9 @@ function start(copies=[]) {
     createElement(){return new Stub()},createElementNS(){return new Stub()},addEventListener(){}
   };
   runInNewContext(script,{
-    navigator:{clipboard:{writeText:s=>copies.push(s)}},structuredClone, TextEncoder, TextDecoder, document,window:{addEventListener(){}},
+    navigator:{clipboard:{writeText:s=>copies.push(s)}},structuredClone, TextEncoder, TextDecoder, document,window,
     ResizeObserver:class{observe(){}},Option:class{constructor(_,v){this.value=v}},
-    confirm:()=>true,clearTimeout(){},setTimeout(){},getComputedStyle(){return {lineHeight:20}}
+    confirm,clearTimeout(){},setTimeout(){},getComputedStyle(){return {lineHeight:20}}
   });
   return ui;
 }
@@ -166,4 +166,28 @@ test('K-12 · Patch ohne Tests warnt vor der Übernahme',()=>{
   assert.match(ui.dialogBody.children.at(-2).textContent,/Keine Tests/);
   ui.dismiss.onclick();ui.sources.children[0].onclick();
   assert.deepEqual(parse(ui.codeText.value),p);
+});
+
+test('K-10 · Ungesicherte Werte, Entwürfe und Folgezustände bleiben bei Abbruch erhalten',()=>{
+  let prompts=0,leave;
+  const ui=start([],()=>{prompts++;return false},{addEventListener(name,fn){if(name==='beforeunload')leave=fn}});
+  const change=id=>{ui.example.value=id;ui.example.onchange()};
+  const guarded=()=>{let blocked=false;leave({preventDefault(){blocked=true}});return blocked};
+  for(const index of [1,2,3]){
+    ui.sources.children[index].onclick();
+    const before=ui.codeText.value;
+    ui.codeText.value+=' ';ui.codeText.oninput();
+    assert.ok(guarded());
+    change('monitor');assert.equal(ui.example.value,'sync');
+    ui.codeText.value=before;ui.codeText.oninput();
+    assert.ok(!guarded());
+  }
+  change('monitor');assert.equal(prompts,3);
+  assert.ok(!guarded());
+  ui.runBtn.onclick();assert.ok(guarded());
+  ui.sources.children[3].onclick();
+  ui.resetBtn.onclick();change('sync');
+  assert.equal(prompts,5);
+  assert.equal(parse(ui.codeText.value).state.runs,1);
+  assert.equal(ui.example.value,'monitor');
 });

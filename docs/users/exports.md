@@ -12,6 +12,7 @@ Prüfe die sichtbare Vorschau und verwende bei Beispielen synthetische Daten. Ei
 | CLI `slice`, Editor **Teilprogramm**, **KI-Prompt kopieren** | Reduzierter Graph mit Startwerten und Tests. Jede benötigte Test-API behält ihre ganze Rohantwort. Der Prompt ergänzt Anweisungen und Signaturen. | Im Editor Tests auf Wunsch abwählen. Die Vorschau zeigt den verbleibenden Graphen. |
 | **KI-Anleitung kopieren** | Statische Anleitung aus AI.md | Eigene Ergänzungen prüfen |
 | Kopiersymbol im Editor | Text des gewählten Tabs oder aktuelle Ausgaben | Laufzeit enthält auch vollständige Mock-Antworten |
+| **Patch · Text** | Ungeprüfter Entwurf im Tab Patch, einschließlich alter und neuer Literale | Auf vertrauliche Werte prüfen |
 | **Sitzung** | Programm mit Tests, Eingaben, Laufzeitdaten einschließlich Zustand und Rohantworten | Als private Arbeitskopie behandeln |
 | **Bytecode** und CLI `compile` | Konstanten, Namen, API-Pfade und Startwerte. Tests und aktuelle Sitzung entfallen. | Literale und Startwerte prüfen |
 | CLI `--state` | Erfolgreich übernommener Folgezustand | Datei lokal halten |

@@ -80,7 +80,9 @@ Für ein komplett neues Programm findest du unter **Sprache & KI → KI-Anleitun
 | **Speichern → Sitzung · JSON** | Programm, aktuelle Eingaben und Laufzeitdaten mit Zustand und simulierten Antworten | Später an derselben Stelle weiterarbeiten |
 | **Bytecode → Bytecode speichern** | Ausführbare `.kbc` mit Startwerten und API-Pfaden, ohne Tests und Sitzungsdaten | Wiederholte Ausführung mit der Kern-Laufzeit |
 
-**Speichere eine Sitzung vor dem Schließen oder Wechseln**, wenn du geänderte Werte behalten möchtest. Der Editor speichert den Zustand nicht automatisch. Bei geänderten Eingaben oder Laufzeitwerten kann ein Wechsel ohne Rückfrage erfolgen. Ein noch offener Patchentwurf und das Protokoll gehören nicht zur Sitzung. Prüfe besonders die Test- und Sitzungsdaten vor einer Weitergabe.
+**Speichere eine Sitzung vor dem Schließen oder Wechseln**, wenn du geänderte Werte behalten möchtest. Der Editor speichert den Zustand nicht automatisch. Der Editor fragt vor dem Ersetzen ungesicherter Bereiche nach. Das gilt auch für Zustandsänderungen durch **Ausführen**. Beim Schließen entscheidet der Browser, ob er eine Warnung anzeigt. Nach dem Start eines Downloads zählt der exportierte Bereich als gesichert. Prüfe deshalb, ob der Browser die Datei tatsächlich gespeichert hat.
+
+**Programm** sichert nur den Quelltext. **Sitzung** sichert außerdem Eingaben und Laufzeit. Das Protokoll und der Patchentwurf bleiben außerhalb der Sitzung. Mit **Patch · Text** kannst du auch einen unvollständigen Entwurf sichern. Kopiere seinen Inhalt später wieder in **Patch**. Prüfe besonders die Test- und Sitzungsdaten vor einer Weitergabe.
 
 **Öffnen** lädt eine Programmdatei, eine Sitzung oder Bytecode. Bei einer Programmdatei verwendet der Editor zunächst die Eingabe des ersten Tests oder typabhängige Standardwerte. Der Zustand beginnt bei den deklarierten Startwerten. Um den Zustand eines konkreten Testfalls zu übernehmen, wähle unter **Tests** den Button **Laden**. Beim Öffnen einer `.kbc` fehlen die Testdaten. Ergänze für den API-Monitor unter **Laufzeit** das `mock`-Objekt und trage `thresholdMs` unter **Eingaben** ein.
 

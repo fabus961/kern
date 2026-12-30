@@ -15,7 +15,26 @@ async page=>{
       const values=await p.locator('#outputs b').allTextContents();
       check(values.join(',')===JSON.stringify(mode)+','+count,'upload '+sizeMB);
     }
+    const exportFile=async label=>{
+      await p.click('#saveBtn');
+      const [download]=await Promise.all([p.waitForEvent('download'),p.locator('#dialogBody button').filter({hasText:label}).click()]);
+      return download;
+    };
+    const prompts=[];
+    let accept=false;
+    p.on('dialog',async d=>{prompts.push(d.message());await (accept?d.accept():d.dismiss())});
+    await (await exportFile('Programm')).delete();
     await p.selectOption('#example','monitor');
+    check(prompts.at(-1)?.includes('Eingaben')&&await p.inputValue('#example')==='upload','keep input');
+    await tab('patch');await p.fill('#codeText','[');
+    await (await exportFile('Sitzung')).delete();
+    await p.selectOption('#example','monitor');
+    check(prompts.at(-1)?.includes('Patch')&&await p.inputValue('#codeText')==='[','keep draft');
+    const draft=await exportFile('Patch');
+    check(draft.suggestedFilename()==='upload.patch.txt','draft filename');
+    await draft.delete();
+    await p.selectOption('#example','monitor');
+    check(prompts.length===2&&await p.inputValue('#example')==='monitor','saved');
     await run();await run();
     const saved=await context();
     check(saved.state.runs===2,'second run');
@@ -25,8 +44,10 @@ async page=>{
       check(download.suggestedFilename()==='monitor.session.json','filename');
       await p.click('#resetBtn');
       check((await context()).state.runs===0,'reset');
+      accept=true;
       await p.setInputFiles('#file',await download.path());
       await p.waitForFunction(()=>document.querySelector('#example').value==='file');
+      check(prompts.length===3&&prompts.at(-1).includes('Laufzeit'),'reset protected');
       check(JSON.stringify(await context())===JSON.stringify(saved),'restore');
       await run();
       check((await context()).state.runs===3,'continue');

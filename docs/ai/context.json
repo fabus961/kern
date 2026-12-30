@@ -350,7 +350,7 @@
     "examples/batch.module.json": "dfff131335e2a1cea582d2bd68a8ad685b3e019e9c01360ed11f5776312a575d",
     "kern.schema.json": "6758d711f7f4f1f1bc5711bc59113cb1b0cd8bff0ea358a57b6eb71e12621938",
     "cli.mjs": "f4630a83587d31aa3e9ff6a92fa9517f2cfa8e91a9f9ed7dad7c7d56e2ffefe8",
-    "web/app.js": "964f2577627cb2e4e0199c4a9427e7f5df7c3e73f05447f47966292fc4a54ed1",
+    "web/app.js": "d3c230b16a393e525d96f4e0b8d77dbb10656ffb553136cf18c1703703ae2cc1",
     "web/index.html": "70260a2ea3e25d4599e45147be46eef9888cc451622e6a0958d0f4d1c2de32fe",
     "web/style.css": "268bbfa6145e175544c62ee8d644071f586c3b33ae5385862dcb9d4cf832e898",
     "docs/ai/prompt.md": "553853f4f422db66d404d753a169e1645a3e1d41898edd58322d53ff0aba04b0",
