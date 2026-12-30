@@ -131,9 +131,27 @@ test('K-09 · Editor zeigt den gleichen Knoten und Pfad wie die CLI',()=>{
 test('K-10 · Liste nennt Abhängigkeiten und führt zum Knoten',()=>{
   const ui=start();
   ui.views.children[3].onclick();
-  const rows=ui.list.children[1].children;
+  const rows=ui.list.children[2].children;
   const row=rows.find(r=>r.children[0].textContent==='running');
   assert.match(row.children[1].children[0].textContent,/jobStarted, nasOnline/);
   row.children[0].onclick();
   assert.ok(ui.codeText.value.slice(ui.codeText.selectionStart).startsWith('"running"'));
+});
+
+test('K-11 · Seiten begrenzen die Liste, die Suche umfasst den ganzen Graphen',()=>{
+  const ui=start(), p=parse(ui.codeText.value);
+  for(let i=0;i<151;i++)p.let['n'+i]=['round',i];
+  ui.codeText.value=JSON.stringify(p);ui.codeText.oninput();ui.runBtn.onclick();
+  ui.views.children[3].onclick();
+  const [,controls,rows]=ui.list.children;
+  assert.equal(rows.children.length,50);
+  const [filter,count,prev,next,slice]=controls.children;
+  assert.equal(prev.disabled,true);
+  next.onclick();assert.match(count.textContent,/51–100/);
+  filter.value='N150';filter.oninput();
+  assert.equal(rows.children.length,1);
+  assert.equal(rows.children[0].children[0].textContent,'n150');
+  filter.value='round';filter.oninput();
+  assert.match(count.textContent,/von 151/);
+  slice.onclick();assert.equal(ui.modal.open,true);
 });

@@ -13,7 +13,7 @@ Wähle oben **NAS-Sync**. Der Auftrag wurde im Modell gestartet, die NAS ist onl
 3. Klicke auf den Knoten `canContinue`, um seine Definition im Programm zu finden. Unter **Protokoll** siehst du die Reihenfolge der ausgeführten Hauptknoten, ihre Argumente und Ergebnisse. Übersprungene Knoten stehen am Ende.
 4. Öffne **Tests** und klicke bei einem Fall auf **Laden**. Damit wechselst du zu den Eingaben und Laufzeitdaten dieses Falls.
 
-Bei einer normalen Eingabe schaltet ein Klick einen booleschen Wert um oder öffnet ein Feld für einen JSON-Wert. Gib eine Zahl als `51`, einen Text als `"Berlin"` und eine Liste als `[2,4,8]` ein. Ein Klick auf eine Zustands- oder API-Quelle öffnet **Laufzeit**. Bei mehr als 150 Eingaben, Quellen und Hauptknoten zusammen verweist die Graphansicht auf **Protokoll**.
+Bei einer normalen Eingabe schaltet ein Klick einen booleschen Wert um oder öffnet ein Feld für einen JSON-Wert. Gib eine Zahl als `51`, einen Text als `"Berlin"` und eine Liste als `[2,4,8]` ein. Ein Klick auf eine Zustands- oder API-Quelle öffnet **Laufzeit**. Bei mehr als 150 Eingaben, Quellen und Hauptknoten zusammen öffnet **In der Liste suchen** die Textansicht. Suche nach ID oder Operation über alle Seiten. Jede Seite enthält höchstens 50 Elemente. **Teilprogramm** bezieht sich auf die gewählte Ausgabe des ganzen Programms.
 
 ## Einen Entwurf ausführen
 
@@ -97,3 +97,16 @@ Mit Tab und Umschalt+Tab wechselst du auch aus dem Quelltext heraus. Mit Enter a
 Starte im Projektordner `python3 -m http.server 8175 --bind 127.0.0.1`. Öffne in einem weiteren Terminal mit `playwright-cli open http://127.0.0.1:8175/Kern.html` den Editor und starte `playwright-cli run-code --filename=tools/editor-browser.js`.
 
 Geprüft mit Chromium 160 und Firefox 159 unter macOS bei 1280 × 900, bei zweifacher CSS-Vergrößerung und bei 320 × 680. Der Test prüft Fokusrahmen, Dialogrückkehr, Tab, Ausführen, Liste und Fehlersprung. In Chromium las Guidepup Virtual Screen Reader 0.37.1 beim Durchlaufen der Liste des Sync-Beispiels „button, running“ und „Abhängig von jobStarted, nasOnline“. Die Simulation prüft die Semantik im DOM. Die manuelle Prüfung mit nativem Browserzoom und VoiceOver oder NVDA bleibt offen.
+
+### Große Graphen
+
+Auf einem Apple M4 Pro unter macOS 27.2.1, Chromium 160 im Headless-Modus, 1440 × 900. Median von fünf Durchläufen nach einem Aufwärmlauf je Größe, in Millisekunden. Wiederhole die Bedienprüfung oben mit `tools/editor-benchmark.js`.
+
+| Hauptknoten | Datei öffnen | Erneut prüfen und ausführen | Liste anzeigen |
+| ---: | ---: | ---: | ---: |
+| 149 | 27 | 33 | 34 |
+| 150 | 28 | 33 | 34 |
+| 151 | 22 | 33 | 34 |
+| 2048 | 58 | 23 | 33 |
+
+Identische unabhängige Additionen, eine Ausgabe, keine Eingaben. Die Datei liegt im Speicher. Öffnen schließt den ersten Lauf ein. Jede Messung wartet zwei Animationsframes ab. Die Bildwiederholrate begrenzt die Auflösung, kleine Differenzen sind dadurch wenig aussagekräftig. Der Test sucht anschließend den letzten Knoten, springt zum Quelltext und öffnet sein Teilprogramm.
