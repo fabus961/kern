@@ -8,7 +8,7 @@
 
 [Handbuch](docs/users/README.md) · [KI-Dokumentation](docs/ai/README.md) · [Markenhandbuch](https://kern-graph.fabus961.chatgpt.site/marke/) · [Roadmap](ROADMAP.md) · [Mitmachen](CONTRIBUTING.md) · [MIT](LICENSE)
 
-**Release-Kandidat 1.1.0-rc.1** · [Änderungen und Einsatzgrenzen](CHANGELOG.md). Sprachversion 1 und Bytecode KERN 01 bleiben kompatibel. Eine Zustandsbindung ist optional.
+**Kern 1.1.0 für den lokalen Einsatz** · [Änderungen und Einsatzgrenzen](CHANGELOG.md). Sprachversion 1 und Bytecode KERN 01 bleiben kompatibel. Eine Zustandsbindung ist optional. Der [isolierte Runner](docs/decisions/ADR-007-isolation.md) ist für private Tests vorgesehen.
 
 ## In einer Minute ausprobieren
 

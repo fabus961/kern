@@ -2,6 +2,16 @@
 
 Die Einträge beschreiben den Quellstand des Projekts. Paketversionen, Git-Tags und veröffentlichte Releases können voneinander abweichen.
 
+## 1.1.0 · Lokale Ausführung und Offline-Editor
+
+Die Version umfasst CLI, JavaScript-Laufzeit, TypeScript-Client, Python-VM und Offline-Editor. Die [Anleitung zum Wechsel](docs/maintainers/README.md#umstieg-auf-110) beschreibt die Voraussetzungen und den Rückweg.
+
+- Der [Editor](docs/users/editor.md#dateien-speichern-und-wieder-öffnen) fragt vor dem Ersetzen ungesicherter Werte und speichert Patchentwürfe separat. Fehlermeldungen nennen auch in der [Sprachausgabe](docs/users/editor.md#native-sprachausgabe) die Position.
+- Beide VMs führen [fünf ursprüngliche Programme aus 1.0](BYTECODE.md#kompatibilität-in-11) mit den damaligen Ergebnissen aus. Das Dateiformat KERN 01 bleibt erhalten.
+- Die Archivprüfung erfordert alle Tests einschließlich Python. Die CI prüft die Typdeklarationen mit TypeScript 5.9.3.
+- Der experimentelle [Runner](docs/decisions/ADR-007-isolation.md#betriebsgrenzen-der-sitzung) beendet blockierte Sitzungen und begrenzt auch fehlerhafte Anfragen. Es gibt keine Freigabe für einen öffentlichen Dienst.
+- Der [Studienablauf](docs/decisions/study.md) prüft separat ausgefüllte Referenzen. Jeder Fall läuft in einer frischen VM. Die synthetische Probe liefert keine Aussage über die Leistung eines Modells.
+
 ## 1.1.0-rc.1 · Release-Kandidat
 
 Der Kandidat richtet sich an lokale Anwender und Integrationen. Die Paketversion ändert sich. Die Sprache bleibt bei `kern:1`, der Bytecode bei KERN 01. Bestehende Zustandsdateien der Version 1 bleiben lesbar. Die optionale Bindung an eine Instanz verwendet Version 2 und legt beim Umstieg eine neue Datei an. Für den Rückweg die ursprüngliche Datei behalten. Die Sitzung im Editor bleibt bei `kernSession:1`.
@@ -12,7 +22,7 @@ Der Kandidat richtet sich an lokale Anwender und Integrationen. Die Paketversion
 - [Browserprüfungen](docs/users/editor.md#bedienprüfung) testen Tastatur, Sitzungsübernahme und lokale Nutzung ohne Netz. Die native Sprachausgabe bleibt separat zu beurteilen.
 - Der [Studienablauf S1](docs/decisions/study.md) trennt Modellanfragen und fachliche Wertung. Der synthetische Kontrolllauf ersetzt keine unabhängige Untersuchung.
 
-Die Basisinstallation benötigt Node ab Version 20 und keine Paketinstallation. Browserprüfungen, Isolation und die Python-Bibliothek haben getrennte Voraussetzungen. [Archiv und Prüfschritte](docs/maintainers/README.md) dokumentieren den Kandidaten. Eine Veröffentlichung als stabiles Paket steht aus.
+Die Basisinstallation benötigt Node ab Version 20 und keine Paketinstallation. Browserprüfungen, Isolation und die Python-Bibliothek haben getrennte Voraussetzungen. [Archiv und Prüfschritte](docs/maintainers/README.md) dokumentieren den Kandidaten. Dieser Eintrag beschreibt den damaligen Vorabstand.
 
 ### Weitere Änderungen seit 1.0.0
 
