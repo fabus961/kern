@@ -76,6 +76,8 @@ Bei einer Änderung bleibt die ID erhalten. Verlinke Prüfnachweis und betroffen
 
 ### K-06 · Einen MIT-Release nachvollziehbar vorbereiten
 
+**Abschlussprüfung** — [Archivvergleich und Herkunft](docs/maintainers/README.md#archiv-und-lieferumfang), Prüfung der Lockdateien und Paketexporte. Der CI-Auftrag unter Node 24 wiederholt die Archivprüfung.
+
 **Vorbereitung umgesetzt** — [Archivprüfung](docs/maintainers/README.md#quellarchiv-prüfen) mit sauber entpacktem Git-Stand, Versionsbericht, Tests und Demo. Die fachliche Freigabe und Rechteprüfung durch die Projektverantwortung bleiben separat.
 
 **Stand** — MIT-Lizenz, Handbuch, Beitragswege und Vorlagen sind vorhanden. Eine Release-Freigabe steht separat an.

@@ -33,3 +33,11 @@ Die Freigabeliste erlaubt die synthetische Dienstkonfiguration des lokalen Monit
 ## Offline-Editor
 
 Die [Browserprüfung](../users/editor.md#bedienprüfung) überprüft die HTML-Datei ohne Netzwerk in Chromium und Firefox. Der CI-Auftrag `offline-editor` installiert die Browser separat. Wer nur das Kern-Paket benötigt, braucht diese Zusatzpakete nicht.
+
+## Archiv und Lieferumfang
+
+Der [Archivtest](../../tools/release.mjs) erzeugt das TAR für denselben Commit zweimal, vergleicht den Inhalt bytegenau und meldet den SHA-256-Wert. Vergleiche den Wert eines weitergegebenen Archivs mit dem separat übermittelten Wert. Der Vergleich bezieht sich auf dieselbe Git-Version und Archivkonfiguration. Das Werkzeug prüft alle Paketexporte, bindet das Modulbeispiel ein und führt dessen vier Tests aus. Verzeichnisse mit Antworten einer Studie, installierte Pakete und private Betriebsdaten gehören nicht in die Versionsverwaltung.
+
+Die Kern-Laufzeit hat keine externen npm-Abhängigkeiten. Die Lockdateien für Browserprüfungen und Isolation liegen im Archiv. Vor der Freigabe prüft das Werkzeug die Bezugsadresse, die Form der Integritätsangabe und die vorhandenen Lizenzkennungen. `npm ci` prüft die heruntergeladenen Pakete anhand der Integritätsdaten. Die ausgegebenen Lizenznamen sind Metadaten der jeweiligen Paketautoren. Prüfe bei einer Weitergabe installierter Pakete oder gebauter Container den zusätzlichen Lieferumfang gesondert.
+
+Die Projektgrafiken stammen aus den versionierten [Assets](../assets/kern.svg). Das [Banner](../assets/kern-banner.jpg) entspricht `dist/assets/brand/repository.jpg` im [Website-Repository](https://github.com/fabus961/kern-website). Dokumentiere die beiden Commit-IDs gemeinsam. Ein Release-Kandidat erhält einen annotierten Git-Tag `v<version>` im Kern-Repository. Stabile Freigabe, GitHub-Release und Paketveröffentlichung bleiben getrennte Entscheidungen.

@@ -28,6 +28,8 @@ jobs:
       - run: npm run verify
       - run: git diff --exit-code
       - run: npm run demo
+      - if: matrix.node == 24
+        run: npm run release:check
 
   isolation:
     name: Worker and container isolation
