@@ -1,10 +1,33 @@
 // One trusted host, one session, one line per request. No listener or file API.
+import {writeSync} from 'node:fs';
 import {once} from 'node:events';
 import {parse} from '../../src/kern.mjs';
 import {createPool} from './service.mjs';
 
 const pool=createPool({maxTenants:1,concurrency:1});
-let tenant,stopping=false;
+let tenant,stopping=false,frames=0;
+function limit(value,max){
+  if(value===undefined)return max;
+  if(!/^[1-9][0-9]*$/.test(value)||Number(value)>max){
+    writeSync(1,'{"error":"CONFIG"}\n');
+    process.exit(1);
+  }
+  return Number(value);
+}
+// Only the trusted launcher can lower limits. No credentials in the environment.
+const idle=limit(process.env.KERN_IDLE_MS,60000);
+const lifetime=limit(process.env.KERN_SESSION_MS,900000);
+const maxFrames=limit(process.env.KERN_MAX_FRAMES,10001);
+let deadline;
+const expiry=setTimeout(expire,lifetime);
+function arm(){
+  clearTimeout(deadline);
+  deadline=setTimeout(expire,idle);
+}
+function expire(){
+  process.exitCode=2;
+  stop();
+}
 
 async function* records(stream){
   const buffer=Buffer.alloc(1000000);
@@ -46,23 +69,41 @@ async function handle(line){
 }
 
 function stop(){
+  if(stopping)return;
   stopping=true;
+  clearTimeout(deadline);
+  clearTimeout(expiry);
   process.stdin.destroy();
   void pool.close();
+  // Do not wait forever for a pipe whose reader has stopped consuming data.
+  setTimeout(()=>process.exit(process.exitCode??0),1000).unref();
 }
+process.stdout.on('error',()=>{process.exitCode=1;stop()});
 process.once('SIGTERM',stop);
 process.once('SIGINT',stop);
 try{
+  arm();
   for await(const line of records(process.stdin)){
     if(stopping)break;
+    if(++frames>maxFrames){
+      process.exitCode=2;
+      await reply({error:'QUOTA'});
+      break;
+    }
     let row;
     try{row=await handle(line)}
     catch(e){
       const code=['TIMEOUT','ABORT','QUOTA','LIMIT','GUEST','CAPACITY','WORKER'].includes(e.code)?e.code:'REQUEST';
       row={error:code};
     }
-    if(!stopping)await reply(row);
+    if(stopping)break;
+    await reply(row);
+    if(!stopping)arm();
   }
 }catch{
   if(!stopping){process.exitCode=1;await reply({error:'FRAME'})}
-}finally{await pool.close()}
+}finally{
+  clearTimeout(deadline);
+  clearTimeout(expiry);
+  await pool.close();
+}

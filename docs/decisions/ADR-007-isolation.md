@@ -47,4 +47,16 @@ docker run --rm -i --network=none --read-only --cap-drop=ALL --security-opt=no-n
 
 Sende als erste Zeile ein JSON-Objekt mit `source` als Kern-Quelltext und optional `mock` als JSON-Text. `ready` bestätigt die Einrichtung des Handles. Die Kern-Prüfung erfolgt bei der ersten Ausführung. Jede Folgezeile enthält ausschließlich `input` als JSON-Text. `result` enthält Ausgabe und gegebenenfalls Folgezustand. Bei `error` bleibt der bisherige Zustand erhalten. Fehler enthalten keine Quelltexte. Die erste Zeile ist auf eine Million Byte begrenzt, danach gelten 256.000 Byte. Fehlender Zeilenabschluss, ungültige UTF-8-Daten und zu große Zeilen beenden die Sitzung mit `FRAME` und Status 1. EOF schließt die Instanz. SIGTERM bricht offene Arbeit ab.
 
-Das Basisimage ist per Digest festgelegt. Bei Aktualisierungen den Digest samt Lockdatei prüfen und das Image erneut testen. Die [CI](../../.github/workflows/verify.yml) führt dieselben Aufträge direkt und im Container aus. Die Installation benötigt Netzwerkzugriff. Für den Betrieb begrenzt der aufrufende Host zusätzlich die Gesamtzahl der Container und die Lebensdauer ungenutzter Sitzungen. Ein öffentlicher Mehrbenutzerdienst würde darüber hinaus Identität, Autorisierung, Überwachung und eine unabhängige Sicherheitsprüfung benötigen.
+### Betriebsgrenzen der Sitzung
+
+Der Runner beendet verwaiste Prozesse selbst. Standard und Obergrenze stimmen überein. Der vertrauenswürdige Host kann die Werte über Umgebungsvariablen als positive Dezimalzahlen verkleinern. Ungültige Einstellungen führen vor der ersten Anfrage zu `CONFIG` und Status 1.
+
+| Variable | Höchstwert | Wirkung |
+| --- | ---: | --- |
+| `KERN_IDLE_MS` | 60000 | Frist ab Start und ab letzter abgeschlossener Antwort. Teilzeilen verlängern sie nicht. |
+| `KERN_SESSION_MS` | 900000 | Gesamtdauer einschließlich laufender Aufträge und blockierter Ausgabe |
+| `KERN_MAX_FRAMES` | 10001 | Alle Zeilen einschließlich Einrichtung und ungültiger Anfragen. Die erste zusätzliche Zeile erhält `QUOTA`. |
+
+Status 2 signalisiert eine abgelaufene Frist oder ein ausgeschöpftes Zeilenkontingent. Bei Zeitablauf gibt es keine garantierte letzte Antwort. Der Host verwirft den Handle. Er darf aus einer ausgebliebenen Antwort keinen bestätigten Zustand ableiten. Zähle Sitzungen, Laufzeiten, Abbrüche und Exitcodes getrennt von Inhalten. Protokolliere keine Programme, Eingaben oder Antworten.
+
+Das Basisimage ist per Digest festgelegt. Bei Aktualisierungen den Digest samt Lockdatei prüfen und das Image erneut testen. Die [CI](../../.github/workflows/verify.yml) führt dieselben Aufträge direkt und im Container aus. Die Installation benötigt Netzwerkzugriff. Für den Betrieb begrenzt der aufrufende Host zusätzlich die Gesamtzahl und die Ressourcen aller Container zusammen. Ein öffentlicher Mehrbenutzerdienst würde darüber hinaus Identität, Autorisierung, Überwachung und eine unabhängige Sicherheitsprüfung benötigen.

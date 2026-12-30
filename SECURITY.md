@@ -19,4 +19,6 @@ Nenne den betroffenen Commit oder die Version, die verwendete Umgebung, das erwa
 - **Datenweitergabe.** Ausgaben, Tests, Trace, Sitzungen, kopierte Teilprogramme und Eingaben für Sprachmodelle können private Werte enthalten. Kontrolliere sie vor jeder Weitergabe. Bewahre Zustandsdateien in einem vertrauenswürdigen Verzeichnis auf.
 - **Fremde Programme.** Typprüfung und Laufzeitgrenzen ersetzen keine Prozessisolation. Trenne bei der Verarbeitung fremder Programme Zugriffsrechte, Rechenzeit und Speicher auf Hostebene.
 
+Für fremde Eingaben ist der [isolierte Runner](docs/decisions/ADR-007-isolation.md#betriebsgrenzen-der-sitzung) ausschließlich für private, einem Mandanten zugeordnete Prozesse vorgesehen. Behalte den Kommunikationskanal im vertrauenswürdigen Host. Für den öffentlichen Betrieb fehlen unabhängige Prüfung und ein freigegebenes Betriebsmodell.
+
 Weitere Einzelheiten stehen im [Handbuch](docs/users/README.md) und in der [Entscheidung über Hostrechte](docs/decisions/ADR-003-host.md). Eine Übersicht über die Projektversionen bietet das [Änderungsprotokoll](CHANGELOG.md). Daraus ergibt sich keine Zusage zur Pflege älterer Versionen.
