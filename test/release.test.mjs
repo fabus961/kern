@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {checkPaths,checkLock} from '../tools/release.mjs';
+import {checkPaths,checkLock,completeSuite} from '../tools/release.mjs';
 
 test('K-06 · sensible Pfade, Symlinks und unvollständige Archive ablehnen',()=>{
   for(const path of ['examples/test.services.json','test/local.session.json','docs/a.state.json',
@@ -29,4 +29,15 @@ test('K-06 · Paket, CLI, KI-Referenz und Offline-Editor zeigen dieselbe Version
   assert.equal(JSON.parse(read('docs/ai/context.json')).version,version);
   for(const path of ['docs/ai/reference.md','Kern.html'])assert.ok(read(path).includes('Kern '+version),path);
   assert.ok(read('CHANGELOG.md').includes('## '+version+' · '));
+});
+
+test('K-06 · Freigabe erfordert einen vollständig bestandenen Testlauf',()=>{
+  const tap='# tests 2\n# pass 2\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n';
+  assert.equal(completeSuite(tap),2);
+  assert.throws(()=>completeSuite(''));
+  assert.throws(()=>completeSuite(tap.replaceAll('2','0')));
+  assert.throws(()=>completeSuite(tap.replace('pass 2','pass 1')));
+  for(const field of ['fail','cancelled','skipped','todo']){
+    assert.throws(()=>completeSuite(tap.replace(field+' 0',field+' 1')));
+  }
 });

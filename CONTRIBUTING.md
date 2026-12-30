@@ -64,3 +64,7 @@ Lies die Änderungen an den erzeugten Dateien und nimm die zum Beitrag gehörend
 Fasse Anlass, Änderung, Prüfschritte und bekannte Einschränkungen zusammen. Kennzeichne offene Prüfungen. Bei sichtbaren Änderungen sind bereinigte Bildschirmaufnahmen mit Browser und Fenstergröße hilfreich. Ergänze bei relevanten Änderungen den Abschnitt **Unreleased** im [Änderungsprotokoll](CHANGELOG.md).
 
 Sichte auch KI-generierte Beiträge selbst und prüfe Behauptungen an ausführbaren Beispielen. Für Agenten gibt es [Arbeitsanweisungen](AGENTS.md). Reiche nur Inhalte ein, die du unter der [MIT-Lizenz](LICENSE) des Projekts beisteuern darfst. Erhalte erforderliche Urheber- und Lizenzhinweise. Zugangsdaten, eigene Dienstkonfigurationen, Sitzungen und Zustandsdateien bleiben lokal.
+
+## Freigabe prüfen
+
+Nutze für die [Archivprüfung](docs/maintainers/README.md) eine Umgebung mit `python3`. Die lokale Standardprüfung kann bei fehlendem Python Tests überspringen. `npm run release:check` lehnt diesen Stand ab. Für Änderungen an der [TypeScript-Schnittstelle](docs/roles/integrations/README.md#typescript-client) ist der Compiler separat mit festgeschriebener Version verfügbar.

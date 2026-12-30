@@ -29,7 +29,12 @@ jobs:
       - run: git diff --exit-code
       - run: npm run demo
       - if: matrix.node == 24
-        run: npm run release:check
+        name: Verify typed consumer and extracted archive
+        run: |
+          npm ci --prefix tools/typecheck --ignore-scripts --no-audit --no-fund
+          tools/typecheck/node_modules/.bin/tsc --strict --module nodenext --target es2022 --noEmit tools/client-check.ts
+          npm run release:check
+          git diff --exit-code
 
   isolation:
     name: Worker and container isolation

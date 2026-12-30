@@ -22,6 +22,7 @@ export function checkPaths(entries){
   for(const name of ['LICENSE','README.md','CHANGELOG.md','CONTRIBUTING.md','SECURITY.md','Kern.html',
     'src/kern_vm.py','src/client.js','src/client.d.ts','src/modules.mjs','examples/batch.bundle.json',
     'tools/isolation/Dockerfile','tools/isolation/Dockerfile.dockerignore',
+    'tools/typecheck/package-lock.json','tools/client-check.ts','test/fixtures/kern-1.0.json',
     'tools/browser/package-lock.json','tools/isolation/package-lock.json',
     'examples/monitor.kern.json','test/compatibility.test.mjs','docs/users/README.md','src/kern.mjs'])
     assert.ok(paths.has(name),'Fehlt · '+name);
@@ -43,6 +44,19 @@ export function checkLock(lock){
   return {packages:packages.length,licenses:[...licenses].sort()};
 }
 
+export function completeSuite(tap){
+  const count=label=>{
+    const value=tap.match(new RegExp('^# '+label+' (\\d+)$','m'));
+    assert.ok(value,'Missing TAP summary: '+label);
+    return Number(value[1]);
+  };
+  const tests=count('tests');
+  assert.ok(tests>0);
+  for(const field of ['skipped','cancelled','todo','fail'])assert.equal(count(field),0,field);
+  assert.equal(count('pass'),tests);
+  return tests;
+}
+
 function prepare(destination){
   const cwd=new URL('../',import.meta.url);
   const git=(...args)=>execFileSync('git',args,{cwd,maxBuffer:32*1024*1024});
@@ -58,7 +72,7 @@ function prepare(destination){
     const pkg=JSON.parse(read('package.json'));
     assert.equal(pkg.license,'MIT');
     assert.equal(pkg.private,true);
-    const dependencies=Object.fromEntries(['browser','isolation'].map(name=>
+    const dependencies=Object.fromEntries(['browser','isolation','typecheck'].map(name=>
       [name,checkLock(JSON.parse(read('tools/'+name+'/package-lock.json')))]));
     for(const entry of Object.values(pkg.exports)){
       for(const path of typeof entry==='string'?[entry]:Object.values(entry))assert.ok(read(path).length);
@@ -68,7 +82,9 @@ function prepare(destination){
       {samples:{url:'http://127.0.0.1:4387/samples'}});
     const node=(...args)=>execFileSync(process.execPath,args,{cwd:dir,encoding:'utf8'});
     assert.equal(node('cli.mjs','--version').trim(),pkg.version);
-    node('tools/verify.mjs');
+    node('tools/docs.mjs','--check');
+    const tests=completeSuite(node('--test','--test-reporter=tap'));
+    const python=execFileSync('python3',['--version'],{cwd:dir,encoding:'utf8'}).trim();
     const linked=JSON.parse(node('cli.mjs','link','examples/batch.bundle.json'));
     assert.equal(JSON.parse(node('cli.mjs','test',JSON.stringify(linked))).passed,4);
     const demo=JSON.parse(node('tools/demo.mjs'));
@@ -81,7 +97,7 @@ function prepare(destination){
     node('cli.mjs','state-migrate',source,'probe.state.json','copy.state.json','--instance','demo');
     state.push(JSON.parse(read('copy.state.json')).kernState);
     if(destination)writeFileSync(destination,archive,{flag:'wx',mode:0o600});
-    return {commit,files,bytes:archive.length,sha256,dependencies,package:pkg.version,language:JSON.parse(node('cli.mjs','ops')).kern,
+    return {commit,tests,python,files,bytes:archive.length,sha256,dependencies,package:pkg.version,language:JSON.parse(node('cli.mjs','ops')).kern,
       bytecode,state,node:process.version,platform:process.platform,os:release(),arch:process.arch};
   }finally{rmSync(dir,{recursive:true,force:true});}
 }

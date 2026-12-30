@@ -38,4 +38,11 @@ else {
 
 Öffne den Inhalt des [Fehlerdokuments](../../../test/fixtures/diagnostic.json) unter **Programm** und drücke **Ausführen**. `node cli.mjs check test/fixtures/diagnostic.json` und `checkText` melden ebenfalls `TYPE` an `/let/x/1`, Zeile 2, Spalte 21. Die CLI endet dabei mit Code 1.
 
-Mit TypeScript 5.9.3 geprüft über `tsc --strict --module nodenext --target es2022 --noEmit tools/client-check.ts`. Der [Typcheck](../../../tools/client-check.ts) enthält auch absichtlich unzulässige Eingaben.
+Die CI prüft die Schnittstelle mit TypeScript 5.9.3 auf Node 24. Zum lokalen Nachvollziehen installiere den Compiler im getrennten Prüfverzeichnis.
+
+```sh
+npm ci --prefix tools/typecheck --ignore-scripts
+tools/typecheck/node_modules/.bin/tsc --strict --module nodenext --target es2022 --noEmit tools/client-check.ts
+```
+
+Der [Typcheck](../../../tools/client-check.ts) enthält auch absichtlich unzulässige Eingaben.
