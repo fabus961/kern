@@ -1,0 +1,8 @@
+{
+  "name": "kern-isolation-experiment",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "quickjs-emscripten": "0.32.0"
+  }
+}
