@@ -77,32 +77,31 @@ export function design(study){
   return rows;
 }
 
-// Only the supplied inputs, mock replies and starting state cross the VM boundary.
+// A fresh guest per step. Only the returned state may carry information forward.
 export async function collectSequence(task,mode,raw){
-  const sequence=task.cases.map(({input,mock})=>({input,mock}));
-  const payload={sequence,initial:task.initial};
-  if(mode==='js'){
-    const code='const solve=(\n'+raw+'\n);'+`
-      const {initial,sequence}=JSON.parse(payload);
-      let state=initial;
-      JSON.stringify(sequence.map(({input,mock})=>{
-        const result=solve(input,state,mock);
-        state=result.state;
-        return JSON.parse(JSON.stringify(result));
-      }));`;
-    return isolated(code,JSON.stringify(payload));
-  }
-  const code=guestRuntime+`
-    const {initial,sequence,raw,base}=JSON.parse(payload);
+  const js=mode==='js';
+  const code=js?'const solve=(\n'+raw+'\n);\n'+`
+    const {input,state,mock}=JSON.parse(payload);
+    JSON.stringify(solve(input,state,mock));`:guestRuntime+`
+    const {input,state,mock,raw,base}=JSON.parse(payload);
     const proposal=parse(raw);
     const program=base?patch(base,proposal):proposal;
-    let state=initial;
-    JSON.stringify(sequence.map(({input,mock})=>{
-      const result=run(program,input,{state,mock});
-      state=result.state??{};
-      return {out:result.out,state};
-    }));`;
-  return isolated(code,JSON.stringify({...payload,raw,base:mode.endsWith('patch')?task.base.program:undefined}));
+    const result=run(program,input,{state,mock});
+    JSON.stringify({out:result.out,state:result.state??{}});`;
+  let state=task.initial;
+  const answers=[];
+  for(const {input,mock} of task.cases){
+    const data={input,mock,state};
+    if(!js){
+      data.raw=raw;
+      if(mode.endsWith('patch'))data.base=task.base.program;
+    }
+    const result=await isolated(code,JSON.stringify(data));
+    if(!object(result)||!object(result.out)||!object(result.state))throw Error('RESULT');
+    answers.push(result);
+    state=result.state;
+  }
+  return answers;
 }
 
 // Neither language nor variant nor the returned source is available to this function.

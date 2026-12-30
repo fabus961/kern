@@ -22,6 +22,18 @@ Das Eingabedokument steht außerhalb des Git-Verzeichnisses. Übernimm die Struk
 
 Für jede Änderung führt der Prüfer beide Ausgangsprogramme isoliert aus. Die Ergebnisse müssen übereinstimmen, die Solländerung muss erkennbar sein und alle geschützten Ausgaben müssen zunächst stimmen. Die synthetische Probe deckt Zahlen, Listen, geteilte Funktionen, Zustandsfolgen und typisierte Antworten ab.
 
+## Unabhängige Prüfung vorbereiten
+
+Beschreibe in `goal` alle fachlichen Regeln einschließlich geschützter Ausgaben und Folgezustände so vollständig, dass jemand sie ohne vorhandenen Code auswerten kann. Erzeuge in einem privaten Verzeichnis außerhalb des Projekts ein leeres Prüfblatt.
+
+```sh
+node tools/study/cohort.mjs packet ../studie.json ../pruefblatt.jsonl
+```
+
+Gib nur das Prüfblatt an die zweite Person. Es enthält Auftrag, Eingaben, Startwerte und simulierte Antworten. Prüfe diese Freitexte und Daten vorab. Lösungen, Modell, Varianten und Sollwerte bleiben ausgeblendet. Die zweite Person berechnet für jeden Fall `out` und `next` in der vorgegebenen Reihenfolge und trägt die beiden Objekte anstelle von `null` ein. Leere Zustände sind `{}`. Sichere die Rückgabe als `geprueft.jsonl`. Bei Abweichungen klären beide Personen die fachliche Ursache vor Beginn der Messung.
+
+Für größere Datensätze akzeptiert das Werkzeug auch die Studie als `.jsonl`. Die erste Zeile enthält die Kopfdaten ohne `tasks`, jede weitere Zeile eine vollständige Aufgabe. Die Grenze von einer Million Zeichen gilt pro Zeile. Jede Datei wird vollständig eingelesen. Plane Speicher für Datensatz, Anfragen und Auswertung ein.
+
 ## Durchführung
 
 Installiere die [Isolation](ADR-007-isolation.md) und führe `node tools/study/verify.mjs` aus. Das ist der lokale Test ohne Modell. Er simuliert 28 Abgaben einschließlich falscher Ergebnisse, verlorener Folgezustände, ungültiger Antworten und einer unterbrochenen Übertragung. Die Messdaten werden verworfen. Ein Prüflauf darf keine versteckten Referenzwerte in Prompts oder Berichte übernehmen.
@@ -29,14 +41,16 @@ Installiere die [Isolation](ADR-007-isolation.md) und führe `node tools/study/v
 Für echte Messungen übergib einen frischen, unabhängig geprüften Datensatz an den [Studienablauf](../../tools/study/cohort.mjs). Die folgenden Befehle verwenden ein privates Verzeichnis neben dem Projekt. Dokumentiere Commit, Modellversion, Ollama-Version, Hardware, Hilfstext, Zahl unabhängiger Gruppen und den von `prepare` ausgegebenen Fingerabdruck im Freigabeprotokoll. Setze `DIGEST` auf diesen freigegebenen Wert.
 
 ```sh
-node tools/study/cohort.mjs prepare ../studie.json ../lauf-s1
+node tools/study/cohort.mjs prepare ../studie.json ../lauf-s1 ../geprueft.jsonl
 node tools/study/cohort.mjs generate ../lauf-s1 "$DIGEST"
 node tools/study/cohort.mjs evaluate ../lauf-s1 "$DIGEST"
 ```
 
+`prepare` verlangt bei unabhängigen Daten das vollständig übereinstimmende Prüfblatt. Dessen Fingerabdruck geht in die Planung ein. Vor Einführung des Prüfblatts erstellte Verzeichnisse haben einen anderen Fingerabdruck. Bewahre sie mit dem damaligen Code auf.
+
 `prepare` legt die festgelegten Anforderungen, Varianten, Modellparameter, Reihenfolge und Referenzfälle gemeinsam fest. Der Fingerabdruck schützt vor versehentlichen Abweichungen. Die Referenzen bleiben im privaten Prüfbereich. Der Generator sendet pro Variante einen neuen Chat nur an `127.0.0.1:11434`. Temperatur 0, 8192 Kontexttokens, maximal 1024 Ausgabetokens, 90 Sekunden, keine Werkzeuge und keine Reparaturen. Die Reihenfolge wechselt anhand des Seeds. Der Modell-Digest wird vor dem Start geprüft.
 
-Jeder Versuch erhält vor der Generierung eine neutrale ID und eine Startmarke. Nach Abbruch setzt ein erneuter Aufruf von `generate` nur noch nicht gestartete Aufträge fort. Eine fehlende Antwort mit Startmarke zählt als Fehlschlag. Führe immer nur einen Schritt pro Verzeichnis aus. `evaluate` verwendet den vollständigen Graphen für beide Patchvarianten. Der fachliche Vergleich erhält nur Referenz und Ist-Ausgaben. Ein falscher Folgezustand zählt auch bei richtigen Ausgaben als Fehler. Bei einer technisch ungültigen Abgabe bleibt die Regression undefiniert. `metrics.json` wird einmalig erzeugt. Halte Antworten und Verzeichnisse privat und prüfe vor Weitergabe auch Kennungen und Metadaten.
+Jeder Versuch erhält vor der Generierung eine neutrale ID und eine Startmarke. Nach Abbruch setzt ein erneuter Aufruf von `generate` nur noch nicht gestartete Aufträge fort. Eine fehlende Antwort mit Startmarke zählt als Fehlschlag. Führe immer nur einen Schritt pro Verzeichnis aus. `evaluate` verwendet den vollständigen Graphen für beide Patchvarianten. Jeder Fall startet für beide Sprachen in einer eigenen VM. Ausschließlich der zurückgegebene Zustand wird fortgeführt. Die Lösung erhält keinen Zugriff auf spätere Eingaben. Die gemessene Prüfzeit schließt diese Starts ein. Der fachliche Vergleich erhält nur Referenz und Ist-Ausgaben. Ein falscher Folgezustand zählt auch bei richtigen Ausgaben als Fehler. Bei einer technisch ungültigen Abgabe bleibt die Regression undefiniert. `metrics.json` wird einmalig erzeugt. Halte Antworten und Verzeichnisse privat und prüfe vor Weitergabe auch Kennungen und Metadaten.
 
 ## Gepaarte Auswertung und Fallzahl
 

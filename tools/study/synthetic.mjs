@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {mkdtemp,readFile,rm,writeFile,unlink} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {prepare,generate,evaluate} from './cohort.mjs';
+import {packet,checkReview,readStudy,prepare,generate,evaluate} from './cohort.mjs';
 import {design,validate,controls,collectSequence,blindScore} from './protocol.mjs';
 
 const step=(input,out,next={},mock={})=>({input,out,next,mock});
@@ -62,7 +62,23 @@ export async function synthetic(){
     assert.deepEqual(design(study),design(study));
     const broken=structuredClone(study);broken.tasks[0].base.js='x=>({out:{},state:{}})';
     await assert.rejects(controls(broken),/Baseline disagreement/);
-    const {digest,count}=await prepare(study,dir);
+    const form=packet(study);
+    assert.ok(!JSON.stringify(form).includes('"base"'));
+    assert.ok(!JSON.stringify(form).includes('"model"'));
+    assert.ok(form.tasks.every(t=>t.cases.every(c=>c.out===null&&c.next===null)));
+    await assert.rejects(prepare({...study,kind:'independent',reviewer:'second'},dir),/review/);
+    assert.throws(()=>checkReview(study,form),/review/);
+    for(const [i,t] of tasks.entries()){
+      for(const [j,{out,next}] of t.cases.entries())Object.assign(form.tasks[i].cases[j],{out,next});
+    }
+    const {tasks:rowsToWrite,...header}=form;
+    const reviewPath=join(root,'review.jsonl');
+    await writeFile(reviewPath,[header,...rowsToWrite].map(row=>JSON.stringify(row)).join('\n'));
+    const review=await readStudy(reviewPath);
+    assert.equal(checkReview(study,review),checkReview(study,form));
+    review.tasks[2].cases[1].next={n:0};
+    assert.throws(()=>checkReview(study,review),/review/);
+    const {digest,count}=await prepare(study,dir,form);
     assert.equal(count,28);
     await assert.rejects(generate(dir,digest),/separate/);
     await assert.rejects(generate(dir,'invalid',fixture),/fingerprint/);
@@ -78,6 +94,11 @@ export async function synthetic(){
     assert.equal(rows.filter(r=>r.error==='REQUEST').length,1);
     assert.ok(!JSON.stringify(metrics).includes('HIDDEN_GOLD_17'));
     const state=tasks[2];
+    const probe=await collectSequence(state,'js',
+      '()=>({out:{fields:Object.keys(JSON.parse(payload)).sort(),first:!globalThis.seen},state:(globalThis.seen=true,{})})');
+    for(const answer of probe){
+      assert.deepEqual(answer.out,{fields:['input','mock','state'],first:true});
+    }
     const actual=await collectSequence(state,'js',demos.state[0]);
     actual[1].state.n=0;
     assert.equal(blindScore(state,actual).success,false);

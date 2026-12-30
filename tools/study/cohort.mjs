@@ -1,9 +1,10 @@
 import {mkdir,readFile,realpath,writeFile} from 'node:fs/promises';
 import {dirname,join,relative,resolve,sep} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
+import {isDeepStrictEqual} from 'node:util';
 import {parse} from '../../src/kern.mjs';
 import {analyze,method} from './analysis.mjs';
-import {protocol,controls,design,hash,collectSequence,blindScore} from './protocol.mjs';
+import {protocol,validate,controls,design,hash,collectSequence,blindScore} from './protocol.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const read=async(path)=>JSON.parse(await readFile(path,'utf8'));
@@ -13,13 +14,50 @@ const outside=async path=>{
   if(rel!=='..'&&!rel.startsWith('..'+sep))throw Error('Use a private study directory outside the repository');
 };
 
-export async function prepare(study,directory){
+// Whitelist the review material. No reference output, implementation or model metadata.
+export function packet(study){
+  validate(study);
+  return {protocol,kind:study.kind,reviewer:study.reviewer,
+    tasks:study.tasks.map(({id,goal,inputs,initial,cases})=>({id,goal,inputs,initial,
+      cases:cases.map(({input,mock})=>({input,mock,out:null,next:null}))}))};
+}
+
+export function checkReview(study,review){
+  const expected=packet(study);
+  for(const [i,t] of study.tasks.entries()){
+    for(const [j,{out,next}] of t.cases.entries()){
+      Object.assign(expected.tasks[i].cases[j],{out,next});
+    }
+  }
+  if(!isDeepStrictEqual(review,expected))throw Error('Missing or inconsistent review');
+  return hash(expected);
+}
+
+// Large cohorts use one strict JSON header and one complete task per line.
+export async function readStudy(path){
+  await outside(path);
+  const text=await readFile(path,'utf8');
+  if(!path.endsWith('.jsonl'))return parse(text);
+  const [header,...tasks]=text.trimEnd().split('\n').map(line=>parse(line));
+  if(!header||typeof header!=='object'||Array.isArray(header)||Object.hasOwn(header,'tasks'))throw Error('Header');
+  return {...header,tasks};
+}
+
+async function writePacket(path,{tasks,...header}){
+  await outside(dirname(resolve(path)));
+  if(!path.endsWith('.jsonl'))throw Error('Use .jsonl for review packets');
+  const data=[header,...tasks].map(row=>JSON.stringify(row)).join('\n')+'\n';
+  await writeFile(path,data,{flag:'wx',mode:0o600});
+}
+
+export async function prepare(study,directory,review){
   await outside(dirname(resolve(directory)));
+  const reviewHash=study.kind==='independent'||review!==undefined?checkReview(study,review):null;
   await controls(study);
   const designRows=design(study);
-  const digest=hash([protocol,method,study,designRows]);
+  const digest=hash([protocol,method,study,reviewHash,designRows]);
   await mkdir(directory,{mode:0o700});
-  await write(join(directory,'frozen.json'),{study,digest});
+  await write(join(directory,'frozen.json'),{study,digest,reviewHash});
   await mkdir(join(directory,'requests'),{mode:0o700});
   await mkdir(join(directory,'responses'),{mode:0o700});
   for(const row of designRows)await write(join(directory,'requests',row.id+'.json'),row.request);
@@ -28,9 +66,10 @@ export async function prepare(study,directory){
 
 async function frozen(directory,approved){
   await outside(directory);
-  const {study,digest}=await read(join(directory,'frozen.json'));
+  const {study,digest,reviewHash}=await read(join(directory,'frozen.json'));
   const rows=design(study);
-  if(digest!==approved||digest!==hash([protocol,method,study,rows]))throw Error('Study fingerprint mismatch');
+  if(digest!==approved||digest!==hash([protocol,method,study,reviewHash,rows]))throw Error('Study fingerprint mismatch');
+  if(study.kind==='independent'&&!reviewHash)throw Error('Missing review');
   return {study,rows,digest};
 }
 
@@ -101,9 +140,10 @@ export async function evaluate(directory,approved){
 }
 
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
-  const [action,a,b]=process.argv.slice(2);
-  if(action==='prepare'&&a&&b)console.log(await prepare(parse(await readFile(a,'utf8')),b));
+  const [action,a,b,c]=process.argv.slice(2);
+  if(action==='packet'&&a&&b)await writePacket(b,packet(await readStudy(a)));
+  else if(action==='prepare'&&a&&b)console.log(await prepare(await readStudy(a),b,c?await readStudy(c):undefined));
   else if(action==='generate'&&a&&b)await generate(a,b);
   else if(action==='evaluate'&&a&&b)console.log('Evaluated', (await evaluate(a,b)).results.length);
-  else throw Error('prepare FILE DIRECTORY | generate DIRECTORY DIGEST | evaluate DIRECTORY DIGEST');
+  else throw Error('packet FILE REVIEW.jsonl | prepare FILE DIRECTORY REVIEW.jsonl | generate DIRECTORY DIGEST | evaluate DIRECTORY DIGEST');
 }
