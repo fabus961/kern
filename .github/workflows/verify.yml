@@ -28,3 +28,23 @@ jobs:
       - run: npm run verify
       - run: git diff --exit-code
       - run: npm run demo
+
+  isolation:
+    name: Worker and container isolation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci --prefix tools/isolation --ignore-scripts --no-audit --no-fund
+      - run: node tools/isolation/verify.mjs
+      - run: node tools/isolation/transport.mjs
+      - run: node tools/study/verify.mjs
+      - run: docker build --file tools/isolation/Dockerfile --tag kern-isolation:check .
+      - run: node tools/isolation/transport.mjs --docker
+      - run: git diff --exit-code

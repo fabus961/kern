@@ -10,7 +10,7 @@ export function checkPaths(entries){
   const paths=new Set();
   for(const entry of entries){
     const [mode,path]=entry.split('\t');
-    const allowed=/^(?:docs|examples|test|src|tools|web)\/[\w./-]+\.(?:md|mjs|js|ts|json|html|css|svg|jpg|py|txt)$/.test(path)
+    const allowed=['tools/isolation/Dockerfile','tools/isolation/Dockerfile.dockerignore'].includes(path)||/^(?:docs|examples|test|src|tools|web)\/[\w./-]+\.(?:md|mjs|js|ts|json|html|css|svg|jpg|py|txt)$/.test(path)
       || /^(?:[A-Z_0-9-]+\.md|LICENSE|Kern\.html|package\.json|kern\.schema\.json|cli\.mjs|\.gitignore|\.editorconfig|\.gitattributes|\.githooks\/pre-commit|\.github\/[\w./-]+)$/.test(path);
     const privateFile=/(?:^|\/)\.env|(?:^|[/.])(?:state|session|private|services|credentials|secrets?|tokens?|keys?)(?:\.json|\/|$)/i.test(path);
     if(!/^100(644|755) /.test(mode)||!allowed||(privateFile&&path!=='examples/monitor.services.json'))

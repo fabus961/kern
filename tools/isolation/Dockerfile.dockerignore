@@ -1,0 +1,12 @@
+**
+!src/
+!src/kern.mjs
+!src/codec.mjs
+!tools/
+!tools/isolation/
+!tools/isolation/package.json
+!tools/isolation/package-lock.json
+!tools/isolation/compartment.mjs
+!tools/isolation/worker.mjs
+!tools/isolation/service.mjs
+!tools/isolation/runner.mjs

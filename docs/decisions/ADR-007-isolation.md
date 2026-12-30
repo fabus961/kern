@@ -34,3 +34,17 @@ try {
 Ein `AbortSignal` kann über `run(input, {signal})` abbrechen. `close()` blockiert neue Aufträge sofort, verwirft den anstehenden Zustand und wartet auf die Worker. Wiederholtes Schließen ist zulässig. `stats()` gibt eine unveränderliche Momentaufnahme der Anzahl offener Mandanten, aktiver, erfolgreicher, abgebrochener, fehlgeschlagener und abgewiesener Aufträge und der summierten Laufzeit in Millisekunden. Eingaben, Ergebnisse und Mandantenkennungen fehlen darin.
 
 Programme, Mocks und Eingaben sind auf 300.000, 64.000 und 64.000 UTF-16-Codeeinheiten begrenzt. Für das Ergebnis gelten 256.000 und für den Zustand 128.000 Einheiten. Die äußere Frist umfasst Worker-Start und Beendigung. Nach Zeitüberschreitung wird kein Zustand übernommen. Pro Worker sind 16 MiB QuickJS-Heap und 512 KiB Interpreter-Stack vorgesehen. Der Pool speichert keine dauerhaften Daten. Ein Neustart beginnt am Anfangszustand.
+
+## Container für eine einzelne Sitzung
+
+Der [Adapter](../../tools/isolation/runner.mjs) liest UTF-8-Zeilen von stdin. Ein vertrauenswürdiger Host startet pro Mandant einen eigenen Prozess und hält dessen Eingabekanal privat. Keine Ports, keine externen Dienste, keine Zugangsdaten. Die folgenden Befehle bauen das [Image](../../tools/isolation/Dockerfile) und prüfen die Betriebsparameter in [Integrationstests](../../tools/isolation/transport.mjs).
+
+```sh
+docker build --file tools/isolation/Dockerfile --tag kern-isolation:check .
+node tools/isolation/transport.mjs --docker
+docker run --rm -i --network=none --read-only --cap-drop=ALL --security-opt=no-new-privileges --memory=256m --memory-swap=256m --pids-limit=64 --cpus=1 --user=10001:10001 kern-isolation:check
+```
+
+Sende als erste Zeile ein JSON-Objekt mit `source` als Kern-Quelltext und optional `mock` als JSON-Text. `ready` bestätigt die Einrichtung des Handles. Die Kern-Prüfung erfolgt bei der ersten Ausführung. Jede Folgezeile enthält ausschließlich `input` als JSON-Text. `result` enthält Ausgabe und gegebenenfalls Folgezustand. Bei `error` bleibt der bisherige Zustand erhalten. Fehler enthalten keine Quelltexte. Die erste Zeile ist auf eine Million Byte begrenzt, danach gelten 256.000 Byte. Fehlender Zeilenabschluss, ungültige UTF-8-Daten und zu große Zeilen beenden die Sitzung mit `FRAME` und Status 1. EOF schließt die Instanz. SIGTERM bricht offene Arbeit ab.
+
+Das Basisimage ist per Digest festgelegt. Bei Aktualisierungen den Digest samt Lockdatei prüfen und das Image erneut testen. Die [CI](../../.github/workflows/verify.yml) führt dieselben Aufträge direkt und im Container aus. Die Installation benötigt Netzwerkzugriff. Für den Betrieb begrenzt der aufrufende Host zusätzlich die Gesamtzahl der Container und die Lebensdauer ungenutzter Sitzungen. Ein öffentlicher Mehrbenutzerdienst würde darüber hinaus Identität, Autorisierung, Überwachung und eine unabhängige Sicherheitsprüfung benötigen.
