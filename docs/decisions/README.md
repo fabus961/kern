@@ -11,6 +11,7 @@ Die Einträge erklären, welche Regeln die aktuelle Implementierung trägt und w
 | [ADR-003](ADR-003-host.md) | Welche Rechte hat ein Programm und wie entsteht der nächste Zustand? | In Kern 1 umgesetzt | K-05, K-07, K-08, K-15 |
 | [ADR-004](ADR-004-evaluation.md) | Wann trägt ein Versuch Aussagen über KI-Qualität und Tokenverbrauch? | Versuchsplan, Vergleich offen | R-01, R-02 |
 | [ADR-005](ADR-005-maintenance.md) | Wie bleiben Code, Anleitungen, Artefakte und Freigabe auf demselben Stand? | Pflegekonzept mit prüfbaren Zielen | K-04, K-06, K-09, K-10, K-11, K-13 |
+| [ADR-006](ADR-006-modules.md) | Wie teilen sich zwei Programme lokale Funktionen? | Lokaler Prototyp | K-14 |
 
 ## Eine Entscheidung ändern
 
