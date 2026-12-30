@@ -48,6 +48,8 @@ function prepare(destination){
     node('cli.mjs','run','probe.kbc','examples/monitor.input.json','--mock','examples/monitor.mock.json','--state','probe.state.json');
     const bytecode=readFileSync(join(dir,'probe.kbc'))[4];
     const state=[JSON.parse(read('probe.state.json')).kernState];
+    node('cli.mjs','state-migrate',source,'probe.state.json','copy.state.json','--instance','demo');
+    state.push(JSON.parse(read('copy.state.json')).kernState);
     if(destination)writeFileSync(destination,archive,{flag:'wx',mode:0o600});
     return {commit,files,bytes:archive.length,package:pkg.version,language:JSON.parse(node('cli.mjs','ops')).kern,
       bytecode,state,node:process.version,platform:process.platform,os:release(),arch:process.arch};

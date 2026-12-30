@@ -5,7 +5,7 @@ import { once } from 'node:events';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
-import { createServices, withState } from '../src/host.mjs';
+import { createServices, withState, inspectState } from '../src/host.mjs';
 
 async function server(t, handler) {
   const local = createServer(handler);
@@ -183,4 +183,13 @@ test('state · unrelated or externally changed files are never replaced', async 
   }), { code: 'STATE_CHANGED' });
   assert.equal(await readFile(file, 'utf8'), 'new content');
   assert.deepEqual(await readdir(dir), ['counter.json']);
+});
+
+test('K-08 · Abbruch vor dem Umbenennen hinterlässt nur das Original',async t=>{
+  const {file,dir}=await stateFile(t);
+  await withState(file,()=>({state:{n:2}}));
+  const options={instance:'test',shape:{state:{n:{type:'num'}}},signal:AbortSignal.abort()};
+  await assert.rejects(inspectState(file,options,file+'.new'),{code:'ABORT'});
+  assert.deepEqual(await readdir(dir),['counter.json']);
+  assert.equal(JSON.parse(await readFile(file)).value.n,2);
 });

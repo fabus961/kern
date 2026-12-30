@@ -1,13 +1,15 @@
 #!/usr/bin/env node
 import { readFileSync, writeFileSync } from 'node:fs';
 import { parse, check, runAsync, test, slice, patch, catalog, compile, load, decompile, disassemble } from './src/kern.mjs';
-import { planServices, createServices, withState } from './src/host.mjs';
+import { inspectState, planServices, createServices, withState } from './src/host.mjs';
 
 const help = `Kern 1.0 · Programm, Bytecode und Laufzeit
 
   node cli.mjs check PROGRAMM
   node cli.mjs plan PROGRAMM --services KONFIG
-  node cli.mjs run PROGRAMM [EINGABEN] [--trace] [--state DATEI]
+  node cli.mjs state-check PROGRAMM DATEI --instance ID
+  node cli.mjs state-migrate PROGRAMM DATEI NEU --instance ID
+  node cli.mjs run PROGRAMM [EINGABEN] [--trace] [--state DATEI [--instance ID]]
                    [--mock ANTWORTEN | --services KONFIG] [--timeout MS]
   node cli.mjs test PROGRAMM
   node cli.mjs slice PROGRAMM AUSGABENAME
@@ -51,7 +53,7 @@ function argumentsFor(command,argv) {
     const arg=argv[i];
     if(!arg.startsWith('--')){pos.push(arg);continue}
     const k=arg.slice(2);
-    const allowed=command==='run'?['state','services','mock','trace','timeout']:command==='plan'?['services']:[];
+    const allowed=command==='run'?['state','instance','services','mock','trace','timeout']:command==='plan'?['services']:command.startsWith('state-')?['instance']:[];
     if(!allowed.includes(k)||Object.hasOwn(opts,k))
       usage('Unbekannte oder doppelte Option.');
     if(k==='trace'){opts.trace=true;continue}
@@ -59,6 +61,8 @@ function argumentsFor(command,argv) {
     if(!v||v.startsWith('--')||(k==='state'&&v==='-'))usage('Wert für '+arg+' fehlt.');
     opts[k]=v;
   }
+  if(command.startsWith('state-')&&!opts.instance)usage('--instance fehlt.');
+  if(command==='run'&&opts.instance&&!opts.state)usage('--instance erfordert --state.');
   if(command==='plan'&&!opts.services)usage('--services fehlt.');
   if(opts.services&&opts.mock)usage('Nur --mock oder --services verwenden.');
   if(opts.timeout&&(!/^\d+$/.test(opts.timeout)||+opts.timeout<1||+opts.timeout>60000))usage('Zeitlimit von 1 bis 60000 ms erwartet.');
@@ -69,7 +73,7 @@ function argumentsFor(command,argv) {
 async function main([command,...args]) {
   if(!command||command==='--help'||command==='-h'){process.stdout.write(help);return}
   if(command==='--version'){process.stdout.write('1.0.0\n');return}
-  const arity={plan:[1],check:[1],run:[1,2],test:[1],slice:[2],patch:[2],compile:[2],disasm:[1],decompile:[1],ops:[0,1]};
+  const arity={'state-check':[2],'state-migrate':[3],plan:[1],check:[1],run:[1,2],test:[1],slice:[2],patch:[2],compile:[2],disasm:[1],decompile:[1],ops:[0,1]};
   if(!Object.hasOwn(arity,command))usage('Unbekannter Befehl.');
   const {pos,opts}=argumentsFor(command,args);
   if(!arity[command].includes(pos.length))usage('Falsche Anzahl an Argumenten.');
@@ -84,10 +88,12 @@ async function main([command,...args]) {
     if(command==='disasm')return disassemble(readFileSync(file));
     if(command==='decompile')return decompile(readFileSync(file));
     const binary=byteFile(file);
-    if(binary&&!['run','check','plan'].includes(command))usage('Dieser Befehl benötigt ein JSON-Quellprogramm.');
+    if(binary&&!['run','check','plan','state-check','state-migrate'].includes(command))usage('Dieser Befehl benötigt ein JSON-Quellprogramm.');
     const vm=binary?load(readFileSync(file)):null;
     const p=binary?null:readJSON(file);
     switch(command){
+      case 'state-check':
+      case 'state-migrate':return inspectState(second,{shape:vm?vm.check():check(p),instance:opts.instance},pos[2]);
       case 'plan':return planServices(vm?vm.check():check(p),readServices(opts.services));
       case 'check':return vm?vm.check():check(p);
       case 'test':{
@@ -114,7 +120,7 @@ async function main([command,...args]) {
         if(opts.mock) options.mock=readJSON(opts.mock);
         if(opts.services)options.services=createServices(readServices(opts.services));
         const execute=state=>vm?vm.runAsync(input,{...options,state}):runAsync(p,input,{...options,state});
-        return opts.state?withState(opts.state,execute):execute(undefined);
+        return opts.state?withState(opts.state,execute,opts.instance?{shape,instance:opts.instance}:undefined):execute(undefined);
       }
     }
   }

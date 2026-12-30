@@ -188,3 +188,19 @@ Eigene Dienstfunktionen erhalten jeweils eine eigene Kopie **aller Eingaben** un
 `node cli.mjs plan examples/monitor.kern.json --services examples/monitor.services.json` zeigt den Namen `samples`, GET, `http://127.0.0.1:4387` und eine leere Feldliste. Der Server darf ausgeschaltet sein. Das funktioniert auch mit Bytecode. In Node liefert `planServices(check(program), config)` aus dem Host die gleiche Übersicht.
 
 Die Vorschau prüft die Konfiguration, Bindungen und Feldnamen aller deklarierten APIs, auch in unbenutzten Zweigen. Sie liest keine Token und sendet nichts. Sie zeigt nur Schema, Host und Port der Ziele. Prüfe deshalb Pfade und feste Abfrageparameter in der vertrauenswürdigen Konfiguration selbst. Ein erfolgreicher Plan belegt weder Erreichbarkeit noch gültige Zugangsdaten.
+
+## Instanz und Zustand prüfen
+
+Ohne Instanzkennung liest und schreibt der Host weiter `kernState: 1`. Für getrennte Arbeitsabläufe bindet Version 2 die Datei an eine selbst gewählte Kern-ID und die Namen und Typen der Zustandsfelder. Geänderte Regeln mit denselben Feldern kann diese Prüfung nicht erkennen. Wähle bei anderer fachlicher Bedeutung eine neue ID.
+
+Halte andere Schreiber vor der Migration an. Für die Datei aus dem ersten Beispiel funktioniert folgender Ablauf.
+
+```sh
+node cli.mjs state-check examples/monitor.kern.json messung.state.json --instance labor
+node cli.mjs state-migrate examples/monitor.kern.json messung.state.json labor.state.json --instance labor
+node cli.mjs run examples/monitor.kern.json examples/monitor.input.json --mock examples/monitor.mock.json --state labor.state.json --instance labor
+```
+
+Der Trockenlauf gibt nur Quellversion, Bindung, Kompatibilität und Kopierstatus zurück. Bei `bound: false` kann der Host die Herkunft nicht feststellen. Prüfe sie vor dem Kopieren. `STATE_SCHEMA` meldet unvereinbare Felder oder Werte, `STATE_INSTANCE` eine abweichende oder fehlende Kennung. `STATE_LEGACY` fordert die explizite Übernahme aus Version 1. Für ein geändertes Schema ist eine fachliche Umwandlung erforderlich.
+
+Die Migration schreibt ausschließlich eine neue Datei. Für den Rückweg verwende das Original ohne `--instance`. Spätere Änderungen der Kopie werden dabei nicht übernommen. In Node akzeptiert `inspectState(datei, {shape: check(p), instance, signal}, ziel)` optional einen Abbruch vor dem Umbenennen. Ohne Ziel wird geprüft. Dasselbe Optionsobjekt ist das dritte Argument von `withState`. Ein Abbruch der Speicherung kann externe Wirkungen nicht zurücknehmen.

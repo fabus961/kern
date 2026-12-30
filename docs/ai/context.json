@@ -206,6 +206,7 @@
     ],
     "host": [
       "createServices",
+      "inspectState",
       "planServices",
       "withState"
     ]
@@ -215,7 +216,9 @@
     "",
     "  node cli.mjs check PROGRAMM",
     "  node cli.mjs plan PROGRAMM --services KONFIG",
-    "  node cli.mjs run PROGRAMM [EINGABEN] [--trace] [--state DATEI]",
+    "  node cli.mjs state-check PROGRAMM DATEI --instance ID",
+    "  node cli.mjs state-migrate PROGRAMM DATEI NEU --instance ID",
+    "  node cli.mjs run PROGRAMM [EINGABEN] [--trace] [--state DATEI [--instance ID]]",
     "                   [--mock ANTWORTEN | --services KONFIG] [--timeout MS]",
     "  node cli.mjs test PROGRAMM",
     "  node cli.mjs slice PROGRAMM AUSGABENAME",
@@ -322,9 +325,9 @@
   "sources": {
     "src/kern.mjs": "60b6c97ec17940dacf3ba5d0a8e67524f07e8f4b5866b8a9499d007ff6cca839",
     "src/codec.mjs": "ce63c86a494e61d5121ab953feca033b4659b143bd2f254ec399da800fc38de1",
-    "src/host.mjs": "abb443b206e73855fc78397fa244440b3381a54777f2be57c0362a093274fc2a",
+    "src/host.mjs": "49849e4cf9ffd226a33140010f3073a9fd7bdd9c4918c927a31aeb12e35c5e11",
     "kern.schema.json": "6758d711f7f4f1f1bc5711bc59113cb1b0cd8bff0ea358a57b6eb71e12621938",
-    "cli.mjs": "d9bcc1cb88b7b2798cc934b9b863386b91591c813b7bd4fe06a114374c7d984d",
+    "cli.mjs": "144ee1879d9e87fdab78d6bab77d1129ab755d69a7f15625520b63ec9ca1b913",
     "web/app.js": "773a624a828b10ab87f7c617d1b55d7465ed49db872ed1d81565d48dbb19fcfc",
     "web/index.html": "fefbf140917bbb5f6d4268ff2f3dc8d58d6475eb6a568133e266c81b2efb1d48",
     "web/style.css": "b06acbf9e7871141641c81be113be2e3a1b8079ebc1aedbc424934598843315b",

@@ -13,7 +13,7 @@ Eine Regel soll Messwerte verarbeiten und Alarme über mehrere Läufe zählen. W
 | Programm | Deklariert API-Namen, Antwortpfade und erwartete Typen. Es liest den vorherigen Zustand und berechnet die nächsten Werte. | Der deklarierte Name kann einen realen, vom Host gebundenen Dienst auslösen. |
 | VM | Prüft Eingaben, Ausgangszustand und ausgewählte Antwortwerte. Berechnet Ausgaben und Folgezustand. | Alle Folgezustände sehen denselben vorherigen Stand. Ein Zählertausch hängt deshalb nicht von der Reihenfolge der Felder ab. |
 | HTTP-Adapter | Legt URL, GET oder POST, Eingabefelder, Tokenquelle und Zeitlimit fest. | GET-Parameter können in Protokollen auftauchen. Die Feldliste gilt für den mitgelieferten Adapter. Eigene Dienstfunktionen erhalten eine Kopie aller Eingaben. |
-| Speicheradapter | Übernimmt mit `withState` eine lokale Datei im vertrauenswürdigen Verzeichnis. | Eine Instanz braucht einen eigenen Pfad. Der aktuelle Dateiumschlag enthält eine Formatversion und Werte. Er bindet die Daten an keine eindeutige Programmidentität. |
+| Speicheradapter | Übernimmt mit `withState` eine lokale Datei im vertrauenswürdigen Verzeichnis. | Eine Instanz braucht einen eigenen Pfad. Version 1 enthält Werte ohne Zuordnung. [Version 2](../users/services.md#instanz-und-zustand-prüfen) bindet zusätzlich Instanz und Feldtypen. Die explizite Kopie erhält den bisherigen Stand für die Rückkehr. Ein Quelltextvergleich würde auch redaktionelle Änderungen blockieren. |
 | Editor | Arbeitet mit Mock-Antworten und einer lokalen Sitzung. | Sitzungsdateien, Kopien von Tests und Trace können Nutzdaten enthalten. |
 
 ## Fehlerfolgen beim zweiten Monitorlauf

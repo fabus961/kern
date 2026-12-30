@@ -74,7 +74,7 @@ Die Eingabegrenze zählt auch Zustände und APIs. Textgrößen sind in UTF-16-Co
 
 [Laufzeit](../../src/kern.mjs) exportiert `catalog`, `check`, `compile`, `decompile`, `disassemble`, `load`, `parse`, `patch`, `run`, `runAsync`, `slice`, `test`.
 
-[Node-Host](../../src/host.mjs) exportiert `createServices`, `planServices`, `withState`.
+[Node-Host](../../src/host.mjs) exportiert `createServices`, `inspectState`, `planServices`, `withState`.
 
 ## CLI
 
@@ -83,7 +83,9 @@ Kern 1.0 · Programm, Bytecode und Laufzeit
 
   node cli.mjs check PROGRAMM
   node cli.mjs plan PROGRAMM --services KONFIG
-  node cli.mjs run PROGRAMM [EINGABEN] [--trace] [--state DATEI]
+  node cli.mjs state-check PROGRAMM DATEI --instance ID
+  node cli.mjs state-migrate PROGRAMM DATEI NEU --instance ID
+  node cli.mjs run PROGRAMM [EINGABEN] [--trace] [--state DATEI [--instance ID]]
                    [--mock ANTWORTEN | --services KONFIG] [--timeout MS]
   node cli.mjs test PROGRAMM
   node cli.mjs slice PROGRAMM AUSGABENAME

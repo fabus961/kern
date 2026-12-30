@@ -167,3 +167,28 @@ test('K-07 · Plan zeigt beide Zweige ohne Anfragen, Pfade, Token oder Eingabewe
   assert.equal((await invoke(plan(source),true)).code,'SERVICE');
   assert.equal(requests,0);
 });
+
+test('K-08 · Vorprüfung, Migration einer Kopie, fremde Instanz und Rückweg',async t=>{
+  const {dir,invoke}=await workspace(t);
+  const old=join(dir,'old.json'),copy=join(dir,'new.json');
+  const run=['run',source,input,'--mock',mock,'--state'];
+  await invoke([...run,old]);
+  const original=await readFile(old);
+  const instance=['--instance','lab'];
+  assert.deepEqual(await invoke(['state-check',source,old,...instance]),
+    {sourceVersion:1,bound:false,compatible:true,copied:false});
+  assert.deepEqual(await readdir(dir),['old.json']);
+  assert.equal((await invoke([...run,old,...instance],true)).code,'STATE_LEGACY');
+  await invoke(['state-migrate',source,old,copy,...instance]);
+  const before=await readFile(copy);
+  assert.equal(JSON.parse(before).kernState,2);
+  assert.equal((await invoke(['state-migrate',source,old,copy,...instance],true)).code,'STATE_EXISTS');
+  for(const args of [[],['--instance','other']])
+    assert.equal((await invoke([...run,copy,...args],true)).code,'STATE_INSTANCE');
+  const other=JSON.stringify({kern:1,in:{},let:{},out:{ok:true},state:{runs:{type:'bool',init:false,next:true}}});
+  for(const file of [copy,old])assert.equal((await invoke(['state-check',other,file,...instance],true)).code,'STATE_SCHEMA');
+  assert.deepEqual(await readFile(copy),before);
+  assert.equal((await invoke([...run,copy,...instance])).state.runs,2);
+  assert.deepEqual(await readFile(old),original);
+  assert.equal((await invoke([...run,old])).state.runs,2);
+});

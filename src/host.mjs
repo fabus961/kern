@@ -1,7 +1,7 @@
 // Node-only capabilities. Programs cannot choose destinations, credentials or paths.
 import { lstat, open, readFile, rename, unlink } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { parse } from './kern.mjs';
+import { parse, check } from './kern.mjs';
 
 const MAX_BYTES = 1_000_000;
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -152,20 +152,69 @@ async function readState(file) {
     throw stateError('STATE_FORMAT', 'Reguläre Zustandsdatei bis 1.000.000 Bytes erwartet');
   return readFile(file);
 }
+function validateState(value, schema) {
+  try {
+    check({kern:1,in:schema,let:{},out:{valid:true},tests:[{in:value,out:{valid:true}}]});
+  } catch {
+    throw stateError('STATE_SCHEMA', 'Felder oder Typen passen nicht zum Programm');
+  }
+}
+function binding(options) {
+  if (!options) return undefined;
+  const {instance,shape}=options;
+  if (!id(instance) || !shape?.state || !Object.keys(shape.state).length)
+    throw stateError('STATE_CONFIG', 'Instanz-ID und Zustandsfelder erwartet');
+  const schema=Object.fromEntries(Object.entries(shape.state).map(([k,v])=>[k,v.type]));
+  return {instance,schema};
+}
+
 function decodeState(bytes) {
   if (bytes === undefined) return undefined;
   try {
     const doc = parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
-    if (object(doc) && doc.kernState === 1 && object(doc.value) && Object.keys(doc).length === 2)
-      return doc.value;
+    if (object(doc) && object(doc.value)) {
+      if (doc.kernState === 1 && Object.keys(doc).length === 2) return doc;
+      if (doc.kernState === 2 && Object.keys(doc).length === 4 && id(doc.instance) && object(doc.schema)) return doc;
+    }
   } catch { /* Do not expose private state through parser errors. */ }
   throw stateError('STATE_FORMAT', 'Keine gültige Kern-Zustandsdatei');
 }
-function encodeState(value) {
+function verifyState(doc, expected, allowLegacy=false) {
+  if (!doc) return;
+  if (doc.kernState===2) {
+    if (doc.instance!==expected?.instance) throw stateError('STATE_INSTANCE','Instanz fehlt oder stimmt nicht überein');
+    const schema=expected.schema;
+    if (Object.keys(doc.schema).length!==Object.keys(schema).length ||
+      Object.keys(schema).some(k=>!Object.hasOwn(doc.schema,k)||doc.schema[k]!==schema[k]))
+      throw stateError('STATE_SCHEMA','Gespeichertes Schema weicht ab');
+  } else if (expected && !allowLegacy) {
+    throw stateError('STATE_LEGACY','Version 1 zuerst in eine neue Datei migrieren');
+  }
+  if (expected) validateState(doc.value,expected.schema);
+  return doc.value;
+}
+
+// Without a destination this is strictly a read-only check.
+export async function inspectState(file, options, destination) {
+  const expected=binding(options);
+  if (!expected) throw stateError('STATE_CONFIG','Instanz fehlt');
+  const doc=decodeState(await readState(resolve(file)));
+  if (!doc) throw stateError('STATE_IO','Zustandsdatei fehlt');
+  const value=verifyState(doc,expected,true);
+  if (destination!==undefined) {
+    await withState(destination,previous=>{
+      if(previous!==undefined)throw stateError('STATE_EXISTS','Zieldatei existiert bereits');
+      return {state:value};
+    },options);
+  }
+  return {sourceVersion:doc.kernState,bound:doc.kernState===2,compatible:true,copied:destination!==undefined};
+}
+function encodeState(value, expected) {
   if (!object(value)) throw stateError('STATE_FORMAT', 'Zustand muss ein JSON-Objekt sein');
   let bytes;
   try {
-    bytes = Buffer.from(JSON.stringify({ kernState: 1, value }, (_, item) => {
+    const doc=expected?{kernState:2,...expected,value}:{kernState:1,value};
+    bytes = Buffer.from(JSON.stringify(doc, (_, item) => {
       if (['undefined', 'function', 'symbol'].includes(typeof item)
         || (typeof item === 'number' && !Number.isFinite(item))) throw new TypeError();
       return item;
@@ -174,11 +223,12 @@ function encodeState(value) {
     throw stateError('STATE_FORMAT', 'Zustand ist nicht als JSON darstellbar');
   }
   if (bytes.length > MAX_BYTES) throw stateError('STATE_LIMIT', 'Zustand größer als 1.000.000 Bytes');
-  decodeState(bytes); // Verify the exact bytes can be loaded on the next run.
+  verifyState(decodeState(bytes),expected); // Verify the exact bytes can be loaded on the next run.
   return bytes;
 }
 
-export async function withState(file, operation) {
+export async function withState(file, operation, options) {
+  const expected=binding(options);
   if (typeof file !== 'string' || !file || typeof operation !== 'function')
     throw stateError('STATE_CONFIG', 'Dateipfad und Funktion erwartet');
   const target = resolve(file);
@@ -192,19 +242,20 @@ export async function withState(file, operation) {
   let committed = false;
   try {
     const original = await readState(target);
-    const previous = decodeState(original);
+    const previous = verifyState(decodeState(original),expected);
     let result;
     try { result = await operation(previous); }
     catch (error) {
       if (error?.code && typeof error.path === 'string') throw error;
       throw stateError('STATE_OPERATION', 'Ausführung fehlgeschlagen');
     }
-    await handle.writeFile(encodeState(result?.state));
+    await handle.writeFile(encodeState(result?.state,expected));
     await handle.sync();
     await handle.close();
     const current = await readState(target);
     if (original === undefined ? current !== undefined : !current?.equals(original))
       throw stateError('STATE_CHANGED', 'Zustandsdatei wurde während der Ausführung geändert');
+    if (options?.signal?.aborted) throw stateError('ABORT','Speichern abgebrochen');
     await rename(lock, target);
     committed = true;
     return result;

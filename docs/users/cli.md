@@ -27,6 +27,8 @@ Die Latenzprüfung entfernt `-1` aus den fünf Messwerten und vergleicht den Mit
 | `plan PROGRAMM --services KONFIG` | [Dienstvorschau](services.md#dienstvorschau) ohne Anfrage für JSON oder Bytecode |
 | `check PROGRAMM` | Struktur, abgeleitete Typen, Abhängigkeiten und Anzahl der Tests |
 | `test QUELLE` | Bericht mit `passed`, `failed` und `results`. Bei null Tests sind beide Zähler 0. |
+| `state-check PROGRAMM DATEI --instance ID` | [Trockenlauf](services.md#instanz-und-zustand-prüfen) ohne Schreibzugriff |
+| `state-migrate PROGRAMM DATEI NEU --instance ID` | Zustand als neue gebundene Datei speichern |
 | `run PROGRAMM [EINGABEN]` | Aktuelles Ergebnis, Schrittzahl und gegebenenfalls Folgezustand |
 | `slice QUELLE AUSGABE` | Eigenständig ausführbares JSON für eine benannte Ausgabe |
 | `patch QUELLE ÄNDERUNGEN` | Vollständiges geändertes Programm nach erfolgreicher Prüfung |
@@ -65,6 +67,7 @@ Schreibe den Namen genau wie im Katalog. Bei einem unbekannten Namen liefert `op
 | `--trace` | Fügt `trace` mit Knoten-ID, Operation und Wert hinzu. Bei Zustand oder API enthält `sources` den vorherigen Zustand und die aus den Antworten ausgewählten Werte. |
 | `--mock ANTWORTEN` | Liefert pro API-ID die vollständige rohe JSON-Antwort aus einer Datei, direkt aus JSON oder über stdin. |
 | `--services KONFIG` | Bindet die deklarierten APIs über eine separate Hostkonfiguration an echte HTTP-Dienste. |
+| `--instance ID` | Bindet die Zustandsdatei an Instanz und Feldtypen. Erfordert `--state`. |
 | `--state DATEI` | Lädt und speichert den Zustand. Erfordert ein Programm mit Zustandsfeldern und einen Dateipfad. `-` ist hier unzulässig. |
 | `--timeout MS` | Setzt das gemeinsame Zeitlimit der Dienstaufrufe auf 1 bis 60.000 ms. Standard sind 60.000 ms. Es gilt zusätzlich das jeweilige Zeitlimit des Dienstes. |
 

@@ -4,6 +4,8 @@ Die Einträge beschreiben den Quellstand des Projekts. Paketversionen, Git-Tags 
 
 ## Unreleased
 
+- K-07 und K-08 ergänzen die [Dienstvorschau und optionale Zustandsbindung](docs/users/services.md). Das Standardformat bleibt Version 1.
+
 - K-05 ergänzt [Hinweise zu Exporten](docs/users/exports.md), eine Option für Teilprogramme ohne Tests und knappe Patch-Fehlermeldungen.
 
 - [`ops NAME`](docs/users/cli.md#eine-operation-ausprobieren) gibt für jede der 30 Operationen ein ausführbares Beispielprogramm mit Tests aus. Der Katalog unter `ops` bleibt unverändert.
