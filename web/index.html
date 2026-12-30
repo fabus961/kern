@@ -29,11 +29,12 @@
     <option value="sync">NAS-Sync</option><option value="upload">Upload-Planer</option><option value="batch">Dateistapel</option><option value="latency">Latenzprüfung</option><option value="monitor">API-Monitor</option><option value="empty">Neues Programm</option>
   </select><svg><use href="#down"/></svg></div>
   <div class="grow"></div>
+  <button id="language" title="English" aria-label="English">EN</button>
   <button id="guide" title="Sprachreferenz und KI-Anleitung" aria-label="Sprachreferenz und KI-Anleitung"><svg><use href="#book"/></svg><span>Sprache &amp; KI</span></button>
   <button id="load" title="Programm öffnen" aria-label="Programm öffnen"><svg><use href="#open"/></svg><span>Öffnen</span></button>
   <input id="file" type="file" accept=".json,.kbc,application/json,application/octet-stream" hidden>
   <button id="saveBtn" title="Programm speichern" aria-label="Programm speichern"><svg><use href="#save"/></svg><span>Speichern</span></button>
-  <button class="primary" id="runBtn" title="Strg oder ⌘ + Eingabe"><svg><use href="#play"/></svg>Ausführen</button>
+  <button class="primary" id="runBtn" aria-label="Ausführen" title="Strg oder ⌘ + Eingabe"><svg><use href="#play"/></svg>Ausführen</button>
 </header>
 <div id="workspace">
   <div id="documents" role="group" aria-label="Offene Programme"></div>
@@ -81,6 +82,7 @@ const Kern=(()=>{
 return {parse,diagnose,check,run,test,slice,patch,previewPatch,catalog,compile,load,decompile,disassemble};
 })();
 const data=/* DATA */;
+/* REFERENCE */
 /* APP */
 /* WORKSPACE */
 })();

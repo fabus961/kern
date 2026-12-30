@@ -7,7 +7,7 @@
 ## Editor für Kern 1.2
 
 - **K-17** · [Arbeitsbereich](docs/users/editor.md#programme-im-arbeitsbereich) mit getrennten Programm-Tabs, Verlauf, optionaler lokaler Sicherung und Vollbild umgesetzt.
-- **K-18** · Zweisprachige Bedienung und ausführbare Sprachreferenz im gemeinsamen Editor.
+- **K-18** · [Deutsch und Englisch, durchsuchbare Referenz](docs/users/editor.md#sprache-und-referenz) und 30 ausführbare Beispiele umgesetzt. Website und Offline-Datei verwenden denselben Editor.
 - **K-19** · Übergabe vom Playground, direkte Beispiele und Navigation zwischen Website und Editor.
 
 ## Umsetzungsstand

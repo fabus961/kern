@@ -2,6 +2,10 @@
 
 Die Einträge beschreiben den Quellstand des Projekts. Paketversionen, Git-Tags und veröffentlichte Releases können voneinander abweichen.
 
+## 1.2.0-beta.2 · Sprachreferenz und Navigation
+
+Der Editor ist in die Website eingebunden. Die [Bedienung](docs/users/editor.md#sprache-und-referenz) ist auf Deutsch und Englisch verfügbar. Alle 30 Operationen lassen sich im Editor ausprobieren.
+
 ## 1.2.0-beta.1 · Arbeitsbereich
 
 Der [Editor](docs/users/editor.md#programme-im-arbeitsbereich) verwaltet mehrere Programme mit eigenem Verlauf. Vollbild und lokale Wiederherstellung sind optional. Programm-, Bytecode- und Sitzungsformate bleiben unverändert.

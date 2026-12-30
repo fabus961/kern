@@ -70,7 +70,13 @@ Teste anschließend bewusst einen Fehler am frisch geladenen Upload-Planer. Dies
 
 Der dritte Test verhindert die Übernahme. Falls du vorher den Beispielpatch angewandt hast, stimmt der Ausgangsknoten bereits nicht mehr. Dann greift zuerst die Prüfung `STALE`.
 
-Für ein komplett neues Programm findest du unter **Sprache & KI → KI-Anleitung kopieren** dieselben Regeln wie in [AI.md](../../AI.md). Ergänze deine Aufgabe und füge das reine JSON unter **Programm** ein.
+Für ein komplett neues Programm findest du unter **Sprache & KI → Programm mit KI erstellen → KI-Anleitung kopieren** in der deutschen Ansicht dieselben Regeln wie in [AI.md](../../AI.md). Ergänze deine Aufgabe und füge das reine JSON unter **Programm** ein.
+
+## Sprache und Referenz
+
+Mit **EN** und **DE** wechselst du die Bedienung und die Diagnosehinweise, ohne die offenen Programme zu schließen. IDs, Texte im Programm und Ergebnisse bleiben unverändert. Die [englische Ansicht](https://kern-graph.fabus961.chatgpt.site/editor?lang=en) nutzt dieselbe lokale Laufzeit. Den Sprachwechsel gibt es auch in der Offline-Datei.
+
+Unter **Sprache & KI** kannst du alle 30 Operationen nach Namen oder Typ filtern. Suche beispielsweise `fold` und öffne das Beispiel in einem eigenen Tab. Prüfe die Eingaben, ändere die Liste und wähle **Ausführen**. Unter **Protokoll** findest du die berechneten Knoten. Die Anleitung für Sprachmodelle ist aufklappbar. Nur du entscheidest, ob du etwas kopierst und weitergibst.
 
 ## Programme im Arbeitsbereich
 

@@ -25,7 +25,7 @@ function refreshBar(){
     const open=button(title,()=>activate(doc),'docName');
     open.title=title;open.setAttribute('aria-pressed',String(active));
     const close=button('×',()=>closeDocument(doc),'docClose');
-    close.setAttribute('aria-label','Schließen · '+title);
+    close.setAttribute('aria-label',tr('Schließen · ')+title);
     wrapper.append(open,close);
     wrapper.classList.toggle('unsaved',unsaved(doc));
     doc.node=wrapper;
@@ -70,7 +70,7 @@ function activate(doc){
   selectTab(tab,true);execute();
 }
 function newDocument(id='empty'){
-  if(documents.length>=maxDocuments){notify('Schließe zuerst ein Programm.');return false}
+  if(documents.length>=maxDocuments){notify(tr('Schließe zuerst ein Programm.'));return false}
   if(currentDoc)snapshot();
   currentDoc=null;
   $('example').querySelector('[value="file"]')?.remove();
@@ -78,7 +78,7 @@ function newDocument(id='empty'){
   return true;
 }
 function closeDocument(doc){
-  if(unsaved(doc)&&!confirm('Ungespeicherte Änderungen verwerfen?'))return;
+  if(unsaved(doc)&&!confirm(tr('Ungespeicherte Änderungen verwerfen?')))return;
   const index=documents.indexOf(doc);
   documents.splice(index,1);
   if(currentDoc===doc){
@@ -111,11 +111,11 @@ document.addEventListener('keydown',e=>{
 });
 function statusStorage(){
   $('autosave').setAttribute('aria-pressed',String(autosave));
-  $('saveState').textContent=autosave?'Autosave an':'Autosave aus';
+  $('saveState').textContent=autosave?tr('Autosave an'):tr('Autosave aus');
 }
 function storageFailure(){
   autosave=false;lastWriteOK=false;statusStorage();
-  notify('Lokale Sicherung angehalten. Exportiere deine Dateien.');
+  notify(tr('Lokale Sicherung angehalten. Exportiere deine Dateien.'));
 }
 function persist(){
   clearTimeout(persistTimer);
@@ -154,12 +154,12 @@ $('autosave').onclick=()=>{
   try{
     const storage=window.localStorage;
     if(autosave){
-      if(!confirm('Lokale Sicherung löschen und Autosave ausschalten? Offene Programme bleiben erhalten.'))return;
+      if(!confirm(tr('Lokale Sicherung löschen und Autosave ausschalten? Offene Programme bleiben erhalten.')))return;
       if(storage.getItem(storageKey)!==stored)throw Error('CONFLICT');
       storage.removeItem(storageKey);stored=null;autosave=false;lastWriteOK=false;
     }else{
-      if(!confirm('Alle offenen Programme mit Tests, Eingaben, Zustand, simulierten Antworten und Patches dauerhaft in diesem Browser sichern? Auf geteilten Geräten können andere darauf zugreifen.'))return;
-      if(storage.getItem(storageKey)&&!confirm('Vorhandene lokale Sicherung überschreiben?'))return;
+      if(!confirm(tr('Alle offenen Programme mit Tests, Eingaben, Zustand, simulierten Antworten und Patches dauerhaft in diesem Browser sichern? Auf geteilten Geräten können andere darauf zugreifen.')))return;
+      if(storage.getItem(storageKey)&&!confirm(tr('Vorhandene lokale Sicherung überschreiben?')))return;
       stored=storage.getItem(storageKey);
       autosave=true;persist();
     }
@@ -181,6 +181,7 @@ $('expand').onclick=async()=>{
   try{
     if(document.fullscreenElement)await document.exitFullscreen();
     else await document.documentElement.requestFullscreen();
-  }catch{notify('Vollbild ist in diesem Browser nicht verfügbar.')}
+  }catch{notify(tr('Vollbild ist in diesem Browser nicht verfügbar.'))}
 };
+initLanguage();
 if(!restore())newDocument('sync');

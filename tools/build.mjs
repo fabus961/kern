@@ -26,7 +26,8 @@ export function renderEditor(prompt = read('AI.md')) {
     .replace('<!-- VERSION -->',()=>version)
     .replace('/* STYLE */', () => read('web/style.css'))
     .replace('/* RUNTIME */', () => moduleText)
-    .replace('/* DATA */', () => JSON.stringify({examples, prompt, version}).replaceAll('<', '\\u003c'))
+    .replace('/* DATA */', () => JSON.stringify({examples, prompt, version, en:JSON.parse(read('web/en.json')), operations:parse(read('examples/operations.json'))}).replaceAll('<', '\\u003c'))
+    .replace('/* REFERENCE */', () => read('web/reference.js'))
     .replace('/* APP */', () => read('web/app.js'))
     .replace('/* WORKSPACE */', () => read('web/workspace.js'));
 }

@@ -52,6 +52,23 @@ async page=>{
       await run();
       check((await context()).state.runs===3,'continue');
     }finally{await download.delete()}
+    await p.click('#newDoc');
+    await p.fill('#codeText','{');
+    await p.click('#undo');
+    check(JSON.parse(await p.inputValue('#codeText')).kern===1,'undo');
+    await p.click('#redo');
+    check(await p.inputValue('#codeText')==='{','redo');
+    await p.click('#language');
+    check((await p.innerText('#problem')).includes('Line 1 · Column 2'),'English diagnostic');
+    await p.click('#guide');
+    check(await p.locator('.opRow').count()===30,'reference');
+    await p.fill('.opSearch','fold');
+    await p.click('.opRow button');
+    check(JSON.parse(await p.inputValue('#codeText')).let.result[0]==='fold','operation');
+    await p.locator('.docName').nth(1).click();
+    check(await p.inputValue('#codeText')==='{','draft');
+    await p.locator('.docName').first().click();
+    check((await context()).state.runs===3,'preserved state');
     return 'OK · Upload 50/51, Zustand 2, Download, Reset, Import, Zustand 3';
   }finally{await p.close()}
 }

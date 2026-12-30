@@ -62,3 +62,33 @@ header{background:#090e0f}
 @media(max-width:400px){#workspace .docName{max-width:10ch}#workspace .grow{display:none}}
 @media(max-width:840px){#inspector{height:clamp(580px,86dvh,760px)}#editor{height:54dvh;min-height:320px}}
 @media(min-width:841px) and (max-height:680px){#results{padding-block:8px}#tip{display:none}nav{height:42px}}
+
+#language{font:600 12px var(--mono);letter-spacing:.04em}
+#language:hover{color:var(--mint)}
+.prompt{margin:18px 0;border-block:1px solid var(--line);padding-block:14px}
+.prompt summary{cursor:pointer;color:var(--mint);font-weight:600}
+.prompt[open] summary{margin-bottom:13px}
+.opSearch{color:var(--ink);border:1px solid #465653;width:100%;padding:11px 14px;background:var(--ground);border-radius:8px;position:sticky;top:0;z-index:1}
+.opRow{padding:12px 0;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);gap:12px}
+.opRow strong,.opRow code{display:block;font:13px/1.6 var(--mono);overflow-wrap:anywhere}
+.opRow strong{color:var(--mint);font-weight:700}
+.opRow code{color:var(--sub)}
+.opRow button{flex:none}
+@media(max-width:540px){#language{padding-inline:6px}.selectWrap select{max-width:105px}header{justify-content:space-between}.opRow{flex-wrap:wrap}}
+
+@media(max-width:540px){
+ header{padding:8px;display:grid;grid-template-columns:26px minmax(0,1fr) repeat(4,32px) auto;gap:3px}
+ header .grow,header .divider{display:none}
+ header #language,header #runBtn{margin:0;padding-inline:5px}
+ .selectWrap select{min-width:0;width:100%;max-width:none;padding-left:4px;padding-right:20px}
+ #runBtn{padding-inline:7px}
+ #workspace{padding-inline:8px}
+ #workspace .grow{display:block}
+ #workspace .docName{max-width:14ch}
+}
+@media(max-width:375px){
+ #runBtn{font-size:0;gap:0;min-width:32px}
+ .selectWrap select{font-size:12px}
+ #workspace .docName{max-width:10ch}
+}
+@media(max-height:600px) and (max-width:840px){#editor{min-height:290px}}

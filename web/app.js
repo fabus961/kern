@@ -9,14 +9,14 @@ const json=x=>JSON.stringify(x), bytes=x=>new TextEncoder().encode(x).length;
 const escapeText=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const fit=(s,n)=>s.length>n?s.slice(0,n)+'…':s;
 const ops=Kern.catalog().ops;
-const hints={
-  monitor:'Lokale Testdaten. Ausführen zählt einen Lauf. Unter Laufzeit kannst du den Zustand und die Daten ändern.',
-  sync:'Modell ohne NAS-Zugriff. Klicke auf die Schalter im Graphen.',
-  upload:'Das Beispiel teilt Dateien über 50 MB in Blöcke von 10 MB.',
-  batch:'Jeder positive Wert wird in Blöcke von 10 MB aufgeteilt.',
-  latency:'Negative Messwerte werden ignoriert. Das Budget gilt für den Mittelwert.',
-  empty:'Passe das Programm und seine Eingaben an.'
-};
+const hints=()=>({
+  monitor:tr('Lokale Testdaten. Ausführen zählt einen Lauf. Unter Laufzeit kannst du den Zustand und die Daten ändern.'),
+  sync:tr('Modell ohne NAS-Zugriff. Klicke auf die Schalter im Graphen.'),
+  upload:tr('Das Beispiel teilt Dateien über 50 MB in Blöcke von 10 MB.'),
+  batch:tr('Jeder positive Wert wird in Blöcke von 10 MB aufgeteilt.'),
+  latency:tr('Negative Messwerte werden ignoriert. Das Budget gilt für den Mittelwert.'),
+  empty:tr('Passe das Programm und seine Eingaben an.')
+});
 function format(o,n=0){
   const indent='  '.repeat(n), flat=json(o);
   if(o===null||typeof o!=='object'||!Object.keys(o).length)return flat;
@@ -25,7 +25,10 @@ function format(o,n=0){
   if(n>0&&flat.length<65&&!lines.some(x=>x.includes('\n'))&&!Array.isArray(o)&&Object.values(o).every(x=>typeof x!=='object'))return '{'+lines.join(', ')+'}';
   return (Array.isArray(o)?'[':'{')+'\n'+indent+'  '+lines.join(',\n'+indent+'  ')+'\n'+indent+(Array.isArray(o)?']':'}');
 }
-function err(e){return [e.code,e.path,e.location&&('Zeile '+e.location.line+' · Spalte '+e.location.column),e.message].filter(Boolean).join(' · ')}
+function err(e){
+  const messages={JSON:'Invalid JSON',TYPE:'Unexpected type',OP:'Unknown operation',REF:'Unknown reference',CYCLE:'Cyclic dependency',SHAPE:'Invalid structure',LIMIT:'Limit exceeded',INPUT:'Invalid input',STATE:'Invalid state',MOCK:'Invalid mock',BYTECODE:'Invalid bytecode',STALE:'Patch does not match the current version',TEST:'Test failed'};
+  const message=english&&e.name==='KernError'?(messages[e.code]||'Check the value at this path'):e.message;
+  return [e.code,e.path,e.location&&(tr('Zeile ')+e.location.line+tr(' · Spalte ')+e.location.column),message].filter(Boolean).join(' · ')}
 let timer;
 function notify(msg){
   clearTimeout(timer);
@@ -41,9 +44,9 @@ async function clipboard(s,b){
     if(!ok)throw Error();
   };
   try{try{await navigator.clipboard.writeText(s)}catch{fallback()}
-    if(b){const old=b.textContent;b.textContent='Kopiert';setTimeout(()=>b.textContent=old,1500)}
-    else notify('Kopiert');
-  }catch{show('Text zum Kopieren');const field=el('textarea');field.value=s;$('dialogBody').append(field);field.select()}
+    if(b){const old=b.textContent;b.textContent=tr('Kopiert');setTimeout(()=>b.textContent=old,1500)}
+    else notify(tr('Kopiert'));
+  }catch{show(tr('Text zum Kopieren'));const field=el('textarea');field.value=s;$('dialogBody').append(field);field.select()}
 }
 function save(name,text,type='application/json'){
   const a=el('a'), url=URL.createObjectURL(new Blob([text],{type}));
@@ -54,13 +57,7 @@ function show(title){
   return $('dialogBody');
 }
 $('dismiss').onclick=()=>$('modal').close();
-$('guide').onclick=()=>{
-  const area=show('Kern '+data.version+' · Sprache & KI');
-  area.append(el('p','','Kopiere diese Anleitung in ein Sprachmodell und ergänze deine Aufgabe. Füge das zurückgegebene JSON unter „Programm“ ein und trage die passenden Werte unter „Eingaben“ ein. Mit „Testwerte laden“ startest du direkt den ersten Testfall.'));
-  const copy=button('KI-Anleitung kopieren',()=>clipboard(data.prompt,copy),'primary');
-  area.append(copy,el('p','','Im Browser kommen APIs aus den Testdaten unter „Laufzeit“. Ein Klick auf „Ausführen“ übernimmt den Folgezustand. „Speichern“ exportiert wahlweise das Programm oder die Sitzung inklusive Werten. Echte Dienste und dauerhafte Zustandsdateien sind über die Node-CLI verfügbar.'),el('pre','',data.prompt),el('h2','','Alle Operationen'),el('pre','',Object.entries(ops).map(([k,v])=>k.padEnd(10)+v).join('\n')),
-    el('p','','Klicke auf eine Eingabe im Graphen, um sie zu ändern. „Teilprogramm“ liefert eine eigene ausführbare Datei für eine Ausgabe. Im Tab „Patch“ kannst du einzelne Knoten ersetzen. Der erwartete alte Wert und alle vorhandenen Tests werden vor der Übernahme geprüft.'));
-};
+$('guide').onclick=showReference;
 const editor=$('codeText');
 let tab='program', view='graph', texts={}, last=null, name='sync', dirty=false, saved={};
 const sections={program:'Programm',input:'Eingaben',context:'Laufzeit',patch:'Patch'};
@@ -74,11 +71,11 @@ function syncScroll(){
 }
 function cursor(){
   const s=editor.value.slice(0,editor.selectionStart);
-  $('cursor').textContent='Z '+s.split('\n').length+'   Sp '+(s.length-s.lastIndexOf('\n'));
+  $('cursor').textContent=tr('Z ')+s.split('\n').length+tr('   Sp ')+(s.length-s.lastIndexOf('\n'));
 }
 function paint(){
   const src=editor.value;
-  $('size').textContent=bytes(src).toLocaleString('de-DE')+' B';
+  $('size').textContent=bytes(src).toLocaleString(tr('de-DE'))+' B';
   if(src.length>120000){
     $('colors').textContent=src+'\n';$('gutter').textContent='';
   }else{
@@ -104,7 +101,7 @@ function selectTab(key,force=false){
     b.classList.toggle('selected',b.dataset.key===key);
     b.setAttribute('aria-pressed',String(b.dataset.key===key));
   }
-  editor.value=texts[key];editor.setAttribute('aria-label',({program:'Kern-Programm',input:'Eingaben',context:'Zustand und Mock-Daten',patch:'Patch'})[tab]);
+  editor.value=texts[key];editor.setAttribute('aria-label',({program:tr('Kern-Programm'),input:tr('Eingaben'),context:tr('Zustand und Mock-Daten'),patch:'Patch'})[tab]);
   $('sampleBtn').hidden=tab!=='input';
   $('resetBtn').hidden=tab!=='context';
   $('patchBtn').hidden=tab!=='patch';
@@ -122,7 +119,7 @@ function contextFor(p,sample={}){
 function readContext(){
   const ctx=Kern.parse(texts.context);
   if(!ctx||typeof ctx!=='object'||Array.isArray(ctx)||Object.keys(ctx).some(k=>!['mock','state'].includes(k)))
-    throw Error('Unter Laufzeit sind nur state und mock erlaubt.');
+    throw Error(tr('Unter Laufzeit sind nur state und mock erlaubt.'));
   return ctx;
 }
 function loadProgram(p,input,id,edits=[],ctx=contextFor(p),label=id){
@@ -144,7 +141,7 @@ function choose(id){
 }
 function discard(keys){
   const pending=changed(keys);
-  return !pending.length||confirm('Ungespeicherte Änderungen in '+pending.map(key=>sections[key]).join(', ')+' verwerfen?');
+  return !pending.length||confirm(tr('Ungespeicherte Änderungen in ')+pending.map(key=>tr(sections[key])).join(', ')+tr(' verwerfen?'));
 }
 $('example').onchange=()=>{
   const id=$('example').value;
@@ -157,7 +154,7 @@ $('file').onchange=async()=>{
   const target=currentDoc;
   const f=$('file').files[0];if(!f)return;$('file').value='';
   try{
-    if(f.size>4194304)throw Error('Datei ist zu groß');
+    if(f.size>4194304)throw Error(tr('Datei ist zu groß'));
     const binary=/[.]kbc$/i.test(f.name);
     const doc=binary?Kern.decompile(new Uint8Array(await f.arrayBuffer())):Kern.parse(await f.text());
     const session=doc?.kernSession===1;
@@ -171,20 +168,20 @@ $('file').onchange=async()=>{
 $('load').onclick=()=>$('file').click();
 $('saveBtn').onclick=()=>{
   try{
-    const area=show('Speichern');
-    area.append(el('p','','Der Quelltext enthält die eingebetteten Tests mit vollständigen Mock-Antworten. Die Sitzung enthält zusätzlich die aktuellen Eingaben, den Zustand und die simulierten API-Antworten. Speichere den Patchentwurf separat als Text. Prüfe diese Daten vor der Weitergabe.'));
+    const area=show(tr('Speichern'));
+    area.append(el('p','',tr('Der Quelltext enthält die eingebetteten Tests mit vollständigen Mock-Antworten. Die Sitzung enthält zusätzlich die aktuellen Eingaben, den Zustand und die simulierten API-Antworten. Speichere den Patchentwurf separat als Text. Prüfe diese Daten vor der Weitergabe.')));
     const controls=el('div','actions');
-    controls.append(button('Programm · JSON',()=>{
+    controls.append(button(tr('Programm · JSON'),()=>{
       try{
         Kern.check(Kern.parse(texts.program));
         save(name+'.kern.json',texts.program+'\n');saved.program=texts.program;remember();$('modal').close();
-      }catch(e){show('Programm nicht gespeichert').append(el('pre','error',err(e)))}
-    },'primary'),button('Sitzung · JSON',()=>{
+      }catch(e){show(tr('Programm nicht gespeichert')).append(el('pre','error',err(e)))}
+    },'primary'),button(tr('Sitzung · JSON'),()=>{
       try{
         const p=Kern.parse(texts.program);Kern.check(p);
         const session=json({kernSession:1,program:p,input:Kern.parse(texts.input),context:readContext()});
         Kern.parse(session);save(name+'.session.json',session);saved={...texts,patch:saved.patch};remember();$('modal').close();
-      }catch(e){show('Sitzung nicht gespeichert').append(el('pre','error',err(e)))}
+      }catch(e){show(tr('Sitzung nicht gespeichert')).append(el('pre','error',err(e)))}
     }));
     controls.append(button('Patch · Text',()=>{
       save(name+'.patch.txt',texts.patch,'text/plain');saved.patch=texts.patch;remember();$('modal').close();
@@ -196,7 +193,7 @@ $('copyBtn').onclick=()=>clipboard(editor.value);
 $('outCopy').onclick=()=>{if(last)clipboard(json(last.result.out))};
 editor.oninput=()=>{
   texts[tab]=editor.value;paint();remember(true);
-  if(tab!=='patch'){ dirty=true;state('Änderungen noch nicht ausgeführt','changed');$('tip').textContent='Die Anzeige zeigt den letzten Lauf.' }
+  if(tab!=='patch'){ dirty=true;state(tr('Änderungen noch nicht ausgeführt'),'changed');$('tip').textContent=tr('Die Anzeige zeigt den letzten Lauf.') }
 };
 editor.onscroll=syncScroll;editor.onkeyup=cursor;editor.onclick=cursor;
 document.addEventListener('keydown',e=>{
@@ -209,42 +206,42 @@ $('patchBtn').onclick=()=>{
     const source=texts.program,edits=texts.patch;
     const p=Kern.parse(source),changes=Kern.parse(edits);
     const impact=Kern.previewPatch(p,changes);
-    const area=show(impact.tests.failed?'Patch abgewiesen':'Patch prüfen');
-    for(const [label,items] of [['Ausgaben',impact.outputs],['Funktionen',impact.functions],['Folgezustände',impact.next]]){
+    const area=show(impact.tests.failed?tr('Patch abgewiesen'):tr('Patch prüfen'));
+    for(const [label,items] of [[tr('Ausgaben'),impact.outputs],[tr('Funktionen'),impact.functions],[tr('Folgezustände'),impact.next]]){
       area.append(el('p','',label+' · '+(items.join(', ')||'keine')));
     }
     area.append(el('p',impact.warning||impact.tests.failed?'error':'',impact.warning?
-      'Keine Tests vorhanden. Prüfe die Änderung vor der Übernahme.':
-      impact.tests.passed+' Tests bestanden · '+impact.tests.failed+' fehlgeschlagen'));
-    if(!impact.tests.failed)area.append(button('Patch anwenden',()=>{
-      if(source!==texts.program||edits!==texts.patch)return notify('Bitte den Patch erneut prüfen.');
+      tr('Keine Tests vorhanden. Prüfe die Änderung vor der Übernahme.'):
+      impact.tests.passed+tr(' Tests bestanden · ')+impact.tests.failed+tr(' fehlgeschlagen')));
+    if(!impact.tests.failed)area.append(button(tr('Patch anwenden'),()=>{
+      if(source!==texts.program||edits!==texts.patch)return notify(tr('Bitte den Patch erneut prüfen.'));
       texts.program=format(Kern.patch(p,changes));
-      $('modal').close();selectTab('program');execute();notify('Patch übernommen');
+      $('modal').close();selectTab('program');execute();notify(tr('Patch übernommen'));
     },'primary'));
-  }catch(e){show('Patch abgewiesen').append(el('pre','error',err(e)),el('p','','Dein Programm blieb unverändert.'))}
+  }catch(e){show(tr('Patch abgewiesen')).append(el('pre','error',err(e)),el('p','',tr('Dein Programm blieb unverändert.')))}
 };
 function setInput(input){
-  if(dirty){notify('Bitte zuerst die Änderungen ausführen.');return}
+  if(dirty){notify(tr('Bitte zuerst die Änderungen ausführen.'));return}
   texts.input=format(input);
   if(tab==='input')selectTab('input',true);
   execute();
 }
 function editInput(k){
-  if(dirty){notify('Bitte zuerst die Änderungen ausführen.');return}
+  if(dirty){notify(tr('Bitte zuerst die Änderungen ausführen.'));return}
   const value=last.input[k];
   if(typeof value==='boolean'){setInput({...last.input,[k]:!value});return}
   const area=show(k+' · '+last.shape.inputs[k]),field=el('textarea'), error=el('p','error');
   field.value=json(value);
-  area.append(el('p','','Gib einen JSON-Wert ein.'),field,error,button('Übernehmen',()=>{
+  area.append(el('p','',tr('Gib einen JSON-Wert ein.')),field,error,button(tr('Übernehmen'),()=>{
     try{
       const input={...last.input,[k]:Kern.parse(field.value)};
       Kern.run(last.p,input,readContext());$('modal').close();setInput(input);
     }catch(e){error.textContent=err(e)}
   },'primary'));
-  field.setAttribute('aria-label',k+' als JSON');field.focus();field.select();
+  field.setAttribute('aria-label',k+tr(' als JSON'));field.focus();field.select();
 }
 function locate(k){
-  if(dirty){notify('Bitte zuerst die Änderungen ausführen.');return}
+  if(dirty){notify(tr('Bitte zuerst die Änderungen ausführen.'));return}
   selectTab('program');
   const hit=Kern.diagnose(editor.value,{code:'ID',path:'/let/'+k}).location;
   if(hit){
@@ -262,9 +259,9 @@ function drawGraph(){
   g.replaceChildren();
   if(all>150||all===0){
     g.style.width=g.style.height='100%';
-    const msg=el('p','',all?'Dieser Graph hat mehr als 150 Elemente.':'Das Programm gibt Konstanten aus.');
+    const msg=el('p','',all?tr('Dieser Graph hat mehr als 150 Elemente.'):tr('Das Programm gibt Konstanten aus.'));
     msg.style.padding='30px';g.append(msg);
-    if(all)msg.append(button('In der Liste suchen',()=>{view='list';renderView();$('list').querySelector('input').focus()}));
+    if(all)msg.append(button(tr('In der Liste suchen'),()=>{view='list';renderView();$('list').querySelector('input').focus()}));
     return;
   }
   const done=new Map(result.trace.map(x=>[x.id,x.value]));
@@ -293,7 +290,7 @@ function drawGraph(){
   const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 '+w+' '+h);g.append(svg);
   layers.forEach((list,col)=>{
     const x=n===1?(w-bw)/2:pad+col*dx;
-    const label=el('div','column',list[0].isInput?'Eingaben':'Ebene '+(layers[0][0].isInput?col:col+1));
+    const label=el('div','column',list[0].isInput?tr('Eingaben'):tr('Ebene ')+(layers[0][0].isInput?col:col+1));
     label.style.left=x+'px';label.style.top=Math.max(12,centerY-(maxRows-1)*spacing/2-64)+'px';g.append(label);
     list.forEach((pt,i)=>{pt.x=x;pt.y=centerY+(i-(list.length-1)/2)*spacing});
   });
@@ -312,7 +309,7 @@ function drawGraph(){
     const b=button('',()=>external?selectTab('context'):isInput?editInput(k):locate(k),'node'+(isInput?' input':'')+(ends.has(k)?' final':'')+(wired.has(k)?' hasOutput':'')+(deps.length?' hasInput':'')+(active?'':' inactive'));
     b.style.left=x+'px';b.style.top=y-30+'px';b.style.width=bw+'px';
     const row=el('div','row'),value=active?json(v):'–';
-    b.title=k+' = '+fit(value,150)+(isInput?' · Eingabe ändern':' · '+fit(json(p.let[k]),200));
+    b.title=k+' = '+fit(value,150)+(isInput?tr(' · Eingabe ändern'):' · '+fit(json(p.let[k]),200));
     b.setAttribute('aria-label',b.title);b.dataset.id=k;
     b.append(el('span','label',k),row);row.append(el('span',isInput?'':'op',op));
     if(isInput&&!external&&typeof v==='boolean'){row.append(el('span','switch'+(v?' on':'')));b.setAttribute('aria-pressed',String(v))}
@@ -327,35 +324,35 @@ function nodeList(panel){
   const rows=el('ul','nodeList');
   const ids=[...Object.keys(sources),...Object.keys(shape.nodes)];
   const controls=el('div','listControls'), search=el('input'), count=el('span');
-  search.type='search';search.placeholder='ID oder Operation';
-  search.setAttribute('aria-label','Nach ID oder Operation suchen');
+  search.type='search';search.placeholder=tr('ID oder Operation');
+  search.setAttribute('aria-label',tr('Nach ID oder Operation suchen'));
   count.setAttribute('role','status');
   let offset=0;
-  const size=50, prev=button('Zurück',()=>page(offset-size)), next=button('Weiter',()=>page(offset+size));
-  const slice=button('Teilprogramm',()=>$('focus').onclick());
+  const size=50, prev=button(tr('Zurück'),()=>page(offset-size)), next=button(tr('Weiter'),()=>page(offset+size));
+  const slice=button(tr('Teilprogramm'),()=>$('focus').onclick());
   controls.append(search,count,prev,next,slice);
   const page=start=>{
     const term=search.value.toLowerCase().trim();
     const matches=ids.filter(k=>k.toLowerCase().includes(term)||(Object.hasOwn(shape.nodes,k)&&shape.nodes[k].op.includes(term)));
     offset=Math.max(0,Math.min(start,Math.floor((matches.length-1)/size)*size));
     prev.disabled=!offset;next.disabled=offset+size>=matches.length;
-    count.textContent=matches.length?(offset+1)+'–'+Math.min(offset+size,matches.length)+' von '+matches.length:'Keine Treffer';
+    count.textContent=matches.length?(offset+1)+'–'+Math.min(offset+size,matches.length)+tr(' von ')+matches.length:tr('Keine Treffer');
     rows.replaceChildren();
     for(const k of matches.slice(offset,offset+size)){
       const node=Object.hasOwn(shape.nodes,k)?shape.nodes[k]:null;
       const external=!node&&!Object.hasOwn(input,k);
       const value=node?values.get(k):sources[k];
-      const label=node?node.op+(node.fn?' '+node.fn:''):external?'Laufzeit':'Eingabe';
+      const label=node?node.op+(node.fn?' '+node.fn:''):external?tr('Laufzeit'):tr('Eingabe');
       const action=button(k,()=>node?locate(k):external?selectTab('context'):editInput(k));
-      const details=el('span','',label+' · '+(value===undefined?'übersprungen':fit(json(value),90)));
-      if(node)details.append(el('small','',node.deps.length?'Abhängig von '+node.deps.join(', '):'Keine Abhängigkeiten'));
+      const details=el('span','',label+' · '+(value===undefined?tr('übersprungen'):fit(json(value),90)));
+      if(node)details.append(el('small','',node.deps.length?tr('Abhängig von ')+node.deps.join(', '):tr('Keine Abhängigkeiten')));
       details.id='node-description-'+k;
       action.setAttribute('aria-describedby',details.id);
       const row=el('li');row.append(action,details);rows.append(row);
     }
   };
   search.oninput=()=>page(0);page(0);
-  panel.append(el('h2','','Knoten und Abhängigkeiten'),controls,rows);
+  panel.append(el('h2','',tr('Knoten und Abhängigkeiten')),controls,rows);
 }
 function renderView(){
   for(const b of $('views').querySelectorAll('[data-key]')){
@@ -370,20 +367,20 @@ function renderView(){
   const panel=$(view);panel.replaceChildren();
   if(view==='list')return nodeList(panel);
   if(view==='trace'){
-    panel.append(el('h2','','Ausgeführte Knoten im Hauptprogramm'));
+    panel.append(el('h2','',tr('Ausgeführte Knoten im Hauptprogramm')));
     for(const [i,t] of result.trace.entries()){
       const div=el('div','report');
       div.append(el('span','index',String(i+1).padStart(2,'0')),el('strong','',t.id),el('pre','muted',json(p.let[t.id])),el('pre','',json(t.value)));panel.append(div);
     }
     const ids=new Set(result.trace.map(t=>t.id)),skipped=Object.keys(p.let).filter(k=>!ids.has(k));
-    if(skipped.length)panel.append(el('p','','Ausgelassen · '+skipped.join(', ')));
-    if(!result.trace.length)panel.append(el('p','','Keine Berechnung nötig.'));
+    if(skipped.length)panel.append(el('p','',tr('Ausgelassen · ')+skipped.join(', ')));
+    if(!result.trace.length)panel.append(el('p','',tr('Keine Berechnung nötig.')));
   }else{
-    panel.append(el('h2','',checks.results.length?checks.passed+' von '+checks.results.length+' Tests bestanden':'Keine Tests im Programm'));
+    panel.append(el('h2','',checks.results.length?checks.passed+tr(' von ')+checks.results.length+tr(' Tests bestanden'):tr('Keine Tests im Programm')));
     for(const t of checks.results){
       const sample=p.tests[t.index],row=el('div','report');
-      row.append(el('strong',t.ok?'':'error',(t.ok?'✓ ':'× ')+(t.index+1)),el('pre','muted',json(sample.in)+'\n→ '+json(sample.out)),button('Laden',()=>{if(!dirty&&!discard(['input','context']))return;if(!dirty){texts.context=format(contextFor(p,sample));if(tab==='context')selectTab('context',true)}setInput(sample.in);if(!dirty){view='graph';renderView()}}));
-      if(!t.ok)row.append(el('pre','error',t.error?err(t.error):'Erhalten · '+json(t.actual)+(t.expectedState?' · Zustand '+json(t.actualState)+' erwartet '+json(t.expectedState):'')));
+      row.append(el('strong',t.ok?'':'error',(t.ok?'✓ ':'× ')+(t.index+1)),el('pre','muted',json(sample.in)+'\n→ '+json(sample.out)),button(tr('Laden'),()=>{if(!dirty&&!discard(['input','context']))return;if(!dirty){texts.context=format(contextFor(p,sample));if(tab==='context')selectTab('context',true)}setInput(sample.in);if(!dirty){view='graph';renderView()}}));
+      if(!t.ok)row.append(el('pre','error',t.error?err(t.error):tr('Erhalten · ')+json(t.actual)+(t.expectedState?tr(' · Zustand ')+json(t.actualState)+tr(' erwartet ')+json(t.expectedState):'')));
       panel.append(row);
     }
   }
@@ -392,12 +389,12 @@ function execute(advance=false){
   $('stateLine').hidden=true;$('stateLine').replaceChildren();
   $('outputs').replaceChildren();$('tip').textContent='';$('steps').textContent='';$('score').textContent='–';$('score').className='';
   last=null;
-  let stage='Programm';
+  let stage=tr('Programm');
   try{
     const p=Kern.parse(texts.program),shape=Kern.check(p);
-    stage='Eingaben';const input=Kern.parse(texts.input);
-    stage='Laufzeit';const ctx=readContext();
-    stage='Ausführung';const result=Kern.run(p,input,{trace:true,...ctx}),checks=Kern.test(p);
+    stage=tr('Eingaben');const input=Kern.parse(texts.input);
+    stage=tr('Laufzeit');const ctx=readContext();
+    stage=tr('Ausführung');const result=Kern.run(p,input,{trace:true,...ctx}),checks=Kern.test(p);
     if(result.state){
       const commit=advance&&!checks.failed;
       if(commit){
@@ -405,7 +402,7 @@ function execute(advance=false){
         texts.context=next;positions.context=[0,0,0];if(tab==='context')selectTab('context',true);
       }
       $('stateLine').hidden=false;
-      $('stateLine').append(el('span','',commit?'Übernommen':'Vorschau'));
+      $('stateLine').append(el('span','',commit?tr('Übernommen'):tr('Vorschau')));
       for(const [k,v] of Object.entries(result.state)){
         const before=result.sources[k];
         $('stateLine').append(el('strong','',k+'  '+fit(json(before),26)+' → '+fit(json(v),26)));
@@ -415,28 +412,28 @@ function execute(advance=false){
     for(const [k,value] of Object.entries(result.out)){
       const box=el('div','result');box.append(el('span','',k),el('b',value===false?'no':'',json(value)));$('outputs').append(box);
     }
-    $('tip').textContent=texts.program!==saved.program||name==='file'?'Klicke auf eine Eingabe oder öffne das Teilprogramm einer Ausgabe.':hints[name];
-    $('steps').textContent=result.steps+(result.steps===1?' Schritt':' Schritte');
+    $('tip').textContent=texts.program!==saved.program||name==='file'?tr('Klicke auf eine Eingabe oder öffne das Teilprogramm einer Ausgabe.'):hints()[name]||hints().empty;
+    $('steps').textContent=result.steps+(result.steps===1?tr(' Schritt'):tr(' Schritte'));
     $('score').textContent=checks.passed+'/'+checks.results.length;
     $('score').className=checks.failed?'bad':'';
-    state(checks.failed?'Programm ausgeführt · Tests fehlgeschlagen':'✓ Ausgeführt · '+Object.keys(shape.nodes).length+' Knoten',checks.failed?'error':'');
+    state(checks.failed?tr('Programm ausgeführt · Tests fehlgeschlagen'):tr('✓ Ausgeführt · ')+Object.keys(shape.nodes).length+tr(' Knoten'),checks.failed?'error':'');
   }catch(e){
-    if(stage==='Programm'||e.path?.includes('/let/'))e=Kern.diagnose(texts.program,e);
+    if(stage===tr('Programm')||e.path?.includes('/let/'))e=Kern.diagnose(texts.program,e);
     const diagnostic=err(e);
     $('problem').setAttribute('aria-label',stage+' · '+diagnostic);
     $('problem').textContent=stage+'\n\n'+diagnostic;
-    if(e.location&&stage==='Programm'){
+    if(e.location&&stage===tr('Programm')){
       const source=texts.program;
-      const go=button('Zur Fehlerstelle',()=>{
-        if(texts.program!==source)return notify('Bitte erneut ausführen.');
+      const go=button(tr('Zur Fehlerstelle'),()=>{
+        if(texts.program!==source)return notify(tr('Bitte erneut ausführen.'));
         selectTab('program');editor.focus();editor.setSelectionRange(e.location.offset,e.location.offset+1);
         editor.scrollTop=Math.max(0,(e.location.line-4)*parseFloat(getComputedStyle(editor).lineHeight));cursor();
       });
       $('problem').append(go);
     }
-    $('tip').textContent='Korrigiere das Programm oder die Eingaben und führe es erneut aus.';
-    const where=e.location?' · Zeile '+e.location.line+' · Spalte '+e.location.column:'';
-    state('Fehler · '+stage+where,'error');
+    $('tip').textContent=tr('Korrigiere das Programm oder die Eingaben und führe es erneut aus.');
+    const where=e.location?tr(' · Zeile ')+e.location.line+tr(' · Spalte ')+e.location.column:'';
+    state(tr('Fehler · ')+stage+where,'error');
   }
   $('focus').disabled=$('outCopy').disabled=!last;
   renderView();
@@ -446,12 +443,12 @@ function execute(advance=false){
 $('sampleBtn').onclick=()=>{
   try{
     const p=Kern.parse(texts.program);Kern.check(p);
-    if(!p.tests?.length)throw Error('Das Programm enthält keine Testwerte.');
+    if(!p.tests?.length)throw Error(tr('Das Programm enthält keine Testwerte.'));
     if(!discard(['input','context']))return;
     texts.context=format(contextFor(p,p.tests[0]));texts.input=format(p.tests[0].in);positions.input=[0,0,0];selectTab('input',true);execute();
   }catch(e){notify(err(e))}
 };
-$('runBtn').onclick=()=>{execute(true);if(last)notify('Ausgeführt · '+last.result.steps+' Schritte')};
+$('runBtn').onclick=()=>{execute(true);if(last)notify(tr('Ausgeführt · ')+last.result.steps+tr(' Schritte'))};
 $('resetBtn').onclick=()=>{
   try{
     const p=Kern.parse(texts.program);Kern.check(p);
@@ -462,39 +459,39 @@ $('resetBtn').onclick=()=>{
 $('binary').onclick=()=>{
   try{
     const p=Kern.parse(texts.program), report=Kern.test(p);
-    if(report.failed)throw Error('Vor dem Export zuerst die Tests korrigieren.');
+    if(report.failed)throw Error(tr('Vor dem Export zuerst die Tests korrigieren.'));
     const bin=Kern.compile(p),info=Kern.disassemble(bin);
     const area=show('Bytecode · KERN 01');
     const raw=bytes(json({...p,tests:undefined}));
-    area.append(el('p','',bin.length+' Byte kompiliert · '+raw+' Byte kompaktes JSON ohne Tests. Prüfe Literale, API-Pfade und Startwerte vor der Weitergabe. Tests, Sitzungswerte und Dienstkonfiguration fehlen.'));
-    area.append(button('Bytecode speichern',()=>save(name+'.kbc',bin,'application/octet-stream'),'primary'));
+    area.append(el('p','',bin.length+tr(' Byte kompiliert · ')+raw+tr(' Byte kompaktes JSON ohne Tests. Prüfe Literale, API-Pfade und Startwerte vor der Weitergabe. Tests, Sitzungswerte und Dienstkonfiguration fehlen.')));
+    area.append(button(tr('Bytecode speichern'),()=>save(name+'.kbc',bin,'application/octet-stream'),'primary'));
     const address=n=>n<0?'#'+(-1-n):'r'+n;
     const listing=lines=>lines.map(x=>'r'+x.register+'  '+x.op.padEnd(8)+(x.function?x.function+' ':'')+x.args.map(address).join('  ')+'    '+x.id).join('\n');
-    const caption='r = Register · # = Konstante';
+    const caption=tr('r = Register · # = Konstante');
     const sources=[...info.inputs,...info.state,...info.api].map(([k],i)=>'r'+i+'  '+k).join('\n');
     const pool=info.constants.map((v,i)=>'#'+i+'  '+fit(json(v),100)).join('\n');
     area.append(el('pre','',[caption,sources,pool,listing(info.code),...info.functions.map(f=>f.name+'\n'+listing(f.code))].filter(Boolean).join('\n\n')));
-  }catch(e){show('Bytecode nicht erstellt').append(el('pre','error',err(e)))}
+  }catch(e){show(tr('Bytecode nicht erstellt')).append(el('pre','error',err(e)))}
 };
 $('focus').onclick=()=>{
-  if(!last||dirty){notify('Bitte zuerst die Änderungen ausführen.');return}
-  const area=show('Teilprogramm für eine Ausgabe');
-  const select=el('select');select.setAttribute('aria-label','Ausgabe');
+  if(!last||dirty){notify(tr('Bitte zuerst die Änderungen ausführen.'));return}
+  const area=show(tr('Teilprogramm für eine Ausgabe'));
+  const select=el('select');select.setAttribute('aria-label',tr('Ausgabe'));
   for(const k of Object.keys(last.p.out))select.add(new Option(k,k));
   const stats=el('p'),code=el('pre'),actions=el('div','actions');
   const omit=el('input');omit.type='checkbox';
-  const label=el('label');label.append(omit,el('span','',' Tests und deren Rohantworten weglassen'));
+  const label=el('label');label.append(omit,el('span','',tr(' Tests und deren Rohantworten weglassen')));
   area.append(select,stats,code,actions,label);
   const update=()=>{
     const k=select.value,p=Kern.slice(last.p,k);
     if(omit.checked)delete p.tests;
     const text=json(p),full=json(last.p);
-    stats.textContent=Object.keys(p.let).length+' von '+Object.keys(last.p.let).length+' Hauptknoten · '+bytes(text)+' statt '+bytes(full)+' Bytes (kompaktes JSON). Prüfe Literale und Startwerte vor der Weitergabe. '+(p.tests?.length?'Tests können vollständige Mock-Antworten enthalten, auch im KI-Prompt.':'Der Ausschnitt enthält keine Tests.');
+    stats.textContent=Object.keys(p.let).length+tr(' von ')+Object.keys(last.p.let).length+tr(' Hauptknoten · ')+bytes(text)+tr(' statt ')+bytes(full)+tr(' Bytes (kompaktes JSON). Prüfe Literale und Startwerte vor der Weitergabe. ')+(p.tests?.length?tr('Tests können vollständige Mock-Antworten enthalten, auch im KI-Prompt.'):tr('Der Ausschnitt enthält keine Tests.'));
     code.textContent=format(p);
-    const task='Bearbeite die folgende Kern-1-Teilansicht. Sie stammt aus einem größeren Programm. Antworte nur mit einer JSON-Liste von Änderungen an vorhandenen let-Knoten im Format [{"id":"name","was":["op","$x",1],"set":["op","$x",2]}]. Optional fn als Funktionsname. Die Arrays sind flach, "$id" verweist auf einen Eingang oder Knoten, andere Strings sind Literale. Bewahre die Tests und alle anderen Ausgaben. Für unmögliche Änderungen antworte []. Zulässige Operationen samt Signaturen: '+json(ops)+'.\n'+text+'\nAufgabe: ';
-    const copy=button('JSON kopieren',()=>clipboard(text,copy),'primary');
-    const ai=button('KI-Prompt kopieren',()=>clipboard(task,ai));
-    actions.replaceChildren(copy,ai,button('Speichern',()=>save(k+'.kern.json',format(p)+'\n')));
+    const task=(english?'Edit the following Kern 1 slice of a larger program. Return only a JSON array of replacements of existing let nodes, e.g. [{"id":"name","was":["op","$x",1],"set":["op","$x",2]}]. Optional fn names a function. Keep arrays flat. A string starting with $ names a source or node. Preserve all tests and other outputs. Return [] if impossible. Available signatures: ':'Bearbeite die folgende Kern-1-Teilansicht. Sie stammt aus einem größeren Programm. Antworte nur mit einer JSON-Liste von Änderungen an vorhandenen let-Knoten im Format [{"id":"name","was":["op","$x",1],"set":["op","$x",2]}]. Optional fn als Funktionsname. Die Arrays sind flach, "$id" verweist auf einen Eingang oder Knoten, andere Strings sind Literale. Bewahre die Tests und alle anderen Ausgaben. Für unmögliche Änderungen antworte []. Zulässige Operationen samt Signaturen: ')+json(ops)+'.\n'+text+(english?'\nTask: ':'\nAufgabe: ');
+    const copy=button(tr('JSON kopieren'),()=>clipboard(text,copy),'primary');
+    const ai=button(tr('KI-Prompt kopieren'),()=>clipboard(task,ai));
+    actions.replaceChildren(copy,ai,button(tr('Speichern'),()=>save(k+'.kern.json',format(p)+'\n')));
   };
   select.onchange=omit.onchange=update;update();
 };
