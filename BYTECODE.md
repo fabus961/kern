@@ -80,3 +80,21 @@ python3 -B -c "from pathlib import Path; from src.kern_vm import validate; print
 ```
 
 Die Bibliothek benötigt Python ab 3.10. Sie erwartet ein vollständiges KERN-01-Abbild mit höchstens 4 MiB. Objekte und null haben im typisierten Programmabbild keine zulässige Position und werden direkt verworfen. Die Binärversion ändert sich durch diesen Leser nicht.
+
+## Bytecode in Python ausführen
+
+Kompiliere vorab die Datei `batch.kbc` wie oben und starte im Projektordner eine Python-Sitzung. Du kannst dieselbe geladene Funktion beliebig oft aufrufen. Node wird zur Ausführung nicht benötigt.
+
+```python
+from pathlib import Path
+from src.kern_vm import load, Fault
+
+run = load(Path("batch.kbc").read_bytes())
+first = run({"sizes": [9, 10, 11]}, trace=True)
+assert first["out"] == {"parts": [1, 1, 2], "total": 4}
+assert run({"sizes": []})["out"]["total"] == 0
+```
+
+`load(blob)` validiert das gesamte Programm. Jeder Aufruf erhält neue Register und ein eigenes Schritt- und Datenbudget. Mit `trace=True` enthält die Antwort die ausgeführten Hauptknoten und gegebenenfalls `sources`. Übergib den letzten Folgezustand explizit mit `state=antwort["state"]`. Ein Programm mit API-Bindungen erhält synthetische Antworten als `mock`. Python öffnet keine Dienste und speichert keinen Zustand. Übernimm einen Folgezustand erst nach erfolgreicher Rückgabe.
+
+Fehler haben `Fault.code` und `Fault.path`. Bei ungültigem Bytecode bleibt der Pfad leer. Die [Tests](test/python.test.mjs) prüfen alle 30 Operationen, Unicode, verzögerte Zweige, Aufrufe, Schleifen über Listen, Zustandsfolgen und Grenzfälle. Zahlen werden als IEEE-754-Doppelwerte berechnet. Die Aufrufer begrenzen die Größe der Eingabedatei vor dem Lesen und übergeben ausschließlich JSON-kompatible Werte. Für fremde Programme ist zusätzlich eine äußere Ausführungsgrenze erforderlich.

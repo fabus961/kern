@@ -30,7 +30,7 @@ test('K-16 · unabhängiger Python-Leser für dieselben numerischen Vektoren und
   if(child.error?.code==='ENOENT')return t.skip('Python 3 fehlt');
   assert.equal(child.status,0,child.stderr);
   // Comparison after JSON transport intentionally normalizes negative zero.
-  const actual=JSON.parse(child.stdout);
+  const actual=JSON.parse(JSON.stringify(JSON.parse(child.stdout)));
   assert.equal(actual.length,expected.length);
   for(const [i,result] of actual.entries())assert.deepEqual(result,JSON.parse(JSON.stringify(expected[i])),JSON.stringify(jobs[i]));
   t.diagnostic(jobs.length+' cases');

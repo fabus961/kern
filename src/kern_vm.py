@@ -47,6 +47,8 @@ def fits(value, kind):
 def normalize(value, kind):
     if kind == NUM:
         return float(value)
+    if kind == STR:
+        return value.encode("utf-16-le", "surrogatepass").decode("utf-16-le", "surrogatepass")
     if kind >= 3:
         return [normalize(x, kind-3) for x in value]
     return value
@@ -270,3 +272,205 @@ def validate(blob):
     image, _ = _checked(blob)
     return dict(zip(("constants", "inputs", "states", "apis", "functions", "instructions", "outputs"),
                     map(len, image)))
+
+_MISSING = object()
+
+
+def _fields(table, obj, path):
+    require(type(obj) is dict, "SHAPE", path)
+    for name, *_ in table:
+        require(name in obj, "MISSING", path+"/"+name)
+    if len(obj) != len(table):
+        names = {row[0] for row in table}
+        key = next(k for k in obj if k not in names)
+        raise Fault("FIELD", path+"/"+str(key))
+
+
+def _values(table, obj, path):
+    _fields(table, obj, path)
+    result = []
+    for name, kind, *_ in table:
+        require(fits(obj[name], kind), "TYPE", path+"/"+name)
+        result.append(normalize(obj[name], kind))
+    return result
+
+
+def _mock(apis, mock):
+    if mock is _MISSING:
+        require(not apis, "SERVICE", "/mock")
+        return []
+    _fields(apis, mock, "/mock")
+    result = []
+    for name, kind, path in apis:
+        value = mock[name]
+        for key in path:
+            require((type(key) is str and type(value) is dict and key in value) or
+                    (type(key) is int and type(value) is list and key < len(value)), "PATH", "/mock/"+name)
+            value = value[key]
+        require(fits(value, kind), "TYPE", "/mock/"+name)
+        result.append(normalize(value, kind))
+    return result
+
+
+def _size(x):
+    if type(x) is str:
+        return units(x)+1
+    if type(x) is list:
+        return 1+sum(_size(i) for i in x)
+    return 1
+
+
+def _primitive(op, args, path):
+    a = args[0]
+    b = args[1] if len(args) > 1 else None
+    if op in (3, 4):
+        require(b != 0, "ZERO", path)
+    if op == 0:
+        return a+b
+    if op == 1:
+        return a-b
+    if op == 2:
+        return a*b
+    if op == 3:
+        return a/b
+    if op == 4:
+        return math.fmod(a, b)
+    if op in (5, 6):
+        order = min if op == 5 else max
+        if a == b == 0:
+            return math.copysign(0., order(math.copysign(1, a), math.copysign(1, b)))
+        return order(a, b)
+    if op == 7:
+        return abs(a)
+    if op in (8, 9, 10):
+        if a == 0:
+            return a
+        if op == 8:
+            return float(math.floor(a))
+        if op == 9:
+            return math.copysign(float(math.ceil(a)), a)
+        lower = math.floor(a)
+        return math.copysign(float(lower + (a-lower >= 0.5)), a)
+    if op == 11:
+        return a > b
+    if op == 12:
+        return a >= b
+    if op == 13:
+        return a < b
+    if op == 14:
+        return a <= b
+    if op == 15:
+        return a == b
+    if op == 16:
+        return a != b
+    if op == 19:
+        return not a
+    if op == 21:
+        return (a+b).encode("utf-16-le", "surrogatepass").decode("utf-16-le", "surrogatepass")
+    if op == 22:
+        return float(len(a))
+    if op == 23:
+        require(b.is_integer() and 0 <= b < len(a), "INDEX", path)
+        return a[int(b)]
+    if op == 24:
+        # Keep left-to-right IEEE-754 addition even on Python with compensated sum.
+        return reduce(lambda acc, x: acc+x, a, 0.0)
+    if op == 25:
+        require(a.is_integer() and 0 <= a <= 8192, "RANGE", path)
+        return list(map(float, range(int(a))))
+    raise Fault("BYTECODE", path)
+
+
+def load(blob):
+    """Validate once. Each call to the returned function has its own budget and state."""
+    image, types = _checked(blob)
+    pool, inputs, states, apis, funcs, main, outputs = image
+    constants = [normalize(v, scalar(v)) for v in pool]
+
+    def run(values=_MISSING, *, state=_MISSING, mock=_MISSING, trace=False):
+        bindings = _values(inputs, {} if values is _MISSING else values, "/in")
+        if state is _MISSING:
+            state = {name: init for name, _, init, _ in states}
+        prior = _values(states, state, "/state")
+        remote = _mock(apis, mock)
+        events = []
+        steps = cells = 0
+
+        def tick(path):
+            nonlocal steps
+            steps += 1
+            require(steps <= 100000, "LIMIT", path)
+
+        def charge(value, path):
+            nonlocal cells
+            cells += _size(value)
+            require(cells <= 2000000, "LIMIT", path)
+            return value
+
+        def frame(idx, params, depth):
+            top = idx == len(funcs)
+            code = main if top else funcs[idx][2]
+            base = "" if top else "/fn/"+funcs[idx][0]
+            registers = dict(enumerate(params))
+
+            def get(r, level=depth):
+                if r < 0:
+                    return constants[-1-r]
+                if r in registers:
+                    return registers[r]
+                key, op, *args = code[r-len(params)]
+                path = base+"/let/"+key
+                require(level <= 160, "LIMIT", path)
+                tick(path)
+
+                def invoke(*arguments):
+                    tick(path)
+                    inner = frame(target, arguments, level+1)
+                    return charge(inner(funcs[target][3]), path)
+
+                if op in (17, 18, 20):
+                    first = get(args[0], level+1)
+                    if op == 17:
+                        result = first and get(args[1], level+1)
+                    elif op == 18:
+                        result = first or get(args[1], level+1)
+                    else:
+                        result = get(args[1 if first else 2], level+1)
+                else:
+                    if op >= 26:
+                        target = args.pop(0)
+                    operands = []
+                    for arg in args:
+                        operands.append(get(arg, level+1))
+                    if op == 26:
+                        result = invoke(*operands)
+                    elif op == 27:
+                        result = [invoke(x) for x in operands[0]]
+                    elif op == 28:
+                        result = [x for x in operands[0] if invoke(x)]
+                    elif op == 29:
+                        result = reduce(invoke, operands[0], operands[1])
+                    else:
+                        if op in (15, 16, 24):
+                            charge(operands[0], path)
+                        result = _primitive(op, operands, path)
+                require(fits(result, types[idx][r]), "VALUE", path)
+                registers[r] = charge(result, path)
+                if trace and top:
+                    events.append({"id": key, "op": OPS[op], "value": result})
+                return result
+            return get
+
+        read = frame(len(funcs), bindings+prior+remote, 0)
+        out = {k: charge(read(r), "/out/"+k) for k, r in outputs}
+        nxt = {k: charge(read(r), "/state/"+k) for k, _, _, r in states}
+        result = {"out": out, "steps": steps}
+        if states:
+            result["state"] = nxt
+        if trace:
+            result["trace"] = events
+            if states or apis:
+                result["sources"] = dict(zip([row[0] for row in states+apis], prior+remote))
+        return result
+
+    return run
