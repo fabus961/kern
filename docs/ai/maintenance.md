@@ -33,9 +33,7 @@ Sind alle Änderungen vorgemerkt, erzeugt der Hook die vier Ausgaben und merkt n
 
 ## Bei Pull Requests und Änderungen an main
 
-Der [Workflow](../../.github/workflows/verify.yml) prüft Pull Requests und manuelle Läufe mit Leserechten. Veraltete Dateien ergeben einen Fehler. Auf main führt er nach einem Push die Synchronisierung und die Tests aus. Erst danach kann ein eigener Job im Ursprungsrepository die vier Ausgaben gemeinsam aktualisieren. Er verwendet einen normalen Push. Ist main inzwischen weitergelaufen, kann dieser Push abgewiesen werden. Prüfe dann den neueren Lauf.
-
-Automatische Commits erfordern aktivierte GitHub Actions und Schreibzugriff des Workflows auf main. Branchregeln können das verhindern. Bei gesperrtem Direktzugriff gehören die generierten Dateien in den ursprünglichen Pull Request. Die Prüfung allein erzwingt keine Branchregel.
+Der [Workflow](../../.github/workflows/verify.yml) prüft den eingereichten Stand bei Push, Pull Request und manuellem Start mit Leserechten. Veraltete Dateien lassen den Lauf scheitern. Ein zusätzlicher Git-Vergleich erkennt Änderungen an versionierten Dateien. Erzeuge die vier Ausgaben vor dem Commit mit `npm run docs:sync` und nimm sie gemeinsam mit den Quellen auf. So verweist auch die Website auf genau den geprüften Stand.
 
 ## Was redaktionell geprüft wird
 

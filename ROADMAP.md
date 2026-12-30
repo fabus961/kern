@@ -56,7 +56,7 @@ Bei einer Änderung bleibt die ID erhalten. Verlinke Prüfnachweis und betroffen
 
 **Bereits lokal umgesetzt** — Der [Prüflauf](tools/verify.mjs) führt über `npm run verify` die Dokumentationsprüfung und die Tests aus. Der Generator prüft lokale Links, JSON-Codeblöcke und die Ergebnisse der Editorbeispiele. Änderungen am Quelltext der KI-Anleitung gehören in die [Vorlage](docs/ai/prompt.md).
 
-**Nächster Schritt nach K-01** — Sichere diesen Ablauf mit gezielten Negativtests und prüfe die Ausführung auf der vorgesehenen Plattform. [ADR-005](docs/decisions/ADR-005-maintenance.md) beschreibt die Trennung von automatischer und fachlicher Prüfung.
+**Umgesetzt** — [Negativtests](test/docs.test.mjs) prüfen fehlerhafte Verweise, JSON, veraltete Ausgaben und zwei Neuaufbauten ohne bestehende Zieldateien. Der [Workflow](.github/workflows/verify.yml) prüft auch direkte Pushes mit Leserechten und vergleicht den Arbeitsbaum. [ADR-005](docs/decisions/ADR-005-maintenance.md) beschreibt die Trennung von automatischer und fachlicher Prüfung.
 
 **Abnahme** — Zwei saubere Builds mit identischer Eingabe erzeugen dieselben Dateien. Eine veraltete generierte Referenz, ein ungültiges Beispiel oder ein defekter lokaler Dokumentationslink lässt die zugehörige Prüfung mit Dateipfad scheitern. Ein Prüflauf ändert keine versionierten Dateien. Wenn GitHub Actions freigeschaltet ist, reproduziert der Workflow die lokale Prüfung mit Leserechten. Der Nachweis eines aktiven Workflows ist ein Lauf zum geprüften Commit.
 

@@ -47,6 +47,27 @@ test('Docs · schreibfreie Prüfung und reproduzierbare Reparatur in separater A
     assert.equal(fixed.status,0,fixed.stderr);
     assert.deepEqual(targets.map(f=>readFileSync(join(dir,f),'utf8')),before);
   }
+  for(const [name,invalid,pattern] of [
+    ['docs/ai/reference.md','\nStale\n',/Veraltet.*docs\/ai\/reference.md/],
+    ['docs/ai/README.md','\n~~~json\n{\n~~~\n',/docs\/ai\/README.md · /],
+    ['docs/ai/README.md','\n[Ziel](missing.md)\n',/docs\/ai\/README.md · .*Linkziel fehlt/]
+  ]){
+    const path=join(dir,name);
+    const original=readFileSync(path,'utf8');
+    writeFileSync(path,original+invalid);
+    const broken=invoke('--check');
+    assert.equal(broken.status,1);
+    assert.match(broken.stderr,pattern);
+    assert.equal(readFileSync(path,'utf8'),original+invalid);
+    writeFileSync(path,original);
+  }
+  for(let i=0;i<2;i++){
+    for(const name of targets)rmSync(join(dir,name));
+    const build=invoke('--write');
+    assert.equal(build.status,0,build.stderr);
+    assert.deepEqual(targets.map(f=>readFileSync(join(dir,f),'utf8')),before);
+  }
+  assert.equal(invoke('--check').status,0);
   appendFileSync(join(dir,'docs/ai/prompt.md'),'\nErgänzung\n');
   const drift=invoke('--check');
   assert.equal(drift.status,1);
