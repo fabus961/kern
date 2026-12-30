@@ -110,6 +110,10 @@ tools/browser/node_modules/.bin/playwright install --only-shell chromium firefox
 node tools/browser/verify.mjs
 ```
 
+### Native Sprachausgabe
+
+Der [Prüflauf mit Orca](../../tools/browser/orca.mjs) öffnet das lokale Beispiel in Chromium auf einem frischen Linux-System. Er vergleicht die Ansagen für **Ausführen**, **Liste**, **running**, einen JSON-Fehler und **Zur Fehlerstelle** mit dem erwarteten Text. Erfasst wird nur der virtuelle Audioausgang dieses Testsystems. Die [CI](../../.github/workflows/verify.yml) stellt kurze Hörproben als `orca-offline` drei Tage bereit. Prüfe, ob die Bezeichnungen verständlich sind und ob eine neue Ansage die vorherige unterbricht. Die automatische Pegelprüfung allein beantwortet diese Fragen nicht.
+
 ### Große Graphen
 
 Auf einem Apple M4 Pro unter macOS 27.2.1, Chromium 160 im Headless-Modus, 1440 × 900. Median von fünf Durchläufen nach einem Aufwärmlauf je Größe, in Millisekunden. Wiederhole die Bedienprüfung oben mit `tools/editor-benchmark.js`.

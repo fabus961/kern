@@ -67,3 +67,56 @@ jobs:
       - run: tools/browser/node_modules/.bin/playwright install --with-deps --only-shell chromium firefox
       - run: node tools/browser/verify.mjs
       - run: git diff --exit-code
+
+  native-reader:
+    name: Native screen reader (Orca)
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci --prefix tools/browser --ignore-scripts --no-audit --no-fund
+      - run: tools/browser/node_modules/.bin/playwright install --with-deps chromium
+      - run: |
+          sudo apt-get install -y --no-install-recommends orca speech-dispatcher-espeak-ng speech-dispatcher pulseaudio pulseaudio-utils dbus-x11 at-spi2-core xauth locales sox
+          sudo locale-gen de_DE.UTF-8
+      - name: Read the offline demo on a dedicated virtual display
+        run: |
+          xvfb-run -a dbus-run-session -- bash -eu <<'SHELL'
+          export LC_ALL=de_DE.UTF-8 NO_AT_BRIDGE=0
+          gsettings set org.gnome.desktop.interface toolkit-accessibility true
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=kern_ci
+          export PULSE_SINK=kern_ci
+          pactl set-default-sink kern_ci
+          speech-dispatcher -d
+          orca --version
+          orca --replace --debug --debug-file="$RUNNER_TEMP/orca.log" &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          sleep 5
+          kill -0 "$pid"
+          node tools/browser/orca.mjs
+          SHELL
+      - if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/clips"
+          for name in run list node error jump; do
+            file="$RUNNER_TEMP/$name.pcm"
+            if test -s "$file"; then
+              sox -L -t raw -r 16000 -b 16 -c 1 -e signed-integer "$file" "$RUNNER_TEMP/clips/$name.wav"
+            fi
+          done
+      - if: always()
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+        with:
+          name: orca-offline
+          path: ${{ runner.temp }}/clips/*.wav
+          retention-days: 3
+          if-no-files-found: warn
