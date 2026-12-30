@@ -29,3 +29,7 @@ Beschreibe Nutzen, mögliche Inkompatibilitäten, bekannte Einschränkungen, gep
 `npm run release:check` prüft ausschließlich den letzten Commit. Das [Werkzeug](../../tools/release.mjs) kontrolliert den Dateibaum, entpackt ein Git-Archiv in ein temporäres Verzeichnis und führt dort die Prüfung einschließlich Editorvergleich und HTTP-Demo aus. Es meldet Commit, Dateizahl, Versionsachsen, System und Node-Version. Mit `npm run release:check -- ../kern-candidate.tar` speicherst du danach eine neue Datei. Ein vorhandenes Archiv bleibt erhalten.
 
 Die Freigabeliste erlaubt die synthetische Dienstkonfiguration des lokalen Monitors nur mit der geprüften Loopback-Adresse. Prüfe neue Dateien und Inhalte zusätzlich selbst auf Rechte, vertrauliche Daten und korrekte Namensnennung. Halte den Prüfbericht am vorgesehenen Commit fest. Nach jeder Änderung muss er neu erstellt werden. Das Werkzeug vergibt keine Tags und lädt nichts hoch.
+
+## Offline-Editor
+
+Die [Browserprüfung](../users/editor.md#bedienprüfung) überprüft die HTML-Datei ohne Netzwerk in Chromium und Firefox. Der CI-Auftrag `offline-editor` installiert die Browser separat. Wer nur das Kern-Paket benötigt, braucht diese Zusatzpakete nicht.

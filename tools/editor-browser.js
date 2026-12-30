@@ -23,7 +23,10 @@ async page=>{
       await key("#runBtn");
       await key("#views [data-key=list]");
       assert((await p.innerText("#list")).includes("Abhängig von jobStarted, nasOnline"),"dependencies");
-      await key("#list button:text-is(\"running\")");
+      const running="#list button:text-is(\"running\")";
+      const description=await p.locator(running).evaluate(b=>document.getElementById(b.getAttribute("aria-describedby"))?.innerText);
+      assert(description?.includes("Abhängig von jobStarted, nasOnline"),"accessible description");
+      await key(running);
       assert(await active()==="codeText","source");
       await source.fill("{");
       await key("#runBtn");

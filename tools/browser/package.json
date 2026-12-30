@@ -1,0 +1,10 @@
+{
+  "name":"kern-browser-checks",
+  "private":true,
+  "type":"module",
+  "dependencies":{
+    "@guidepup/virtual-screen-reader":"0.37.1",
+    "esbuild":"0.28.2",
+    "playwright":"1.66.1"
+  }
+}
