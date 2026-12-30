@@ -1,0 +1,13 @@
+node_modules/
+coverage/
+dist/
+.DS_Store
+Thumbs.db
+.env
+.env.*
+*.log
+*.kbc
+*.state.json
+*.state.json.*
+*.services.json
+!examples/monitor.services.json
