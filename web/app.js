@@ -96,7 +96,10 @@ function paint(){
 function selectTab(key,force=false){
   if(!force) positions[tab]=[editor.scrollTop,editor.scrollLeft,editor.selectionStart];
   tab=key;
-  for(const b of $('sources').querySelectorAll('[data-key]'))b.classList.toggle('selected',b.dataset.key===key);
+  for(const b of $('sources').querySelectorAll('[data-key]')){
+    b.classList.toggle('selected',b.dataset.key===key);
+    b.setAttribute('aria-pressed',String(b.dataset.key===key));
+  }
   editor.value=texts[key];editor.setAttribute('aria-label',({program:'Kern-Programm',input:'Eingaben',context:'Zustand und Mock-Daten',patch:'Patch'})[tab]);
   $('sampleBtn').hidden=tab!=='input';
   $('resetBtn').hidden=tab!=='context';
@@ -180,9 +183,6 @@ editor.oninput=()=>{
   if(tab==='program')modified=true;
   if(tab!=='patch'){ dirty=true;state('Änderungen noch nicht ausgeführt','changed');$('tip').textContent='Die Anzeige zeigt den letzten Lauf.' }
 };
-editor.addEventListener('keydown',e=>{
-  if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();editor.setRangeText('  ',editor.selectionStart,editor.selectionEnd,'end');editor.oninput()}
-});
 editor.onscroll=syncScroll;editor.onkeyup=cursor;editor.onclick=cursor;
 document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&!$('modal').open){e.preventDefault();execute(true)}
@@ -213,13 +213,14 @@ function editInput(k){
       Kern.run(last.p,input,readContext());$('modal').close();setInput(input);
     }catch(e){error.textContent=err(e)}
   },'primary'));
-  field.focus();field.select();
+  field.setAttribute('aria-label',k+' als JSON');field.focus();field.select();
 }
 function locate(k){
   if(dirty){notify('Bitte zuerst die Änderungen ausführen.');return}
-  selectTab('program');const hit=new RegExp('"'+k+'"\\s*:\\s*\\[').exec(editor.value);
+  selectTab('program');
+  const hit=Kern.diagnose(editor.value,{code:'ID',path:'/let/'+k}).location;
   if(hit){
-    const from=hit.index, to=editor.value.indexOf('\n',from);
+    const from=hit.offset, to=editor.value.indexOf('\n',from);
     editor.focus();editor.setSelectionRange(from,to<0?editor.value.length:to);
     const row=editor.value.slice(0,from).split('\n').length;
     editor.scrollTop=Math.max(0,parseFloat(getComputedStyle(editor).lineHeight)*(row-5));cursor();
@@ -289,14 +290,35 @@ function drawGraph(){
     g.append(b);
   }
 }
+function nodeList(panel){
+  const {shape,result,input}=last;
+  const values=new Map(result.trace.map(t=>[t.id,t.value]));
+  const sources={...input,...result.sources};
+  const rows=el('ul','nodeList');
+  for(const k of [...Object.keys(sources),...Object.keys(shape.nodes)]){
+    const node=Object.hasOwn(shape.nodes,k)?shape.nodes[k]:null;
+    const external=!node&&!Object.hasOwn(input,k);
+    const value=node?values.get(k):sources[k];
+    const label=node?node.op+(node.fn?' '+node.fn:''):external?'Laufzeit':'Eingabe';
+    const action=button(k,()=>node?locate(k):external?selectTab('context'):editInput(k));
+    const details=el('span','',label+' · '+(value===undefined?'übersprungen':fit(json(value),90)));
+    if(node)details.append(el('small','',node.deps.length?'Abhängig von '+node.deps.join(', '):'Keine Abhängigkeiten'));
+    const row=el('li');row.append(action,details);rows.append(row);
+  }
+  panel.append(el('h2','','Knoten und Abhängigkeiten'),rows);
+}
 function renderView(){
-  for(const b of $('views').querySelectorAll('[data-key]'))b.classList.toggle('selected',b.dataset.key===view);
-  for(const key of ['graph','trace','tests'])$(key).hidden=!last||view!==key;
+  for(const b of $('views').querySelectorAll('[data-key]')){
+    b.classList.toggle('selected',b.dataset.key===view);
+    b.setAttribute('aria-pressed',String(b.dataset.key===view));
+  }
+  for(const key of ['graph','trace','tests','list'])$(key).hidden=!last||view!==key;
   $('problem').hidden=!!last;
   if(!last)return;
   const {result,p,checks}=last;
   if(view==='graph')return drawGraph();
   const panel=$(view);panel.replaceChildren();
+  if(view==='list')return nodeList(panel);
   if(view==='trace'){
     panel.append(el('h2','','Ausgeführte Knoten im Hauptprogramm'));
     for(const [i,t] of result.trace.entries()){
@@ -351,11 +373,21 @@ function execute(advance=false){
   }catch(e){
     if(stage==='Programm'||e.path?.includes('/let/'))e=Kern.diagnose(texts.program,e);
     $('problem').textContent=stage+'\n\n'+err(e);
+    if(e.location&&stage==='Programm'){
+      const source=texts.program;
+      const go=button('Zur Fehlerstelle',()=>{
+        if(texts.program!==source)return notify('Bitte erneut ausführen.');
+        selectTab('program');editor.focus();editor.setSelectionRange(e.location.offset,e.location.offset+1);
+        editor.scrollTop=Math.max(0,(e.location.line-4)*parseFloat(getComputedStyle(editor).lineHeight));cursor();
+      });
+      $('problem').append(go);
+    }
     $('tip').textContent='Korrigiere das Programm oder die Eingaben und führe es erneut aus.';
     state('Fehler · '+stage,'error');
   }
   $('focus').disabled=$('outCopy').disabled=!last;
   renderView();
+  if(!last&&advance)$('problem').focus();
 }
 $('sampleBtn').onclick=()=>{
   try{

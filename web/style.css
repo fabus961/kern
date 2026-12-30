@@ -15,3 +15,17 @@ footer{height:33px;border-top:1px solid var(--line);background:var(--bar);paddin
 #dialogBody .primary+p{margin-top:16px}
 @media(max-width:1250px){#steps{display:none}nav button{padding-inline:9px}}
 @media(max-width:1000px){nav{overflow-x:auto}#sources button,#views button{font-size:12px;padding-inline:7px}#views button svg,#sources button[data-key] svg{display:none}}
+
+#codeText:focus-visible,.node:focus-visible,#problem:focus-visible,dialog textarea:focus-visible{outline:2px solid var(--mint);outline-offset:-3px}
+#problem button{display:block;margin-top:16px}
+#list{padding:18px}
+.nodeList{padding:0;margin:12px 0;list-style:none}
+.nodeList li{display:grid;grid-template-columns: minmax(100px,32%) 1fr;gap:14px;align-items:center;border-top:1px solid var(--line);padding:12px 0;font:13px/1.5 var(--mono);overflow-wrap:anywhere}
+.nodeList button{font:inherit;white-space:normal;color:var(--mint);justify-content:flex-start;text-align:left}
+.nodeList small{display:block;color:var(--sub);font:13px/1.5 system-ui}
+#views{overflow-x:auto}
+@media(max-width:380px){header{flex-wrap:wrap;height:auto;padding-block:6px}.selectWrap select{max-width:102px}}
+@media(forced-colors:active){#colors{visibility:hidden}#codeText{color:CanvasText;caret-color:CanvasText}}
+header{flex-wrap:wrap;height:auto;min-height:57px;padding-block:6px}
+nav{overflow-x:auto}
+@media(min-width:841px){header{min-height:68px}}

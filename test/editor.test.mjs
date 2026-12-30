@@ -27,7 +27,7 @@ class Stub {
 function start(copies=[]) {
   const ui=Object.fromEntries([...html.matchAll(/ id="([^"]+)"/g)].map(m=>[m[1],new Stub()]));
   ui.sources.append(...['program','input','patch','context'].map(k=>new Stub(k)));
-  ui.views.append(...['graph','trace','tests'].map(k=>new Stub(k)));
+  ui.views.append(...['graph','trace','tests','list'].map(k=>new Stub(k)));
   const document={
     getElementById(id){assert.ok(ui[id],id);return ui[id]},
     createElement(){return new Stub()},createElementNS(){return new Stub()},addEventListener(){}
@@ -126,4 +126,14 @@ test('K-09 · Editor zeigt den gleichen Knoten und Pfad wie die CLI',()=>{
   ui.codeText.value='{"kern":1,"in":{},\n"let":{"x":["round","falsch"]},"out":{"z":"$x"}}';
   ui.codeText.oninput();ui.runBtn.onclick();
   assert.match(ui.problem.textContent,/TYPE · \/let\/x\/1 · Zeile 2 · Spalte 21/);
+});
+
+test('K-10 · Liste nennt Abhängigkeiten und führt zum Knoten',()=>{
+  const ui=start();
+  ui.views.children[3].onclick();
+  const rows=ui.list.children[1].children;
+  const row=rows.find(r=>r.children[0].textContent==='running');
+  assert.match(row.children[1].children[0].textContent,/jobStarted, nasOnline/);
+  row.children[0].onclick();
+  assert.ok(ui.codeText.value.slice(ui.codeText.selectionStart).startsWith('"running"'));
 });

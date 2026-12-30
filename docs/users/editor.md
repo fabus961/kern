@@ -85,3 +85,15 @@ Für ein komplett neues Programm findest du unter **Sprache & KI → KI-Anleitun
 **Öffnen** lädt eine Programmdatei, eine Sitzung oder Bytecode. Bei einer Programmdatei verwendet der Editor zunächst die Eingabe des ersten Tests oder typabhängige Standardwerte. Der Zustand beginnt bei den deklarierten Startwerten. Um den Zustand eines konkreten Testfalls zu übernehmen, wähle unter **Tests** den Button **Laden**. Beim Öffnen einer `.kbc` fehlen die Testdaten. Ergänze für den API-Monitor unter **Laufzeit** das `mock`-Objekt und trage `thresholdMs` unter **Eingaben** ein.
 
 Im Dialog **Bytecode** steht `r` für ein Register und `#` für eine Konstante. Der Export setzt voraus, dass alle vorhandenen Tests bestehen. Die [Bytecode-Spezifikation](../../BYTECODE.md) beschreibt das Format.
+
+## Tastatur und Textansicht
+
+Mit Tab und Umschalt+Tab wechselst du auch aus dem Quelltext heraus. Mit Enter aktivierst du die gewählte Schaltfläche. Escape schließt Dialoge und bringt den Fokus zurück. Bei einem Programmfehler springt **Ausführen** zur Meldung. Mit **Zur Fehlerstelle** gelangst du an die erkannte Position.
+
+Öffne **Liste** für die Textansicht. Sie nennt Eingaben, Quellen, Operationen, Werte und direkte Abhängigkeiten. Wähle eine Knoten-ID, um ihre Definition zu markieren. Nach einer Änderung zuerst erneut ausführen.
+
+### Bedienprüfung
+
+Starte im Projektordner `python3 -m http.server 8175 --bind 127.0.0.1`. Öffne in einem weiteren Terminal mit `playwright-cli open http://127.0.0.1:8175/Kern.html` den Editor und starte `playwright-cli run-code --filename=tools/editor-browser.js`.
+
+Geprüft mit Chromium 160 und Firefox 159 unter macOS bei 1280 × 900, bei zweifacher CSS-Vergrößerung und bei 320 × 680. Der Test prüft Fokusrahmen, Dialogrückkehr, Tab, Ausführen, Liste und Fehlersprung. In Chromium las Guidepup Virtual Screen Reader 0.37.1 beim Durchlaufen der Liste des Sync-Beispiels „button, running“ und „Abhängig von jobStarted, nasOnline“. Die Simulation prüft die Semantik im DOM. Die manuelle Prüfung mit nativem Browserzoom und VoiceOver oder NVDA bleibt offen.

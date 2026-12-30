@@ -37,21 +37,22 @@
 </header>
 <main>
 <section id="editor">
-  <nav id="sources"><button data-key="program" class="selected"><svg><use href="#code"/></svg>Programm</button><button data-key="input">Eingaben</button><button data-key="context">Laufzeit</button><button data-key="patch">Patch</button><span class="grow"></span><button id="copyBtn" title="Inhalt kopieren" aria-label="Inhalt kopieren"><svg><use href="#copy"/></svg></button></nav>
+  <nav id="sources" aria-label="Quelltext und Eingaben"><button data-key="program" class="selected"><svg><use href="#code"/></svg>Programm</button><button data-key="input">Eingaben</button><button data-key="context">Laufzeit</button><button data-key="patch">Patch</button><span class="grow"></span><button id="copyBtn" title="Inhalt kopieren" aria-label="Inhalt kopieren"><svg><use href="#copy"/></svg></button></nav>
   <div id="codeArea">
-    <div id="gutter"></div>
+    <div id="gutter" aria-hidden="true"></div>
     <pre id="colors" aria-hidden="true"></pre>
     <textarea id="codeText" wrap="off" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off" aria-label="Kern-Programm"></textarea>
   </div>
   <div class="editorBottom"><span id="cursor"></span><span class="grow"></span><span id="size"></span><button class="outline" id="resetBtn" hidden>Startwerte</button><button class="outline" id="sampleBtn" hidden>Testwerte laden</button><button class="outline" id="patchBtn" hidden>Patch anwenden</button></div>
 </section>
 <section id="inspector">
-  <nav id="views"><button data-key="graph" class="selected"><svg><use href="#flow"/></svg>Datenfluss</button><button data-key="trace">Protokoll</button><button data-key="tests">Tests <span id="score"></span></button><button id="binary">Bytecode</button><span class="grow"></span><span id="steps"></span></nav>
+  <nav id="views" aria-label="Ergebnisansicht"><button data-key="graph" class="selected"><svg><use href="#flow"/></svg>Datenfluss</button><button data-key="list">Liste</button><button data-key="trace">Protokoll</button><button data-key="tests">Tests <span id="score"></span></button><button id="binary">Bytecode</button><span class="grow"></span><span id="steps"></span></nav>
   <div id="pane">
     <div id="graph"></div>
+    <div id="list" hidden></div>
     <div id="trace" hidden></div>
     <div id="tests" hidden></div>
-    <div id="problem" role="alert" hidden></div>
+    <div id="problem" role="alert" tabindex="-1" hidden></div>
   </div>
   <div id="results">
     <div class="resultTop"><h2>Ausgaben</h2><div class="grow"></div><button id="outCopy" class="icon" title="Ausgaben kopieren" aria-label="Ausgaben kopieren"><svg><use href="#copy"/></svg></button></div>
@@ -61,7 +62,7 @@
 </section>
 </main>
 <footer><span id="state" role="status"></span><span class="grow"></span><span class="dot"></span> Lokal &amp; offline <i></i> Kern 1.0</footer>
-<dialog id="modal"><div class="heading"><h2 id="modalTitle"></h2><span class="grow"></span><button id="dismiss" aria-label="Schließen"><svg><use href="#close"/></svg></button></div><div id="dialogBody"></div></dialog>
+<dialog id="modal" aria-labelledby="modalTitle"><div class="heading"><h2 id="modalTitle"></h2><span class="grow"></span><button id="dismiss" aria-label="Schließen"><svg><use href="#close"/></svg></button></div><div id="dialogBody"></div></dialog>
 <div id="toast" role="status" hidden></div>
 <script>
 (()=>{
