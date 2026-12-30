@@ -24,6 +24,7 @@
     "build": "node tools/docs.mjs --write",
     "verify": "node tools/verify.mjs",
     "demo": "node tools/demo.mjs",
+    "release:check": "node tools/release.mjs",
     "docs:sync": "node tools/docs.mjs --write",
     "docs:check": "node tools/docs.mjs --check"
   },

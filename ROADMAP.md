@@ -70,6 +70,8 @@ Bei einer Änderung bleibt die ID erhalten. Verlinke Prüfnachweis und betroffen
 
 ### K-06 · Einen MIT-Release nachvollziehbar vorbereiten
 
+**Vorbereitung umgesetzt** — [Archivprüfung](docs/maintainers/README.md#quellarchiv-prüfen) mit sauber entpacktem Git-Stand, Versionsbericht, Tests und Demo. Die fachliche Freigabe und Rechteprüfung durch die Projektverantwortung bleiben separat.
+
 **Stand** — MIT-Lizenz, Handbuch, Beitragswege und Vorlagen sind vorhanden. Eine Release-Freigabe steht separat an.
 
 **Abhängigkeit** — K-02, K-04 und K-05. Der [MIT-Lizenztext](LICENSE) liegt vor. Prüfe für den jeweiligen Stand Rechte an neu eingebrachten Dateien, Beitragsweg, vertraulichen Meldeweg für Sicherheitsprobleme, Änderungsübersicht und die getrennten Versionsnummern von Paket, Sprache, Bytecode und Zustand.
