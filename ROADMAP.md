@@ -4,6 +4,12 @@
 
 [Projektstart](README.md) · [Anwendung](docs/users/README.md) · [KI-Dokumentation](docs/ai/README.md) · [Rollen](docs/roles/README.md) · [Entscheidungen](docs/decisions/README.md)
 
+## Umsetzungsstand
+
+- **K-01 bis K-12** enthalten Implementierungen und Prüfnachweise. Die Release-Freigabe in K-06 und ein manueller Test mit einem nativen Screenreader in K-10 bleiben offen.
+- **K-13 bis K-16** umfassen einen [TypeScript-Client](docs/roles/integrations/README.md#typescript-client) und drei begrenzte Prototypen. Der Dienst und die zweite VM sind für Versuche mit lokalen Testdaten vorgesehen.
+- **R-01 und R-02** haben [24 Pilotläufe](docs/decisions/pilot-results.md) einschließlich der [Ausschnittvarianten](docs/decisions/pilot-patches.md). Für die Hauptstudie fehlen unabhängige Referenzen und neue Aufgaben. **R-03** enthält [Messwerte für drei Programme](docs/decisions/load-cost.md).
+
 ## Ausgangspunkt in Kern 1.0
 
 | Bereich | Was im Repository nachvollziehbar ist | Grenze der Aussage |
@@ -111,5 +117,5 @@ Bei einer Änderung bleibt die ID erhalten. Verlinke Prüfnachweis und betroffen
 - Kern 1 bleibt eine Sprache für begrenzte Datenflussgraphen. Beliebige Skripte, ungeprüfte Erweiterungen, Endlosschleifen und vom Programm frei gewählte Netzwerk- oder Dateiziele sind für diesen Umfang ausgeschlossen.
 - Die Dateisperre ersetzt keine verteilte Transaktion. Automatische Wiederholungen schreibender Dienste und Garantien über eine exakt einmalige Verarbeitung setzen einen eigenen Entwurf voraus.
 - In den Offline-Editor gehören keine verdeckten Modellaufrufe, keine Telemetrie und keine automatische Übertragung von Programmen. Eine neue externe Integration braucht eine sichtbare Entscheidung über Daten und Rechte.
-- Für K-02 ist offen, wie lange alte Binärversionen unterstützt werden. Für R-01 sind Zielmodelle, Fehlertoleranz und der praktisch relevante Unterschied vor Versuchsbeginn festzulegen.
+- Für K-02 ist offen, wie lange alte Binärversionen unterstützt werden. Das Pilotprotokoll legt Modell und Qualitätsgrenzen für P1 fest. Modellwahl und Stichprobengröße einer unabhängigen Hauptstudie bleiben offen.
 - Eine automatische Prüfung darf Abweichungen melden und einen überprüfbaren Änderungsvorschlag vorbereiten. Freigabe, Zusammenführung und Veröffentlichung bleiben nachvollziehbare separate Schritte.

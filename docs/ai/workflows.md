@@ -25,10 +25,13 @@ Eine passende Antwort sieht so aus.
 Verwende einen **neuen Dateinamen** für die Ausgabe und eine Shell mit UTF-8-Ausgabe. Die Shell kann eine vorhandene Zieldatei bereits vor dem Start des Befehls leeren. Führe die folgenden Schritte nur nach erfolgreichem Abschluss des vorherigen aus.
 
 ```sh
+node cli.mjs preview examples/upload.kern.json examples/upload.patch.json
 node cli.mjs patch examples/upload.kern.json examples/upload.patch.json > proposed.kern.json
 node cli.mjs test proposed.kern.json
 node cli.mjs run proposed.kern.json examples/upload.input.json --trace
 ```
+
+Prüfe vor der Übernahme in `preview` die Felder `outputs`, `functions`, `next` und `tests.failed`. Der Exitcode 0 bestätigt, dass ein Bericht vorliegt. Bei `NO_TESTS` fehlen eingebettete Prüfungen. Ergänze dann unabhängige Fälle für die betroffenen Pfade.
 
 Der Fall mit 127 MB liefert `chunked` und 13 Teile. Prüfe zusätzlich 50 MB, 50,1 MB und 51 MB. Der Ersatz durch `ge` statt `gt` würde den Test für genau 50 MB brechen. Eine Änderung innerhalb einer Funktion benötigt zusätzlich das Feld `fn` mit ihrem Namen.
 

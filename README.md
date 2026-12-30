@@ -57,11 +57,12 @@ Probiere jede der [30 Operationen](docs/users/language.md#alle-30-operationen) e
 
 ```sh
 node cli.mjs slice examples/upload.kern.json mode
+node cli.mjs preview examples/upload.kern.json examples/upload.patch.json
 node cli.mjs patch examples/upload.kern.json examples/upload.patch.json
 node cli.mjs test examples/upload.kern.json
 ```
 
-Der erste Befehl reduziert den Graphen von acht auf vier Knoten. Der zweite prüft den [Patch](examples/upload.patch.json) am vollständigen Programm und gibt die neue Fassung auf stdout aus. Das Original bleibt erhalten. Der letzte Befehl prüft die ursprüngliche Datei separat. Ein vollständiger Ablauf mit gespeicherter Änderung steht im [KI-Handbuch](docs/ai/workflows.md).
+Der erste Befehl reduziert den Graphen von acht auf vier Knoten. Die Vorschau nennt `mode` und `partCount` als betroffene Ausgaben und meldet fünf bestandene Tests. `patch` prüft den [Änderungsvorschlag](examples/upload.patch.json) am vollständigen Programm und gibt die neue Fassung auf stdout aus. Das Original bleibt erhalten. Der letzte Befehl prüft die ursprüngliche Datei separat. Ein vollständiger Ablauf mit gespeicherter Änderung steht im [KI-Handbuch](docs/ai/workflows.md).
 
 | Schutzmechanismus | Was er leistet |
 | --- | --- |
@@ -72,13 +73,19 @@ Der erste Befehl reduziert den Graphen von acht auf vier Knoten. Der zweite prü
 
 Ein kleinerer Ausschnitt kann beim Bearbeiten helfen. Ob ein bestimmtes Modell dadurch verlässlicher arbeitet oder weniger Tokens benötigt, ist eine [offene Forschungsfrage](docs/decisions/ADR-004-evaluation.md).
 
+## Was bisher gemessen wurde
+
+Im [lokalen Pilotversuch](docs/decisions/pilot-results.md) bestanden drei von acht vollständigen JavaScript-Lösungen und keine von acht vollständigen Kern-Lösungen alle Prüffälle. Bei den vier Änderungsaufgaben gelangen [drei Patches mit vorab gewähltem Ausschnitt](docs/decisions/pilot-patches.md). Ein Modell und so wenige Aufgaben reichen für eine allgemeine Aussage nicht aus.
+
+Die [Laufzeitmessung](docs/decisions/load-cost.md) vergleicht Quelltext und vorbereiteten Bytecode. [Lokale Module](docs/decisions/ADR-006-modules.md), [isolierte Ausführung](docs/decisions/ADR-007-isolation.md) und die [numerische Python-VM](docs/decisions/numeric-vm.md) sind getrennte Versuche.
+
 ## Wo du weiterkommst
 
 | Ziel | Einstieg |
 | --- | --- |
 | Ein Programm entwickeln | [Benutzerhandbuch](docs/users/README.md) · [Sprache](docs/users/language.md) · [Fehlersuche](docs/users/troubleshooting.md) |
 | Ein Modell anleiten | [Kopierfertiger Prompt](AI.md) · [Kontext als JSON](docs/ai/context.json) · [JSON Schema](kern.schema.json) |
-| Kern einbetten | [CLI](docs/users/cli.md) · [Dienste und Zustand](docs/users/services.md) · [Bytecode](BYTECODE.md) |
+| Kern einbetten | [TypeScript-Client](docs/roles/integrations/README.md#typescript-client) · [CLI](docs/users/cli.md) · [Dienste und Zustand](docs/users/services.md) · [Bytecode](BYTECODE.md) |
 | Etwas beitragen | [Rollen](docs/roles/README.md) · [Entscheidungen](docs/decisions/README.md) · [Entwicklungsplan](ROADMAP.md) |
 | Kern vorstellen | [Logos und Farben](https://kern-graph.fabus961.chatgpt.site/marke/) · [Presse- und Textvorlagen](https://github.com/fabus961/kern-website/blob/main/docs/brand/communications.md) |
 | Hilfe finden | [Support](SUPPORT.md) · [Sicherheitsmeldungen](SECURITY.md) · [Änderungen](CHANGELOG.md) |

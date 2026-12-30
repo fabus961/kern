@@ -1,6 +1,6 @@
 # ADR-004 · Blindvergleich für KI-gestützte Programmänderungen
 
-**Status** — Vorgeschlagener Versuchsplan für R-01 und R-02. Es liegen hier keine vergleichenden Ergebnisse vor. [Entscheidungen](README.md) · [Roadmap](../../ROADMAP.md)
+**Status** — Der [technische Pilot](pilot.md) enthält Messungen zu [Vollprogrammen](pilot-results.md) und [Ausschnitten](pilot-patches.md). Die unabhängige Hauptstudie bleibt offen. [Entscheidungen](README.md) · [Roadmap](../../ROADMAP.md)
 
 ## Die zu prüfende Aussage
 

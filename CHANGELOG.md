@@ -4,6 +4,11 @@ Die Einträge beschreiben den Quellstand des Projekts. Paketversionen, Git-Tags 
 
 ## Unreleased
 
+- K-16 vergleicht eine [numerische Python-VM](docs/decisions/numeric-vm.md) mit denselben KERN-01-Vektoren. [Ladezeiten](docs/decisions/load-cost.md) und die [Modellversuche](docs/decisions/pilot-patches.md) sind mit Messdaten dokumentiert.
+- K-13 bis K-15 ergänzen den [TypeScript-Client](docs/roles/integrations/README.md#typescript-client), [Funktionsmodule](docs/decisions/ADR-006-modules.md) und einen getrennten [Isolationsversuch](docs/decisions/ADR-007-isolation.md).
+- K-09 bis K-12 zeigen [Fehlerpositionen](docs/users/troubleshooting.md#quellpositionen), eine [durchsuchbare Knotenliste](docs/users/editor.md#tastatur-und-textansicht) und die [Patchvorschau](docs/users/cli.md#einen-patch-prüfen-und-übernehmen). Der Editor fragt vor der Übernahme nach.
+- K-02 bis K-04 und K-06 ergänzen [Kompatibilitätsprüfungen](test/compatibility.test.mjs), [generierte Graphen](test/graphs.test.mjs), eine [Prüfung auf GitHub](.github/workflows/verify.yml) und den [Archivtest](docs/maintainers/README.md#quellarchiv-prüfen).
+
 - K-07 und K-08 ergänzen die [Dienstvorschau und optionale Zustandsbindung](docs/users/services.md). Das Standardformat bleibt Version 1.
 
 - K-05 ergänzt [Hinweise zu Exporten](docs/users/exports.md), eine Option für Teilprogramme ohne Tests und knappe Patch-Fehlermeldungen.
