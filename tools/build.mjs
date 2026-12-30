@@ -29,7 +29,8 @@ export function renderEditor(prompt = read('AI.md')) {
     .replace('/* DATA */', () => JSON.stringify({examples, prompt, version, en:JSON.parse(read('web/en.json')), operations:parse(read('examples/operations.json'))}).replaceAll('<', '\\u003c'))
     .replace('/* REFERENCE */', () => read('web/reference.js'))
     .replace('/* APP */', () => read('web/app.js'))
-    .replace('/* WORKSPACE */', () => read('web/workspace.js'));
+    .replace('/* WORKSPACE */', () => read('web/workspace.js'))
+    .replace('/* LAUNCH */', () => read('web/launch.js'));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

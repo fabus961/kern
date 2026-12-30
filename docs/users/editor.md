@@ -4,6 +4,14 @@
 
 Öffne die heruntergeladene [Kern.html](../../Kern.html) in einem aktuellen Browser. Der Editor arbeitet offline. API-Antworten stammen aus lokalen Testdaten, die du selbst ändern kannst. Für echte HTTP-Anfragen verwendest du die [CLI](cli.md).
 
+## Vom Playground in den Editor
+
+Gib im [Playground](https://kern-graph.fabus961.chatgpt.site/#playground) 51 MB ein und wähle **Im Editor weiterarbeiten**. Das Programm startet mit deiner Eingabe. Beim API-Monitor gehören die simulierten Antworten und der Anfangszustand dazu. Auch die [Operationsreferenz](https://kern-graph.fabus961.chatgpt.site/operationen/#gt) übernimmt eigene Werte. Im Patchbeispiel kannst du beide Vorschläge im Editor prüfen. Übernehmen ist erst nach der Prüfung mit einem weiteren Klick möglich.
+
+**Zum Beispiel** oder **Escape** bringt dich zum Ausgangspunkt zurück. Solange die Seite offen ist, führen dieselben Eingaben zum selben Entwurf. Neue Werte öffnen einen weiteren Tab. Änderungen im Editor bleiben dort. Sichere sie vor einem Seitenwechsel.
+
+Nur der eingebettete Editor erhält deine Eingaben direkt im Browser. Öffnest du einen [Beispiellink](https://kern-graph.fabus961.chatgpt.site/editor?example=upload) in einem eigenen Fenster, lädt er die mitgelieferten Werte. Links können ein Beispiel, eine Operation, eine Patchvariante und die Sprache auswählen.
+
 ## Eine Regel untersuchen
 
 Wähle oben **NAS-Sync**. Der Auftrag wurde im Modell gestartet, die NAS ist online und hat Internetzugang. PC und Browser sind aus. Deshalb ist `canContinue` wahr und `canView` falsch.
@@ -127,6 +135,8 @@ npm ci --prefix tools/browser --ignore-scripts
 tools/browser/node_modules/.bin/playwright install --only-shell chromium firefox
 node tools/browser/verify.mjs
 ```
+
+Die [Integrationsprüfung](../../tools/browser/site.mjs) braucht eine laufende Kopie der Website mit demselben Kern-Stand. Starte im Website-Projekt `python3 -m http.server 8080 --bind 127.0.0.1 --directory dist` und danach hier `node tools/browser/site.mjs`. Beide Browser testen die Übergabe, Rückkehr per Tastatur, Testdaten, Patchvarianten und die Operationsreferenz auf Deutsch und Englisch.
 
 ### Native Sprachausgabe
 

@@ -183,5 +183,3 @@ $('expand').onclick=async()=>{
     else await document.documentElement.requestFullscreen();
   }catch{notify(tr('Vollbild ist in diesem Browser nicht verfügbar.'))}
 };
-initLanguage();
-if(!restore())newDocument('sync');

@@ -8,11 +8,11 @@
 
 [Handbuch](docs/users/README.md) · [KI-Dokumentation](docs/ai/README.md) · [Markenhandbuch](https://kern-graph.fabus961.chatgpt.site/marke/) · [Roadmap](ROADMAP.md) · [Mitmachen](CONTRIBUTING.md) · [MIT](LICENSE)
 
-**Kern 1.2.0-beta.2 mit [Editor-Arbeitsbereich](docs/users/editor.md#programme-im-arbeitsbereich)** · [Änderungen und Einsatzgrenzen](CHANGELOG.md). Sprachversion 1 und Bytecode KERN 01 bleiben kompatibel. Eine Zustandsbindung ist optional. Der [isolierte Runner](docs/decisions/ADR-007-isolation.md) ist für private Tests vorgesehen.
+**Kern 1.2.0-beta.3 mit [Editor-Arbeitsbereich](docs/users/editor.md#programme-im-arbeitsbereich)** · [Änderungen und Einsatzgrenzen](CHANGELOG.md). Sprachversion 1 und Bytecode KERN 01 bleiben kompatibel. Eine Zustandsbindung ist optional. Der [isolierte Runner](docs/decisions/ADR-007-isolation.md) ist für private Tests vorgesehen.
 
 ## In einer Minute ausprobieren
 
-Wechsle im [Upload-Planer](https://kern-graph.fabus961.chatgpt.site/#playground) von **50 auf 51 MB**. Aus einer direkten Übertragung werden sechs Blöcke. Der Trace zeigt, welcher Vergleich darüber entscheidet.
+Wechsle im [Upload-Planer](https://kern-graph.fabus961.chatgpt.site/#playground) von **50 auf 51 MB**. Aus einer direkten Übertragung werden sechs Blöcke. Der Trace zeigt, welcher Vergleich darüber entscheidet. Mit **Im Editor weiterarbeiten** öffnest du das Programm mit deiner Eingabe auf derselben Seite. Du kannst den [Editor auch direkt öffnen](https://kern-graph.fabus961.chatgpt.site/editor).
 
 Für die Offline-Nutzung kannst du [Kern.html herunterladen](https://github.com/fabus961/kern/raw/refs/heads/main/Kern.html) und direkt öffnen. Wähle **Upload-Planer** und ändere die Dateigröße im Graphen. Unter **Protokoll** findest du die ausgeführten Knoten.
 

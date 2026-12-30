@@ -2,6 +2,10 @@
 
 Die Einträge beschreiben den Quellstand des Projekts. Paketversionen, Git-Tags und veröffentlichte Releases können voneinander abweichen.
 
+## 1.2.0-beta.3 · Im Editor weiterarbeiten
+
+Playground und Operationsreferenz übergeben die aktuellen Eingaben an den eingebetteten Editor. Die Website bietet beide Patchvarianten zur Prüfung an. Ein erneuter Aufruf mit denselben Werten öffnet den laufenden Entwurf.
+
 ## 1.2.0-beta.2 · Sprachreferenz und Navigation
 
 Der Editor ist in die Website eingebunden. Die [Bedienung](docs/users/editor.md#sprache-und-referenz) ist auf Deutsch und Englisch verfügbar. Alle 30 Operationen lassen sich im Editor ausprobieren.

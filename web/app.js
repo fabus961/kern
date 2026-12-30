@@ -127,7 +127,7 @@ function loadProgram(p,input,id,edits=[],ctx=contextFor(p),label=id){
   resetDocument(label);
   selectTab('program',true);view='graph';execute();
 }
-function choose(id){
+function choose(id,input,patch){
   const ex=data.examples[id]||{p:{kern:1,in:{x:'num'},let:{y:['mul','$x',2]},out:{value:'$y'},tests:[{in:{x:3},out:{value:6}}]},input:{x:3}};
   const patches={
     monitor:{id:'slow',was:['gt','$averageMs','$thresholdMs'],set:['lt','$thresholdMs','$averageMs']},
@@ -137,7 +137,7 @@ function choose(id){
     latency:{id:'over',was:['gt','$average','$budget'],set:['lt','$budget','$average']},
     empty:{id:'y',was:['mul','$x',2],set:['add','$x','$x']}
   };
-  loadProgram(ex.p,ex.input,id,[patches[id]],contextFor(ex.p,ex));
+  loadProgram(ex.p,input??ex.input,id,[patch??patches[id]],contextFor(ex.p,ex));
 }
 function discard(keys){
   const pending=changed(keys);

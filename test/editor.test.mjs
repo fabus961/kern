@@ -33,7 +33,7 @@ function start(copies=[],confirm=()=>true,window={addEventListener(){}}) {
     createElement(){return new Stub()},createElementNS(){return new Stub()},addEventListener(){}
   };
   runInNewContext(script,{
-    navigator:{clipboard:{writeText:s=>copies.push(s)}},structuredClone, TextEncoder, TextDecoder, document,window,
+    navigator:{clipboard:{writeText:s=>copies.push(s)}},structuredClone, TextEncoder, TextDecoder, document,window,URLSearchParams,location:window.location,
     ResizeObserver:class{observe(){}},Option:class{constructor(_,v){this.value=v}},
     confirm,clearTimeout(){},setTimeout(){},getComputedStyle(){return {lineHeight:20}}
   });
@@ -233,4 +233,28 @@ test('Editor · Autosave nur nach Zustimmung, Konflikte erhalten fremde Daten',(
   assert.equal(reopened.saveState.textContent,'Autosave aus');
   assert.doesNotThrow(()=>start([],()=>true,window));
   assert.equal(store.get(key),'SYNTHETIC_OTHER_WINDOW');
+});
+
+function openLink(search){
+  return start([],()=>true,{addEventListener(){},location:{protocol:'file:',search}});
+}
+test('Editorlinks · alle Operationen öffnen ihr Programm mit den tatsächlichen Testwerten',()=>{
+  const programs=parse(readFileSync(new URL('../examples/operations.json',import.meta.url),'utf8'));
+  for(const [operation,program] of Object.entries(programs)){
+    const ui=openLink('?operation='+operation);
+    assert.deepEqual(parse(ui.codeText.value),program,operation);
+    ui.sources.children[1].onclick();
+    assert.deepEqual(parse(ui.codeText.value),program.tests[0].in,operation);
+  }
+});
+test('Editorlinks · Patch nur als Vorschau, keine Übernahme beliebiger URL-Daten',()=>{
+  const ui=openLink('?example=upload&patch=ge&input=100');
+  assert.equal(parse(ui.codeText.value)[0].set[0],'ge');
+  ui.sources.children[0].onclick();
+  assert.equal(parse(ui.codeText.value).let.chunked[0],'gt');
+  ui.sources.children[1].onclick();
+  assert.deepEqual(parse(ui.codeText.value),parse(readFileSync(new URL('../examples/upload.input.json',import.meta.url),'utf8')));
+  for(const invalid of ['?operation=constructor','?example=upload&patch=inject','?operation=gt&example=batch']){
+    assert.equal(openLink(invalid).example.value,'sync');
+  }
 });
