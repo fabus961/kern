@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { catalog } from '../src/kern.mjs';
 
 const cli = fileURLToPath(new URL('../cli.mjs', import.meta.url));
 const program = {
@@ -41,7 +42,19 @@ test('CLI · read files with spaces and a UTF-8 BOM, allow stdin and inline JSON
   assert.deepEqual(traced.out, { value: -4 });
   assert.ok(traced.trace && traced.steps > 0);
   assert.ok(invoke(['check', '-'], json));
-  assert.ok(invoke(['ops']));
+  assert.deepEqual(invoke(['ops']), catalog());
+});
+
+test('CLI · ops NAME liefert ein direkt prüfbares Programm für die Standardeingabe', () => {
+  const example = invoke(['ops', 'round']);
+  assert.deepEqual(example.let.result, ['round', '$x']);
+  const source = JSON.stringify(example);
+  assert.equal(invoke(['test', '-'], source).passed, example.tests.length);
+  assert.deepEqual(invoke(['run', '-', '{"x":-1.5}'], source).out, { value: -1 });
+  for (const name of ['unknown', 'constructor', '__proto__', 'toString', '']) {
+    assert.equal(invoke(['ops', name], '', 2).code, 'E_USAGE');
+  }
+  assert.equal(invoke(['ops', 'add', 'sub'], '', 2).code, 'E_USAGE');
 });
 
 test('CLI · use empty inputs by default and emit a runnable slice', () => {

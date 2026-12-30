@@ -90,14 +90,16 @@ Kern 1.0 · Programm, Bytecode und Laufzeit
   node cli.mjs compile PROGRAMM NEU.kbc
   node cli.mjs disasm DATEI.kbc
   node cli.mjs decompile DATEI.kbc
-  node cli.mjs ops
+  node cli.mjs ops [NAME]
 
 JSON-Argumente akzeptieren eine Datei, direktes JSON oder einmal - für stdin.
 run und check akzeptieren auch eine .kbc-Datei. Ohne Eingaben gilt {}.
 Netzwerkzugriff nur über --services. Zustand nur über --state speichern.
 compile prüft eingebettete Tests und erzeugt eine neue Datei ohne Tests.
 slice, patch und decompile liefern das Programm auf stdout.
+ops zeigt den Katalog, ops NAME ein Beispielprogramm mit Tests.
 
+  node cli.mjs ops round | node cli.mjs test -
   node cli.mjs run examples/monitor.kern.json examples/monitor.input.json --mock examples/monitor.mock.json --state monitor.state.json
 
 Exitcodes  0 Erfolg · 1 Fehler oder fehlgeschlagene Tests · 2 Ungültiger Aufruf

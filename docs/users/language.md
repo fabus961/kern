@@ -82,6 +82,8 @@ Kern vergleicht Zahlen exakt. Bei binären Gleitkommazahlen kann `0.1 + 0.2` vom
 
 `T` bezeichnet einen passenden Typ. Mehrere `T` in einer Signatur stehen für denselben Typ. In `T[]` ist `T` ein skalarer Elementtyp. Die maschinenlesbare Liste erhältst du mit `node cli.mjs ops`.
 
+Hänge einen Namen an, um ein [Beispielprogramm mit Tests](cli.md#eine-operation-ausprobieren) abzurufen. Mit `node cli.mjs ops round | node cli.mjs test -` prüfst du unter anderem die Rundung von −1,5 auf −1 und 1,5 auf 2.
+
 | Operationen | Argumente → Ergebnis | Verhalten |
 | --- | --- | --- |
 | `add`, `sub`, `mul` | `num num → num` | Addition, Subtraktion, Multiplikation |

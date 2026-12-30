@@ -4,6 +4,7 @@ Die Einträge beschreiben den Quellstand des Projekts. Paketversionen, Git-Tags 
 
 ## Unreleased
 
+- [`ops NAME`](docs/users/cli.md#eine-operation-ausprobieren) gibt für jede der 30 Operationen ein ausführbares Beispielprogramm mit Tests aus. Der Katalog unter `ops` bleibt unverändert.
 - [Handbuch](docs/users/README.md), [KI-Dokumentation](docs/ai/README.md) und [Rollenübersicht](docs/roles/README.md) bieten eigene Einstiege für Anwendung, Modellunterstützung und Mitarbeit.
 - [Roadmap](ROADMAP.md) und [Architekturentscheidungen](docs/decisions/README.md) dokumentieren offene Fragen, Abnahmekriterien und technische Annahmen.
 - `npm run docs:sync` erzeugt Modellanleitung, maschinenlesbaren Kontext, technische Referenz und Offline-Editor. `npm run docs:check` prüft die Ergebnisse, lokale Verweise und dokumentierte JSON-Beispiele. `npm run verify` führt zusätzlich die Tests aus.

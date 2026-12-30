@@ -23,6 +23,7 @@ Die Latenzprüfung entfernt `-1` aus den fünf Messwerten und vergleicht den Mit
 | `--help`, `-h` oder kein Argument | Hilfe als Text |
 | `--version` | Versionsnummer |
 | `ops` | Typen, Signaturen aller Operationen und Grenzen als JSON |
+| `ops NAME` | Ausführbares Beispielprogramm mit eingebetteten Tests für eine Operation |
 | `check PROGRAMM` | Struktur, abgeleitete Typen, Abhängigkeiten und Anzahl der Tests |
 | `test QUELLE` | Bericht mit `passed`, `failed` und `results`. Bei null Tests sind beide Zähler 0. |
 | `run PROGRAMM [EINGABEN]` | Aktuelles Ergebnis, Schrittzahl und gegebenenfalls Folgezustand |
@@ -40,6 +41,21 @@ printf '%s\n' '{"sizeMB":51}' | node cli.mjs run examples/upload.kern.json -
 ```
 
 Bei 50 MB erhältst du `direct` und einen Teil, bei 51 MB `chunked` und sechs Teile.
+
+## Eine Operation ausprobieren
+
+`ops` zeigt alle Namen und Signaturen. Mit einem Namen erhältst du das zugehörige [Beispiel](../../examples/operations.json) als Kern-Programm. Unter `in` stehen die erwarteten Felder und Typen, unter `tests` konkrete Eingaben und Sollwerte.
+
+```sh
+node cli.mjs ops round
+node cli.mjs ops round | node cli.mjs test -
+node cli.mjs ops round | node cli.mjs run - '{"x":-1.5}'
+node cli.mjs ops fold | node cli.mjs run - '{"costs":[20,35],"budget":100}'
+```
+
+Die drei Rundungstests bestehen. Genau zwischen zwei ganzen Zahlen wählt `round` die größere, hier −1. Das Beispiel für `fold` zieht zuerst 20 und dann 35 vom Budget ab. Es bleiben 45. Ersetze die Liste durch `[]`, dann bleibt das Budget bei 100.
+
+Schreibe den Namen genau wie im Katalog. Bei einem unbekannten Namen liefert `ops` den Fehler `E_USAGE` mit Exitcode 2.
 
 ## Optionen für run
 

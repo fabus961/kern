@@ -18,7 +18,7 @@
 
 Für die lokale Bestandsaufnahme dienen `npm run verify`, `npm run demo` und `node cli.mjs ops`. Die Demo nutzt einen lokalen HTTP-Dienst. Ein erfolgreicher lokaler Lauf belegt noch keinen veröffentlichten Release oder erfolgreichen Lauf auf GitHub.
 
-**Ein kleiner erster Beitrag** lässt sich bei K-01 abgrenzen. Nimm eine Operation aus der [technischen Referenz](docs/ai/reference.md), etwa `round`. Prüfe, welche Grenzfälle bereits durch die Tests abgedeckt sind. Ergänze bei Bedarf den erwarteten Wert für `-1.5` und `1.5` sowie eine ungültige Texteingabe. Die [Sprachentwicklung](docs/roles/language/README.md) und die [Qualitätssicherung](docs/roles/qa/README.md) helfen bei der Einordnung.
+**Ein kleiner erster Beitrag** lässt sich bei K-02 abgrenzen. Erstelle für ein Programm mit `round` anhand der [Binärreferenz](BYTECODE.md) eine feste Hexfolge und prüfe das Ergebnis für `-1.5` und `1.5`. Die [Sprachentwicklung](docs/roles/language/README.md) und die [Qualitätssicherung](docs/roles/qa/README.md) helfen bei der Einordnung.
 
 ## So liest du die Prioritäten
 
@@ -29,6 +29,8 @@ Bei einer Änderung bleibt die ID erhalten. Verlinke Prüfnachweis und betroffen
 ## Jetzt · Nachweisbare Grundlagen
 
 ### K-01 · Sprachregeln absichern
+
+**Lokal umgesetzt** — [30 Beispielprogramme](examples/operations.json) enthalten 82 von Hand bestimmte Sollwerte. Die [Operationstests](test/operations.test.mjs) prüfen sie als Quelle und Bytecode sowie Signaturen, Operanden, Fehlercodes und Pfade. `node cli.mjs ops round | node cli.mjs test -` führt drei Fälle einzeln nachvollziehbar aus. Die Tests prüfen ausgewählte Schemaregeln direkt. Ein unabhängiger JSON-Schema-Validator ist nicht Teil dieses Prüflaufs.
 
 **Ausgangspunkt** ist [ADR-001](docs/decisions/ADR-001-graph.md). Vergleiche den Operationskatalog mit Schema, Beispielen und Referenz. Trenne Syntaxfehler, Typfehler und Laufzeitfehler.
 

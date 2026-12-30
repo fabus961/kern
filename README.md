@@ -51,6 +51,8 @@ Wie viele 10-MB-Blöcke braucht eine Datei? Jeder Knoten hat einen Namen. `$mb` 
 
 Das Beispiel setzt nichtnegative Größen voraus. Für 127 MB ergibt sich `{"count":13}`. Im [Upload-Planer](examples/upload.kern.json) kommen eine Gültigkeitsprüfung und eine Schwelle für die Direktübertragung dazu.
 
+Probiere jede der [30 Operationen](docs/users/language.md#alle-30-operationen) einzeln aus. `node cli.mjs ops ceil` liefert ein vollständiges Beispielprogramm. Mit `node cli.mjs ops ceil | node cli.mjs test -` prüfst du seine drei Testfälle direkt im Terminal.
+
 ## Wie ein Agent eine Regel ändert
 
 ```sh

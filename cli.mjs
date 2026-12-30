@@ -14,14 +14,16 @@ const help = `Kern 1.0 · Programm, Bytecode und Laufzeit
   node cli.mjs compile PROGRAMM NEU.kbc
   node cli.mjs disasm DATEI.kbc
   node cli.mjs decompile DATEI.kbc
-  node cli.mjs ops
+  node cli.mjs ops [NAME]
 
 JSON-Argumente akzeptieren eine Datei, direktes JSON oder einmal - für stdin.
 run und check akzeptieren auch eine .kbc-Datei. Ohne Eingaben gilt {}.
 Netzwerkzugriff nur über --services. Zustand nur über --state speichern.
 compile prüft eingebettete Tests und erzeugt eine neue Datei ohne Tests.
 slice, patch und decompile liefern das Programm auf stdout.
+ops zeigt den Katalog, ops NAME ein Beispielprogramm mit Tests.
 
+  node cli.mjs ops round | node cli.mjs test -
   node cli.mjs run examples/monitor.kern.json examples/monitor.input.json --mock examples/monitor.mock.json --state monitor.state.json
 
 Exitcodes  0 Erfolg · 1 Fehler oder fehlgeschlagene Tests · 2 Ungültiger Aufruf
@@ -59,13 +61,18 @@ function argumentsFor(command,argv) {
 async function main([command,...args]) {
   if(!command||command==='--help'||command==='-h'){process.stdout.write(help);return}
   if(command==='--version'){process.stdout.write('1.0.0\n');return}
-  const arity={check:[1],run:[1,2],test:[1],slice:[2],patch:[2],compile:[2],disasm:[1],decompile:[1],ops:[0]};
+  const arity={check:[1],run:[1,2],test:[1],slice:[2],patch:[2],compile:[2],disasm:[1],decompile:[1],ops:[0,1]};
   if(!Object.hasOwn(arity,command))usage('Unbekannter Befehl.');
   const {pos,opts}=argumentsFor(command,args);
   if(!arity[command].includes(pos.length))usage('Falsche Anzahl an Argumenten.');
   const [file,second]=pos;
   function doWork(){
-    if(command==='ops')return catalog();
+    if(command==='ops'){
+      if(file===undefined)return catalog();
+      const examples=parse(readFileSync(new URL('./examples/operations.json',import.meta.url),'utf8'));
+      if(!Object.hasOwn(examples,file))usage('Unbekannte Operation. Liste mit node cli.mjs ops.');
+      return examples[file];
+    }
     if(command==='disasm')return disassemble(readFileSync(file));
     if(command==='decompile')return decompile(readFileSync(file));
     const binary=byteFile(file);
