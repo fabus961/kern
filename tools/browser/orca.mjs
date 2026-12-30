@@ -19,41 +19,54 @@ try{
   await page.bringToFront();
   await page.click('#sources [data-key=program]');
   await page.focus('#saveBtn');
-  await delay(5000);
   assert.ok(await page.evaluate(()=>document.hasFocus()));
   console.log('Chromium',browser.version());
-  // Only the synthetic offline example is opened on this X display.
+  // Drain earlier announcements before moving focus. The synthesizer can lag
+  // behind the accessibility events, particularly for the initial file URL.
+  const capture=spawn('parec',['--device=kern_ci.monitor','--latency-msec=40',
+    '--format=s16le','--channels=1','--rate=16000']);
+  const done=once(capture,'exit');
+  let chunks=[],lastSound=0,audible=0;
+  capture.stdout.on('data',chunk=>{
+    chunks.push(chunk);
+    for(let i=0;i+1<chunk.length;i+=2){
+      if(Math.abs(chunk.readInt16LE(i))>300){
+        audible++;
+        lastSound=performance.now();
+      }
+    }
+  });
+  async function settle(maxMs){
+    const start=performance.now();
+    do{
+      await delay(100);
+      if(performance.now()-start>maxMs)throw Error('Speech did not settle');
+    }while(performance.now()-start<1800||performance.now()-lastSound<1400);
+  }
   async function speech(name,focus,expected){
-    const capture=spawn('parec',['--device=kern_ci.monitor','--format=s16le','--channels=1','--rate=16000']);
-    const done=once(capture,'exit'),chunks=[];
-    capture.stdout.on('data',chunk=>chunks.push(chunk));
-    try{
-      await delay(600);
-      await focus();
-      await delay(5000);
-    }finally{capture.kill();await done}
-    const pcm=Buffer.concat(chunks);
-    let audible=0;
-    for(let i=0;i+1<pcm.length;i+=2)if(Math.abs(pcm.readInt16LE(i))>300)audible++;
+    await settle(60000);
+    chunks=[];audible=0;
+    await focus();
+    await settle(45000);
     clips.push({name,expected,audible});
     console.log(name,audible,'samples');
-    // Keep only the bounded clips for listening. Never upload the desktop log.
-    await writeFile(process.env.RUNNER_TEMP+'/'+name+'.pcm',pcm);
+    await writeFile(process.env.RUNNER_TEMP+'/'+name+'.pcm',Buffer.concat(chunks));
   }
-  await speech('run',()=>page.keyboard.press('Tab'),/Ausführen/i);
-  await page.keyboard.press('Enter');
-  await speech('list',()=>page.focus('#views [data-key=list]'),/Liste/i);
-  await page.keyboard.press('Enter');
-  await speech('node',()=>page.locator('#list button:text-is("running")').focus(),/running/i);
-  await page.keyboard.press('Enter');
-  assert.equal(await page.evaluate(()=>document.activeElement.id),'codeText');
-  await page.fill('#codeText','{');
-  await page.focus('#runBtn');
-  await delay(1800);
-  await speech('error',()=>page.keyboard.press('Enter'),/Zeile|Ungültiges JSON/i);
-  await speech('jump',()=>page.keyboard.press('Tab'),/Zur Fehlerstelle/i);
-  await page.keyboard.press('Enter');
-  assert.equal(await page.evaluate(()=>document.activeElement.id),'codeText');
+  try{
+    await speech('run',()=>page.keyboard.press('Tab'),/Ausführen/i);
+    await page.keyboard.press('Enter');
+    await speech('list',()=>page.focus('#views [data-key=list]'),/Liste/i);
+    await page.keyboard.press('Enter');
+    await speech('node',()=>page.locator('#list button:text-is("running")').focus(),/running/i);
+    await page.keyboard.press('Enter');
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'codeText');
+    await page.fill('#codeText','{');
+    await page.focus('#runBtn');
+    await speech('error',()=>page.keyboard.press('Enter'),/Zeile 1.*Spalte 2/i);
+    await speech('jump',()=>page.keyboard.press('Tab'),/Zur Fehlerstelle/i);
+    await page.keyboard.press('Enter');
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'codeText');
+  }finally{capture.kill();await done}
 }finally{await browser.close()}
 // Orca buffers its debug output. Parse after shutdown and require the spoken order.
 assert.match(process.env.ORCA_PID,/^[1-9][0-9]+$/);

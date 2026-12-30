@@ -30,6 +30,7 @@ async page=>{
       assert(await active()==="codeText","source");
       await source.fill("{");
       await key("#runBtn");
+      assert((await p.locator('#problem').getAttribute('aria-label')).includes('Zeile 1 · Spalte 2'),"error name");
       assert(await active()==="problem"&&(await p.innerText("#problem")).includes("Zeile"),"error");
       await p.keyboard.press("Tab");
       await p.keyboard.press("Enter");

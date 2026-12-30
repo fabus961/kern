@@ -127,6 +127,7 @@ test('K-09 · Editor zeigt den gleichen Knoten und Pfad wie die CLI',()=>{
   const ui=start();
   ui.codeText.value=readFileSync(new URL('./fixtures/diagnostic.json',import.meta.url),'utf8');
   ui.codeText.oninput();ui.runBtn.onclick();
+  assert.match(ui.state.textContent,/Zeile 2 · Spalte 21/);
   assert.match(ui.problem.textContent,/TYPE · \/let\/x\/1 · Zeile 2 · Spalte 21/);
 });
 
