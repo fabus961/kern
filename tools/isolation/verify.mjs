@@ -11,7 +11,9 @@ const [one,two]=await Promise.all([a.run(input),b.run(input)]);
 assert.deepEqual(one.state,{runs:1,alerts:1});
 assert.deepEqual(two.state,{runs:1,alerts:0});
 one.state.runs=100;
-await assert.rejects(createTenant(program).run(input),/GUEST/);
+const missing=createTenant(program);
+await assert.rejects(missing.run(input),/GUEST/);
+await missing.close();
 await assert.rejects(a.run('{"thresholdMs":0,"state":{}}'),/GUEST/);
 await assert.rejects(a.run('x'.repeat(64001)),/LIMIT/);
 
@@ -30,3 +32,36 @@ await assert.rejects(isolated('while(true){}','',{timeout:100}),/TIMEOUT/);
 await assert.rejects(isolated('new ArrayBuffer(32*1024*1024); "true"',''),/GUEST/);
 assert.equal(activeWorkers(),0);
 console.log('OK · Mandantentrennung, Mocks, Abbruch, Speicher, Zeit und Hostrechte');
+
+import {createPool} from './service.mjs';
+for(const bad of [{concurrency:0},{maxTenants:-1},{timeoutMs:NaN},{maxRuns:1.5}]){
+  assert.throws(()=>createPool(bad),{code:'CONFIG'});
+}
+const pool=createPool({maxTenants:2,concurrency:1,maxRuns:2});
+const left=pool.createTenant(program,read('mock'));
+const right=pool.createTenant(program,read('mock'));
+assert.throws(()=>pool.createTenant(program),{code:'CAPACITY'});
+const first=left.run(input);
+await assert.rejects(right.run(input),{code:'CAPACITY'});
+await assert.rejects(left.run(input),{code:'BUSY'});
+assert.equal((await first).state.runs,1);
+assert.equal((await left.run(input)).state.runs,2);
+await assert.rejects(left.run(input),{code:'QUOTA'});
+await left.close();
+await assert.rejects(left.run(input),{code:'CLOSED'});
+assert.equal(pool.stats().tenants,1);
+const reused=pool.createTenant(program,read('mock'));
+assert.equal((await reused.run(input)).state.runs,1);
+const stopped=assert.rejects(right.run(input),{code:'ABORT'});
+await Promise.all([pool.close(),pool.close(),stopped]);
+assert.throws(()=>pool.createTenant(program),{code:'CLOSED'});
+const {active,tenants,completed,aborted}=pool.stats();
+assert.deepEqual({active,tenants,completed,aborted},{active:0,tenants:0,completed:3,aborted:1});
+assert.ok(Object.isFrozen(pool.stats()));
+assert.equal(activeWorkers(),0);
+const short=createPool({timeoutMs:1});
+await assert.rejects(short.createTenant(program,read('mock')).run(input),{code:'TIMEOUT'});
+await short.close();
+assert.equal(activeWorkers(),0);
+await Promise.all([a.close(),b.close()]);
+console.log('OK · Mandantenlimit, Lastgrenze, Kontingent, Zeitlimit und sauberes Ende');

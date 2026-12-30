@@ -12,3 +12,25 @@
 ## Nachvollziehen
 
 Im Projektordner `npm ci --prefix tools/isolation --ignore-scripts` und `node tools/isolation/verify.mjs` ausführen. Nur die Installation braucht den Paketbezug. [Prüfung](../../tools/isolation/verify.mjs) und [Dienst](../../tools/isolation/service.mjs) laufen danach offline.
+
+## Lebenszyklus und Lastgrenzen
+
+`createPool()` in [service.mjs](../../tools/isolation/service.mjs) erzeugt die Betriebsgrenze für einen vertrauenswürdigen Host. Pro Pool gelten standardmäßig 16 offene Mandanten und zwei parallele Aufträge. Pro Mandant darf ein Auftrag laufen. Es gibt keine Warteschlange. Weitere Anfragen erhalten `CAPACITY` oder `BUSY`. Alle Pools im selben Modul gemeinsam können höchstens 16 Worker starten. Pro Mandant sind 10.000 gestartete Aufträge erlaubt. Fehlversuche verbrauchen ebenfalls Kontingent. `QUOTA` erfordert eine neue bewusste Zuteilung.
+
+```js
+import {createPool} from './tools/isolation/service.mjs';
+import {readFileSync} from 'node:fs';
+const read = suffix => readFileSync('examples/monitor.' + suffix + '.json', 'utf8');
+const pool = createPool({maxTenants: 4, concurrency: 2, timeoutMs: 2000, maxRuns: 100});
+try {
+  const tenant = pool.createTenant(read('kern'), read('mock'));
+  console.log((await tenant.run(read('input'))).out);
+  await tenant.close();
+} finally {
+  await pool.close();
+}
+```
+
+Ein `AbortSignal` kann über `run(input, {signal})` abbrechen. `close()` blockiert neue Aufträge sofort, verwirft den anstehenden Zustand und wartet auf die Worker. Wiederholtes Schließen ist zulässig. `stats()` gibt eine unveränderliche Momentaufnahme der Anzahl offener Mandanten, aktiver, erfolgreicher, abgebrochener, fehlgeschlagener und abgewiesener Aufträge und der summierten Laufzeit in Millisekunden. Eingaben, Ergebnisse und Mandantenkennungen fehlen darin.
+
+Programme, Mocks und Eingaben sind auf 300.000, 64.000 und 64.000 UTF-16-Codeeinheiten begrenzt. Für das Ergebnis gelten 256.000 und für den Zustand 128.000 Einheiten. Die äußere Frist umfasst Worker-Start und Beendigung. Nach Zeitüberschreitung wird kein Zustand übernommen. Pro Worker sind 16 MiB QuickJS-Heap und 512 KiB Interpreter-Stack vorgesehen. Der Pool speichert keine dauerhaften Daten. Ein Neustart beginnt am Anfangszustand.
