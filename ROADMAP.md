@@ -46,6 +46,8 @@ Bei einer Änderung bleibt die ID erhalten. Verlinke Prüfnachweis und betroffen
 
 ### K-03 · Fehler reproduzierbar machen
 
+**Umgesetzt** — [128 deterministische Graphen](test/graphs.test.mjs) durchlaufen je drei Zustände. Die [Referenz](tools/graph-check.mjs) beschränkt sich auf kleine Ganzzahlen, Listen, Addition, Subtraktion, Vergleich und Verzweigung. Bei Abweichung werden Ausgaben und entbehrliche Knoten entfernt, bis der Fehler mit dem verbleibenden Graphen nachvollziehbar ist. Einzellauf mit `node tools/graph-check.mjs 42`.
+
 **Abhängigkeit** — K-01. Ergänze die festen Tests um reproduzierbar erzeugte kleine Graphen. Vergleiche sie für einen festgelegten Teil der Sprache mit einer separat geschriebenen Referenz. Nimm Zweige, Listen, überlappende Ausgaben und mindestens zwei Zustandsübergänge auf.
 
 **Abnahme** — Zum Fehlschlag gehören Startwert des Generators, minimierter Graph, Eingabe, vorheriger Zustand, Soll- und Istwert sowie ein lokaler Wiederholungsbefehl. Die Referenz verwendet weder den Kern-Compiler noch die Implementierung der geprüften Operation. Fehler im Generator werden gesondert ausgewiesen.
