@@ -32,7 +32,7 @@ Die Freigabeliste erlaubt die synthetische Dienstkonfiguration des lokalen Monit
 
 ## Offline-Editor
 
-Die [Browserprüfung](../users/editor.md#bedienprüfung) überprüft die HTML-Datei ohne Netzwerk in Chromium und Firefox. Der CI-Auftrag `offline-editor` installiert die Browser separat. Wer nur das Kern-Paket benötigt, braucht diese Zusatzpakete nicht.
+Die [Browserprüfung](../users/editor.md#bedienprüfung) überprüft die HTML-Datei ohne Netzwerk in Chromium und Firefox. Der CI-Auftrag `offline-editor` installiert die Browser separat. Wer nur das Kern-Paket benötigt, braucht diese Zusatzpakete nicht. Die [Website-CI](https://github.com/fabus961/kern-website/actions/workflows/verify.yml) holt den eingebetteten Kern-Commit, gleicht die Offline-Datei byteweise ab und führt die Integrationsprüfung gegen eine lokale Kopie der Website aus. Prüfe nach dem Deployment zusätzlich mit `node tools/browser/site.mjs https://kern-graph.fabus961.chatgpt.site`, dass die ausgelieferte Seite die Beispiele öffnet.
 
 ## Archiv und Lieferumfang
 

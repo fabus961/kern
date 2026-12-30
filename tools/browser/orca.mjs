@@ -12,6 +12,20 @@ const log=process.env.RUNNER_TEMP+'/orca.log';
 const transcript=async()=>(await readFile(log,'utf8')).split('\n')
   .flatMap(line=>line.match(/SPEECH OUTPUT: '(.+?)'(?: |$)/)?.slice(1)??[]);
 const clips=[];
+// Only signal processes started by this test. Some Orca versions report
+// shutdown but leave a Python worker alive on the CI display.
+async function stopChild(child){
+  if(!child||child.exitCode!==null||child.signalCode!==null)return;
+  const exited=once(child,'exit');
+  child.kill('SIGTERM');
+  const deadline=setTimeout(()=>{
+    if(child.exitCode===null&&child.signalCode===null){
+      console.warn('Stopping unresponsive test process',child.spawnfile);
+      child.kill('SIGKILL');
+    }
+  },5000);
+  try{await exited}finally{clearTimeout(deadline)}
+}
 let reader;
 const browser=await chromium.launch({headless:false,args:['--force-renderer-accessibility']});
 try{
@@ -30,7 +44,6 @@ try{
   // behind the accessibility events, particularly for the initial file URL.
   const capture=spawn('parec',['--device=kern_ci.monitor',
     '--format=s16le','--channels=1','--rate=16000']);
-  const done=once(capture,'exit');
   let chunks=[],lastSound=0,audible=0;
   capture.stdout.on('data',chunk=>{
     chunks.push(chunk);
@@ -69,10 +82,9 @@ try{
     await speech('jump',()=>page.keyboard.press('Tab'),/Zur Fehlerstelle/i);
     await page.keyboard.press('Enter');
     assert.equal(await page.evaluate(()=>document.activeElement.id),'codeText');
-  }finally{capture.kill();await done}
+  }finally{await stopChild(capture)}
 }finally{
-  reader?.kill();
-  await browser.close();
+  try{await stopChild(reader)}finally{await browser.close()}
 }
 // Orca buffers its debug output. Parse after shutdown and require the spoken order.
 await delay(1500);

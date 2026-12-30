@@ -84,5 +84,39 @@ for(const type of [chromium,firefox]){
       assert.deepEqual(errors,[]);
       console.log('OK',type.name(),width,'playground, draft, focus, state, patches, operation, tutorial');
     }
+    await page.goto(base+'/editor.html');
+    await page.selectOption('#example','monitor');
+    await page.click('#runBtn');
+    await page.click('#undo');
+    const text=()=>page.inputValue('#codeText');
+    assert.equal(JSON.parse(await text()).state.runs,0);
+    await page.click('#redo');
+    assert.equal(JSON.parse(await text()).state.runs,1);
+    await page.click('#newDoc');
+    await page.fill('#codeText','{');
+    await page.keyboard.press('Control+z');
+    assert.equal(JSON.parse(await text()).kern,1);
+    await page.keyboard.press('Control+Shift+z');
+    assert.equal(await text(),'{');
+    assert.equal(await page.evaluate(()=>localStorage.getItem('kern.workspace.1')),null);
+    await page.click('#autosave');
+    await page.reload();
+    assert.equal(await text(),'{');
+    await page.locator('.docName').first().click();
+    assert.equal(JSON.parse(await text()).state.runs,1);
+    await page.click('#expand');
+    await page.waitForFunction(()=>!!document.fullscreenElement);
+    await page.click('#expand');
+    await page.waitForFunction(()=>!document.fullscreenElement);
+    await page.waitForFunction(()=>JSON.parse(localStorage.getItem('kern.workspace.1')).index===0);
+    const second=await context.newPage();
+    await second.goto(page.url());
+    await second.fill('#codeText','{}');
+    await second.waitForFunction(()=>JSON.parse(localStorage.getItem('kern.workspace.1')).docs[0].texts.context==='{}');
+    await page.bringToFront();
+    await page.locator('#autosave[aria-pressed=false]').waitFor();
+    assert.equal(JSON.parse(await text()).state.runs,1);
+    assert.deepEqual(errors,[]);
+    console.log('OK',type.name(),'history, recovery, fullscreen, concurrent windows');
   }finally{await browser.close()}
 }
