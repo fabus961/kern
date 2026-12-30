@@ -22,3 +22,26 @@ console.log('OK · paired programs and negative controls');
 import {synthetic} from './synthetic.mjs';
 const rehearsal=await synthetic();
 console.log('OK · S1 · '+rehearsal.results.length+' synthetic attempts · no model requests');
+
+import {analyze} from './analysis.mjs';
+const report=analyze(rehearsal);
+assert.equal(report.comparisons.length,9);
+assert.equal(report.comparisons.find(c=>c.family==='mock').tokenSaving,null);
+assert.equal(report.comparisons.find(c=>c.family==='threshold').groups,1);
+assert.ok(report.comparisons.every(c=>c.tokenSavingInterval===null));
+const group=(id,repeats)=>Array.from({length:repeats},(_,repeat)=>['js','kern'].map(mode=>({
+  task:id,repeat,group:id,family:'check',mode,input:mode==='js'?10:5,output:0,modelMs:0,judgeMs:0,
+  success:true,regression:null,error:null
+}))).flat();
+const sample={results:[...group('one',10),...group('two',1)]};
+const comparison=analyze(sample).comparisons[0];
+assert.equal(comparison.groups,2);
+assert.equal(comparison.tokenSaving,0.5);
+assert.deepEqual(comparison.tokenSavingInterval,[0.5,0.5]);
+assert.deepEqual(analyze(sample).comparisons[0],comparison);
+sample.results[0].success=false;
+sample.results.at(-1).success=false;
+assert.equal(analyze(sample).comparisons[0].difference,-0.45);
+assert.equal(analyze(sample).comparisons[0].tokenSavingInterval,null);
+assert.throws(()=>analyze({results:sample.results.slice(1)}),/Unpaired/);
+console.log('OK · Paare, Gruppengewichtung, fehlende Kosten und Wiederholbarkeit');

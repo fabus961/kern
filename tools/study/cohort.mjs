@@ -2,6 +2,7 @@ import {mkdir,readFile,realpath,writeFile} from 'node:fs/promises';
 import {dirname,join,relative,resolve,sep} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {parse} from '../../src/kern.mjs';
+import {analyze,method} from './analysis.mjs';
 import {protocol,controls,design,hash,collectSequence,blindScore} from './protocol.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
@@ -16,7 +17,7 @@ export async function prepare(study,directory){
   await outside(dirname(resolve(directory)));
   await controls(study);
   const designRows=design(study);
-  const digest=hash([protocol,study,designRows]);
+  const digest=hash([protocol,method,study,designRows]);
   await mkdir(directory,{mode:0o700});
   await write(join(directory,'frozen.json'),{study,digest});
   await mkdir(join(directory,'requests'),{mode:0o700});
@@ -29,7 +30,7 @@ async function frozen(directory,approved){
   await outside(directory);
   const {study,digest}=await read(join(directory,'frozen.json'));
   const rows=design(study);
-  if(digest!==approved||digest!==hash([protocol,study,rows]))throw Error('Study fingerprint mismatch');
+  if(digest!==approved||digest!==hash([protocol,method,study,rows]))throw Error('Study fingerprint mismatch');
   return {study,rows,digest};
 }
 
@@ -93,7 +94,9 @@ export async function evaluate(directory,approved){
       judgeMs:performance.now()-start,...verdict});
   }
   const metrics={protocol,digest,kind:study.kind,model:study.model,modelDigest:study.digest,results};
+  const report=analyze(metrics);
   await write(join(directory,'metrics.json'),metrics);
+  await write(join(directory,'report.json'),report);
   return metrics;
 }
 

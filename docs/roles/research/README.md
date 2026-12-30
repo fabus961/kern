@@ -10,6 +10,10 @@ node --test test/generation.test.mjs test/properties.test.mjs
 
 Der [Referenztest](../../../test/generation.test.mjs) prüft ein erzeugtes Programm mit 1.024 berechneten Eingaben. Die Zahl der separat erzeugten Programme beträgt hier eins. Daraus lässt sich keine allgemeine Trefferquote ableiten.
 
+## Hauptstudie vorbereiten
+
+Der [Ablauf S1](../../decisions/study.md) beschreibt Referenzprüfung, getrennte Datensätze, Ablauf bei Unterbrechungen und Gruppenauswertung. Teste ihn mit `node tools/study/verify.mjs` nach der [Installation der Isolation](../../decisions/ADR-007-isolation.md). Die synthetische Probe darf die [Pilotmessung](../../decisions/pilot-results.md) nicht erweitern.
+
 ## Versuchsaufgabe zum Kontextbedarf
 
 Vergleiche bei denselben zurückgehaltenen Aufgaben vollständige Programme und gezielte Ausschnitte. Halte Modellversion, Anweisung, Ausgabeformat, Budget, Anzahl der Versuche und Werkzeugzugriff konstant. Variiere in einem weiteren Vergleich die Ausgabe als Patch. Prüfe für jede Variante das vollständige Programm mit unabhängigen Fällen, einschließlich anderer Ausgaben und Folgezustände.
