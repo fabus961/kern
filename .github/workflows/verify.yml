@@ -98,12 +98,7 @@ jobs:
           pactl set-default-sink kern_ci
           speech-dispatcher -d
           orca --version
-          orca --replace --debug --debug-file="$RUNNER_TEMP/orca.log" &
-          pid=$!
-          trap 'kill "$pid" || true' EXIT
-          sleep 5
-          kill -0 "$pid"
-          ORCA_PID=$pid node tools/browser/orca.mjs
+          node tools/browser/orca.mjs
           SHELL
       - if: always()
         run: |

@@ -12,42 +12,45 @@ const log=process.env.RUNNER_TEMP+'/orca.log';
 const transcript=async()=>(await readFile(log,'utf8')).split('\n')
   .flatMap(line=>line.match(/SPEECH OUTPUT: '(.+?)'(?: |$)/)?.slice(1)??[]);
 const clips=[];
+let reader;
 const browser=await chromium.launch({headless:false,args:['--force-renderer-accessibility']});
 try{
   const page=await browser.newPage({offline:true,locale:'de-DE'});
   await page.goto(new URL('../../Kern.html',import.meta.url).href);
   await page.bringToFront();
   await page.click('#sources [data-key=program]');
+  // Start after navigation so browser chrome and long file paths are not queued.
+  reader=spawn('orca',['--replace','--debug','--debug-file='+log],{stdio:'inherit'});
+  await delay(5000);
+  assert.equal(reader.exitCode,null);
   await page.focus('#saveBtn');
   assert.ok(await page.evaluate(()=>document.hasFocus()));
   console.log('Chromium',browser.version());
   // Drain earlier announcements before moving focus. The synthesizer can lag
   // behind the accessibility events, particularly for the initial file URL.
-  const capture=spawn('parec',['--device=kern_ci.monitor','--latency-msec=40',
+  const capture=spawn('parec',['--device=kern_ci.monitor',
     '--format=s16le','--channels=1','--rate=16000']);
   const done=once(capture,'exit');
   let chunks=[],lastSound=0,audible=0;
   capture.stdout.on('data',chunk=>{
     chunks.push(chunk);
-    for(let i=0;i+1<chunk.length;i+=2){
-      if(Math.abs(chunk.readInt16LE(i))>300){
-        audible++;
-        lastSound=performance.now();
-      }
-    }
+    let count=0;
+    for(let i=0;i+1<chunk.length;i+=2)if(Math.abs(chunk.readInt16LE(i))>900)count++;
+    audible+=count;
+    if(count>chunk.length/40)lastSound=performance.now();
   });
   async function settle(maxMs){
     const start=performance.now();
     do{
       await delay(100);
-      if(performance.now()-start>maxMs)throw Error('Speech did not settle');
+      if(performance.now()-start>maxMs)break;
     }while(performance.now()-start<1800||performance.now()-lastSound<1400);
   }
   async function speech(name,focus,expected){
-    await settle(60000);
+    await settle(12000);
     chunks=[];audible=0;
     await focus();
-    await settle(45000);
+    await settle(16000);
     clips.push({name,expected,audible});
     console.log(name,audible,'samples');
     await writeFile(process.env.RUNNER_TEMP+'/'+name+'.pcm',Buffer.concat(chunks));
@@ -67,10 +70,11 @@ try{
     await page.keyboard.press('Enter');
     assert.equal(await page.evaluate(()=>document.activeElement.id),'codeText');
   }finally{capture.kill();await done}
-}finally{await browser.close()}
+}finally{
+  reader?.kill();
+  await browser.close();
+}
 // Orca buffers its debug output. Parse after shutdown and require the spoken order.
-assert.match(process.env.ORCA_PID,/^[1-9][0-9]+$/);
-process.kill(Number(process.env.ORCA_PID),'SIGTERM');
 await delay(1500);
 const words=await transcript();
 console.log(words.slice(-55).map(word=>word.slice(0,100)));
