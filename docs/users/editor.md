@@ -96,7 +96,17 @@ Mit Tab und Umschalt+Tab wechselst du auch aus dem Quelltext heraus. Mit Enter a
 
 Starte im Projektordner `python3 -m http.server 8175 --bind 127.0.0.1`. Öffne in einem weiteren Terminal mit `playwright-cli open http://127.0.0.1:8175/Kern.html` den Editor und starte `playwright-cli run-code --filename=tools/editor-browser.js`.
 
-Geprüft mit Chromium 160 und Firefox 159 unter macOS bei 1280 × 900, bei zweifacher CSS-Vergrößerung und bei 320 × 680. Der Test prüft Fokusrahmen, Dialogrückkehr, Tab, Ausführen, Liste und Fehlersprung. In Chromium las Guidepup Virtual Screen Reader 0.37.1 beim Durchlaufen der Liste des Sync-Beispiels „button, running“ und „Abhängig von jobStarted, nasOnline“. Die Simulation prüft die Semantik im DOM. Die manuelle Prüfung mit nativem Browserzoom und VoiceOver oder NVDA bleibt offen.
+Geprüft mit Chromium 160 und Firefox 159 unter macOS bei 1280 × 900, bei zweifacher CSS-Vergrößerung und bei 320 × 680. Der Test prüft Fokusrahmen, Dialogrückkehr, Tab, Ausführen, Liste und Fehlersprung. In Chromium las Guidepup Virtual Screen Reader 0.37.1 beim Durchlaufen der Liste des Sync-Beispiels „button, running“ und „Abhängig von jobStarted, nasOnline“. Mit nativem Chromium-Zoom von 200 % (1280 × 900, 640 CSS-Pixel Breite, Skalierungsfaktor 2) bestand der Tastaturablauf ebenfalls. Der virtuelle Screenreader prüft die Semantik im DOM. Die manuelle Prüfung mit VoiceOver oder NVDA bleibt offen.
+
+Der [Screenreader-Test](../../tools/editor-reader.js) bedient Ausführen, Liste, Knotensprung, Teilprogramm, Schließen und Fehlersprung. In einem leeren Testordner mit einer Kopie von `tools/editor-reader.js` bereitest du den virtuellen Screenreader so vor. Der laufende lokale Server liefert weiterhin den unveränderten Editor aus dem Projektordner.
+
+```sh
+npm install --no-save @guidepup/virtual-screen-reader@0.37.1 esbuild@0.28.2
+echo 'export {virtual} from "@guidepup/virtual-screen-reader"' > entry.js
+./node_modules/.bin/esbuild entry.js --bundle --platform=browser --global-name=screenTest --outfile=reader.js
+playwright-cli open http://127.0.0.1:8175/Kern.html
+playwright-cli run-code --filename=editor-reader.js
+```
 
 ### Große Graphen
 

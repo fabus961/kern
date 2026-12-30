@@ -38,7 +38,7 @@ Bei einer falschen Eingabe für `run` bezieht sich die Stelle auf das Eingabeobj
 | Ein Klick auf eine Quelle öffnet **Laufzeit**. | Der Wert stammt aus `state` oder `mock`. Ändere ihn dort. Bei `mock` ist die vollständige Antwort erforderlich. |
 | Nach dem Öffnen einer `.kbc` fehlen Testdaten. | Bytecode enthält keine Tests und keine laufenden Sitzungswerte. Lade das Quellprogramm oder eine gespeicherte Sitzung. |
 | Eine Sitzung lässt sich in der CLI nicht starten. | Öffne sie im Editor und exportiere **Programm · JSON**. Übergib die Eingaben und gegebenenfalls die Mock-Daten getrennt. |
-| Die Graphansicht ist leer oder verweist auf das Protokoll. | Konstante Ausgaben brauchen keine Knoten. Bei mehr als 150 Eingaben, Quellen und Hauptknoten zusammen verwende **Protokoll**. |
+| Die Graphansicht ist leer oder verweist auf die Liste. | Konstante Ausgaben brauchen keine Knoten. Bei mehr als 150 Eingaben, Quellen und Hauptknoten zusammen verwende **Liste**. Suche nach ID oder Operation und wähle den Knoten für einen Sprung zum Quelltext. |
 
 ## Quelltext und Berechnung
 
