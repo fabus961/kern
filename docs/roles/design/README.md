@@ -4,6 +4,10 @@
 
 Du sorgst dafür, dass sich Datenfluss, Ausgaben, Fehlermeldungen und gespeicherter Zustand bereits beim ersten Versuch unterscheiden lassen. Beschreibe eine Änderung am konkreten Bedienweg und mit den betroffenen Daten.
 
+## Kern in Medien und auf GitHub
+
+Die gemeinsamen Vorgaben und Vektordateien findest du im [Markenhandbuch](https://github.com/fabus961/kern-website/tree/main/docs/brand) und auf der [Markenseite](https://kern-graph.fabus961.chatgpt.site/marke/). Bearbeite den Bannerentwurf im Website-Repository. Übernimm danach die exportierte Datei `dist/assets/brand/repository.jpg` unverändert als [README-Banner](../../assets/kern-banner.jpg). Die [Demo-Grafik](../../assets/kern.svg) enthält den Datenfluss aus der Terminal-Demo. Prüfe Zahlen und Beschriftungen mit `npm run demo`, wenn du die Demo änderst.
+
 ## Beispiel für eine Abnahme auf schmalen Bildschirmen
 
 Prüfe den API-Monitor im gebauten [Editor](../../../Kern.html) bei 390 und 1280 Pixeln Fensterbreite. Nutze anschließend die Tastatur und vergrößere die Browseransicht auf 200 Prozent.

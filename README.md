@@ -1,18 +1,22 @@
-![Kern · Drei Messwerte werden zu einem Mittelwert von 240 ms. Die Schwelle von 200 ms ist überschritten.](docs/assets/kern.svg)
+[![Kern – Code, den KI versteht. Zur Projektwebsite](docs/assets/kern-banner.jpg)](https://kern-graph.fabus961.chatgpt.site/)
 
 # Kern
 
-[Website](https://kern-graph.fabus961.chatgpt.site/) · [Playground](https://kern-graph.fabus961.chatgpt.site/#playground) · [Kern lernen](https://kern-graph.fabus961.chatgpt.site/lernen/) · [English introduction](https://kern-graph.fabus961.chatgpt.site/en/)
+**Kern ist eine quelloffene Programmiersprache für KI-Agenten.** Schreibe Regeln als typisierte JSON-Graphen. Verfolge, welche Knoten eine Entscheidung treffen. Lass einen Agenten genau diese Knoten ändern und prüfe den Patch mit den Tests im Programm.
 
-**Eine Programmiersprache für überprüfbare Änderungen durch KI-Agenten.** Schreibe eine Regel als typisierten JSON-Graphen. Extrahiere genau die Berechnungen, von denen eine Ausgabe abhängt. Lass einen Agenten einzelne Knoten ändern und prüfe das vollständige Programm, bevor du den Patch übernimmst.
+**[Website](https://kern-graph.fabus961.chatgpt.site/)** · **[Im Browser ausprobieren](https://kern-graph.fabus961.chatgpt.site/#playground)** · [Kern lernen](https://kern-graph.fabus961.chatgpt.site/lernen/) · [English](https://kern-graph.fabus961.chatgpt.site/en/)
 
-[Editor herunterladen](https://github.com/fabus961/kern/raw/refs/heads/main/Kern.html) · [Handbuch](docs/users/README.md) · [KI-Dokumentation](docs/ai/README.md) · [Roadmap](ROADMAP.md) · [Mitmachen](CONTRIBUTING.md) · [MIT](LICENSE)
+[Handbuch](docs/users/README.md) · [KI-Dokumentation](docs/ai/README.md) · [Markenhandbuch](https://kern-graph.fabus961.chatgpt.site/marke/) · [Roadmap](ROADMAP.md) · [Mitmachen](CONTRIBUTING.md) · [MIT](LICENSE)
 
 ## In einer Minute ausprobieren
 
-Öffne die heruntergeladene **Kern.html** lokal im Browser. Wähle **Upload-Planer** und ändere im Graphen die Dateigröße von 50 auf 51 MB. Aus einer direkten Übertragung werden sechs Blöcke. Im **Protokoll** siehst du, welche Knoten die Entscheidung getroffen haben. Der Editor arbeitet offline mit Beispieldaten.
+Wechsle im [Upload-Planer](https://kern-graph.fabus961.chatgpt.site/#playground) von **50 auf 51 MB**. Aus einer direkten Übertragung werden sechs Blöcke. Der Trace zeigt, welcher Vergleich darüber entscheidet.
 
-Oder starte die Demo im Terminal. Du brauchst Node.js ab Version 20 und keine Paketinstallation.
+Für die Offline-Nutzung kannst du [Kern.html herunterladen](https://github.com/fabus961/kern/raw/refs/heads/main/Kern.html) und direkt öffnen. Wähle **Upload-Planer** und ändere die Dateigröße im Graphen. Unter **Protokoll** findest du die ausgeführten Knoten.
+
+### Im Terminal
+
+Mit Node.js ab Version 20 kannst du die Demo ohne Paketinstallation starten.
 
 ```sh
 git clone https://github.com/fabus961/kern.git
@@ -21,6 +25,8 @@ npm run demo
 ```
 
 Die Demo startet einen lokalen HTTP-Dienst. Ein kompiliertes Programm verarbeitet drei Messwerte und speichert den Zustand zwischen zwei Läufen. Die Schwelle steigt von 200 auf 250 ms. Der Mittelwert bleibt bei 240 ms. Am Ende stehen **zwei Läufe und ein Alarm** im Zähler.
+
+![Kern-Datenfluss der Demo. Drei Messwerte ergeben im Mittel 240 ms und überschreiten damit die erste Schwelle von 200 ms.](docs/assets/kern.svg)
 
 ## Ein Programm, das du vollständig lesen kannst
 
@@ -72,6 +78,7 @@ Ein kleinerer Ausschnitt kann beim Bearbeiten helfen. Ob ein bestimmtes Modell d
 | Ein Modell anleiten | [Kopierfertiger Prompt](AI.md) · [Kontext als JSON](docs/ai/context.json) · [JSON Schema](kern.schema.json) |
 | Kern einbetten | [CLI](docs/users/cli.md) · [Dienste und Zustand](docs/users/services.md) · [Bytecode](BYTECODE.md) |
 | Etwas beitragen | [Rollen](docs/roles/README.md) · [Entscheidungen](docs/decisions/README.md) · [Entwicklungsplan](ROADMAP.md) |
+| Kern vorstellen | [Logos und Farben](https://kern-graph.fabus961.chatgpt.site/marke/) · [Presse- und Textvorlagen](https://github.com/fabus961/kern-website/blob/main/docs/brand/communications.md) |
 | Hilfe finden | [Support](SUPPORT.md) · [Sicherheitsmeldungen](SECURITY.md) · [Änderungen](CHANGELOG.md) |
 
 ## Entwickeln
