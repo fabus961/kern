@@ -74,6 +74,22 @@ async page=>{
     check(await p.inputValue('#codeText')==='{','draft');
     await p.locator('.docName').first().click();
     check((await context()).state.runs===3,'preserved state');
-    return 'OK · Upload 50/51, Zustand 2, Download, Reset, Import, Zustand 3';
+    await p.locator('.docName').nth(1).click();
+    await tab('patch');await p.fill('#codeText','["unfinished');
+    const workspace=await exportFile('Workspace');
+    try{
+      check(workspace.suggestedFilename()==='Kern.workspace.json','workspace filename');
+      await p.fill('#codeText','[]');
+      await p.click('#newDoc');
+      await p.setInputFiles('#file',await workspace.path());
+      await p.waitForFunction(()=>document.querySelectorAll('.docName').length===4);
+      check(await p.inputValue('#codeText')==='["unfinished','import draft');
+      await tab('program');
+      check(await p.inputValue('#codeText')==='{','import invalid program');
+      await p.locator('.docName').first().click();
+      check((await context()).state.runs===3,'import workspace state');
+      check(await p.locator('#autosave').getAttribute('aria-pressed')==='false','storage opt-in');
+    }finally{await workspace.delete()}
+    return 'OK · Upload 50/51, Zustand 2, Download, Reset, Import, Zustand 3, Arbeitsbereich';
   }finally{await p.close()}
 }

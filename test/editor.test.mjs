@@ -283,3 +283,49 @@ test('Alle vollständigen Handbuchprogramme entsprechen den aufrufbaren Beispiel
   ui.patchBtn.onclick();
   assert.equal(ui.modalTitle.textContent,'Patch abgewiesen');
 });
+
+test('K-22 · Arbeitsbereich erst nach vollständiger Prüfung und Bestätigung ersetzen',async()=>{
+  let accept=false,prompts=0;
+  const ui=start([],()=>{prompts++;return accept});
+  const read=async value=>{
+    const raw=JSON.stringify(value);
+    ui.file.files=[{name:'Kern.workspace.json',size:raw.length,text:async()=>raw}];
+    await ui.file.onchange();
+  };
+  const doc={name:'file',label:'sample.kern',tab:'patch',view:'graph',
+    texts:{program:'{',input:'123',context:'{}',patch:'['}};
+  const archive={kernWorkspace:1,index:1,docs:[{...doc,tab:'program'},doc]};
+  ui.codeText.value='working copy';ui.codeText.oninput();
+  for(const broken of [{index:2},{kernWorkspace:2},{docs:[doc,{...doc,texts:{}}]},
+      {docs:Array(13).fill(doc)},{docs:[doc,{...doc,tab:'other'}]}]){
+    await read({...archive,...broken});
+    assert.equal(ui.codeText.value,'working copy');
+    assert.equal(ui.documents.children.length,1);
+    assert.equal(ui.toast.textContent,'Ungültige Arbeitsbereichsdatei.');
+  }
+  assert.equal(prompts,0);
+  await read(archive);assert.equal(prompts,1);
+  assert.equal(ui.codeText.value,'working copy');
+  accept=true;await read(archive);assert.equal(prompts,2);
+  assert.equal(ui.documents.children.length,2);
+  assert.equal(ui.codeText.value,'[');
+  assert.equal(ui.undo.disabled,true);
+  ui.documents.children[0].children[0].onclick();
+  assert.equal(ui.codeText.value,'{');
+});
+test('K-22 · Speicherfehler lassen den letzten gesicherten Stand und die Eingabe bestehen',()=>{
+  let data,full=false;
+  const events={},window={addEventListener(k,f){events[k]=f},
+    localStorage:{getItem:()=>data??null,setItem:(key,v)=>{if(full)throw Error('QUOTA');data=v}}};
+  const ui=start([],()=>true,window);
+  ui.autosave.onclick();
+  const first=data;
+  full=true;
+  ui.codeText.value='{';ui.codeText.oninput();events.pagehide();
+  assert.equal(ui.saveState.textContent,'Autosave aus');
+  assert.equal(ui.codeText.value,'{');
+  assert.equal(data,first);
+  let protectedDraft=false;
+  events.beforeunload({preventDefault(){protectedDraft=true}});
+  assert.equal(protectedDraft,true);
+});

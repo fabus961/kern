@@ -12,6 +12,7 @@ Thumbs.db
 *.services.json
 !examples/monitor.services.json
 *.session.json
+*.workspace.json
 *.state.json.lock
 __pycache__/
 *.pyc

@@ -98,12 +98,13 @@ Mit **+** öffnest du ein neues Programm. Wähle anschließend im Kopf ein Beisp
 
 **Autosave** ist zunächst ausgeschaltet. Nach deiner Bestätigung sichert der Editor die offenen Programme im lokalen Browserspeicher. Dazu gehören Tests, Eingaben, Zustand, simulierte Antworten und Patchentwürfe, auch bei ungültigem JSON. Der Verlauf und die ausgeführten Schritte bleiben flüchtig. Auf einem gemeinsam benutzten Gerät können andere Personen im selben Browserprofil die Daten lesen. Vermeide vertrauliche Inhalte.
 
-Beim nächsten Öffnen unter derselben Adresse lädt der Editor den letzten gesicherten Stand. Beim Ausschalten kannst du die lokale Sicherung entfernen. Die geöffneten Programme bleiben erhalten. Bei einem konkurrierenden Fenster, verweigertem Speicherzugriff oder Platzmangel wird die Sicherung angehalten. Exportiere deine Arbeit vor dem Schließen. Private Fenster und lokale Dateien können Speicherung einschränken. Beim Löschen der Websitedaten geht die Sicherung verloren.
+Beim nächsten Öffnen unter derselben Adresse lädt der Editor den letzten gesicherten Stand. Beim Ausschalten kannst du die lokale Sicherung entfernen. Die geöffneten Programme bleiben erhalten. Bei einem konkurrierenden Fenster, verweigertem Speicherzugriff oder Platzmangel wird die Sicherung angehalten. Verwende in diesem Fall **Speichern → Arbeitsbereich · JSON** vor dem Schließen. So behältst du auch unvollständige Texte. Private Fenster und lokale Dateien können Speicherung einschränken. Beim Löschen der Websitedaten geht die Sicherung verloren.
 
 ## Dateien speichern und wieder öffnen
 
 | Auswahl | Enthält | Geeignet für |
 | --- | --- | --- |
+| **Speichern → Arbeitsbereich · JSON** | Alle offenen Tabs inklusive Eingaben, Zustand, simulierten Antworten und Patchentwürfen | Ungültige Texte sichern, Gerätewechsel oder Backup bei Platzmangel im Browser |
 | **Speichern → Programm · JSON** | Quelltext mit eingebetteten Tests einschließlich der darin enthaltenen Testdaten | Weiterentwicklung und Versionsverwaltung |
 | **Speichern → Sitzung · JSON** | Programm, aktuelle Eingaben und Laufzeitdaten mit Zustand und simulierten Antworten | Später an derselben Stelle weiterarbeiten |
 | **Bytecode → Bytecode speichern** | Ausführbare `.kbc` mit Startwerten und API-Pfaden, ohne Tests und Sitzungsdaten | Wiederholte Ausführung mit der Kern-Laufzeit |
@@ -112,7 +113,13 @@ Beim nächsten Öffnen unter derselben Adresse lädt der Editor den letzten gesi
 
 **Programm** sichert nur den Quelltext. **Sitzung** sichert außerdem Eingaben und Laufzeit. Das Protokoll und der Patchentwurf bleiben außerhalb der Sitzung. Mit **Patch · Text** kannst du auch einen unvollständigen Entwurf sichern. Kopiere seinen Inhalt später wieder in **Patch**. Prüfe besonders die Test- und Sitzungsdaten vor einer Weitergabe.
 
-**Öffnen** lädt eine Programmdatei, eine Sitzung oder Bytecode. Bei einer Programmdatei verwendet der Editor zunächst die Eingabe des ersten Tests oder typabhängige Standardwerte. Der Zustand beginnt bei den deklarierten Startwerten. Um den Zustand eines konkreten Testfalls zu übernehmen, wähle unter **Tests** den Button **Laden**. Beim Öffnen einer `.kbc` fehlen die Testdaten. Ergänze für den API-Monitor unter **Laufzeit** das `mock`-Objekt und trage `thresholdMs` unter **Eingaben** ein.
+### Einen Arbeitsbereich wiederherstellen
+
+**Speichern → Arbeitsbereich · JSON** erstellt `Kern.workspace.json` mit der Kennung `kernWorkspace: 1`. Die Datei enthält die Texte und die ausgewählten Ansichten aller Tabs. Sie kann sensible Test- und Laufzeitdaten enthalten. Bewahre sie privat auf. Verlauf, Ausführungsprotokoll und Autosave-Einstellung gehören nicht zur Datei. Die Grenze beträgt 32 MiB. Bei größeren Arbeitsbereichen sichere zuerst einzelne Programme und schließe deren Tabs nach Kontrolle der Dateien.
+
+Wähle die Datei über **Öffnen**. Der Editor prüft alle Tabs vor der Rückfrage. Erst nach Bestätigung ersetzt er sämtliche offenen Programme samt Verlauf. Wenn Autosave aktiv ist, ersetzt er auch die lokale Sicherung. Bei Abbruch oder einer defekten Dateistruktur bleiben die offenen Tabs erhalten. Unvollständiger Programmtext wird wieder angezeigt und kann korrigiert werden. Der API-Monitor zeigt beim Öffnen eine Vorschau ohne zusätzlichen Zählschritt.
+
+**Öffnen** lädt außerdem eine Programmdatei, eine Sitzung oder Bytecode. Bei einer Programmdatei verwendet der Editor zunächst die Eingabe des ersten Tests oder typabhängige Standardwerte. Der Zustand beginnt bei den deklarierten Startwerten. Um den Zustand eines konkreten Testfalls zu übernehmen, wähle unter **Tests** den Button **Laden**. Beim Öffnen einer `.kbc` fehlen die Testdaten. Ergänze für den API-Monitor unter **Laufzeit** das `mock`-Objekt und trage `thresholdMs` unter **Eingaben** ein.
 
 Im Dialog **Bytecode** steht `r` für ein Register und `#` für eine Konstante. Der Export setzt voraus, dass alle vorhandenen Tests bestehen. Die [Bytecode-Spezifikation](../../BYTECODE.md) beschreibt das Format.
 

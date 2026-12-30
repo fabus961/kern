@@ -14,7 +14,7 @@
 
 Wechsle im [Upload-Planer](https://kern-graph.fabus961.chatgpt.site/#playground) von **50 auf 51 MB**. Aus einer direkten Übertragung werden sechs Blöcke. Der Trace zeigt, welcher Vergleich darüber entscheidet. Mit **Im Editor weiterarbeiten** öffnest du das Programm mit deiner Eingabe auf derselben Seite. Du kannst den [Editor auch direkt öffnen](https://kern-graph.fabus961.chatgpt.site/editor).
 
-Für die Offline-Nutzung kannst du [Kern.html herunterladen](https://github.com/fabus961/kern/raw/refs/heads/main/Kern.html) und direkt öffnen. Wähle **Upload-Planer** und ändere die Dateigröße im Graphen. Unter **Protokoll** findest du die ausgeführten Knoten.
+Für die Offline-Nutzung kannst du [Kern.html herunterladen](https://github.com/fabus961/kern/raw/refs/heads/main/Kern.html) und direkt öffnen. Wähle **Upload-Planer** und ändere die Dateigröße im Graphen. Unter **Protokoll** findest du die ausgeführten Knoten. Über **Speichern → Arbeitsbereich · JSON** kannst du [alle Tabs und unfertigen Entwürfe sichern](docs/users/editor.md#einen-arbeitsbereich-wiederherstellen).
 
 ### Im Terminal
 

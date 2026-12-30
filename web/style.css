@@ -96,3 +96,4 @@ header{background:#090e0f}
 .lessons+.prompt{margin-top:0}
 .lessonList{display:flex;flex-wrap:wrap;gap:8px}
 .lessonList button{padding:8px 12px;border:1px solid var(--line);white-space:normal;height:auto}
+#dialogBody .workspaceHelp{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}

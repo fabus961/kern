@@ -154,9 +154,15 @@ $('file').onchange=async()=>{
   const target=currentDoc;
   const f=$('file').files[0];if(!f)return;$('file').value='';
   try{
-    if(f.size>4194304)throw Error(tr('Datei ist zu groß'));
     const binary=/[.]kbc$/i.test(f.name);
-    const doc=binary?Kern.decompile(new Uint8Array(await f.arrayBuffer())):Kern.parse(await f.text());
+    if(f.size>(binary?4194304:archiveLimit))throw Error(tr('Datei ist zu groß'));
+    const raw=binary?null:await f.text();
+    if(!binary&&(/^\s*\{\s*"kernWorkspace"\s*:/.test(raw)||/[.]workspace(?: \(\d+\))?[.]json$/i.test(f.name))){
+      if(target===currentDoc)importWorkspace(raw);
+      return;
+    }
+    if(f.size>4194304)throw Error(tr('Datei ist zu groß'));
+    const doc=binary?Kern.decompile(new Uint8Array(await f.arrayBuffer())):Kern.parse(raw);
     const session=doc?.kernSession===1;
     const p=session?doc.program:doc;Kern.check(p);
     const input=(session?doc.input:undefined)??p.tests?.[0]?.in??Object.fromEntries(Object.entries(p.in).map(([k,t])=>[k,t.endsWith('[]')?[]:t==='str'?'':t==='bool'?false:0]));
@@ -169,7 +175,7 @@ $('load').onclick=()=>$('file').click();
 $('saveBtn').onclick=()=>{
   try{
     const area=show(tr('Speichern'));
-    area.append(el('p','',tr('Der Quelltext enthält die eingebetteten Tests mit vollständigen Mock-Antworten. Die Sitzung enthält zusätzlich die aktuellen Eingaben, den Zustand und die simulierten API-Antworten. Speichere den Patchentwurf separat als Text. Prüfe diese Daten vor der Weitergabe.')));
+    area.append(el('p','',tr('Das Programm enthält seine Tests. Die Sitzung sichert zusätzlich Eingaben, Zustand und simulierte Antworten. Den Patch kannst du einzeln als Text sichern.')));
     const controls=el('div','actions');
     controls.append(button(tr('Programm · JSON'),()=>{
       try{
@@ -186,7 +192,7 @@ $('saveBtn').onclick=()=>{
     controls.append(button('Patch · Text',()=>{
       save(name+'.patch.txt',texts.patch,'text/plain');saved.patch=texts.patch;remember();$('modal').close();
     }));
-    area.append(controls);
+    area.append(controls,el('p','workspaceHelp',tr('Der Arbeitsbereich enthält alle offenen Programme, Eingaben, Laufzeitdaten und Patchentwürfe, auch unvollständige Texte. Prüfe den Inhalt vor der Weitergabe.')),button(tr('Arbeitsbereich · JSON'),exportWorkspace,'outline'));
   }catch(e){notify(err(e))}
 };
 $('copyBtn').onclick=()=>clipboard(editor.value);

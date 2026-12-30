@@ -115,7 +115,56 @@ function statusStorage(){
 }
 function storageFailure(){
   autosave=false;lastWriteOK=false;statusStorage();
-  notify(tr('Lokale Sicherung angehalten. Exportiere deine Dateien.'));
+  notify(tr('Autosave angehalten. Sichere unter Speichern den Arbeitsbereich.'));
+}
+const archiveLimit=32*1024*1024;
+function workspaceSnapshot(local){
+  snapshot();
+  return {index:documents.indexOf(currentDoc),docs:documents.map(doc=>({
+    name:doc.name,label:doc.label,tab:doc.tab,view:doc.view,texts:revision(doc),
+    ...(local?{dirty:keys.filter(k=>doc.saved[k]!==revision(doc)[k])}:{})
+  }))};
+}
+function decodeWorkspace({index,docs},local){
+  if(!Number.isInteger(index)||!Array.isArray(docs)||!docs[index]||docs.length>maxDocuments)throw Error();
+  const restored=docs.map(({name,label,tab,view,texts,dirty})=>{
+    if(!['file','empty',...Object.keys(data.examples)].includes(name)||typeof label!=='string'||label.length>512||
+       !keys.includes(tab)||!['graph','list','trace','tests'].includes(view)||
+       (local&&(!Array.isArray(dirty)||dirty.some(key=>!keys.includes(key))))||
+       !texts||typeof texts!=='object'||Array.isArray(texts)||Object.keys(texts).length!==keys.length||
+       !keys.every(k=>typeof texts[k]==='string'))throw Error();
+    const saved=Object.fromEntries(keys.map(k=>[k,local&&dirty.includes(k)?null:texts[k]]));
+    return {name,label,tab,view,saved,positions:{},history:[texts],index:0};
+  });
+  return {restored,index};
+}
+function installWorkspace({restored,index}){
+  currentDoc=null;
+  documents.splice(0,documents.length,...restored);
+  activate(documents[index]);
+}
+function importWorkspace(raw){
+  let workspace;
+  try{
+    const archive=JSON.parse(raw);
+    if(archive.kernWorkspace!==1)throw Error();
+    workspace=decodeWorkspace(archive,false);
+  }catch{notify(tr('Ungültige Arbeitsbereichsdatei.'));return}
+  const msg=tr('Alle offenen Programme und ihren Verlauf durch die Datei ersetzen?')+
+    (autosave?' '+tr('Auch die lokale Sicherung wird ersetzt.'):'');
+  if(!confirm(msg))return;
+  installWorkspace(workspace);
+  if(autosave)persist();
+}
+function exportWorkspace(){
+  try{
+    const archive=json({kernWorkspace:1,...workspaceSnapshot(false)});
+    if(bytes(archive)>archiveLimit)throw Error();
+    save('Kern.workspace.json',archive);
+    for(const doc of documents)doc.saved={...revision(doc)};
+    saved=currentDoc.saved;
+    refreshBar();remember();$('modal').close();
+  }catch{show(tr('Arbeitsbereich nicht gespeichert')).append(el('p','',tr('Maximal 32 MiB. Sichere große Programme einzeln.')))}
 }
 function persist(){
   clearTimeout(persistTimer);
@@ -124,9 +173,7 @@ function persist(){
   try{
     const storage=window.localStorage;
     if(storage.getItem(storageKey)!==stored)throw Error('CONFLICT');
-    const payload=json({v:1,index:documents.indexOf(currentDoc),docs:documents.map(doc=>({
-      name:doc.name,label:doc.label,tab:doc.tab,view:doc.view,texts:revision(doc),dirty:keys.filter(k=>doc.saved[k]!==revision(doc)[k])
-    }))});
+    const payload=json({v:1,...workspaceSnapshot(true)});
     if(payload.length>4000000)throw Error('LIMIT');
     if(payload!==stored)storage.setItem(storageKey,payload);
     stored=payload;lastWriteOK=true;
@@ -136,17 +183,11 @@ function restore(){
   try{
     stored=window.localStorage?.getItem(storageKey)??null;
     if(!stored)return false;
-    const {v,index,docs}=JSON.parse(stored);
-    if(v!==1||!Number.isInteger(index)||!Array.isArray(docs)||!docs[index]||docs.length>maxDocuments)throw Error();
-    const restored=docs.map(({name,label,tab,view,texts,dirty})=>{
-      if(!['file','empty',...Object.keys(data.examples)].includes(name)||typeof label!=='string'||label.length>512||
-        !keys.includes(tab)||!['graph','list','trace','tests'].includes(view)||!Array.isArray(dirty)||
-        !keys.every(k=>typeof texts[k]==='string'))throw Error();
-      const saved=Object.fromEntries(keys.map(k=>[k,dirty.includes(k)?null:texts[k]]));
-      return {name,label,tab,view,saved,positions:{},history:[texts],index:0};
-    });
-    documents.push(...restored);
-    autosave=true;statusStorage();activate(documents[index]);
+    const snapshot=JSON.parse(stored);
+    if(snapshot.v!==1)throw Error();
+    const workspace=decodeWorkspace(snapshot,true);
+    installWorkspace(workspace);
+    autosave=true;lastWriteOK=true;statusStorage();
     return true;
   }catch{storageFailure();return false}
 }
