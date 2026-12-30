@@ -24,6 +24,8 @@ Die Latenzprüfung entfernt `-1` aus den fünf Messwerten und vergleicht den Mit
 | `--version` | Versionsnummer |
 | `ops` | Typen, Signaturen aller Operationen und Grenzen als JSON |
 | `ops NAME` | Ausführbares Beispielprogramm mit eingebetteten Tests für eine Operation |
+| `module-digest MODUL` | SHA-256 des geprüften Moduls |
+| `link PAKET` | Eigenständige Quelle nach Prüfung aller Importe und Tests |
 | `plan PROGRAMM --services KONFIG` | [Dienstvorschau](services.md#dienstvorschau) ohne Anfrage für JSON oder Bytecode |
 | `check PROGRAMM` | Struktur, abgeleitete Typen, Abhängigkeiten und Anzahl der Tests |
 | `test QUELLE` | Bericht mit `passed`, `failed` und `results`. Bei null Tests sind beide Zähler 0. |
@@ -138,3 +140,17 @@ Bei einer Ablehnung mit `TEST` nennt die Diagnose die Anzahl und den ersten betr
 | `2` | Ungültiger CLI-Aufruf | Fehler mit `E_USAGE` auf stderr |
 
 Fehler können zusätzlich [Quellposition und Knoten-ID](troubleshooting.md#quellpositionen) enthalten. Die Ergebnisindizes in `results` beginnen bei 0. Ein Bericht mit `passed = 0` und `failed = 0` ist möglich. Wenn dein Build mindestens einen Test erfordert, überprüfe zusätzlich den Zähler. Die [Fehlersuche](troubleshooting.md) ordnet Fehlercodes konkreten Korrekturen zu.
+
+## Lokale Module einbinden
+
+Das [Batch-Paket](../../examples/batch.bundle.json) enthält die Quelle, eine versionierte Kopie des [Blockmoduls](../../examples/batch.module.json) und die Importe. `link` liest ausschließlich dieses eine JSON-Dokument. Die Standardausgabe ist wieder ein normales Kern-Programm. Keiner der Befehle kontaktiert einen Dienst.
+
+```sh
+node cli.mjs module-digest examples/batch.module.json
+node cli.mjs link examples/batch.bundle.json | node cli.mjs test -
+node cli.mjs link examples/batch.bundle.json | node cli.mjs run - examples/batch.input.json
+```
+
+Prüfe die Herkunft eines Moduls vor der Übernahme. Vergleiche den berechneten Wert mit dem separat freigegebenen `sha256`. Ein Paket, in dem Inhalt und Prüfsumme gemeinsam ausgetauscht werden, bietet keinen Herkunftsnachweis. Lasse jede Version und ihre Prüfsumme zusammen mit der Änderung prüfen.
+
+Format 1 erwartet `program`, `modules` und eine nichtleere Liste `imports`. Jeder Import nennt `module`, `version`, `as` und `sha256`. Die Prüfsumme bezieht sich auf das kompakte UTF-8-JSON von `[version, fn]` in unveränderter Schlüsselreihenfolge. Unbenutzte Module, zusätzliche Felder, falsche Prüfsummen, fehlende Tests und jeder Testfehler stoppen die Ausgabe. Die [Modulregeln](../decisions/ADR-006-modules.md) gelten auch für `linkBundle(text)` aus `kern-local/modules`.

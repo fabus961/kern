@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { readFileSync, writeFileSync } from 'node:fs';
 import { parse, diagnose, check, runAsync, test, slice, patch, previewPatch, catalog, compile, load, decompile, disassemble } from './src/kern.mjs';
+import { moduleDigest, linkBundle } from './src/modules.mjs';
 import { inspectState, planServices, createServices, withState } from './src/host.mjs';
 
 const help = `Kern 1.0 · Programm, Bytecode und Laufzeit
@@ -12,6 +13,8 @@ const help = `Kern 1.0 · Programm, Bytecode und Laufzeit
   node cli.mjs run PROGRAMM [EINGABEN] [--trace] [--state DATEI [--instance ID]]
                    [--mock ANTWORTEN | --services KONFIG] [--timeout MS]
   node cli.mjs test PROGRAMM
+  node cli.mjs module-digest MODUL
+  node cli.mjs link PAKET
   node cli.mjs slice PROGRAMM AUSGABENAME
   node cli.mjs preview PROGRAMM ÄNDERUNGEN
   node cli.mjs patch PROGRAMM ÄNDERUNGEN
@@ -24,7 +27,8 @@ JSON-Argumente akzeptieren eine Datei, direktes JSON oder einmal - für stdin.
 run, plan und check akzeptieren auch eine .kbc-Datei. Ohne Eingaben gilt {}.
 plan zeigt alle Dienste ohne Anfrage. Netzwerkzugriff nur bei run mit --services. Zustand nur über --state speichern.
 compile prüft eingebettete Tests und erzeugt eine neue Datei ohne Tests.
-slice, patch und decompile liefern das Programm auf stdout.
+link prüft die lokalen Module, Prüfsummen und Tests des Pakets.
+link, slice, patch und decompile liefern das Programm auf stdout.
 Vor der Weitergabe Tests, Rohantworten, Zustände, Trace und Ausgaben prüfen.
 ops zeigt den Katalog, ops NAME ein Beispielprogramm mit Tests.
 
@@ -78,12 +82,14 @@ function argumentsFor(command,argv) {
 async function main([command,...args]) {
   if(!command||command==='--help'||command==='-h'){process.stdout.write(help);return}
   if(command==='--version'){process.stdout.write('1.0.0\n');return}
-  const arity={'state-check':[2],'state-migrate':[3],plan:[1],check:[1],run:[1,2],test:[1],slice:[2],preview:[2],patch:[2],compile:[2],disasm:[1],decompile:[1],ops:[0,1]};
+  const arity={'module-digest':[1],link:[1],'state-check':[2],'state-migrate':[3],plan:[1],check:[1],run:[1,2],test:[1],slice:[2],preview:[2],patch:[2],compile:[2],disasm:[1],decompile:[1],ops:[0,1]};
   if(!Object.hasOwn(arity,command))usage('Unbekannter Befehl.');
   const {pos,opts}=argumentsFor(command,args);
   if(!arity[command].includes(pos.length))usage('Falsche Anzahl an Argumenten.');
   const [file,second]=pos;
   function doWork(){
+    if(command==='module-digest')return {sha256:moduleDigest(readJSON(file))};
+    if(command==='link')return linkBundle(readText(file));
     if(command==='ops'){
       if(file===undefined)return catalog();
       const examples=parse(readFileSync(new URL('./examples/operations.json',import.meta.url),'utf8'));

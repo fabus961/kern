@@ -11,3 +11,7 @@
 - Es gibt keine Auflösung aus Dateipfaden, Paketquellen oder Netzwerk. Das Hauptprogramm behält seine eigenen Rechte und enthält die qualifizierten Aufrufe. Die Prüfung umfasst erst jedes Modul und anschließend das vollständige Programm. Das Ergebnis ist eine neue Kern-1-Quelle für `test`, `previewPatch` und `compile`. Patches wirken nur auf diese Kopie.
 
 [Implementierung](../../src/modules.mjs) und [Batch-Vergleich](../../test/modules.test.mjs) sind ein lokaler Versuch. Ein Paketregister oder ein neues Sprachfeld würde eine eigene Entscheidung erfordern.
+
+## Geprüfte Paketgrenze
+
+Für die [Kommandozeile](../users/cli.md#lokale-module-einbinden) ist `linkBundle(text)` der Einstieg. Dieses Format bindet den geprüften Inhalt an die Freigabe und verlangt Tests. `link` bleibt für bereits geprüfte Daten im Speicher kompatibel. Sind dort Prüfsummen angegeben, werden sie ebenfalls kontrolliert. Beide Wege begrenzen die expandierte Quelle vor der Weitergabe. Das Bytecode- und das Quellformat bleiben unverändert.

@@ -1,0 +1,30 @@
+{
+  "version": "1.0.0",
+  "fn": {
+    "partCount": {
+      "params": [
+        [
+          "mb",
+          "num"
+        ]
+      ],
+      "let": {
+        "positive": [
+          "max",
+          "$mb",
+          0
+        ],
+        "ratio": [
+          "div",
+          "$positive",
+          10
+        ],
+        "count": [
+          "ceil",
+          "$ratio"
+        ]
+      },
+      "return": "$count"
+    }
+  }
+}

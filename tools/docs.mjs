@@ -7,6 +7,8 @@ import {existsSync, readFileSync, readdirSync, writeFileSync} from 'node:fs';
 import {dirname, relative, resolve, sep} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import * as vm from '../src/kern.mjs';
+import * as modules from '../src/modules.mjs';
+import * as client from '../src/client.js';
 import * as host from '../src/host.mjs';
 import {read, editorExamples, readExample, renderEditor} from './build.mjs';
 
@@ -64,7 +66,7 @@ function collect() {
       jsonBytes:Buffer.byteLength(JSON.stringify({...p,tests:undefined})),bytecodeBytes:binary.length,
       expected:value.out,...(value.state?{next:value.state}:{})};
   });
-  const docPaths=['src/kern.mjs','src/codec.mjs','src/host.mjs','kern.schema.json','cli.mjs',
+  const docPaths=['src/kern.mjs','src/codec.mjs','src/host.mjs','src/modules.mjs','src/client.js','src/client.d.ts','examples/batch.bundle.json','examples/batch.module.json','kern.schema.json','cli.mjs',
     'web/app.js','web/index.html','web/style.css','docs/ai/prompt.md','package.json','examples/operations.json',
     ...editorExamples.flatMap(name=>['kern','input','mock','patch'].map(kind=>'examples/'+name+'.'+kind+'.json').filter(p=>existsSync(file(p))))];
   const sources=Object.fromEntries(docPaths.map(path=>[path,createHash('sha256').update(read(path)).digest('hex')]));
@@ -72,7 +74,7 @@ function collect() {
     language:catalog.kern,required:schema.required,optional:Object.keys(schema.properties).filter(k=>!schema.required.includes(k)),
     types:catalog.types,limits:catalog.limits,
     operations:Object.entries(catalog.ops).map(([name,signature],opcode)=>({opcode,name,signature})),
-    exports:{runtime:Object.keys(vm).sort(),host:Object.keys(host).sort()},cli:cli('--help').split('\n'),
+    exports:{runtime:Object.keys(vm).sort(),host:Object.keys(host).sort(),modules:Object.keys(modules).sort(),client:Object.keys(client).sort()},cli:cli('--help').split('\n'),
     examples:cases,paths:{prompt:'AI.md',guide:'docs/ai/README.md',schema:'kern.schema.json',
       handbook:'docs/users/README.md',decisions:'docs/decisions/README.md',roadmap:'ROADMAP.md',roles:'docs/roles/README.md'},
     sources};
@@ -101,6 +103,8 @@ export function artifacts() {
     '## JavaScript',
     '[Laufzeit](../../src/kern.mjs) exportiert '+ctx.exports.runtime.map(code).join(', ')+'.',
     '[Node-Host](../../src/host.mjs) exportiert '+ctx.exports.host.map(code).join(', ')+'.',
+    '[Module](../../src/modules.mjs) exportiert '+ctx.exports.modules.map(code).join(', ')+'.',
+    '[Client](../../src/client.js) exportiert '+ctx.exports.client.map(code).join(', ')+'.',
     '## CLI',block(ctx.cli.join('\n')),
     '## Geprüfte Beispiele',
     'JSON-Größen gelten für kompakten UTF-8-Quelltext ohne Tests. Die Befehle verwenden lokale Testdaten. Die Tabelle zählt Bytes.',

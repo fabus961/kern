@@ -211,6 +211,16 @@
       "inspectState",
       "planServices",
       "withState"
+    ],
+    "modules": [
+      "link",
+      "linkBundle",
+      "moduleDigest"
+    ],
+    "client": [
+      "catalog",
+      "checkText",
+      "evaluate"
     ]
   },
   "cli": [
@@ -223,6 +233,8 @@
     "  node cli.mjs run PROGRAMM [EINGABEN] [--trace] [--state DATEI [--instance ID]]",
     "                   [--mock ANTWORTEN | --services KONFIG] [--timeout MS]",
     "  node cli.mjs test PROGRAMM",
+    "  node cli.mjs module-digest MODUL",
+    "  node cli.mjs link PAKET",
     "  node cli.mjs slice PROGRAMM AUSGABENAME",
     "  node cli.mjs preview PROGRAMM ÄNDERUNGEN",
     "  node cli.mjs patch PROGRAMM ÄNDERUNGEN",
@@ -235,7 +247,8 @@
     "run, plan und check akzeptieren auch eine .kbc-Datei. Ohne Eingaben gilt {}.",
     "plan zeigt alle Dienste ohne Anfrage. Netzwerkzugriff nur bei run mit --services. Zustand nur über --state speichern.",
     "compile prüft eingebettete Tests und erzeugt eine neue Datei ohne Tests.",
-    "slice, patch und decompile liefern das Programm auf stdout.",
+    "link prüft die lokalen Module, Prüfsummen und Tests des Pakets.",
+    "link, slice, patch und decompile liefern das Programm auf stdout.",
     "Vor der Weitergabe Tests, Rohantworten, Zustände, Trace und Ausgaben prüfen.",
     "ops zeigt den Katalog, ops NAME ein Beispielprogramm mit Tests.",
     "",
@@ -330,13 +343,18 @@
     "src/kern.mjs": "3231d491cad8016e320a16af6523a9fd9ad50c9bf9e2352d694477560ba117f6",
     "src/codec.mjs": "ce63c86a494e61d5121ab953feca033b4659b143bd2f254ec399da800fc38de1",
     "src/host.mjs": "49849e4cf9ffd226a33140010f3073a9fd7bdd9c4918c927a31aeb12e35c5e11",
+    "src/modules.mjs": "d9d47c40f0438fb9fbaf3e0046f0b920cb42fac4bb91eebdefb971e4792f7e91",
+    "src/client.js": "87a0bdf614a19fef0d6e9c6f0b82e7a3468b91492096fa38ca89897fd402258e",
+    "src/client.d.ts": "293923a32c011ed7c3dfe6e6cdf80febf4e32e880746ec8fe5b5b9d6fe27050d",
+    "examples/batch.bundle.json": "166a55737d876675c2df5e133fd92f6cee72e2191543f7d85dadedea9997d288",
+    "examples/batch.module.json": "dfff131335e2a1cea582d2bd68a8ad685b3e019e9c01360ed11f5776312a575d",
     "kern.schema.json": "6758d711f7f4f1f1bc5711bc59113cb1b0cd8bff0ea358a57b6eb71e12621938",
-    "cli.mjs": "f2b052b91faf3e8857430d5855b8926487f81b87f69819eb24a1021f0ffafc89",
+    "cli.mjs": "c3f7f2449ed76bd8eef045b85ef32016e50cf41e3037c839c1a62692fcd2b212",
     "web/app.js": "247394e708cae8f7e81f36d558f120d1409bf0ee9df595069a539cfbdfd4f99e",
     "web/index.html": "616cb5b48714c4e261db44ec7e9e65c29f8db9a7adff7b03bd5f7d47ccf382ff",
     "web/style.css": "268bbfa6145e175544c62ee8d644071f586c3b33ae5385862dcb9d4cf832e898",
     "docs/ai/prompt.md": "553853f4f422db66d404d753a169e1645a3e1d41898edd58322d53ff0aba04b0",
-    "package.json": "f4bec17f554550319e5afcf703f98f74b59109668424c63df7cdb33b02fa0fd2",
+    "package.json": "04aa1fd2491750944f6ceae8159fb3fc811db2aaf8767b06917f6924676773ac",
     "examples/operations.json": "251028255073e96101fe3608caca48895ed635efe800d40141585cd54ef45e8a",
     "examples/sync.kern.json": "4e1d8e020f5f4296a220295a19d64a3c5868291c43ae269505e8370ace685ed7",
     "examples/sync.input.json": "3a9f91dc1830bd4b9d7adfcde5c26f9fd24a5039db74bfd98ba848f68bfbe3b9",

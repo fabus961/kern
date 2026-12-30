@@ -17,6 +17,7 @@
       "types": "./src/client.d.ts",
       "default": "./src/client.js"
     },
+    "./modules": "./src/modules.mjs",
     "./host": "./src/host.mjs",
     "./schema": "./kern.schema.json"
   },

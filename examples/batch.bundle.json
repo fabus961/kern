@@ -1,0 +1,126 @@
+{
+  "format": 1,
+  "program": {
+    "kern": 1,
+    "in": {
+      "sizes": "num[]"
+    },
+    "let": {
+      "parts": [
+        "map",
+        "blocks_partCount",
+        "$sizes"
+      ],
+      "total": [
+        "sum",
+        "$parts"
+      ]
+    },
+    "out": {
+      "parts": "$parts",
+      "total": "$total"
+    },
+    "tests": [
+      {
+        "in": {
+          "sizes": []
+        },
+        "out": {
+          "parts": [],
+          "total": 0
+        }
+      },
+      {
+        "in": {
+          "sizes": [
+            -1,
+            0,
+            0.1
+          ]
+        },
+        "out": {
+          "parts": [
+            0,
+            0,
+            1
+          ],
+          "total": 1
+        }
+      },
+      {
+        "in": {
+          "sizes": [
+            9,
+            10,
+            11
+          ]
+        },
+        "out": {
+          "parts": [
+            1,
+            1,
+            2
+          ],
+          "total": 4
+        }
+      },
+      {
+        "in": {
+          "sizes": [
+            15,
+            30,
+            101
+          ]
+        },
+        "out": {
+          "parts": [
+            2,
+            3,
+            11
+          ],
+          "total": 16
+        }
+      }
+    ]
+  },
+  "modules": {
+    "parts": {
+      "version": "1.0.0",
+      "fn": {
+        "partCount": {
+          "params": [
+            [
+              "mb",
+              "num"
+            ]
+          ],
+          "let": {
+            "positive": [
+              "max",
+              "$mb",
+              0
+            ],
+            "ratio": [
+              "div",
+              "$positive",
+              10
+            ],
+            "count": [
+              "ceil",
+              "$ratio"
+            ]
+          },
+          "return": "$count"
+        }
+      }
+    }
+  },
+  "imports": [
+    {
+      "module": "parts",
+      "version": "1.0.0",
+      "as": "blocks",
+      "sha256": "f49eb9d14c610207ac6d0e94c19aba78b70a11abf1a8deb8784492bba6ad22a6"
+    }
+  ]
+}
