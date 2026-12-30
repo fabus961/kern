@@ -191,8 +191,21 @@ $('sources').querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>selectTab(b
 $('views').querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>{view=b.dataset.key;renderView()});
 $('patchBtn').onclick=()=>{
   try{
-    const p=Kern.patch(Kern.parse(texts.program),Kern.parse(texts.patch));
-    texts.program=format(p);modified=true;selectTab('program');execute();notify('Patch übernommen');
+    const source=texts.program,edits=texts.patch;
+    const p=Kern.parse(source),changes=Kern.parse(edits);
+    const impact=Kern.previewPatch(p,changes);
+    const area=show(impact.tests.failed?'Patch abgewiesen':'Patch prüfen');
+    for(const [label,items] of [['Ausgaben',impact.outputs],['Funktionen',impact.functions],['Folgezustände',impact.next]]){
+      area.append(el('p','',label+' · '+(items.join(', ')||'keine')));
+    }
+    area.append(el('p',impact.warning||impact.tests.failed?'error':'',impact.warning?
+      'Keine Tests vorhanden. Prüfe die Änderung vor der Übernahme.':
+      impact.tests.passed+' Tests bestanden · '+impact.tests.failed+' fehlgeschlagen'));
+    if(!impact.tests.failed)area.append(button('Patch anwenden',()=>{
+      if(source!==texts.program||edits!==texts.patch)return notify('Bitte den Patch erneut prüfen.');
+      texts.program=format(Kern.patch(p,changes));modified=true;
+      $('modal').close();selectTab('program');execute();notify('Patch übernommen');
+    },'primary'));
   }catch(e){show('Patch abgewiesen').append(el('pre','error',err(e)),el('p','','Dein Programm blieb unverändert.'))}
 };
 function setInput(input){

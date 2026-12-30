@@ -72,7 +72,7 @@ Die Eingabegrenze zählt auch Zustände und APIs. Textgrößen sind in UTF-16-Co
 
 ## JavaScript
 
-[Laufzeit](../../src/kern.mjs) exportiert `catalog`, `check`, `compile`, `decompile`, `diagnose`, `disassemble`, `load`, `parse`, `patch`, `run`, `runAsync`, `slice`, `test`.
+[Laufzeit](../../src/kern.mjs) exportiert `catalog`, `check`, `compile`, `decompile`, `diagnose`, `disassemble`, `load`, `parse`, `patch`, `previewPatch`, `run`, `runAsync`, `slice`, `test`.
 
 [Node-Host](../../src/host.mjs) exportiert `createServices`, `inspectState`, `planServices`, `withState`.
 
@@ -89,6 +89,7 @@ Kern 1.0 · Programm, Bytecode und Laufzeit
                    [--mock ANTWORTEN | --services KONFIG] [--timeout MS]
   node cli.mjs test PROGRAMM
   node cli.mjs slice PROGRAMM AUSGABENAME
+  node cli.mjs preview PROGRAMM ÄNDERUNGEN
   node cli.mjs patch PROGRAMM ÄNDERUNGEN
   node cli.mjs compile PROGRAMM NEU.kbc
   node cli.mjs disasm DATEI.kbc

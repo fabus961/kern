@@ -62,6 +62,8 @@ test('Editorlogik · Beispiel wechseln, Eingaben umschalten, Teilprogramm erzeug
     assert.equal(ui.tests.children.length,Number(score[0])+1);
     ui.views.children[0].onclick();
     ui.sources.children[2].onclick();ui.patchBtn.onclick();
+    assert.equal(ui.modalTitle.textContent,'Patch prüfen');
+    ui.dialogBody.children.at(-1).onclick();
     assert.equal(ui.modal.open,false);
     assert.equal(ui.score.textContent,score);
   }
@@ -154,4 +156,14 @@ test('K-11 · Seiten begrenzen die Liste, die Suche umfasst den ganzen Graphen',
   filter.value='round';filter.oninput();
   assert.match(count.textContent,/von 151/);
   slice.onclick();assert.equal(ui.modal.open,true);
+});
+
+test('K-12 · Patch ohne Tests warnt vor der Übernahme',()=>{
+  const ui=start(),p=parse(ui.codeText.value);
+  delete p.tests;
+  ui.codeText.value=JSON.stringify(p);ui.codeText.oninput();
+  ui.sources.children[2].onclick();ui.patchBtn.onclick();
+  assert.match(ui.dialogBody.children.at(-2).textContent,/Keine Tests/);
+  ui.dismiss.onclick();ui.sources.children[0].onclick();
+  assert.deepEqual(parse(ui.codeText.value),p);
 });

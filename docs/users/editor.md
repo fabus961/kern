@@ -58,7 +58,7 @@ Nach **Ausführen** siehst du `sampleCount = 0`, `averageMs = 0` und `alert = fa
 1. Wähle **Upload-Planer** und klicke bei den Ausgaben auf **Teilprogramm**. Wähle `mode`. Der Dialog zeigt die dafür nötigen Knoten, Eingaben und Tests.
 2. Über **KI-Prompt kopieren** erhältst du eine Aufgabenbeschreibung mit dem Ausschnitt. Ergänze deine konkrete Änderung in einem Sprachmodell deiner Wahl. Der Editor enthält kein Sprachmodell. **JSON kopieren** und **Speichern** liefern nur den Ausschnitt.
 3. Prüfe die zurückgegebene Änderungsliste und füge sie unter **Patch** des vollständigen Programms ein. Der vorab geladene Beispielpatch dreht den Vergleich um und behält die Regel bei.
-4. Klicke **Patch anwenden**. Stimmen die alten Werte mit `was` überein und bestehen die Prüfungen, erscheint die neue Fassung unter **Programm**. Bei einem Fehler bleibt das Original erhalten.
+4. Klicke **Patch prüfen**. Vergleiche die aufgeführten Ausgaben, Funktionen und Folgezustände des vollständigen Programms. Fehlen Tests, warnt der Editor. Bestätige mit **Patch anwenden**. Stimmen die alten Werte mit `was` überein und bestehen die Prüfungen, erscheint die neue Fassung unter **Programm**. Bei einem Fehler bleibt das Original erhalten.
 
 Die Vorschau enthält standardmäßig auch vollständige Rohantworten benötigter Test-APIs. Wähle **Tests und deren Rohantworten weglassen**, um sie aus Kopie, KI-Prompt und Download des Teilprogramms zu entfernen. Das Original behält die Tests. Prüfe vor dem Weitergeben [alle Exportwege](exports.md).
 

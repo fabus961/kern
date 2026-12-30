@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { readFileSync, writeFileSync } from 'node:fs';
-import { parse, diagnose, check, runAsync, test, slice, patch, catalog, compile, load, decompile, disassemble } from './src/kern.mjs';
+import { parse, diagnose, check, runAsync, test, slice, patch, previewPatch, catalog, compile, load, decompile, disassemble } from './src/kern.mjs';
 import { inspectState, planServices, createServices, withState } from './src/host.mjs';
 
 const help = `Kern 1.0 · Programm, Bytecode und Laufzeit
@@ -13,6 +13,7 @@ const help = `Kern 1.0 · Programm, Bytecode und Laufzeit
                    [--mock ANTWORTEN | --services KONFIG] [--timeout MS]
   node cli.mjs test PROGRAMM
   node cli.mjs slice PROGRAMM AUSGABENAME
+  node cli.mjs preview PROGRAMM ÄNDERUNGEN
   node cli.mjs patch PROGRAMM ÄNDERUNGEN
   node cli.mjs compile PROGRAMM NEU.kbc
   node cli.mjs disasm DATEI.kbc
@@ -77,7 +78,7 @@ function argumentsFor(command,argv) {
 async function main([command,...args]) {
   if(!command||command==='--help'||command==='-h'){process.stdout.write(help);return}
   if(command==='--version'){process.stdout.write('1.0.0\n');return}
-  const arity={'state-check':[2],'state-migrate':[3],plan:[1],check:[1],run:[1,2],test:[1],slice:[2],patch:[2],compile:[2],disasm:[1],decompile:[1],ops:[0,1]};
+  const arity={'state-check':[2],'state-migrate':[3],plan:[1],check:[1],run:[1,2],test:[1],slice:[2],preview:[2],patch:[2],compile:[2],disasm:[1],decompile:[1],ops:[0,1]};
   if(!Object.hasOwn(arity,command))usage('Unbekannter Befehl.');
   const {pos,opts}=argumentsFor(command,args);
   if(!arity[command].includes(pos.length))usage('Falsche Anzahl an Argumenten.');
@@ -118,6 +119,7 @@ async function main([command,...args]) {
         return {file:second,bytes:bytes.length,tests:report.passed};
       }
       case 'slice':return slice(p,second);
+      case 'preview':return previewPatch(p,readJSON(second));
       case 'patch':return patch(p,readJSON(second));
       case 'run':{
         if(opts.state&&!Object.keys(shape.state).length)usage('Dieses Programm hat keine Zustandsfelder.');

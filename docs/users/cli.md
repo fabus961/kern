@@ -31,6 +31,7 @@ Die Latenzprüfung entfernt `-1` aus den fünf Messwerten und vergleicht den Mit
 | `state-migrate PROGRAMM DATEI NEU --instance ID` | Zustand als neue gebundene Datei speichern |
 | `run PROGRAMM [EINGABEN]` | Aktuelles Ergebnis, Schrittzahl und gegebenenfalls Folgezustand |
 | `slice QUELLE AUSGABE` | Eigenständig ausführbares JSON für eine benannte Ausgabe |
+| `preview QUELLE ÄNDERUNGEN` | Statische Auswirkungen und Testzahlen, ohne Übernahme |
 | `patch QUELLE ÄNDERUNGEN` | Vollständiges geändertes Programm nach erfolgreicher Prüfung |
 | `compile QUELLE NEU.kbc` | Neue Binärdatei und ein Bericht mit Dateiname, Bytezahl und Zahl bestandener Tests |
 | `disasm DATEI.kbc` | Konstanten, Register, Funktionen, Anweisungen und Ausgabeadressen als JSON |
@@ -106,9 +107,12 @@ Der Ausschnitt enthält zwei Hauptknoten und drei Eingaben. `pcOn` und `browserO
 ## Einen Patch prüfen und übernehmen
 
 ```sh
+node cli.mjs preview examples/upload.kern.json examples/upload.patch.json
 node cli.mjs patch examples/upload.kern.json examples/upload.patch.json > geaendert.kern.json
 node cli.mjs test geaendert.kern.json
 ```
+
+`preview` prüft beide Graphen. `outputs` und `next` nennen mögliche Auswirkungen auf Ausgaben und Folgezustände dieses Schritts. `functions` umfasst veränderte Funktionen und direkte Aufrufziele betroffener Knoten. Die Analyse berücksichtigt alle Zweige. Selbst ein gleichwertiger Tausch kann erscheinen. `tests.failed` meldet fehlgeschlagene Fälle im Bericht, `warning` ist bei fehlenden Tests `NO_TESTS`. Ein gültiger Bericht hat auch bei Testfehlern Exitcode 0. Für die Übernahme bleibt `patch` maßgeblich.
 
 Die [Änderungsliste](../../examples/upload.patch.json) ersetzt genau einen Knoten.
 

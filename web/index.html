@@ -43,7 +43,7 @@
     <pre id="colors" aria-hidden="true"></pre>
     <textarea id="codeText" wrap="off" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off" aria-label="Kern-Programm"></textarea>
   </div>
-  <div class="editorBottom"><span id="cursor"></span><span class="grow"></span><span id="size"></span><button class="outline" id="resetBtn" hidden>Startwerte</button><button class="outline" id="sampleBtn" hidden>Testwerte laden</button><button class="outline" id="patchBtn" hidden>Patch anwenden</button></div>
+  <div class="editorBottom"><span id="cursor"></span><span class="grow"></span><span id="size"></span><button class="outline" id="resetBtn" hidden>Startwerte</button><button class="outline" id="sampleBtn" hidden>Testwerte laden</button><button class="outline" id="patchBtn" hidden>Patch prüfen</button></div>
 </section>
 <section id="inspector">
   <nav id="views" aria-label="Ergebnisansicht"><button data-key="graph" class="selected"><svg><use href="#flow"/></svg>Datenfluss</button><button data-key="list">Liste</button><button data-key="trace">Protokoll</button><button data-key="tests">Tests <span id="score"></span></button><button id="binary">Bytecode</button><span class="grow"></span><span id="steps"></span></nav>
@@ -69,7 +69,7 @@
 'use strict';
 const Kern=(()=>{
 /* RUNTIME */
-return {parse,diagnose,check,run,test,slice,patch,catalog,compile,load,decompile,disassemble};
+return {parse,diagnose,check,run,test,slice,patch,previewPatch,catalog,compile,load,decompile,disassemble};
 })();
 const data=/* DATA */;
 /* APP */
