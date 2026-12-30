@@ -24,7 +24,7 @@ class Stub {
   append(...a){this.children.push(...a)}
   replaceChildren(...a){this.children=a}
 }
-function start() {
+function start(copies=[]) {
   const ui=Object.fromEntries([...html.matchAll(/ id="([^"]+)"/g)].map(m=>[m[1],new Stub()]));
   ui.sources.append(...['program','input','patch','context'].map(k=>new Stub(k)));
   ui.views.append(...['graph','trace','tests'].map(k=>new Stub(k)));
@@ -33,7 +33,7 @@ function start() {
     createElement(){return new Stub()},createElementNS(){return new Stub()},addEventListener(){}
   };
   runInNewContext(script,{
-    structuredClone, TextEncoder, TextDecoder, document,window:{addEventListener(){}},
+    navigator:{clipboard:{writeText:s=>copies.push(s)}},structuredClone, TextEncoder, TextDecoder, document,window:{addEventListener(){}},
     ResizeObserver:class{observe(){}},Option:class{constructor(_,v){this.value=v}},
     confirm:()=>true,clearTimeout(){},setTimeout(){},getComputedStyle(){return {lineHeight:20}}
   });
@@ -99,4 +99,24 @@ test('Editorlogik · Vorschau speichert nie, Ausführen übernimmt Zustand, Rese
   ui.binary.onclick();
   assert.equal(ui.modalTitle.textContent,'Bytecode · KERN 01');
   assert.match(ui.dialogBody.children[2].textContent,/nextAlerts/);
+});
+
+test('K-05 · Teilprogramm und KI-Prompt ohne rohe Testdaten kopieren', async()=>{
+  const copies=[],ui=start(copies);
+  ui.example.value='monitor';ui.example.onchange();
+  const p=parse(ui.codeText.value);
+  p.tests[0].mock.samples.extra='RAW_TEST_MARKER';
+  ui.codeText.value=JSON.stringify(p);ui.codeText.oninput();ui.runBtn.onclick();
+  ui.focus.onclick();
+  const [,stats,code,actions,label]=ui.dialogBody.children;
+  assert.match(stats.textContent,/Mock-Antworten/);
+  await actions.children[1].onclick();
+  assert.match(copies.pop(),/RAW_TEST_MARKER/);
+  const omit=label.children[0];omit.checked=true;omit.onchange();
+  assert.equal(parse(code.textContent).tests,undefined);
+  for(const action of actions.children.slice(0,2)){
+    await action.onclick();
+    assert.doesNotMatch(copies.pop(),/RAW_TEST_MARKER/);
+  }
+  assert.match(ui.codeText.value,/RAW_TEST_MARKER/);
 });

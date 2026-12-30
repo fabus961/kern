@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
@@ -19,9 +20,9 @@ async function workspace(t) {
   const dir = await mkdtemp(join(tmpdir(), 'kern CLI '));
   t.after(() => rm(dir, { recursive: true, force: true }));
   // The parent process must be free to serve HTTP requests while the CLI runs.
-  async function invoke(args, failure = false) {
+  async function invoke(args, failure = false, env = {}) {
     const child = spawn(process.execPath, [cli, ...args], {
-      cwd: dir, stdio: ['ignore', 'pipe', 'pipe'], timeout: 10000
+      cwd: dir, env: {...process.env,...env}, stdio: ['ignore', 'pipe', 'pipe'], timeout: 10000
     });
     let stdout = '', stderr = '';
     child.stdout.setEncoding('utf8').on('data', text => { stdout += text; });
@@ -105,4 +106,39 @@ test('CLI · source and bytecode share state across processes, HTTP failure roll
   assert.deepEqual(await readFile(state), saved);
   assert.ok(!(await readdir(dir)).includes('counter.json.lock'));
   assert.deepEqual(requests, [['GET', '/samples'], ['GET', '/samples'], ['GET', '/missing']]);
+});
+
+test('K-05 · synthetische Marker in Anfrage, Trace, Zustand und Diagnosen',async t=>{
+  const {invoke,dir}=await workspace(t);
+  const token='ONLY_IN_HEADER',env={KERN_FAKE_BEARER:token};
+  const seen=[];
+  const server=createServer((req,res)=>{
+    seen.push([req.headers.authorization,req.url]);
+    if(seen.length===2)return res.end('invalid '+token);
+    res.end(JSON.stringify({answer:'RESULT_MARKER',private:'RAW_RESPONSE_MARKER'}));
+  });
+  server.listen(0,'127.0.0.1');await once(server,'listening');
+  t.after(()=>{server.closeAllConnections();server.close()});
+  const config={remote:{url:'http://127.0.0.1:'+server.address().port,fields:['x'],tokenEnv:'KERN_FAKE_BEARER'}};
+  const p={kern:1,in:{x:'str',other:'str'},api:{remote:{type:'str',path:['answer']}},
+    state:{last:{type:'str',init:'STATE_MARKER',next:'$x'}},let:{},out:{value:'$remote'}};
+  const args=['run',JSON.stringify(p),'{"x":"INPUT_MARKER","other":"UNUSED_MARKER"}',
+    '--state','demo.state.json','--trace','--services',JSON.stringify(config)];
+  const result=await invoke(args,false,env);
+  assert.deepEqual(result.sources,{last:'STATE_MARKER',remote:'RESULT_MARKER'});
+  const failure=await invoke(args,true,env);
+  assert.equal(failure.code,'SERVICE_JSON');
+  const bytes=await readFile(join(dir,'demo.state.json'),'utf8');
+  assert.deepEqual(JSON.parse(bytes).value,{last:'INPUT_MARKER'});
+  assert.deepEqual(seen,Array(2).fill(['Bearer '+token,'/?x=INPUT_MARKER']));
+  assert.doesNotMatch(JSON.stringify({result,failure,bytes}),/ONLY_IN_HEADER|RAW_RESPONSE_MARKER|UNUSED_MARKER/);
+  const bad=await invoke([...args.slice(0,-1),'{'+token],true,env);
+  assert.doesNotMatch(JSON.stringify(bad),/ONLY_IN_HEADER/);
+});
+test('K-05 · fehlerhafter Patch meldet nur Testpfad und Anzahl',async t=>{
+  const {invoke}=await workspace(t);
+  const p={kern:1,in:{},let:{x:['concat','MARK','!']},out:{s:'$x'},tests:[{in:{},out:{s:'MARK!'}}]};
+  const err=await invoke(['patch',JSON.stringify(p),JSON.stringify([{id:'x',was:p.let.x,set:['concat','MARK','?']}])],true);
+  assert.equal(err.path,'/tests/0');
+  assert.doesNotMatch(err.message,/MARK/);
 });

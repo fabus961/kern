@@ -4,6 +4,8 @@ Die Einträge beschreiben den Quellstand des Projekts. Paketversionen, Git-Tags 
 
 ## Unreleased
 
+- K-05 ergänzt [Hinweise zu Exporten](docs/users/exports.md), eine Option für Teilprogramme ohne Tests und knappe Patch-Fehlermeldungen.
+
 - [`ops NAME`](docs/users/cli.md#eine-operation-ausprobieren) gibt für jede der 30 Operationen ein ausführbares Beispielprogramm mit Tests aus. Der Katalog unter `ops` bleibt unverändert.
 - [Handbuch](docs/users/README.md), [KI-Dokumentation](docs/ai/README.md) und [Rollenübersicht](docs/roles/README.md) bieten eigene Einstiege für Anwendung, Modellunterstützung und Mitarbeit.
 - [Roadmap](ROADMAP.md) und [Architekturentscheidungen](docs/decisions/README.md) dokumentieren offene Fragen, Abnahmekriterien und technische Annahmen.

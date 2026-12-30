@@ -62,6 +62,8 @@ Bei einer Änderung bleibt die ID erhalten. Verlinke Prüfnachweis und betroffen
 
 ### K-05 · Weitergabe sensibler Daten begrenzen
 
+**Umgesetzt** — [Exportübersicht und Prüfnachweise](docs/users/exports.md). Der Editor kann Testdaten aus dem kopierten Teilprogramm entfernen. Patch-Diagnosen verzichten auf Soll- und Istwerte.
+
 **Ausgangspunkt** — [ADR-003](docs/decisions/ADR-003-host.md). Verfolge mit synthetischen Markierungen den Weg von Eingaben, API-Antworten, Tests und Zustand bis zu CLI-Ausgabe, Fehlermeldungen, Browserexport und kopiertem KI-Kontext.
 
 **Abnahme** — Eine Tabelle je Exportweg benennt die enthaltenen Felder. Ein Test zeigt, dass das simulierte Bearer-Token die konfigurierte Anfrage erreicht und in keinem Diagnosekanal auftaucht. Für bewusst exportierte Nutzdaten gibt es eine Vorschau oder eine klare Warnung. Auch in Tests eingebettete Rohantworten sind berücksichtigt. Der Prüfbericht enthält ausschließlich synthetische Daten.

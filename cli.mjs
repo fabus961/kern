@@ -21,6 +21,7 @@ run und check akzeptieren auch eine .kbc-Datei. Ohne Eingaben gilt {}.
 Netzwerkzugriff nur über --services. Zustand nur über --state speichern.
 compile prüft eingebettete Tests und erzeugt eine neue Datei ohne Tests.
 slice, patch und decompile liefern das Programm auf stdout.
+Vor der Weitergabe Tests, Rohantworten, Zustände, Trace und Ausgaben prüfen.
 ops zeigt den Katalog, ops NAME ein Beispielprogramm mit Tests.
 
   node cli.mjs ops round | node cli.mjs test -
@@ -103,7 +104,12 @@ async function main([command,...args]) {
         const options={trace:!!opts.trace};
         if(opts.timeout)options.timeoutMs=Number(opts.timeout);
         if(opts.mock) options.mock=readJSON(opts.mock);
-        if(opts.services) options.services=createServices(readJSON(opts.services));
+        if(opts.services){
+          let config;
+          try { config=readJSON(opts.services); }
+          catch { throw Object.assign(new Error('Dienstdatei nicht lesbar oder ungültiges JSON'),{code:'SERVICE_CONFIG',path:'/services'}); }
+          options.services=createServices(config);
+        }
         const execute=state=>vm?vm.runAsync(input,{...options,state}):runAsync(p,input,{...options,state});
         return opts.state?withState(opts.state,execute):execute(undefined);
       }

@@ -97,6 +97,7 @@ run und check akzeptieren auch eine .kbc-Datei. Ohne Eingaben gilt {}.
 Netzwerkzugriff nur über --services. Zustand nur über --state speichern.
 compile prüft eingebettete Tests und erzeugt eine neue Datei ohne Tests.
 slice, patch und decompile liefern das Programm auf stdout.
+Vor der Weitergabe Tests, Rohantworten, Zustände, Trace und Ausgaben prüfen.
 ops zeigt den Katalog, ops NAME ein Beispielprogramm mit Tests.
 
   node cli.mjs ops round | node cli.mjs test -

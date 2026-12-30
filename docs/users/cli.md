@@ -118,6 +118,8 @@ Kern prüft alle Änderungen gemeinsam am vollständigen Programm und führt des
 
 **Verwende für `>` immer einen neuen Dateinamen.** Die Shell kann eine vorhandene Datei bereits vor dem Start von Kern leeren. Wähle UTF-8 für die Ausgabe und prüfe den Exitcode, bevor du das Ergebnis weiterverwendest.
 
+Bei einer Ablehnung mit `TEST` nennt die Diagnose die Anzahl und den ersten betroffenen Testpfad. Die [Übersicht der Exportwege](exports.md) zeigt, wo Nutzdaten erscheinen können.
+
 ## Automatisierung und Exitcodes
 
 | Code | Bedeutung | Ausgabe |
