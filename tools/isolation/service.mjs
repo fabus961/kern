@@ -4,8 +4,10 @@ import {isolated} from './compartment.mjs';
 // The experiment only uses the source interpreter. Omit the binary codec import.
 const source=readFileSync(new URL('../../src/kern.mjs',import.meta.url),'utf8')
   .replace(/^import .*codec\.mjs';$/m,'').replace(/^export /gm,'');
-const interpreter=source+`
+export const guestRuntime=source+`
 function structuredClone(value){return JSON.parse(JSON.stringify(value))}
+`;
+const interpreter=guestRuntime+`
 const job=JSON.parse(payload);
 JSON.stringify(run(parse(job.source),parse(job.input),{mock:parse(job.mock),state:job.state}));
 `;
