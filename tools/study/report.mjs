@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 
 const data=name=>JSON.parse(readFileSync(new URL('../../docs/decisions/'+name+'.json',import.meta.url)));
 const rows=data('pilot-full');
-const patch=false;
+const patch=process.argv.includes('--patch');
+if(patch)rows.push(...data('pilot-patches'));
 
 const planned=design().filter(({mode})=>patch||!mode.endsWith('patch'));
 assert.equal(rows.length,planned.length);
