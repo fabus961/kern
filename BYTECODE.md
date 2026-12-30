@@ -69,3 +69,14 @@ Bei den fünf mitgelieferten Programmen ergeben sich die folgenden Größen. Ver
 | Dateistapel | 300 | 111 |
 | Latenz | 460 | 170 |
 | Monitor | 629 | 227 |
+
+## Python-Prüfung für KERN 01
+
+Der [Python-Leser](src/kern_vm.py) prüft den vollständigen typisierten Aufbau vor der Ausführung. `validate(bytes)` liefert Anzahlen der sieben Tabellen. Ungültige Eingaben führen zu `Fault` mit dem Code `BYTECODE`. Die [Vergleichstests](test/python.test.mjs) prüfen für 365 Abbilder, ob Python und Node dieselbe Ladeentscheidung treffen. Sie enthalten alle Operationsbeispiele, erzeugte Graphen und beschädigte Abbildungen.
+
+```sh
+node cli.mjs compile examples/batch.kern.json batch.kbc
+python3 -B -c "from pathlib import Path; from src.kern_vm import validate; print(validate(Path('batch.kbc').read_bytes()))"
+```
+
+Die Bibliothek benötigt Python ab 3.10. Sie erwartet ein vollständiges KERN-01-Abbild mit höchstens 4 MiB. Objekte und null haben im typisierten Programmabbild keine zulässige Position und werden direkt verworfen. Die Binärversion ändert sich durch diesen Leser nicht.

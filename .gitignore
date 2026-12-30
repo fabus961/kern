@@ -13,3 +13,5 @@ Thumbs.db
 !examples/monitor.services.json
 *.session.json
 *.state.json.lock
+__pycache__/
+*.pyc
