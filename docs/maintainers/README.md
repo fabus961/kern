@@ -42,6 +42,12 @@ Die Kern-Laufzeit hat keine externen npm-Abhängigkeiten. Die Lockdateien für [
 
 Die Projektgrafiken stammen aus den versionierten [Assets](../assets/kern.svg). Das [Banner](../assets/kern-banner.jpg) entspricht `dist/assets/brand/repository.jpg` im [Website-Repository](https://github.com/fabus961/kern-website). Dokumentiere die beiden Commit-IDs gemeinsam. Ein Release-Kandidat erhält einen annotierten Git-Tag `v<version>` im Kern-Repository. Stabile Freigabe, GitHub-Release und Paketveröffentlichung bleiben getrennte Entscheidungen.
 
+## Umstieg auf 1.2.0
+
+1. Sichere offene Programmtexte, Sitzungen und Patchentwürfe vor dem Wechsel. Behalte eine Kopie der bisherigen HTML-Datei. Sprache, Bytecode und Dateiformate von 1.1.0 bleiben lesbar.
+2. Prüfe `node cli.mjs --version` und öffne die neue `Kern.html`. Lade die Sitzung und vergleiche Eingaben und Zustand. Lokale automatische Sicherungen gelten für das jeweilige Browserprofil und die Adresse des Editors. Das Verhalten für lokale Dateien hängt vom Browser ab. Verwende für die Übertragung zwischen Geräten und Versionen den Dateiexport.
+3. Prüfe beide Sprachen, die [Integration](../users/editor.md#bedienprüfung) und den Offline-Download der synchronisierten Website. Bei einem Rückwechsel exportiere aktuelle Entwürfe zuerst. Version 1.1.0 kennt den neuen Arbeitsbereich und seinen Verlauf nicht.
+
 ## Umstieg auf 1.1.0
 
 1. Sichere Programmquellen mit Tests, bestehende Zustandsdateien und die letzte funktionierende Version. Installiere den neuen Stand in einem separaten Verzeichnis. Die lokale Laufzeit braucht Node.js ab 20. Die Python-VM benötigt für ihre Ausführung Python 3 und vorab erzeugten Bytecode.

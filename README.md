@@ -8,7 +8,7 @@
 
 [Handbuch](docs/users/README.md) · [KI-Dokumentation](docs/ai/README.md) · [Markenhandbuch](https://kern-graph.fabus961.chatgpt.site/marke/) · [Roadmap](ROADMAP.md) · [Mitmachen](CONTRIBUTING.md) · [MIT](LICENSE)
 
-**Kern 1.2.0-beta.3 mit [Editor-Arbeitsbereich](docs/users/editor.md#programme-im-arbeitsbereich)** · [Änderungen und Einsatzgrenzen](CHANGELOG.md). Sprachversion 1 und Bytecode KERN 01 bleiben kompatibel. Eine Zustandsbindung ist optional. Der [isolierte Runner](docs/decisions/ADR-007-isolation.md) ist für private Tests vorgesehen.
+**Kern 1.2.0-beta.4 mit [Editor-Arbeitsbereich](docs/users/editor.md#programme-im-arbeitsbereich)** · [Änderungen und Einsatzgrenzen](CHANGELOG.md). Sprachversion 1 und Bytecode KERN 01 bleiben kompatibel. Eine Zustandsbindung ist optional. Der [isolierte Runner](docs/decisions/ADR-007-isolation.md) ist für private Tests vorgesehen.
 
 ## In einer Minute ausprobieren
 
@@ -51,7 +51,7 @@ Wie viele 10-MB-Blöcke braucht eine Datei? Jeder Knoten hat einen Namen. `$mb` 
 }
 ```
 
-Das Beispiel setzt nichtnegative Größen voraus. Für 127 MB ergibt sich `{"count":13}`. Im [Upload-Planer](examples/upload.kern.json) kommen eine Gültigkeitsprüfung und eine Schwelle für die Direktübertragung dazu.
+[Öffne das Beispiel mit 127 MB im Editor](https://kern-graph.fabus961.chatgpt.site/editor?example=readme). Das Beispiel setzt nichtnegative Größen voraus. Für 127 MB ergibt sich `{"count":13}`. Im [Upload-Planer](examples/upload.kern.json) kommen eine Gültigkeitsprüfung und eine Schwelle für die Direktübertragung dazu.
 
 Probiere jede der [30 Operationen](docs/users/language.md#alle-30-operationen) einzeln aus. `node cli.mjs ops ceil` liefert ein vollständiges Beispielprogramm. Mit `node cli.mjs ops ceil | node cli.mjs test -` prüfst du seine drei Testfälle direkt im Terminal.
 
@@ -64,7 +64,7 @@ node cli.mjs patch examples/upload.kern.json examples/upload.patch.json
 node cli.mjs test examples/upload.kern.json
 ```
 
-Der erste Befehl reduziert den Graphen von acht auf vier Knoten. Die Vorschau nennt `mode` und `partCount` als betroffene Ausgaben und meldet fünf bestandene Tests. `patch` prüft den [Änderungsvorschlag](examples/upload.patch.json) am vollständigen Programm und gibt die neue Fassung auf stdout aus. Das Original bleibt erhalten. Der letzte Befehl prüft die ursprüngliche Datei separat. Ein vollständiger Ablauf mit gespeicherter Änderung steht im [KI-Handbuch](docs/ai/workflows.md).
+[Prüfe denselben Patch im Editor](https://kern-graph.fabus961.chatgpt.site/editor?example=upload&patch=lt). Der erste Befehl reduziert den Graphen von acht auf vier Knoten. Die Vorschau nennt `mode` und `partCount` als betroffene Ausgaben und meldet fünf bestandene Tests. `patch` prüft den [Änderungsvorschlag](examples/upload.patch.json) am vollständigen Programm und gibt die neue Fassung auf stdout aus. Das Original bleibt erhalten. Der letzte Befehl prüft die ursprüngliche Datei separat. Ein vollständiger Ablauf mit gespeicherter Änderung steht im [KI-Handbuch](docs/ai/workflows.md).
 
 | Schutzmechanismus | Was er leistet |
 | --- | --- |

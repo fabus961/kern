@@ -122,7 +122,7 @@ Der Adapter folgt keinen Weiterleitungen und wiederholt fehlgeschlagene Anfragen
 
 ## Zustand über mehrere Läufe verwalten
 
-`init` ist der Startwert. `next` kann ein Skalar oder eine Referenz sein. Alle Zustandsfelder lesen denselben vorherigen Stand. Im Beispiel wird `runs` mit jedem Lauf erhöht. Die Ausgaben des Graphen können sowohl auf `$runs` als auch auf den berechneten Folgewert verweisen.
+`init` ist der Startwert. `next` kann ein Skalar oder eine Referenz sein. Alle Zustandsfelder lesen denselben vorherigen Stand. Im [Zählerbeispiel](https://kern-graph.fabus961.chatgpt.site/editor?example=counter) wird `runs` mit jedem Lauf erhöht. Die Ausgaben des Graphen können sowohl auf `$runs` als auch auf den berechneten Folgewert verweisen.
 
 ```kern
 {

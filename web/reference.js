@@ -55,10 +55,20 @@ function showReference(){
     'Name every intermediate value in let. Use flat arrays [operation, ...args]. Reference inputs and nodes with $name. Escape literal leading $ as $$. Do not introduce cycles.',
     'Use a state object with type, init and next per field for stateful tasks. Use only declared API sources with type and path. Provide mocks in tests.',
     'Include at least three independent tests with input in and expected output out, including a boundary case. Example:',
-    json(data.operations.add),'Operations:',json(ops),'Task: '
+    json(data.lessons.prompt.p),'Operations:',json(ops),'Task: '
   ].join('\n'):data.prompt;
   const copy=button(english?'Copy AI instructions':'KI-Anleitung kopieren',()=>clipboard(prompt,copy),'primary');
   help.append(summary,el('p','',english?'Copy the guide, add your task and paste the proposed JSON under Program. Review the tests before running.':'Kopiere die Anleitung, ergänze deine Aufgabe und füge das vorgeschlagene JSON unter Programm ein. Prüfe vor dem Ausführen die Tests.'),copy,el('pre','',prompt));
+  const lessons=el('details','prompt lessons'),list=el('div','lessonList');
+  lessons.append(el('summary','',english?'Examples from the guides':'Beispiele aus den Anleitungen'),list);
+  const labels=english?
+    {tutorial:'Upload tutorial',readme:'Count blocks',blocks:'Handle negative sizes',budget:'Time budget',counter:'State counter',prompt:'AI example'}:
+    {tutorial:'Upload-Lektion',readme:'Blöcke zählen',blocks:'Negative Größen abfangen',budget:'Zeitbudget',counter:'Zähler mit Zustand',prompt:'KI-Beispiel'};
+  for(const [example,label] of Object.entries(labels)){
+    list.append(button(label,()=>{
+      if(launch({example}))$('modal').close();
+    }));
+  }
   const search=el('input','opSearch'),results=el('div','opResults');
   search.type='search';search.placeholder=english?'Search operations or types':'Operation oder Typ suchen';
   search.setAttribute('aria-label',search.placeholder);
@@ -78,6 +88,6 @@ function showReference(){
       row.append(info,open);results.append(row);
     }
   }
-  area.append(el('p','',english?'Open a tested example in a new tab. Edit its inputs, run it and inspect Trace to follow the calculation.':'Öffne ein getestetes Beispiel in einem neuen Tab. Ändere die Eingaben, führe es aus und verfolge die Berechnung im Protokoll.'),help,search,title,results);
+  area.append(el('p','',english?'Open a tested example in a new tab. Edit its inputs, run it and inspect Trace to follow the calculation.':'Öffne ein getestetes Beispiel in einem neuen Tab. Ändere die Eingaben, führe es aus und verfolge die Berechnung im Protokoll.'),lessons,help,search,title,results);
   search.oninput=filter;filter();search.focus();
 }

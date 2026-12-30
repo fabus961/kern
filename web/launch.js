@@ -2,19 +2,24 @@
 // No data is sent back to the parent. Standalone examples work without storage.
 function launch({example,operation,input,patch}){
   const op=typeof operation==='string'&&Object.hasOwn(data.operations,operation);
-  const known=typeof example==='string'&&Object.hasOwn(data.examples,example);
+  const lesson=typeof example==='string'&&Object.hasOwn(data.lessons,example);
+  const known=lesson||typeof example==='string'&&Object.hasOwn(data.examples,example);
   if(op===known)throw Error('EXAMPLE');
-  const program=op?data.operations[operation]:data.examples[example].p;
-  const values=input===undefined?(op?program.tests[0].in:data.examples[example].input):Kern.parse(json(input));
+  const source=known?(lesson?data.lessons:data.examples)[example]:null;
+  const program=op?data.operations[operation]:source.p;
+  const values=input===undefined?(op?program.tests[0].in:source.input):Kern.parse(json(input));
   if(!values||typeof values!=='object'||Array.isArray(values))throw Error('INPUT');
-  const mock=known?data.examples[example].mock:undefined;
-  Kern.run(program,values,{mock});
+  Kern.run(program,values,{mock:source?.mock});
   let edits;
   if(patch!==undefined){
-    if(example!=='upload'||!['ge','lt'].includes(patch))throw Error('PATCH');
+    if(!['upload','tutorial'].includes(example)||!['ge','lt'].includes(patch))throw Error('PATCH');
     edits={id:'chunked',was:program.let.chunked,set:patch==='ge'?['ge','$sizeMB',50]:['lt',50,'$sizeMB']};
   }
-  if(op)return openExample(program,operation+'.kern',values);
+  if(op||lesson){
+    if(!openExample(program,(op?operation:example)+'.kern',values,edits?[edits]:[]))return false;
+    if(edits)selectTab('patch');
+    return true;
+  }
   if(documents.length>=maxDocuments){notify(english?'Close a program first.':'Schließe zuerst ein Programm.');return false}
   if(currentDoc)snapshot();
   currentDoc=null;

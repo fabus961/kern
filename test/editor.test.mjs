@@ -258,3 +258,28 @@ test('Editorlinks · Patch nur als Vorschau, keine Übernahme beliebiger URL-Dat
     assert.equal(openLink(invalid).example.value,'sync');
   }
 });
+
+test('Alle vollständigen Handbuchprogramme entsprechen den aufrufbaren Beispielen',()=>{
+  const examples=parse(readFileSync(new URL('../web/lessons.json',import.meta.url),'utf8'));
+  const sources={'README.md':['readme'],'docs/ai/prompt.md':['prompt'],
+    'docs/users/language.md':['blocks','budget'],'docs/users/services.md':['counter']};
+  for(const [path,names] of Object.entries(sources)){
+    const md=readFileSync(new URL('../'+path,import.meta.url),'utf8');
+    const programs=[...md.matchAll(/^```(?:json|kern)\n([\s\S]+?)\n```/gm)]
+      .map(m=>parse(m[1])).filter(p=>p.kern===1);
+    assert.deepEqual(programs,names.map(name=>examples[name].p),path);
+  }
+  for(const [name,{p,input}] of Object.entries(examples)){
+    const ui=openLink('?example='+name);
+    assert.deepEqual(parse(ui.codeText.value),p,name);
+    assert.equal(ui.score.textContent,p.tests.length+'/'+p.tests.length);
+    ui.sources.children[1].onclick();
+    assert.deepEqual(parse(ui.codeText.value),input);
+    assert.deepEqual(ui.outputs.children.map(c=>c.children[1].textContent),
+      Object.values(run(p,input).out).map(x=>JSON.stringify(x)));
+  }
+  const ui=openLink('?example=tutorial&patch=ge');
+  assert.equal(parse(ui.codeText.value)[0].set[0],'ge');
+  ui.patchBtn.onclick();
+  assert.equal(ui.modalTitle.textContent,'Patch abgewiesen');
+});

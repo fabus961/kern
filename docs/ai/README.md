@@ -10,6 +10,8 @@ Ein Agent kann JSON für die VM erzeugen oder am Projekt selbst arbeiten. Dafür
 | Den Interpreter oder Editor ändern | [AGENTS.md](../../AGENTS.md), passende [Rolle](../roles/README.md), relevante Tests | Dokumentation synchronisieren und gesamten Stand verifizieren |
 | Eine Behauptung über Modelle prüfen | [Auswertungsprotokoll](../decisions/ADR-004-evaluation.md) | Unabhängige Aufgaben, gleiches Budget, offengelegte Fehlerfälle |
 
+[Öffne die Beispielregel der KI-Anleitung](https://kern-graph.fabus961.chatgpt.site/editor?example=prompt). Ändere unter **Eingaben** den Wert von `x` auf null. Die Regel gibt `"no"` aus. Prüfe im Protokoll, welcher Knoten den Grenzfall entscheidet.
+
 ## Einstieg mit einem eigenen Modell
 
 Kopiere den [Generierungsprompt](../../AI.md) und hänge den Auftrag unten an. Gib dem Modell keine produktiven Messwerte. Speichere die reine JSON-Antwort als `rule.kern.json`.

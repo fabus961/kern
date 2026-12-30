@@ -1,0 +1,64 @@
+{
+  "tutorial": {
+    "input": {"sizeMB": 51},
+    "p": {
+      "kern": 1,
+      "in": {"sizeMB":"num"},
+      "let": {"chunked":["gt","$sizeMB",50],"ratio":["div","$sizeMB",10],"pieces":["ceil","$ratio"],"partCount":["if","$chunked","$pieces",1]},
+      "out": {"partCount":"$partCount"},
+      "tests": [{"in":{"sizeMB":50},"out":{"partCount":1}},{"in":{"sizeMB":51},"out":{"partCount":6}},{"in":{"sizeMB":60},"out":{"partCount":6}}]
+    }
+  },
+  "readme": {
+    "input": {"mb": 127},
+    "p": {
+      "kern": 1,
+      "in": {"mb":"num"},
+      "let": {"ratio":["div","$mb",10],"blocks":["ceil","$ratio"]},
+      "out": {"count":"$blocks"},
+      "tests": [{"in":{"mb":0},"out":{"count":0}},{"in":{"mb":10},"out":{"count":1}},{"in":{"mb":11},"out":{"count":2}}]
+    }
+  },
+  "blocks": {
+    "input": {"mb": 127},
+    "p": {
+      "kern": 1,
+      "in": {"mb":"num"},
+      "let": {"size":["max","$mb",0],"ratio":["div","$size",10],"blocks":["ceil","$ratio"]},
+      "out": {"count":"$blocks"},
+      "tests": [{"in":{"mb":-1},"out":{"count":0}},{"in":{"mb":0},"out":{"count":0}},{"in":{"mb":10},"out":{"count":1}},{"in":{"mb":11},"out":{"count":2}}]
+    }
+  },
+  "budget": {
+    "input": {"budget": 100, "times": [20, 35]},
+    "p": {
+      "kern": 1,
+      "in": {"budget":"num","times":"num[]"},
+      "fn": {"spend":{"params":[["remaining","num"],["time","num"]],"let":{"after":["sub","$remaining","$time"]},"return":"$after"}},
+      "let": {"balance":["fold","spend","$times","$budget"]},
+      "out": {"remaining":"$balance"},
+      "tests": [{"in":{"budget":100,"times":[20,35]},"out":{"remaining":45}},{"in":{"budget":50,"times":[]},"out":{"remaining":50}},{"in":{"budget":50,"times":[60]},"out":{"remaining":-10}}]
+    }
+  },
+  "counter": {
+    "input": {},
+    "p": {
+      "kern": 1,
+      "in": {},
+      "state": {"runs":{"type":"num","init":0,"next":"$incremented"}},
+      "let": {"incremented":["add","$runs",1]},
+      "out": {"previous":"$runs","current":"$incremented"},
+      "tests": [{"in":{},"out":{"previous":0,"current":1},"next":{"runs":1}},{"in":{},"state":{"runs":9},"out":{"previous":9,"current":10},"next":{"runs":10}}]
+    }
+  },
+  "prompt": {
+    "input": {"x": 2},
+    "p": {
+      "kern": 1,
+      "in": {"x":"num"},
+      "let": {"positive":["gt","$x",0],"label":["if","$positive","yes","no"]},
+      "out": {"label":"$label"},
+      "tests": [{"in":{"x":2},"out":{"label":"yes"}},{"in":{"x":0},"out":{"label":"no"}},{"in":{"x":-1},"out":{"label":"no"}}]
+    }
+  }
+}

@@ -6,7 +6,7 @@ Mit Kern kannst du eine Regel als JSON aufschreiben, an Beispielen prüfen und a
 
 ## Erster Lauf im Browser
 
-1. Lade [Kern.html](../../Kern.html) herunter und öffne die Datei lokal im Browser. Die Beispiele und die Laufzeit sind eingebettet. Du brauchst weder ein Konto noch einen Server.
+1. Öffne den [Editor im Browser](https://kern-graph.fabus961.chatgpt.site/editor?example=upload) oder lade [Kern.html](../../Kern.html) herunter und öffne die Datei lokal. Die Beispiele und die Laufzeit sind eingebettet. Du brauchst weder ein Konto noch einen Server.
 2. Wähle **Upload-Planer**. Bei `127` MB erhältst du `mode = "chunked"` und `partCount = 13`.
 3. Klicke im **Datenfluss** auf `sizeMB`, ersetze den Wert durch `50` und wähle **Übernehmen**. Die Ausgabe wechselt zu `"direct"` und einem Teil.
 4. Verwende jetzt `51`. Du siehst sechs Teile. Unter **Protokoll** kannst du prüfen, wie die Regel die Zahl `5.1` auf `6` aufrundet.
@@ -38,11 +38,11 @@ Der Testbericht enthält fünf bestandene Fälle. Der Aufruf mit `run` führt de
 
 | Aufgabe | Beispiel | Nächster Schritt |
 | --- | --- | --- |
-| Die Wirkung eines Schalters verstehen | [NAS-Sync](../../examples/sync.kern.json) | Schalte `pcOn` und `browserOpen` ein. Beobachte, welche Ausgabe sich ändert. Das Modell greift auf keine NAS zu. |
-| Einen Grenzwert absichern | [Upload-Planer](../../examples/upload.kern.json) | Probiere den [Patch im Editor](editor.md) aus und prüfe den Grenzfall 50 MB. |
-| Eine Funktion auf mehrere Werte anwenden | [Dateistapel](../../examples/batch.kern.json) | `[15,30,101]` ergibt `[2,3,11]` Blöcke und insgesamt `16`. Hier gilt die Blockregel für jede positive Größe. |
-| Messwerte bereinigen | [Latenzprüfung](../../examples/latency.kern.json) | Negative Werte werden ausgefiltert. Für eine leere Restliste gilt der Mittelwert 0. |
-| Daten abrufen und über mehrere Läufe zählen | [API-Monitor](../../examples/monitor.kern.json) | Folge der [Anleitung für Dienste und Zustand](services.md) oder starte die Demo unten. |
+| Die Wirkung eines Schalters verstehen | [NAS-Sync](../../examples/sync.kern.json) · [Öffnen](https://kern-graph.fabus961.chatgpt.site/editor?example=sync) | Schalte `pcOn` und `browserOpen` ein. Beobachte, welche Ausgabe sich ändert. Das Modell greift auf keine NAS zu. |
+| Einen Grenzwert absichern | [Upload-Planer](../../examples/upload.kern.json) · [Öffnen](https://kern-graph.fabus961.chatgpt.site/editor?example=upload) | Probiere den [Patch im Editor](editor.md) aus und prüfe den Grenzfall 50 MB. |
+| Eine Funktion auf mehrere Werte anwenden | [Dateistapel](../../examples/batch.kern.json) · [Öffnen](https://kern-graph.fabus961.chatgpt.site/editor?example=batch) | `[15,30,101]` ergibt `[2,3,11]` Blöcke und insgesamt `16`. Hier gilt die Blockregel für jede positive Größe. |
+| Messwerte bereinigen | [Latenzprüfung](../../examples/latency.kern.json) · [Öffnen](https://kern-graph.fabus961.chatgpt.site/editor?example=latency) | Negative Werte werden ausgefiltert. Für eine leere Restliste gilt der Mittelwert 0. |
+| Daten abrufen und über mehrere Läufe zählen | [API-Monitor](../../examples/monitor.kern.json) · [Öffnen](https://kern-graph.fabus961.chatgpt.site/editor?example=monitor) | Folge der [Anleitung für Dienste und Zustand](services.md) oder starte die Demo unten. |
 
 ```sh
 npm run demo

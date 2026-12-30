@@ -64,8 +64,25 @@ for(const type of [chromium,firefox]){
       assert.ok(Object.values(await read()).includes(321));
       assert.ok(!(await page.locator('.editor-dialog iframe').getAttribute('src')).includes('321'));
       await close();
+      await page.goto(base+(en?'/en/learn/':'/lernen/'));
+      const tutorial=JSON.parse(await page.locator('code.language-json').first().textContent());
+      await page.click('#open-tutorial');
+      await active('tutorial.kern');
+      assert.deepEqual(await read(),tutorial);
+      assert.equal(await frame.locator('#score').innerText(),'3/3');
+      assert.equal(await frame.locator('#outputs b').innerText(),'6');
+      await close();
+      await page.click('#open-change');
+      await frame.locator('#patchBtn').click();
+      assert.equal(await frame.locator('#modalTitle').innerText(),en?'Patch rejected':'Patch abgewiesen');
+      await frame.locator('#dismiss').click();
+      await close();
+      const url=await page.locator('#open-change').getAttribute('href');
+      await page.goto(new URL(url,base).href);
+      assert.equal(await page.locator('html').getAttribute('lang'),en?'en':'de');
+      assert.equal(JSON.parse(await page.inputValue('#codeText'))[0].set[0],'ge');
       assert.deepEqual(errors,[]);
-      console.log('OK',type.name(),width,'playground, draft, focus, state, patches, operation');
+      console.log('OK',type.name(),width,'playground, draft, focus, state, patches, operation, tutorial');
     }
   }finally{await browser.close()}
 }

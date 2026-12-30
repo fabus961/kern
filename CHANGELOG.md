@@ -2,6 +2,12 @@
 
 Die Einträge beschreiben den Quellstand des Projekts. Paketversionen, Git-Tags und veröffentlichte Releases können voneinander abweichen.
 
+## 1.2.0-beta.4 · Lernseite und Handbuch
+
+Der [Editor](https://kern-graph.fabus961.chatgpt.site/editor) öffnet Beispiele aus Playground, Lernseite und Referenz mit den passenden Werten und Tests. Die Offline-Datei enthält dieselbe zweisprachige Bedienung, sechs Anleitungsprogramme und alle 30 Operationsbeispiele. Jeder Programm-Tab hat seinen eigenen Verlauf. Die automatische lokale Sicherung benötigt eine ausdrückliche Bestätigung.
+
+[Umstieg von 1.1.0](docs/maintainers/README.md#umstieg-auf-120) · Programme, Sitzungen und Bytecode bleiben kompatibel. Die Übernahme vom Playground erfolgt im selben Browserfenster. Eigene Eingaben erscheinen weder im Link noch in einer Anfrage an einen Ausführungsdienst.
+
 ## 1.2.0-beta.3 · Im Editor weiterarbeiten
 
 Playground und Operationsreferenz übergeben die aktuellen Eingaben an den eingebetteten Editor. Die Website bietet beide Patchvarianten zur Prüfung an. Ein erneuter Aufruf mit denselben Werten öffnet den laufenden Entwurf.

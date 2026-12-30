@@ -208,7 +208,7 @@ $('patchBtn').onclick=()=>{
     const impact=Kern.previewPatch(p,changes);
     const area=show(impact.tests.failed?tr('Patch abgewiesen'):tr('Patch prüfen'));
     for(const [label,items] of [[tr('Ausgaben'),impact.outputs],[tr('Funktionen'),impact.functions],[tr('Folgezustände'),impact.next]]){
-      area.append(el('p','',label+' · '+(items.join(', ')||'keine')));
+      area.append(el('p','',label+' · '+(items.join(', ')||tr('keine'))));
     }
     area.append(el('p',impact.warning||impact.tests.failed?'error':'',impact.warning?
       tr('Keine Tests vorhanden. Prüfe die Änderung vor der Übernahme.'):

@@ -2,7 +2,7 @@
 
 [Handbuch](README.md) · [Sprachreferenz](language.md) · [Fehlersuche](troubleshooting.md)
 
-Öffne die heruntergeladene [Kern.html](../../Kern.html) in einem aktuellen Browser. Der Editor arbeitet offline. API-Antworten stammen aus lokalen Testdaten, die du selbst ändern kannst. Für echte HTTP-Anfragen verwendest du die [CLI](cli.md).
+Verwende den [Editor der Website](https://kern-graph.fabus961.chatgpt.site/editor) oder öffne die heruntergeladene [Kern.html](../../Kern.html) in einem aktuellen Browser. In beiden Fällen läuft dein Programm lokal. Die heruntergeladene Datei arbeitet vollständig offline. API-Antworten stammen aus lokalen Testdaten, die du selbst ändern kannst. Für echte HTTP-Anfragen verwendest du die [CLI](cli.md).
 
 ## Vom Playground in den Editor
 
@@ -86,6 +86,8 @@ Mit **EN** und **DE** wechselst du die Bedienung und die Diagnosehinweise, ohne 
 
 Unter **Sprache & KI** kannst du alle 30 Operationen nach Namen oder Typ filtern. Suche beispielsweise `fold` und öffne das Beispiel in einem eigenen Tab. Prüfe die Eingaben, ändere die Liste und wähle **Ausführen**. Unter **Protokoll** findest du die berechneten Knoten. Die Anleitung für Sprachmodelle ist aufklappbar. Nur du entscheidest, ob du etwas kopierst und weitergibst.
 
+Unter **Beispiele aus den Anleitungen** findest du sechs weitere Programme. Die [Upload-Lektion](https://kern-graph.fabus961.chatgpt.site/lernen/) startet mit 51 MB und vier Knoten. Der vollständige [Upload-Planer](https://kern-graph.fabus961.chatgpt.site/editor?example=upload) prüft zusätzlich die Gültigkeit der Dateigröße und liefert den Übertragungsmodus. Die anderen Beispiele behandeln Blockgrößen, Zeitbudget, Zustand und die Beispielregel aus der KI-Anleitung.
+
 ## Programme im Arbeitsbereich
 
 Mit **+** öffnest du ein neues Programm. Wähle anschließend im Kopf ein Beispiel oder eine Datei. Die Auswahl ersetzt nur das aktive Programm. Bis zu zwölf Tabs bleiben nebeneinander offen. Mit **×** schließt du einen Tab. Ein orangefarbener Punkt markiert Änderungen seit dem Öffnen oder Export. Das Rahmensymbol wechselt in den Vollbildmodus, wenn der Browser ihn unterstützt.
@@ -136,7 +138,7 @@ tools/browser/node_modules/.bin/playwright install --only-shell chromium firefox
 node tools/browser/verify.mjs
 ```
 
-Die [Integrationsprüfung](../../tools/browser/site.mjs) braucht eine laufende Kopie der Website mit demselben Kern-Stand. Starte im Website-Projekt `python3 -m http.server 8080 --bind 127.0.0.1 --directory dist` und danach hier `node tools/browser/site.mjs`. Beide Browser testen die Übergabe, Rückkehr per Tastatur, Testdaten, Patchvarianten und die Operationsreferenz auf Deutsch und Englisch.
+Die [Integrationsprüfung](../../tools/browser/site.mjs) braucht eine laufende Kopie der Website mit demselben Kern-Stand. Starte im Website-Projekt `python3 -m http.server 8080 --bind 127.0.0.1 --directory dist` und danach hier `node tools/browser/site.mjs`. Beide Browser testen die Übergabe, Rückkehr per Tastatur, Testdaten, Patchvarianten, Operationsreferenz und die [Lernseite](https://kern-graph.fabus961.chatgpt.site/lernen/) auf Deutsch und Englisch.
 
 ### Native Sprachausgabe
 

@@ -6,7 +6,7 @@ Ein Kern-Programm beschreibt, wie aus benannten Werten Ergebnisse entstehen. Die
 
 ## Ein erstes eigenes Programm
 
-Wie viele Blöcke von 10 MB braucht eine Datei? In diesem Beispiel zählen leere Dateien und negative Größen als null Blöcke. Speichere den folgenden Text im Projektordner als `bloecke.kern.json` oder füge ihn im [Editor](editor.md) unter **Programm** ein.
+Wie viele Blöcke von 10 MB braucht eine Datei? In diesem Beispiel zählen leere Dateien und negative Größen als null Blöcke. Speichere den folgenden Text im Projektordner als `bloecke.kern.json` oder [öffne das Beispiel mit 127 MB im Editor](https://kern-graph.fabus961.chatgpt.site/editor?example=blocks).
 
 ```kern
 {
@@ -80,6 +80,8 @@ Kern vergleicht Zahlen exakt. Bei binären Gleitkommazahlen kann `0.1 + 0.2` vom
 
 ## Alle 30 Operationen
 
+Öffne die [interaktive Referenz](https://kern-graph.fabus961.chatgpt.site/operationen/) und wähle eine Operation. Ändere die Werte und übernimm das vollständige Programm mit **Im Editor weiterarbeiten**. Als Einstieg eignet sich [`fold` mit einem Zeitbudget](https://kern-graph.fabus961.chatgpt.site/editor?operation=fold).
+
 `T` bezeichnet einen passenden Typ. Mehrere `T` in einer Signatur stehen für denselben Typ. In `T[]` ist `T` ein skalarer Elementtyp. Die maschinenlesbare Liste erhältst du mit `node cli.mjs ops`.
 
 Hänge einen Namen an, um ein [Beispielprogramm mit Tests](cli.md#eine-operation-ausprobieren) abzurufen. Mit `node cli.mjs ops round | node cli.mjs test -` prüfst du unter anderem die Rundung von −1,5 auf −1 und 1,5 auf 2.
@@ -124,7 +126,7 @@ Beide Zweige von `if` werden statisch geprüft. Zur Laufzeit wird nur der ausgew
 
 Eine Funktion besitzt geordnete Paare aus Parametername und Typ in `params`, eigene Knoten in `let` und einen Rückgabewert in `return`. Auf Eingaben oder Zustandswerte des Hauptprogramms greift sie über explizit übergebene Argumente zu. Funktionsnamen stehen bei Aufrufen ohne Dollarzeichen an zweiter Stelle. Rekursion und zyklische Abhängigkeiten sind unzulässig.
 
-Diese Beispielregel zieht Bearbeitungszeiten von einem Zeitbudget ab. Der Akkumulator ist der erste Parameter. Die Reihenfolge ist bei `sub` entscheidend.
+Diese Beispielregel zieht Bearbeitungszeiten von einem Zeitbudget ab. Der Akkumulator ist der erste Parameter. Die Reihenfolge ist bei `sub` entscheidend. [Probiere das Zeitbudget im Editor aus](https://kern-graph.fabus961.chatgpt.site/editor?example=budget).
 
 ```kern
 {

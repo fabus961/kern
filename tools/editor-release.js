@@ -65,6 +65,11 @@ async page=>{
     await p.fill('.opSearch','fold');
     await p.click('.opRow button');
     check(JSON.parse(await p.inputValue('#codeText')).let.result[0]==='fold','operation');
+    await p.click('#guide');
+    await p.click('.lessons summary');
+    check(await p.locator('.lessonList button').count()===6,'guides');
+    await p.locator('.lessonList button',{hasText:'Time budget'}).click();
+    check(await p.locator('#outputs b').innerText()==='45','guide example');
     await p.locator('.docName').nth(1).click();
     check(await p.inputValue('#codeText')==='{','draft');
     await p.locator('.docName').first().click();
