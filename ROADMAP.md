@@ -6,9 +6,9 @@
 
 ## Umsetzungsstand
 
-- **K-01 bis K-12** enthalten Implementierungen und Prüfnachweise. Die Release-Freigabe in K-06 und ein Hörtest der nativen Sprachausgabe in K-10 bleiben offen.
-- **K-13 bis K-16** umfassen einen [TypeScript-Client](docs/roles/integrations/README.md#typescript-client) und drei begrenzte Prototypen. Der Dienst und die zweite VM sind für Versuche mit lokalen Testdaten vorgesehen.
-- **R-01 und R-02** haben [24 Pilotläufe](docs/decisions/pilot-results.md) einschließlich der [Ausschnittvarianten](docs/decisions/pilot-patches.md). Für die Hauptstudie fehlen unabhängige Referenzen und neue Aufgaben. **R-03** enthält [Messwerte für drei Programme](docs/decisions/load-cost.md).
+- **K-01 bis K-12** enthalten Implementierungen und Prüfnachweise. K-06 umfasst einen [Release-Kandidaten](CHANGELOG.md). Die stabile Freigabe und ein Hörtest der nativen Sprachausgabe in K-10 bleiben offen.
+- **K-13 bis K-16** umfassen einen [TypeScript-Client](docs/roles/integrations/README.md#typescript-client), [versionierte Module](docs/users/cli.md#lokale-module-einbinden), eine [isolierte Einzelsitzung](docs/decisions/ADR-007-isolation.md) und eine [Python-VM](BYTECODE.md#bytecode-in-python-ausführen). Der Betrieb als öffentlicher Dienst erfordert zusätzliche Prüfungen.
+- **R-01 und R-02** haben [24 Pilotläufe](docs/decisions/pilot-results.md) einschließlich der [Ausschnittvarianten](docs/decisions/pilot-patches.md). Der [Studienablauf](docs/decisions/study.md) ist mit synthetischen Kontrollen geprüft. Für die Hauptstudie fehlen unabhängige Referenzen und neue Aufgaben. **R-03** enthält [Messwerte für drei Programme](docs/decisions/load-cost.md).
 
 ## Ausgangspunkt in Kern 1.0
 
@@ -97,7 +97,7 @@ Bei einer Änderung bleibt die ID erhalten. Verlinke Prüfnachweis und betroffen
 | **K-11** Große Graphen bedienbar halten | K-03, K-10 | Messe auf benannter Hardware Öffnen, Prüfen und Anzeigen bei 149, 150 und 151 Graphenelementen sowie an der Sprachgrenze. Auch bei entfallender Zeichnung bleiben Auswahl, Fehlersuche und Teilprogramm über eine zugängliche Liste erreichbar. **Umgesetzt** mit Seitennavigation, Suche und [Browsermessungen](docs/users/editor.md#große-graphen). |
 | **K-12** Änderungen vor der Übernahme bewerten | K-03, K-05 | Eine Vorschau zeigt betroffene Ausgaben, mitbenutzte Funktionen und Folgezustände. Konflikte in einem zweiten Knoten verwerfen die ganze Änderung. Bei null Tests steht ein sichtbarer Hinweis. Ein Regressionstest deckt die Auswirkung außerhalb des gezeigten Ausschnitts ab. **Umgesetzt** mit [Vorschau](docs/users/cli.md#einen-patch-prüfen-und-übernehmen), Editorbestätigung und [Regressionstests](test/preview.test.mjs). |
 
-## Später · Optionen nach Bedarf
+## Erweiterungen · Einsatz und Grenzen
 
 | ID | Entscheidung vorab | Kleinstes prüfbares Ergebnis |
 | --- | --- | --- |

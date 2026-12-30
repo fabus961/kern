@@ -19,3 +19,14 @@ test('K-06 · Prüfsummen und Bezugsorte der optionalen Abhängigkeiten',()=>{
     assert.throws(()=>checkLock(manifest({...dep,...patch})));
   }
 });
+
+import {readFileSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
+test('K-06 · Paket, CLI, KI-Referenz und Offline-Editor zeigen dieselbe Version',()=>{
+  const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
+  const {version}=JSON.parse(read('package.json'));
+  assert.equal(execFileSync(process.execPath,['cli.mjs','--version'],{cwd:new URL('../',import.meta.url),encoding:'utf8'}).trim(),version);
+  assert.equal(JSON.parse(read('docs/ai/context.json')).version,version);
+  for(const path of ['docs/ai/reference.md','Kern.html'])assert.ok(read(path).includes('Kern '+version),path);
+  assert.ok(read('CHANGELOG.md').includes('## '+version+' · '));
+});

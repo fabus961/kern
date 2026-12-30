@@ -8,6 +8,8 @@
 
 [Handbuch](docs/users/README.md) · [KI-Dokumentation](docs/ai/README.md) · [Markenhandbuch](https://kern-graph.fabus961.chatgpt.site/marke/) · [Roadmap](ROADMAP.md) · [Mitmachen](CONTRIBUTING.md) · [MIT](LICENSE)
 
+**Release-Kandidat 1.1.0-rc.1** · [Änderungen und Einsatzgrenzen](CHANGELOG.md). Sprachversion 1 und Bytecode KERN 01 bleiben kompatibel. Eine Zustandsbindung ist optional.
+
 ## In einer Minute ausprobieren
 
 Wechsle im [Upload-Planer](https://kern-graph.fabus961.chatgpt.site/#playground) von **50 auf 51 MB**. Aus einer direkten Übertragung werden sechs Blöcke. Der Trace zeigt, welcher Vergleich darüber entscheidet.
@@ -77,7 +79,7 @@ Ein kleinerer Ausschnitt kann beim Bearbeiten helfen. Ob ein bestimmtes Modell d
 
 Im [lokalen Pilotversuch](docs/decisions/pilot-results.md) bestanden drei von acht vollständigen JavaScript-Lösungen und keine von acht vollständigen Kern-Lösungen alle Prüffälle. Bei den vier Änderungsaufgaben gelangen [drei Patches mit vorab gewähltem Ausschnitt](docs/decisions/pilot-patches.md). Ein Modell und so wenige Aufgaben reichen für eine allgemeine Aussage nicht aus.
 
-Die [Laufzeitmessung](docs/decisions/load-cost.md) vergleicht Quelltext und vorbereiteten Bytecode. [Lokale Module](docs/decisions/ADR-006-modules.md), [isolierte Ausführung](docs/decisions/ADR-007-isolation.md) und die [numerische Python-VM](docs/decisions/numeric-vm.md) sind getrennte Versuche.
+Die [Laufzeitmessung](docs/decisions/load-cost.md) vergleicht Quelltext und vorbereiteten Bytecode. [Lokale Module](docs/users/cli.md#lokale-module-einbinden) lassen sich mit der CLI prüfen. Der [isolierte Adapter](docs/decisions/ADR-007-isolation.md) verarbeitet einzelne Sitzungen. Die [Python-VM](BYTECODE.md#bytecode-in-python-ausführen) führt alle 30 Operationen aus. Die [unabhängige Studie](docs/decisions/study.md) ist vorbereitet. Die synthetische Probe liefert keine neuen Modellmessungen.
 
 ## Wo du weiterkommst
 

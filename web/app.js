@@ -55,7 +55,7 @@ function show(title){
 }
 $('dismiss').onclick=()=>$('modal').close();
 $('guide').onclick=()=>{
-  const area=show('Kern 1.0 · Sprache & KI');
+  const area=show('Kern '+data.version+' · Sprache & KI');
   area.append(el('p','','Kopiere diese Anleitung in ein Sprachmodell und ergänze deine Aufgabe. Füge das zurückgegebene JSON unter „Programm“ ein und trage die passenden Werte unter „Eingaben“ ein. Mit „Testwerte laden“ startest du direkt den ersten Testfall.'));
   const copy=button('KI-Anleitung kopieren',()=>clipboard(data.prompt,copy),'primary');
   area.append(copy,el('p','','Im Browser kommen APIs aus den Testdaten unter „Laufzeit“. Ein Klick auf „Ausführen“ übernimmt den Folgezustand. „Speichern“ exportiert wahlweise das Programm oder die Sitzung inklusive Werten. Echte Dienste und dauerhafte Zustandsdateien sind über die Node-CLI verfügbar.'),el('pre','',data.prompt),el('h2','','Alle Operationen'),el('pre','',Object.entries(ops).map(([k,v])=>k.padEnd(10)+v).join('\n')),

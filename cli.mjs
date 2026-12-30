@@ -4,7 +4,8 @@ import { parse, diagnose, check, runAsync, test, slice, patch, previewPatch, cat
 import { moduleDigest, linkBundle } from './src/modules.mjs';
 import { inspectState, planServices, createServices, withState } from './src/host.mjs';
 
-const help = `Kern 1.0 · Programm, Bytecode und Laufzeit
+const {version}=JSON.parse(readFileSync(new URL('./package.json',import.meta.url),'utf8'));
+const help = `Kern ${version} · Programm, Bytecode und Laufzeit
 
   node cli.mjs check PROGRAMM
   node cli.mjs plan PROGRAMM --services KONFIG
@@ -81,7 +82,7 @@ function argumentsFor(command,argv) {
 
 async function main([command,...args]) {
   if(!command||command==='--help'||command==='-h'){process.stdout.write(help);return}
-  if(command==='--version'){process.stdout.write('1.0.0\n');return}
+  if(command==='--version'){process.stdout.write(version+'\n');return}
   const arity={'module-digest':[1],link:[1],'state-check':[2],'state-migrate':[3],plan:[1],check:[1],run:[1,2],test:[1],slice:[2],preview:[2],patch:[2],compile:[2],disasm:[1],decompile:[1],ops:[0,1]};
   if(!Object.hasOwn(arity,command))usage('Unbekannter Befehl.');
   const {pos,opts}=argumentsFor(command,args);

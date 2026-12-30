@@ -1,4 +1,4 @@
-# Kern 1.0 anwenden
+# Kern 1 anwenden
 
 [Dokumentation](../README.md) · [Editor](editor.md) · [CLI](cli.md) · [Sprache](language.md) · [Dienste und Zustand](services.md) · [Fehlersuche](troubleshooting.md)
 

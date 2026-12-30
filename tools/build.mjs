@@ -17,14 +17,16 @@ export function readExample(name) {
 }
 
 export function renderEditor(prompt = read('AI.md')) {
+  const {version}=JSON.parse(read('package.json'));
   const examples = Object.fromEntries(editorExamples.map(name => [name, readExample(name)]));
   const moduleText = (read('src/codec.mjs') + '\n' + read('src/kern.mjs'))
     .replace(/^import .* from '\.\/codec\.mjs';$/gm, '').replace(/^export /gm, '');
   return read('web/index.html')
     .replace('<!doctype html>', () => '<!doctype html>\n<!--\n' + read('LICENSE') + '-->')
+    .replace('<!-- VERSION -->',()=>version)
     .replace('/* STYLE */', () => read('web/style.css'))
     .replace('/* RUNTIME */', () => moduleText)
-    .replace('/* DATA */', () => JSON.stringify({examples, prompt}).replaceAll('<', '\\u003c'))
+    .replace('/* DATA */', () => JSON.stringify({examples, prompt, version}).replaceAll('<', '\\u003c'))
     .replace('/* APP */', () => read('web/app.js'));
 }
 

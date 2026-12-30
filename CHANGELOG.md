@@ -2,7 +2,19 @@
 
 Die Einträge beschreiben den Quellstand des Projekts. Paketversionen, Git-Tags und veröffentlichte Releases können voneinander abweichen.
 
-## Unreleased
+## 1.1.0-rc.1 · Release-Kandidat
+
+Der Kandidat richtet sich an lokale Anwender und Integrationen. Die Paketversion ändert sich. Die Sprache bleibt bei `kern:1`, der Bytecode bei KERN 01. Bestehende Zustandsdateien der Version 1 bleiben lesbar. Die optionale Bindung an eine Instanz verwendet Version 2 und legt beim Umstieg eine neue Datei an. Für den Rückweg die ursprüngliche Datei behalten. Die Sitzung im Editor bleibt bei `kernSession:1`.
+
+- [Lokale Pakete](docs/users/cli.md#lokale-module-einbinden) erfordern beim Einbinden mit `link` einen Inhaltsnachweis und erfolgreiche Tests. `link(program,modules,imports)` bleibt als Bibliotheksfunktion für vorab geprüfte Objekte erhalten.
+- Die [Python-VM](BYTECODE.md#bytecode-in-python-ausführen) verarbeitet alle 30 Operationen ohne laufenden Node-Prozess. Die für die ursprüngliche numerische Variante gemessenen Kosten gelten nur für diesen älteren Stand.
+- Die [Isolation](docs/decisions/ADR-007-isolation.md) umfasst Auftragsgrenzen, Abbruch, Worker-Abbau und ein geprüftes Containerprofil für eine private Einzelsitzung. Ein öffentlicher Netzwerkdienst ist nicht Teil dieser Freigabe.
+- [Browserprüfungen](docs/users/editor.md#bedienprüfung) testen Tastatur, Sitzungsübernahme und lokale Nutzung ohne Netz. Die native Sprachausgabe bleibt separat zu beurteilen.
+- Der [Studienablauf S1](docs/decisions/study.md) trennt Modellanfragen und fachliche Wertung. Der synthetische Kontrolllauf ersetzt keine unabhängige Untersuchung.
+
+Die Basisinstallation benötigt Node ab Version 20 und keine Paketinstallation. Browserprüfungen, Isolation und die Python-Bibliothek haben getrennte Voraussetzungen. [Archiv und Prüfschritte](docs/maintainers/README.md) dokumentieren den Kandidaten. Eine Veröffentlichung als stabiles Paket steht aus.
+
+### Weitere Änderungen seit 1.0.0
 
 - K-16 vergleicht eine [numerische Python-VM](docs/decisions/numeric-vm.md) mit denselben KERN-01-Vektoren. [Ladezeiten](docs/decisions/load-cost.md) und die [Modellversuche](docs/decisions/pilot-patches.md) sind mit Messdaten dokumentiert.
 - K-13 bis K-15 ergänzen den [TypeScript-Client](docs/roles/integrations/README.md#typescript-client), [Funktionsmodule](docs/decisions/ADR-006-modules.md) und einen getrennten [Isolationsversuch](docs/decisions/ADR-007-isolation.md).

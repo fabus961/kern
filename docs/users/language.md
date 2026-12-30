@@ -1,4 +1,4 @@
-# Kern 1.0 als Sprache und Node-Bibliothek
+# Kern 1 als Sprache und Node-Bibliothek
 
 [Handbuch](README.md) · [CLI](cli.md) · [Dienste und Zustand](services.md) · [JSON-Schema](../../kern.schema.json)
 
