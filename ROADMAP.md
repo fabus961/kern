@@ -15,7 +15,7 @@
 
 ## Umsetzungsstand
 
-- **K-01 bis K-12** enthalten Implementierungen und Prüfnachweise. Der [Stand 1.1.0](CHANGELOG.md) richtet sich an lokale Anwendungen. K-10 umfasst auch einen [Hörtest mit Orca](docs/users/editor.md#native-sprachausgabe).
+- **K-01 bis K-12** enthalten Implementierungen und Prüfnachweise. Der [Stand 1.1.0](CHANGELOG.md) richtet sich an lokale Anwendungen. K-10 umfasst auch einen [Hörtest mit Orca](docs/users/editor.md#native-sprachausgabe) mit Prüfung auf doppelte Positionsansagen.
 - **K-13 bis K-16** umfassen einen [TypeScript-Client](docs/roles/integrations/README.md#typescript-client), [versionierte Module](docs/users/cli.md#lokale-module-einbinden), eine [isolierte Einzelsitzung](docs/decisions/ADR-007-isolation.md) und eine [Python-VM](BYTECODE.md#bytecode-in-python-ausführen). Der Betrieb als öffentlicher Dienst erfordert zusätzliche Prüfungen.
 - **R-01 und R-02** haben [24 Pilotläufe](docs/decisions/pilot-results.md) einschließlich der [Ausschnittvarianten](docs/decisions/pilot-patches.md). Der [Studienablauf](docs/decisions/study.md) ist mit synthetischen Kontrollen geprüft. Für die Hauptstudie fehlen unabhängige Referenzen und neue Aufgaben. **R-03** enthält [Messwerte für drei Programme](docs/decisions/load-cost.md).
 

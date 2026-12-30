@@ -90,6 +90,8 @@ try{
 await delay(1500);
 const words=await transcript();
 console.log(words.slice(-55).map(word=>word.slice(0,100)));
+const positions=words.filter(text=>/Zeile 1.*Spalte 2/i.test(text));
+assert.equal(positions.length,1,'Expected a single location announcement');
 let index=-1;
 for(const {name,expected,audible} of clips){
   assert.ok(audible>500,name+' silent');

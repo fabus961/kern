@@ -14,6 +14,8 @@ Der [private Container-Host](docs/decisions/ADR-007-isolation.md#private-stapel-
 
 Der [Arbeitsbereich](docs/users/editor.md#einen-arbeitsbereich-wiederherstellen) lässt sich unabhängig von Autosave als Datei sichern. Die Prüfung umfasst auch unvollständige Entwürfe. Einzelprogramme und Sitzungen behalten ihre bisherigen Formate.
 
+Der Editor trennt die [fokussierte Fehlermeldung](docs/users/editor.md#native-sprachausgabe) von der Live-Ansage der Statuszeile. Die CI prüft die Anzahl der Positionsansagen im Orca-Protokoll.
+
 ## 1.2.0-beta.4 · Lernseite und Handbuch
 
 Der [Editor](https://kern-graph.fabus961.chatgpt.site/editor) öffnet Beispiele aus Playground, Lernseite und Referenz mit den passenden Werten und Tests. Die Offline-Datei enthält dieselbe zweisprachige Bedienung, sechs Anleitungsprogramme und alle 30 Operationsbeispiele. Jeder Programm-Tab hat seinen eigenen Verlauf. Die automatische lokale Sicherung benötigt eine ausdrückliche Bestätigung.

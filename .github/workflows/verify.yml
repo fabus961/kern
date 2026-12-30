@@ -95,12 +95,12 @@ jobs:
       - run: npm ci --prefix tools/browser --ignore-scripts --no-audit --no-fund
       - run: tools/browser/node_modules/.bin/playwright install --with-deps chromium
       - run: |
-          sudo apt-get install -y --no-install-recommends orca speech-dispatcher-espeak-ng speech-dispatcher pulseaudio pulseaudio-utils dbus-x11 at-spi2-core xauth locales sox openbox
+          sudo apt-get install -y --no-install-recommends orca speech-dispatcher-espeak-ng speech-dispatcher pulseaudio pulseaudio-utils dbus-x11 at-spi2-core xauth locales language-pack-gnome-de sox openbox
           sudo locale-gen de_DE.UTF-8
       - name: Read the offline demo on a dedicated virtual display
         run: |
           xvfb-run -a dbus-run-session -- bash -eu <<'SHELL'
-          export LC_ALL=de_DE.UTF-8 NO_AT_BRIDGE=0
+          export LANG=de_DE.UTF-8 LC_ALL=de_DE.UTF-8 LANGUAGE=de_DE:de NO_AT_BRIDGE=0
           gsettings set org.gnome.desktop.interface toolkit-accessibility true
           openbox &
           pulseaudio --start --exit-idle-time=-1

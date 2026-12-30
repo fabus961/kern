@@ -65,7 +65,11 @@ function changed(keys=Object.keys(sections)){
   return keys.filter(key=>texts[key]!==saved[key]);
 }
 let positions={};
-function state(msg,cls=''){ $('state').textContent=msg; $('state').className=cls }
+function state(msg,cls='',announce=true){
+  // When focus moves to the diagnosis it already announces the location.
+  $('state').setAttribute('aria-live',announce?'polite':'off');
+  $('state').textContent=msg;$('state').className=cls;
+}
 function syncScroll(){
   $('colors').scrollTop=editor.scrollTop;$('colors').scrollLeft=editor.scrollLeft;$('gutter').scrollTop=editor.scrollTop;
 }
@@ -439,7 +443,7 @@ function execute(advance=false){
     }
     $('tip').textContent=tr('Korrigiere das Programm oder die Eingaben und führe es erneut aus.');
     const where=e.location?tr(' · Zeile ')+e.location.line+tr(' · Spalte ')+e.location.column:'';
-    state(tr('Fehler · ')+stage+where,'error');
+    state(tr('Fehler · ')+stage+where,'error',!advance||document.activeElement===$('problem'));
   }
   $('focus').disabled=$('outCopy').disabled=!last;
   renderView();
