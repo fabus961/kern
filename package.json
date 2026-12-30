@@ -4,14 +4,39 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "engines": {"node": ">=20"},
-  "repository": {"type":"git","url":"git+https://github.com/fabus961/kern.git"},
-  "exports": {".":"./src/kern.mjs","./host":"./src/host.mjs","./schema":"./kern.schema.json"},
-  "bin": {"kern":"./cli.mjs"},
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fabus961/kern.git"
+  },
+  "exports": {
+    ".": "./src/kern.mjs",
+    "./host": "./src/host.mjs",
+    "./schema": "./kern.schema.json"
+  },
+  "bin": {
+    "kern": "./cli.mjs"
+  },
   "scripts": {
     "test": "node --test",
-    "build": "node tools/build.mjs",
+    "build": "node tools/docs.mjs --write",
     "verify": "node tools/verify.mjs",
-    "demo": "node tools/demo.mjs"
-  }
+    "demo": "node tools/demo.mjs",
+    "docs:sync": "node tools/docs.mjs --write",
+    "docs:check": "node tools/docs.mjs --check"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/fabus961/kern#readme",
+  "bugs": {
+    "url": "https://github.com/fabus961/kern/issues"
+  },
+  "keywords": [
+    "dataflow",
+    "bytecode",
+    "virtual-machine",
+    "json",
+    "ai-agents"
+  ]
 }

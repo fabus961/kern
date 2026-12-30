@@ -1,0 +1,25 @@
+# Einen Stand zur Freigabe prüfen
+
+[Maintainer-Rolle](../roles/maintainers/README.md) · [Entscheidungswege](../../GOVERNANCE.md) · [Rollen](../roles/README.md) · [Dokumentationspflege](../ai/maintenance.md)
+
+## Vor einer Freigabe
+
+1. Verwende einen frischen Klon und notiere den genauen Commit. Prüfe offene Regressionen, Formatänderungen und den [aktuellen Entwicklungsplan](../../ROADMAP.md).
+2. Vergleiche Paketversion, CLI-Version und [Änderungsprotokoll](../../CHANGELOG.md). Paketversion, Sprache `kern:1`, Dateiformat KERN 01 und Zustandsformat `kernState:1` werden unabhängig voneinander bewertet. Bei inkompatiblen Änderungen dokumentiere Migration und Rückweg.
+3. Führe die folgenden Befehle auf jeder zugesagten Plattform aus. `git status` sollte zum Schluss leer sein.
+
+```sh
+git rev-parse HEAD
+node --version
+node cli.mjs --version
+npm run verify
+npm run demo
+git status --short
+```
+
+4. Öffne die heruntergeladene HTML-Datei im Browser. Prüfe im Upload-Beispiel 50 und 51 MB. Teste im Monitor zwei Durchläufe, Export und erneutes Laden einer Sitzung, Zurücksetzen sowie das Verhalten mit Tastatur und schmalem Bildschirm. Halte die getesteten Browser konkret fest.
+5. Kontrolliere die Herkunft der Dateien, [MIT-Lizenz](../../LICENSE), Beispiele und Exporte. Das Archiv darf keine privaten Sitzungen, Schlüssel, lokalen Zustände oder realen API-Antworten enthalten. Gleiche die eingebettete Laufzeit auf der [Website](https://github.com/fabus961/kern-website) mit dem vorgesehenen Stand ab.
+
+## Übergabe
+
+Beschreibe Nutzen, mögliche Inkompatibilitäten, bekannte Einschränkungen, geprüfte Systeme und die Herkunft der veröffentlichten Dateien. Ein Abschnitt in der Versionsgeschichte ist noch keine Freigabe. Die Veröffentlichung eines Tags, eines GitHub-Releases und eines Pakets sind getrennte Entscheidungen. Derzeit verhindert `private: true` eine versehentliche npm-Veröffentlichung.

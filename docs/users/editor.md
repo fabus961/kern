@@ -1,0 +1,85 @@
+# Mit dem lokalen Editor arbeiten
+
+[Handbuch](README.md) · [Sprachreferenz](language.md) · [Fehlersuche](troubleshooting.md)
+
+Öffne die heruntergeladene [Kern.html](../../Kern.html) in einem aktuellen Browser. Der Editor arbeitet offline. API-Antworten stammen aus lokalen Testdaten, die du selbst ändern kannst. Für echte HTTP-Anfragen verwendest du die [CLI](cli.md).
+
+## Eine Regel untersuchen
+
+Wähle oben **NAS-Sync**. Der Auftrag wurde im Modell gestartet, die NAS ist online und hat Internetzugang. PC und Browser sind aus. Deshalb ist `canContinue` wahr und `canView` falsch.
+
+1. Klicke im **Datenfluss** auf `pcOn` und dann auf `browserOpen`. Die Schalter ändern den jeweiligen Eingabewert sofort. Jetzt sind beide Ausgaben wahr.
+2. Schalte `internet` aus. Nur `canContinue` wird falsch. Die lokale Ansicht bleibt in diesem Beispiel erreichbar.
+3. Klicke auf den Knoten `canContinue`, um seine Definition im Programm zu finden. Unter **Protokoll** siehst du die Reihenfolge der ausgeführten Hauptknoten, ihre Argumente und Ergebnisse. Übersprungene Knoten stehen am Ende.
+4. Öffne **Tests** und klicke bei einem Fall auf **Laden**. Damit wechselst du zu den Eingaben und Laufzeitdaten dieses Falls.
+
+Bei einer normalen Eingabe schaltet ein Klick einen booleschen Wert um oder öffnet ein Feld für einen JSON-Wert. Gib eine Zahl als `51`, einen Text als `"Berlin"` und eine Liste als `[2,4,8]` ein. Ein Klick auf eine Zustands- oder API-Quelle öffnet **Laufzeit**. Bei mehr als 150 Eingaben, Quellen und Hauptknoten zusammen verweist die Graphansicht auf **Protokoll**.
+
+## Einen Entwurf ausführen
+
+| Bereich | Was du dort bearbeitest |
+| --- | --- |
+| **Programm** | Den vollständigen Quelltext mit Typen, Knoten, Ausgaben und Tests |
+| **Eingaben** | Nur das Objekt mit den aktuellen Werten der in `in` deklarierten Felder |
+| **Laufzeit** | Ein Objekt mit optionalem `state` und `mock` für den aktuellen Lauf |
+| **Patch** | Eine Liste gezielter Änderungen an vorhandenen Knoten |
+
+**Neues Programm** startet mit einer Verdopplung von `x` und einem Testfall. Ersetze bei Bedarf den gesamten Quelltext. Unter **Eingaben → Testwerte laden** übernimmt der Editor den ersten Testfall einschließlich seiner Laufzeitdaten. Bei Programmen ohne Tests trägst du die Werte selbst ein.
+
+Beim Tippen bleibt das Ergebnis des letzten Laufs sichtbar. Drücke **Ausführen**, unter Windows und Linux **Strg+Enter** oder auf dem Mac **⌘+Enter**. Dabei werden auch die eingebetteten Tests ausgewertet. Das Kopiersymbol beim Textbereich kopiert den aktiven Tab. Das Symbol bei **Ausgaben** kopiert nur die Ergebnisfelder.
+
+## Vorschau und gespeicherter Zustand
+
+Wähle **API-Monitor**. Die Beispielantwort enthält `[180,240,300]`, die Eingabe `thresholdMs` steht auf `200`. Die Statuszeile bei den Ausgaben zeigt, ob der nächste Zustand nur berechnet oder bereits übernommen wurde.
+
+| Aktion | Anzeige | Zustand unter **Laufzeit** |
+| --- | --- | --- |
+| Beispiel wählen | Vorschau für Lauf 1 mit Alarm | `runs = 0`, `alerts = 0` |
+| **Ausführen** | Übernommen | `runs = 1`, `alerts = 1` |
+| Im Graphen `thresholdMs` auf `250` ändern | Vorschau für Lauf 2 ohne Alarm | `runs = 1`, `alerts = 1` |
+| **Ausführen** | Übernommen | `runs = 2`, `alerts = 1` |
+| **Laufzeit → Startwerte** | Vorschau ab dem Anfang | `runs = 0`, `alerts = 0` |
+
+**Ausführen** übernimmt den Folgezustand nur nach erfolgreicher Berechnung und ohne fehlgeschlagene Tests. Ein Programm ohne Tests kann ebenfalls Zustand übernehmen. **Startwerte** lädt die deklarierten Startwerte und, falls vorhanden, die simulierte Antwort des ersten Tests. Die aktuellen Eingaben bleiben erhalten. Zum Zurücksetzen auch der Eingaben wähle **Eingaben → Testwerte laden**.
+
+Mit diesem vollständigen Inhalt für **Laufzeit** kannst du den Fall ohne Messwerte ab dem zweiten Lauf simulieren.
+
+```json
+{
+  "state": {"runs": 1, "alerts": 1},
+  "mock": {"samples": {"data": {"values": []}}}
+}
+```
+
+Nach **Ausführen** siehst du `sampleCount = 0`, `averageMs = 0` und `alert = false`. Der Zustand zählt jetzt zwei Läufe und einen Alarm.
+
+## Einzelne Knoten mit einer KI ändern
+
+1. Wähle **Upload-Planer** und klicke bei den Ausgaben auf **Teilprogramm**. Wähle `mode`. Der Dialog zeigt die dafür nötigen Knoten, Eingaben und Tests.
+2. Über **KI-Prompt kopieren** erhältst du eine Aufgabenbeschreibung mit dem Ausschnitt. Ergänze deine konkrete Änderung in einem Sprachmodell deiner Wahl. Der Editor enthält kein Sprachmodell. **JSON kopieren** und **Speichern** liefern nur den Ausschnitt.
+3. Prüfe die zurückgegebene Änderungsliste und füge sie unter **Patch** des vollständigen Programms ein. Der vorab geladene Beispielpatch dreht den Vergleich um und behält die Regel bei.
+4. Klicke **Patch anwenden**. Stimmen die alten Werte mit `was` überein und bestehen die Prüfungen, erscheint die neue Fassung unter **Programm**. Bei einem Fehler bleibt das Original erhalten.
+
+Teste anschließend bewusst einen Fehler am frisch geladenen Upload-Planer. Dieser Patch würde auch genau 50 MB aufteilen.
+
+```json
+[{"id":"chunked","was":["gt","$sizeMB",50],"set":["ge","$sizeMB",50]}]
+```
+
+Der dritte Test verhindert die Übernahme. Falls du vorher den Beispielpatch angewandt hast, stimmt der Ausgangsknoten bereits nicht mehr. Dann greift zuerst die Prüfung `STALE`.
+
+Für ein komplett neues Programm findest du unter **Sprache & KI → KI-Anleitung kopieren** dieselben Regeln wie in [AI.md](../../AI.md). Ergänze deine Aufgabe und füge das reine JSON unter **Programm** ein.
+
+## Dateien speichern und wieder öffnen
+
+| Auswahl | Enthält | Geeignet für |
+| --- | --- | --- |
+| **Speichern → Programm · JSON** | Quelltext mit eingebetteten Tests einschließlich der darin enthaltenen Testdaten | Weiterentwicklung und Versionsverwaltung |
+| **Speichern → Sitzung · JSON** | Programm, aktuelle Eingaben und Laufzeitdaten mit Zustand und simulierten Antworten | Später an derselben Stelle weiterarbeiten |
+| **Bytecode → Bytecode speichern** | Ausführbare `.kbc` mit Startwerten und API-Pfaden, ohne Tests und Sitzungsdaten | Wiederholte Ausführung mit der Kern-Laufzeit |
+
+**Speichere eine Sitzung vor dem Schließen oder Wechseln**, wenn du geänderte Werte behalten möchtest. Der Editor speichert den Zustand nicht automatisch. Bei geänderten Eingaben oder Laufzeitwerten kann ein Wechsel ohne Rückfrage erfolgen. Ein noch offener Patchentwurf und das Protokoll gehören nicht zur Sitzung. Prüfe besonders die Test- und Sitzungsdaten vor einer Weitergabe.
+
+**Öffnen** lädt eine Programmdatei, eine Sitzung oder Bytecode. Bei einer Programmdatei verwendet der Editor zunächst die Eingabe des ersten Tests oder typabhängige Standardwerte. Der Zustand beginnt bei den deklarierten Startwerten. Um den Zustand eines konkreten Testfalls zu übernehmen, wähle unter **Tests** den Button **Laden**. Beim Öffnen einer `.kbc` fehlen die Testdaten. Ergänze für den API-Monitor unter **Laufzeit** das `mock`-Objekt und trage `thresholdMs` unter **Eingaben** ein.
+
+Im Dialog **Bytecode** steht `r` für ein Register und `#` für eine Konstante. Der Export setzt voraus, dass alle vorhandenen Tests bestehen. Die [Bytecode-Spezifikation](../../BYTECODE.md) beschreibt das Format.

@@ -1,0 +1,19 @@
+# Änderungen an Kern
+
+Die Einträge beschreiben den Quellstand des Projekts. Paketversionen, Git-Tags und veröffentlichte Releases können voneinander abweichen.
+
+## Unreleased
+
+- [Handbuch](docs/users/README.md), [KI-Dokumentation](docs/ai/README.md) und [Rollenübersicht](docs/roles/README.md) bieten eigene Einstiege für Anwendung, Modellunterstützung und Mitarbeit.
+- [Roadmap](ROADMAP.md) und [Architekturentscheidungen](docs/decisions/README.md) dokumentieren offene Fragen, Abnahmekriterien und technische Annahmen.
+- `npm run docs:sync` erzeugt Modellanleitung, maschinenlesbaren Kontext, technische Referenz und Offline-Editor. `npm run docs:check` prüft die Ergebnisse, lokale Verweise und dokumentierte JSON-Beispiele. `npm run verify` führt zusätzlich die Tests aus.
+- [MIT-Lizenz](LICENSE), [Beitragsleitfaden](CONTRIBUTING.md), [Verhaltenskodex](CODE_OF_CONDUCT.md), [Projektorganisation](GOVERNANCE.md), [Sicherheitsleitfaden](SECURITY.md) und [Support](SUPPORT.md) ergänzen die Vorlagen für Issues und Pull Requests.
+
+## 1.0.0 · Funktionsstand
+
+Die Versionsnummer entspricht dem [Paketstand](package.json). Dieser Abschnitt beschreibt die vorhandenen Funktionen unabhängig von einer Veröffentlichung auf GitHub oder npm.
+
+- Typisierte JSON-Programme mit benannten Knoten, lokalen Funktionen, Listen, Tests und Zustandsübergängen.
+- Compiler, Register-VM, Prüfung geladener Binärdaten und Rückübersetzung gemäß [KERN 01](BYTECODE.md).
+- Kommandozeile für Ausführung, Tests, Teilprogramme und gezielte Änderungen mit Vorbedingungen.
+- Offline-Editor mit Datenfluss, Protokoll und simulierten API-Antworten. Der Node-Host unterstützt separat freigegebene HTTP-Dienste und lokale Zustandsdateien.

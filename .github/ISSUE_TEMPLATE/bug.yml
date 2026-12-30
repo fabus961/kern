@@ -1,0 +1,55 @@
+name: Fehler melden
+description: Ein beobachtetes Verhalten mit einem kleinen Beispiel nachvollziehbar machen.
+title: "[Fehler] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Dieses Issue ist öffentlich. Verwende erfundene Daten und lass Zugangsdaten, Sitzungen und private Konfigurationen weg. Bei einer möglichen Schwachstelle nutze den [vertraulichen Meldeweg](https://github.com/fabus961/kern/blob/main/SECURITY.md).
+  - type: dropdown
+    id: area
+    attributes:
+      label: Wo tritt der Fehler auf?
+      options:
+        - Offline-Editor
+        - CLI
+        - Sprache oder Typprüfung
+        - Compiler oder VM
+        - HTTP oder Zustand
+        - Build oder Tests
+        - Anderer Bereich
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Version und Umgebung
+      description: Nenne Kern-Version oder Commit, Betriebssystem und Node.js- oder Browserversion, soweit bekannt.
+      placeholder: Kern 1.0.0, Windows 11, Node.js 24
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Wie lässt sich der Fehler nachstellen?
+      description: Gib möglichst wenige Schritte, den Befehl oder einen Ausschnitt mit Testdaten an.
+      placeholder: |
+        1. API-Monitor öffnen
+        2. Schwelle auf 250 setzen
+        3. Ausführen und Zähler prüfen
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Welches Ergebnis erwartest du?
+      description: Bei einem Zustand helfen die erwarteten Werte vor und nach dem Lauf.
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Was ist tatsächlich passiert?
+      description: Nenne gegebenenfalls einen bereinigten Fehlercode, Pfad oder Exitcode.
+    validations:
+      required: true

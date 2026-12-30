@@ -11,3 +11,5 @@ Thumbs.db
 *.state.json.*
 *.services.json
 !examples/monitor.services.json
+*.session.json
+*.state.json.lock

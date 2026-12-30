@@ -1,0 +1,341 @@
+{
+  "format": 1,
+  "version": "1.0.0",
+  "node": ">=20",
+  "license": "MIT",
+  "language": 1,
+  "required": [
+    "kern",
+    "in",
+    "let",
+    "out"
+  ],
+  "optional": [
+    "state",
+    "api",
+    "fn",
+    "tests"
+  ],
+  "types": [
+    "num",
+    "bool",
+    "str",
+    "num[]",
+    "bool[]",
+    "str[]"
+  ],
+  "limits": {
+    "json": 1000000,
+    "depth": 160,
+    "nodes": 2048,
+    "functions": 64,
+    "inputs": 128,
+    "tests": 128,
+    "api": 16,
+    "steps": 100000,
+    "list": 8192,
+    "string": 32768,
+    "cells": 2000000
+  },
+  "operations": [
+    {
+      "opcode": 0,
+      "name": "add",
+      "signature": "num num -> num"
+    },
+    {
+      "opcode": 1,
+      "name": "sub",
+      "signature": "num num -> num"
+    },
+    {
+      "opcode": 2,
+      "name": "mul",
+      "signature": "num num -> num"
+    },
+    {
+      "opcode": 3,
+      "name": "div",
+      "signature": "num num -> num"
+    },
+    {
+      "opcode": 4,
+      "name": "mod",
+      "signature": "num num -> num"
+    },
+    {
+      "opcode": 5,
+      "name": "min",
+      "signature": "num num -> num"
+    },
+    {
+      "opcode": 6,
+      "name": "max",
+      "signature": "num num -> num"
+    },
+    {
+      "opcode": 7,
+      "name": "abs",
+      "signature": "num -> num"
+    },
+    {
+      "opcode": 8,
+      "name": "floor",
+      "signature": "num -> num"
+    },
+    {
+      "opcode": 9,
+      "name": "ceil",
+      "signature": "num -> num"
+    },
+    {
+      "opcode": 10,
+      "name": "round",
+      "signature": "num -> num"
+    },
+    {
+      "opcode": 11,
+      "name": "gt",
+      "signature": "num num -> bool"
+    },
+    {
+      "opcode": 12,
+      "name": "ge",
+      "signature": "num num -> bool"
+    },
+    {
+      "opcode": 13,
+      "name": "lt",
+      "signature": "num num -> bool"
+    },
+    {
+      "opcode": 14,
+      "name": "le",
+      "signature": "num num -> bool"
+    },
+    {
+      "opcode": 15,
+      "name": "eq",
+      "signature": "T T -> bool"
+    },
+    {
+      "opcode": 16,
+      "name": "ne",
+      "signature": "T T -> bool"
+    },
+    {
+      "opcode": 17,
+      "name": "and",
+      "signature": "bool bool -> bool"
+    },
+    {
+      "opcode": 18,
+      "name": "or",
+      "signature": "bool bool -> bool"
+    },
+    {
+      "opcode": 19,
+      "name": "not",
+      "signature": "bool -> bool"
+    },
+    {
+      "opcode": 20,
+      "name": "if",
+      "signature": "bool T T -> T"
+    },
+    {
+      "opcode": 21,
+      "name": "concat",
+      "signature": "str str -> str"
+    },
+    {
+      "opcode": 22,
+      "name": "len",
+      "signature": "T[] -> num"
+    },
+    {
+      "opcode": 23,
+      "name": "at",
+      "signature": "T[] num -> T"
+    },
+    {
+      "opcode": 24,
+      "name": "sum",
+      "signature": "num[] -> num"
+    },
+    {
+      "opcode": 25,
+      "name": "range",
+      "signature": "num -> num[]"
+    },
+    {
+      "opcode": 26,
+      "name": "call",
+      "signature": "fn ... -> return"
+    },
+    {
+      "opcode": 27,
+      "name": "map",
+      "signature": "fn T[] -> U[]"
+    },
+    {
+      "opcode": 28,
+      "name": "filter",
+      "signature": "fn T[] -> T[]"
+    },
+    {
+      "opcode": 29,
+      "name": "fold",
+      "signature": "fn T[] U -> U"
+    }
+  ],
+  "exports": {
+    "runtime": [
+      "catalog",
+      "check",
+      "compile",
+      "decompile",
+      "disassemble",
+      "load",
+      "parse",
+      "patch",
+      "run",
+      "runAsync",
+      "slice",
+      "test"
+    ],
+    "host": [
+      "createServices",
+      "withState"
+    ]
+  },
+  "cli": [
+    "Kern 1.0 · Programm, Bytecode und Laufzeit",
+    "",
+    "  node cli.mjs check PROGRAMM",
+    "  node cli.mjs run PROGRAMM [EINGABEN] [--trace] [--state DATEI]",
+    "                   [--mock ANTWORTEN | --services KONFIG] [--timeout MS]",
+    "  node cli.mjs test PROGRAMM",
+    "  node cli.mjs slice PROGRAMM AUSGABENAME",
+    "  node cli.mjs patch PROGRAMM ÄNDERUNGEN",
+    "  node cli.mjs compile PROGRAMM NEU.kbc",
+    "  node cli.mjs disasm DATEI.kbc",
+    "  node cli.mjs decompile DATEI.kbc",
+    "  node cli.mjs ops",
+    "",
+    "JSON-Argumente akzeptieren eine Datei, direktes JSON oder einmal - für stdin.",
+    "run und check akzeptieren auch eine .kbc-Datei. Ohne Eingaben gilt {}.",
+    "Netzwerkzugriff nur über --services. Zustand nur über --state speichern.",
+    "compile prüft eingebettete Tests und erzeugt eine neue Datei ohne Tests.",
+    "slice, patch und decompile liefern das Programm auf stdout.",
+    "",
+    "  node cli.mjs run examples/monitor.kern.json examples/monitor.input.json --mock examples/monitor.mock.json --state monitor.state.json",
+    "",
+    "Exitcodes  0 Erfolg · 1 Fehler oder fehlgeschlagene Tests · 2 Ungültiger Aufruf"
+  ],
+  "examples": [
+    {
+      "name": "sync",
+      "program": "examples/sync.kern.json",
+      "command": "node cli.mjs run examples/sync.kern.json examples/sync.input.json",
+      "tests": 5,
+      "jsonBytes": 354,
+      "bytecodeBytes": 149,
+      "expected": {
+        "canContinue": true,
+        "canView": false
+      }
+    },
+    {
+      "name": "upload",
+      "program": "examples/upload.kern.json",
+      "command": "node cli.mjs run examples/upload.kern.json examples/upload.input.json",
+      "tests": 5,
+      "jsonBytes": 386,
+      "bytecodeBytes": 175,
+      "expected": {
+        "mode": "chunked",
+        "partCount": 13
+      }
+    },
+    {
+      "name": "batch",
+      "program": "examples/batch.kern.json",
+      "command": "node cli.mjs run examples/batch.kern.json examples/batch.input.json",
+      "tests": 4,
+      "jsonBytes": 300,
+      "bytecodeBytes": 111,
+      "expected": {
+        "parts": [
+          2,
+          3,
+          11
+        ],
+        "total": 16
+      }
+    },
+    {
+      "name": "latency",
+      "program": "examples/latency.kern.json",
+      "command": "node cli.mjs run examples/latency.kern.json examples/latency.input.json",
+      "tests": 3,
+      "jsonBytes": 460,
+      "bytecodeBytes": 170,
+      "expected": {
+        "count": 4,
+        "average": 43.5,
+        "over": true
+      }
+    },
+    {
+      "name": "monitor",
+      "program": "examples/monitor.kern.json",
+      "command": "node cli.mjs run examples/monitor.kern.json examples/monitor.input.json --mock examples/monitor.mock.json",
+      "tests": 4,
+      "jsonBytes": 629,
+      "bytecodeBytes": 227,
+      "expected": {
+        "sampleCount": 3,
+        "averageMs": 240,
+        "alert": true
+      },
+      "next": {
+        "runs": 1,
+        "alerts": 1
+      }
+    }
+  ],
+  "paths": {
+    "prompt": "AI.md",
+    "guide": "docs/ai/README.md",
+    "schema": "kern.schema.json",
+    "handbook": "docs/users/README.md",
+    "decisions": "docs/decisions/README.md",
+    "roadmap": "ROADMAP.md",
+    "roles": "docs/roles/README.md"
+  },
+  "sources": {
+    "src/kern.mjs": "16fc94473b5e5fd1b1f34b7529027f8e6cf1ad786803660e37fdac47f3403fc7",
+    "src/codec.mjs": "ce63c86a494e61d5121ab953feca033b4659b143bd2f254ec399da800fc38de1",
+    "src/host.mjs": "c0672a2157f8ec4fec74238c423071031e969de573dc3dfa28ed16c26f61103a",
+    "kern.schema.json": "6758d711f7f4f1f1bc5711bc59113cb1b0cd8bff0ea358a57b6eb71e12621938",
+    "cli.mjs": "72fd7327f4180e1d4d4430af31eb8bec0ebd4a3f21938b0f352f9e9aaa075be5",
+    "web/app.js": "92807cb7c257ca90841ec0bd4799e996af129edcbac70c0e723835ca3c97f315",
+    "web/index.html": "fefbf140917bbb5f6d4268ff2f3dc8d58d6475eb6a568133e266c81b2efb1d48",
+    "web/style.css": "b06acbf9e7871141641c81be113be2e3a1b8079ebc1aedbc424934598843315b",
+    "docs/ai/prompt.md": "553853f4f422db66d404d753a169e1645a3e1d41898edd58322d53ff0aba04b0",
+    "package.json": "db041763291c0368e24b6f8115afb67b09a186a1d6a6834b92d4bf917c3970b5",
+    "examples/sync.kern.json": "4e1d8e020f5f4296a220295a19d64a3c5868291c43ae269505e8370ace685ed7",
+    "examples/sync.input.json": "3a9f91dc1830bd4b9d7adfcde5c26f9fd24a5039db74bfd98ba848f68bfbe3b9",
+    "examples/upload.kern.json": "222a692426bcadf57303bfe7aa368eec53fb8061daeac137597a33640d4819f9",
+    "examples/upload.input.json": "6a7370d28e8cf59b841732461bde9d459d548c491140842469aeb2ea1bcad659",
+    "examples/upload.patch.json": "c6ea599506c8d5e758b9826f1346b11f77b4fe36a94dc01320617da3d584dedb",
+    "examples/batch.kern.json": "8341e2e416ee745732d215479bf2536ca97b7be755affdfdb81b4608edf4c8f8",
+    "examples/batch.input.json": "a6217e90229b0aecc986625b180a65426c58fcada514a4e7b62943d8ebd13d02",
+    "examples/latency.kern.json": "e0ac3ab393cf437d76b41d14627b0399270fdf2a1fd1bf25a320c91f2be4d9e0",
+    "examples/latency.input.json": "b3e63e338182c75d95de808255d8a3e17880cff32e634084fb75b989f047f659",
+    "examples/monitor.kern.json": "47e45157cedce0397f91fd240fb5b7aaa50d6b97731825a383805ee09ce0966b",
+    "examples/monitor.input.json": "bb9212ce6660934253303f959b7d7b20d22f6dc0be3880975174d3d131cff547",
+    "examples/monitor.mock.json": "8addc3930d34f38138d068b8d6e51bb5eb7afedfcd77db80eb822a7f9706d5ce"
+  }
+}

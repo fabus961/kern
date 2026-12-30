@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Hilfe und erste Schritte
+    url: https://github.com/fabus961/kern/blob/main/SUPPORT.md
+    about: Handbuch, CLI, KI-Anleitung und ein Beispiel zur Fehlersuche.
+  - name: Sicherheitsprobleme vertraulich melden
+    url: https://github.com/fabus961/kern/blob/main/SECURITY.md
+    about: Keine Hinweise auf Schwachstellen in öffentlichen Issues oder Anhängen teilen.

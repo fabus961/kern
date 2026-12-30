@@ -1,3 +1,6 @@
 * text=auto eol=lf
 *.kbc binary
 Kern.html linguist-generated=true
+docs/ai/reference.md linguist-generated=true
+docs/ai/context.json linguist-generated=true
+AI.md linguist-generated=true

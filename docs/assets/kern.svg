@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="304" viewBox="0 0 1200 304" role="img" aria-labelledby="title description">
+  <title id="title">Kern · Typisierte Datenflussgraphen</title>
+  <desc id="description">Drei Messungen von 180, 240 und 300 Millisekunden. Summe 720 geteilt durch 3 ergibt 240 Millisekunden. Die Schwelle von 200 Millisekunden ist überschritten.</desc>
+  <defs>
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.15" fill="#647184" opacity=".37"/></pattern>
+    <linearGradient id="tint"><stop stop-color="#131821"/><stop offset="1" stop-color="#101c23"/></linearGradient>
+  </defs>
+  <rect width="1200" height="304" rx="18" fill="url(#tint)"/>
+  <rect x="352" y="12" width="836" height="280" rx="16" fill="url(#grid)"/>
+  <path d="M56 84v72m58-69-41 33 41 33" stroke="#80edc2" stroke-width="14" fill="none" stroke-linejoin="round"/>
+  <circle cx="112" cy="120" r="6.8" fill="#80edc2"/>
+  <text x="146" y="151" font-family="Arial, Helvetica, sans-serif" font-size="82" font-weight="700" letter-spacing="-4" fill="#f2f6fa">Kern</text>
+  <g font-family="Consolas, 'Liberation Mono', monospace">
+    <text x="49" y="210" font-size="19" letter-spacing="2" fill="#a5b7c8">JSON → BYTECODE → VM</text>
+    <g fill="none" stroke="#699b99" stroke-width="2.8">
+      <path d="M554 152C602 152 578 85 630 85H730C791 85 756 152 815 152H962C985 152 984 152 1016 152"/>
+      <path d="M554 152C602 152 578 219 630 219H730C791 219 756 152 815 152"/>
+    </g>
+    <g fill="#1d2732" stroke="#496274" stroke-width="1.6">
+      <rect x="375" y="113" width="179" height="78" rx="12"/>
+      <rect x="618" y="48" width="125" height="74" rx="12"/>
+      <rect x="618" y="182" width="125" height="74" rx="12"/>
+      <rect x="806" y="113" width="154" height="78" rx="12"/>
+      <rect x="1015" y="113" width="138" height="78" rx="12" fill="#16342f" stroke="#65c6a9"/>
+    </g>
+    <g fill="#80edc2"><circle cx="554" cy="152" r="4.4"/><circle cx="618" cy="85" r="4.4"/><circle cx="618" cy="219" r="4.4"/><circle cx="743" cy="85" r="4.4"/><circle cx="743" cy="219" r="4.4"/><circle cx="806" cy="152" r="4.4"/><circle cx="960" cy="152" r="4.4"/><circle cx="1015" cy="152" r="4.4"/></g>
+    <g font-size="17" text-anchor="middle" fill="#ffbf91">
+      <text x="464" y="140" fill="#8ebeff">$samples</text><text x="681" y="76">sum</text><text x="681" y="210">len</text><text x="883" y="140">div</text><text x="1084" y="140">gt 200</text>
+    </g>
+    <g font-size="22" text-anchor="middle" font-weight="600" fill="#f1f5fa">
+      <text x="464" y="171" font-size="18">[180,240,300]</text><text x="681" y="104">720</text><text x="681" y="238">3</text><text x="883" y="172">240 ms</text><text x="1084" y="172" fill="#80edc2">true</text>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+# Never stage another change alongside a partial commit. Use the index for a
+# read-only check if the checkout has additional changes.
+if ! git diff --quiet --; then
+  node tools/check-index.mjs
+  exit
+fi
+# Do not incorporate untracked sources or local examples into generated files.
+if test -n "$(git ls-files --others --exclude-standard -- src tools examples web docs/ai)"; then
+  node tools/check-index.mjs
+  exit
+fi
+node tools/docs.mjs --write
+git add -- AI.md docs/ai/context.json docs/ai/reference.md Kern.html
+node tools/check-index.mjs

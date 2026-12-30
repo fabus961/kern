@@ -1,0 +1,105 @@
+# Roadmap für Kern
+
+**Kann ein Modell eine Regel mit weniger Kontext ändern, ohne dabei andere Ergebnisse zu verfälschen?** Kern stellt dafür eine ausführbare Sprache, einen Compiler und Prüfwerkzeuge bereit. Die nächste Entscheidung über den Sprachumfang sollte auf einem kontrollierten Vergleich mit etablierten Werkzeugen beruhen.
+
+[Projektstart](README.md) · [Anwendung](docs/users/README.md) · [KI-Dokumentation](docs/ai/README.md) · [Rollen](docs/roles/README.md) · [Entscheidungen](docs/decisions/README.md)
+
+## Ausgangspunkt in Kern 1.0
+
+| Bereich | Was im Repository nachvollziehbar ist | Grenze der Aussage |
+| --- | --- | --- |
+| Sprache | [Schema](kern.schema.json), Typprüfung und `node cli.mjs ops` beschreiben sechs Typen, 30 Operationen und begrenzte Graphen. | Die Formprüfung allein erkennt weder Zyklen noch fachliche Fehler. |
+| Gezielte Änderungen | [Eigenschaftstests](test/properties.test.mjs) prüfen alle 32 Belegungen des Sync-Modells, Teilausschnitte und die atomare Anwendung von Patches. | Die 32 Fälle decken eine kleine Modellannahme ab. Sie messen weder eine echte NAS noch die Qualität eines Sprachmodells. |
+| Compiler und VM | [Binärformat](BYTECODE.md), [Codec-Tests](test/codec.test.mjs) und [VM-Tests](test/vm.test.mjs) decken Kodierung, Rückübersetzung und ungültige Anweisungen ab. | Quellprogramm und Bytecode nutzen dieselbe VM. Ein gemeinsamer Logikfehler kann bei einem Vergleich unentdeckt bleiben. |
+| Dienste und Zustand | Die [Integrationstests](test/integration.test.mjs) üben echte lokale HTTP-Anfragen, Wiederaufnahme aus einer Datei und Fehlerfälle. | Die Sperre gilt für kooperierende lokale Schreiber. Externe Wirkungen eines POST bleiben bei einem späteren Fehler möglich. |
+| Bedienung | Der [Offline-Editor](Kern.html) bietet Graph, Tests, Trace, Bytecode und Sitzungen. [Editor-Tests](test/editor.test.mjs) verwenden vereinfachte DOM-Elemente. | Layout, Tastaturbedienung und Screenreader brauchen zusätzliche Prüfungen in echten Browsern. |
+| Dokumentation | Der [Generator](tools/docs.mjs) gleicht Schema, CLI und Laufzeit ab und erzeugt [Modellkontext](docs/ai/context.json), [technische Referenz](docs/ai/reference.md), [KI-Anleitung](AI.md) und Editor. | Der Abgleich erkennt Abweichungen zwischen Dateien. Inhaltliche Fehler in gemeinsam verwendeten Quellen bleiben möglich. |
+| KI | Die [Latenzregel](examples/latency.kern.json) wird gegen [1.024 berechnete Referenzfälle](test/generation.test.mjs) geprüft. | Das ist ein Programm mit vielen Eingaben. Für eine Erfolgsquote braucht es unabhängige Generierungen über mehrere Aufgaben. |
+
+Für die lokale Bestandsaufnahme dienen `npm run verify`, `npm run demo` und `node cli.mjs ops`. Die Demo nutzt einen lokalen HTTP-Dienst. Ein erfolgreicher lokaler Lauf belegt noch keinen veröffentlichten Release oder erfolgreichen Lauf auf GitHub.
+
+**Ein kleiner erster Beitrag** lässt sich bei K-01 abgrenzen. Nimm eine Operation aus der [technischen Referenz](docs/ai/reference.md), etwa `round`. Prüfe, welche Grenzfälle bereits durch die Tests abgedeckt sind. Ergänze bei Bedarf den erwarteten Wert für `-1.5` und `1.5` sowie eine ungültige Texteingabe. Die [Sprachentwicklung](docs/roles/language/README.md) und die [Qualitätssicherung](docs/roles/qa/README.md) helfen bei der Einordnung.
+
+## So liest du die Prioritäten
+
+**Jetzt** sichert die bestehenden Formate und die Nachprüfbarkeit. **Danach** verbessert konkrete Arbeitsabläufe. **Später** enthält Optionen mit einer eigenen Entscheidung vor der Umsetzung. **Forschung** darf parallel beginnen. Die Kürzel sind stabile Verweise für Beiträge und Diskussionen. Sie sind keine GitHub-Issue-Nummern. Die Reihenfolge enthält weder Termine noch Zusagen an eine bestimmte Person.
+
+Bei einer Änderung bleibt die ID erhalten. Verlinke Prüfnachweis und betroffene Entscheidung. Ist ein Ziel teilweise erreicht, beschreibe den Rest. Der aktuelle Code und die Tests sind die erste Anlaufstelle für den tatsächlichen Funktionsumfang.
+
+## Jetzt · Nachweisbare Grundlagen
+
+### K-01 · Sprachregeln absichern
+
+**Ausgangspunkt** ist [ADR-001](docs/decisions/ADR-001-graph.md). Vergleiche den Operationskatalog mit Schema, Beispielen und Referenz. Trenne Syntaxfehler, Typfehler und Laufzeitfehler.
+
+**Abnahme** — Für jede Operation gibt es einen zulässigen Fall mit unabhängig berechnetem Ergebnis und einen gezielten Fehlerfall. Eine Abweichung bei Name, Anzahl oder Reihenfolge der Operanden fällt auf. Wo das Schema bewusst mehr zulässt, zeigt ein Test, welche semantische Prüfung greift. Grenzfälle umfassen leere Listen, `0` als Divisor und die Schreibweise von Dollarzeichen.
+
+### K-02 · Bestehende Binärdateien lesbar halten
+
+**Abhängigkeit** — K-01 und [ADR-002](docs/decisions/ADR-002-bytecode.md). Sichere kleine, von der aktuellen Implementierung unabhängige Referenzdateien oder Hexfolgen der Version 1. Ein Beispiel soll Zustand, Funktion und API-Pfad kombinieren.
+
+**Abnahme** — Ein unveränderter Referenzvektor lässt sich laden und mit vorgegebenen Eingaben ausführen. Opcode, Operanden und Ergebnis entsprechen der dokumentierten Fassung. Unbekannte Versionen und fehlerhafte Adressen scheitern vor einer Dienstanfrage. Ein absichtlich vertauschtes Opcode-Paar lässt die Kompatibilitätsprüfung fehlschlagen.
+
+### K-03 · Fehler reproduzierbar machen
+
+**Abhängigkeit** — K-01. Ergänze die festen Tests um reproduzierbar erzeugte kleine Graphen. Vergleiche sie für einen festgelegten Teil der Sprache mit einer separat geschriebenen Referenz. Nimm Zweige, Listen, überlappende Ausgaben und mindestens zwei Zustandsübergänge auf.
+
+**Abnahme** — Zum Fehlschlag gehören Startwert des Generators, minimierter Graph, Eingabe, vorheriger Zustand, Soll- und Istwert sowie ein lokaler Wiederholungsbefehl. Die Referenz verwendet weder den Kern-Compiler noch die Implementierung der geprüften Operation. Fehler im Generator werden gesondert ausgewiesen.
+
+### K-04 · Dokumentation aus der Laufzeit prüfen
+
+**Bereits lokal umgesetzt** — Der [Prüflauf](tools/verify.mjs) führt über `npm run verify` die Dokumentationsprüfung und die Tests aus. Der Generator prüft lokale Links, JSON-Codeblöcke und die Ergebnisse der Editorbeispiele. Änderungen am Quelltext der KI-Anleitung gehören in die [Vorlage](docs/ai/prompt.md).
+
+**Nächster Schritt nach K-01** — Sichere diesen Ablauf mit gezielten Negativtests und prüfe die Ausführung auf der vorgesehenen Plattform. [ADR-005](docs/decisions/ADR-005-maintenance.md) beschreibt die Trennung von automatischer und fachlicher Prüfung.
+
+**Abnahme** — Zwei saubere Builds mit identischer Eingabe erzeugen dieselben Dateien. Eine veraltete generierte Referenz, ein ungültiges Beispiel oder ein defekter lokaler Dokumentationslink lässt die zugehörige Prüfung mit Dateipfad scheitern. Ein Prüflauf ändert keine versionierten Dateien. Wenn GitHub Actions freigeschaltet ist, reproduziert der Workflow die lokale Prüfung mit Leserechten. Der Nachweis eines aktiven Workflows ist ein Lauf zum geprüften Commit.
+
+### K-05 · Weitergabe sensibler Daten begrenzen
+
+**Ausgangspunkt** — [ADR-003](docs/decisions/ADR-003-host.md). Verfolge mit synthetischen Markierungen den Weg von Eingaben, API-Antworten, Tests und Zustand bis zu CLI-Ausgabe, Fehlermeldungen, Browserexport und kopiertem KI-Kontext.
+
+**Abnahme** — Eine Tabelle je Exportweg benennt die enthaltenen Felder. Ein Test zeigt, dass das simulierte Bearer-Token die konfigurierte Anfrage erreicht und in keinem Diagnosekanal auftaucht. Für bewusst exportierte Nutzdaten gibt es eine Vorschau oder eine klare Warnung. Auch in Tests eingebettete Rohantworten sind berücksichtigt. Der Prüfbericht enthält ausschließlich synthetische Daten.
+
+### K-06 · Einen MIT-Release nachvollziehbar vorbereiten
+
+**Stand** — MIT-Lizenz, Handbuch, Beitragswege und Vorlagen sind vorhanden. Eine Release-Freigabe steht separat an.
+
+**Abhängigkeit** — K-02, K-04 und K-05. Der [MIT-Lizenztext](LICENSE) liegt vor. Prüfe für den jeweiligen Stand Rechte an neu eingebrachten Dateien, Beitragsweg, vertraulichen Meldeweg für Sicherheitsprobleme, Änderungsübersicht und die getrennten Versionsnummern von Paket, Sprache, Bytecode und Zustand.
+
+**Abnahme** — Eine zweite Person kann den vorgesehenen Stand in einer sauberen Arbeitskopie prüfen, den Editor reproduzieren und die Demo ausführen. Das vorgesehene Archiv enthält Lizenz, Anleitungen, Beispiele und Tests. Lokale Zustände, Sitzungen, Schlüssel und private Dienstkonfigurationen fehlen. Die Freigabe benennt Betriebssysteme und Node-Versionen, auf denen tatsächlich geprüft wurde. Die Veröffentlichung auf einer Paketplattform ist eine eigene Entscheidung.
+
+## Danach · Arbeitsabläufe ausbauen
+
+| ID und Ziel | Setzt voraus | Überprüfbares Ergebnis |
+| --- | --- | --- |
+| **K-07** Dienstaufrufe vorab anzeigen | K-05 | Eine lokale Vorschau listet für jede deklarierte API Methode, bereinigtes Ziel und Feldnamen. Ein Test mit ungenutztem Zweig zeigt auch dessen Dienst. Die Vorschau führt keine Anfrage aus und gibt weder Werte noch Token aus. |
+| **K-08** Zustand sicher wechseln | K-02, K-05 | Ein dokumentierter Trockenlauf erkennt fremde Instanzen und inkompatible Schemata. Ein Test migriert eine Kopie, simuliert Abbruch und stellt den alten Stand wieder her. Bestehende Dateien der Version 1 bleiben lesbar oder erhalten einen expliziten Umstieg. |
+| **K-09** Diagnose für CLI und Entwicklungsumgebungen | K-01, K-03 | Verweise auf betroffene IDs, JSON-Pfade und Quellpositionen stimmen für UTF-8, BOM, CRLF und doppelte Schlüssel. Ein Client kann Fehler über Code und Pfad auswerten. Bisherige Exitcodes bleiben durch Tests abgesichert. |
+| **K-10** Editor barriereärmer machen | K-04 | Tests in echten Browsern dokumentieren Navigation per Tastatur, sichtbaren Fokus, Rückkehr aus Dialogen, verständliche Fehler und eine Textalternative mit den Abhängigkeiten eines Knotens. Die Hauptabläufe gelingen bei 200 % Zoom und mit einem dokumentierten Screenreader. |
+| **K-11** Große Graphen bedienbar halten | K-03, K-10 | Messe auf benannter Hardware Öffnen, Prüfen und Anzeigen bei 149, 150 und 151 Graphenelementen sowie an der Sprachgrenze. Auch bei entfallender Zeichnung bleiben Auswahl, Fehlersuche und Teilprogramm über eine zugängliche Liste erreichbar. |
+| **K-12** Änderungen vor der Übernahme bewerten | K-03, K-05 | Eine Vorschau zeigt betroffene Ausgaben, mitbenutzte Funktionen und Folgezustände. Konflikte in einem zweiten Knoten verwerfen die ganze Änderung. Bei null Tests steht ein sichtbarer Hinweis. Ein Regressionstest deckt die Auswirkung außerhalb des gezeigten Ausschnitts ab. |
+
+## Später · Optionen nach Bedarf
+
+| ID | Entscheidung vorab | Kleinstes prüfbares Ergebnis |
+| --- | --- | --- |
+| **K-13** Typisierte Bibliothek und Editorintegration | Nach K-09 klären, welche Integration zwei reale Arbeitsabläufe erleichtert. | Ein schmaler TypeScript-Client liest Katalog, Diagnosen und Ergebnisse. Ein Beispieldokument erzeugt in CLI und Editor dieselben Fehlerpfade. |
+| **K-14** Wiederverwendbare Module | Nach K-01 und K-12 prüfen, ob lokale Funktionen und Teilgraphen konkrete Aufgaben offenlassen. | Eine Spezifikation löst Namenskonflikte, Versionen und Zyklen. Ein lokaler Prototyp reproduziert dieselben Tests ohne Netzbezug oder zusätzliche Rechte. |
+| **K-15** Isolierter Ausführungsdienst | Nach K-05, K-07 und K-08 ein Betriebs- und Bedrohungsmodell für fremde Programme prüfen. | Ein isolierter Versuch begrenzt Laufzeit, Speicher, Dateisystem und Netzwerk außerhalb der VM. Zwei Testmandanten können keine Zustände oder Dienstrechte teilen. Ein Abbruch räumt den Arbeitsbereich auf. |
+| **K-16** Zweite VM oder WebAssembly | K-02 und R-03 müssen einen konkreten Portabilitäts- oder Leistungsbedarf zeigen. | Der Prototyp besteht dieselben Referenzvektoren, Fehler- und Grenzfälle. Ein Bericht nennt Abweichungen sowie Kosten für Start, Übertragung und Wartung. |
+
+## Forschung · Offene Hypothesen
+
+| ID | Frage | Was die Entscheidung ermöglicht |
+| --- | --- | --- |
+| **R-01** Blindvergleich | Löst ein Modell dieselbe Aufgabe mit Kern häufiger oder mit weniger Kontext als mit JavaScript? | [Versuchsplan](docs/decisions/ADR-004-evaluation.md) vorab festschreiben. Nach K-01 und K-05 verdeckte Aufgaben ausführen. Ersttreffer, Regressionen, Token, Laufzeit und Unsicherheit pro Aufgabenfamilie berichten. |
+| **R-02** Nutzen von Ausschnitten und Patches | Welcher Anteil eines möglichen Vorteils stammt aus der Darstellung, welcher aus der gezielten Kontextauswahl? | Im selben Modell vollständiges JSON, Ausschnitt und Patch getrennt variieren. Die Abnahme verwendet immer das vollständige Programm. R-01 liefert Aufgaben und Auswertung. |
+| **R-03** Kosten des Ladewegs | Ab welcher Anzahl von Wiederholungen rechnet sich vorbereiteter Bytecode? | Nach K-02 die Zeit für Parsen, Prüfen, Kompilieren, Laden und wiederholtes Ausführen getrennt messen. Dieselben Programme und Ausgaben verwenden. Kaltstart, warme Läufe, Speicher, Plattform und Streuung dokumentieren. |
+
+## Bewusste Grenzen und offene Entscheidungen
+
+- Kern 1 bleibt eine Sprache für begrenzte Datenflussgraphen. Beliebige Skripte, ungeprüfte Erweiterungen, Endlosschleifen und vom Programm frei gewählte Netzwerk- oder Dateiziele sind für diesen Umfang ausgeschlossen.
+- Die Dateisperre ersetzt keine verteilte Transaktion. Automatische Wiederholungen schreibender Dienste und Garantien über eine exakt einmalige Verarbeitung setzen einen eigenen Entwurf voraus.
+- In den Offline-Editor gehören keine verdeckten Modellaufrufe, keine Telemetrie und keine automatische Übertragung von Programmen. Eine neue externe Integration braucht eine sichtbare Entscheidung über Daten und Rechte.
+- Für K-02 ist offen, wie lange alte Binärversionen unterstützt werden. Für K-08 ist offen, ob eine Zustandsdatei an eine fachliche Instanz, eine Schemaversion oder beides gebunden wird. Für R-01 sind Zielmodelle, Fehlertoleranz und der praktisch relevante Unterschied vor Versuchsbeginn festzulegen.
+- Eine automatische Prüfung darf Abweichungen melden und einen überprüfbaren Änderungsvorschlag vorbereiten. Freigabe, Zusammenführung und Veröffentlichung bleiben nachvollziehbare separate Schritte.
