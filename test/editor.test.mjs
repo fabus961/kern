@@ -125,7 +125,7 @@ test('K-05 · Teilprogramm und KI-Prompt ohne rohe Testdaten kopieren', async()=
 
 test('K-09 · Editor zeigt den gleichen Knoten und Pfad wie die CLI',()=>{
   const ui=start();
-  ui.codeText.value='{"kern":1,"in":{},\n"let":{"x":["round","falsch"]},"out":{"z":"$x"}}';
+  ui.codeText.value=readFileSync(new URL('./fixtures/diagnostic.json',import.meta.url),'utf8');
   ui.codeText.oninput();ui.runBtn.onclick();
   assert.match(ui.problem.textContent,/TYPE · \/let\/x\/1 · Zeile 2 · Spalte 21/);
 });

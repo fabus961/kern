@@ -18,3 +18,24 @@ node --test test/host.test.mjs test/integration.test.mjs
 Die Demo endet nach zwei Läufen mit einem Alarm. Der Integrationstest prüft zusätzlich, dass HTTP 404 die vorhandene Zustandsdatei bytegenau erhält.
 
 Dokumentiere neue Konfigurationsfelder, Freigaben und Fehler im [Nutzerleitfaden](../../users/README.md). Stimme neue Zugriffsarten mit [Sicherheit](../security/README.md) ab und übergib lokale Testdaten an [QA](../qa/README.md).
+
+## TypeScript-Client
+
+Zwei Arbeitsabläufe teilen sich die schmale [Schnittstelle](../../../src/client.d.ts). Beim Tippen zeigt ein Editor die Signaturen aus `catalog().ops` an und markiert Fehler aus `checkText` mit `location.offset` in UTF-16. Eine lokale Vorschau führt denselben Text über `evaluate` mit Eingaben und optionalem Zustand oder Mock aus. Dadurch braucht die Vorschau keine Zugriffsrechte auf Dienste. Alle drei Aufrufe sind synchron. Nutze für große Dokumente einen Worker.
+
+`kern-local/client` ist ein Selbstverweis innerhalb dieses privaten Pakets. Du kannst [client.js](../../../src/client.js) und seine Nachbardateien auch relativ importieren.
+
+```ts
+import {checkText,evaluate} from 'kern-local/client';
+const source = '{"kern":1,"in":{"x":"num"},"let":{"y":["round","$x"]},"out":{"answer":"$y"}}';
+const doc = checkText(source);
+if (!doc.ok) console.error(doc.error.path, doc.error.location?.offset);
+else {
+  const result = evaluate(source, {x: 2.4});
+  console.log(result.ok ? result.value.out : result.error.code);
+}
+```
+
+Öffne den Inhalt des [Fehlerdokuments](../../../test/fixtures/diagnostic.json) unter **Programm** und drücke **Ausführen**. `node cli.mjs check test/fixtures/diagnostic.json` und `checkText` melden ebenfalls `TYPE` an `/let/x/1`, Zeile 2, Spalte 21. Die CLI endet dabei mit Code 1.
+
+Mit TypeScript 5.9.3 geprüft über `tsc --strict --module nodenext --target es2022 --noEmit tools/client-check.ts`. Der [Typcheck](../../../tools/client-check.ts) enthält auch absichtlich unzulässige Eingaben.

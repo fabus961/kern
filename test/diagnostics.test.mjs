@@ -35,3 +35,15 @@ test('K-09 · fehlende Referenz und syntaktisch unvollständiges Dokument',()=>{
   assert.equal(diagnostic(text).location.offset,text.indexOf('"$x"'));
   assert.equal(diagnostic('{"kern":').code,'JSON');
 });
+
+import {readFileSync} from 'node:fs';
+import {checkText,evaluate,catalog} from 'kern-local/client';
+test('K-13 · gemeinsames Fehlerdokument für CLI, Editor und Client',()=>{
+  const text=readFileSync(new URL('./fixtures/diagnostic.json',import.meta.url),'utf8');
+  assert.deepEqual(checkText(text),{ok:false,error:diagnostic(text)});
+  assert.equal(checkText(text).error.path,'/let/x/1');
+  const valid=text.replace('"falsch"','1.75');
+  assert.equal(checkText(valid).value.outputs.z,'num');
+  assert.deepEqual(evaluate(valid,{}),{ok:true,value:{out:{z:2},steps:1}});
+  assert.equal(catalog().ops.round,'num -> num');
+});

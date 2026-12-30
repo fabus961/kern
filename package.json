@@ -13,6 +13,10 @@
   },
   "exports": {
     ".": "./src/kern.mjs",
+    "./client": {
+      "types": "./src/client.d.ts",
+      "default": "./src/client.js"
+    },
     "./host": "./src/host.mjs",
     "./schema": "./kern.schema.json"
   },
