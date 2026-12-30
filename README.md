@@ -2,6 +2,8 @@
 
 # Kern
 
+[Website](https://kern-graph.fabus961.chatgpt.site/) · [Playground](https://kern-graph.fabus961.chatgpt.site/#playground) · [Kern lernen](https://kern-graph.fabus961.chatgpt.site/lernen/) · [English introduction](https://kern-graph.fabus961.chatgpt.site/en/)
+
 **Eine Programmiersprache für überprüfbare Änderungen durch KI-Agenten.** Schreibe eine Regel als typisierten JSON-Graphen. Extrahiere genau die Berechnungen, von denen eine Ausgabe abhängt. Lass einen Agenten einzelne Knoten ändern und prüfe das vollständige Programm, bevor du den Patch übernimmst.
 
 [Editor herunterladen](https://github.com/fabus961/kern/raw/refs/heads/main/Kern.html) · [Handbuch](docs/users/README.md) · [KI-Dokumentation](docs/ai/README.md) · [Roadmap](ROADMAP.md) · [Mitmachen](CONTRIBUTING.md) · [MIT](LICENSE)
