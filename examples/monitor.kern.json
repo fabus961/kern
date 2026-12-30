@@ -1,0 +1,53 @@
+{
+  "kern": 1,
+  "in": {"thresholdMs": "num"},
+  "api": {
+    "samples": {"type": "num[]", "path": ["data", "values"]}
+  },
+  "state": {
+    "runs": {"type": "num", "init": 0, "next": "$nextRuns"},
+    "alerts": {"type": "num", "init": 0, "next": "$nextAlerts"}
+  },
+  "let": {
+    "count": ["len", "$samples"],
+    "hasData": ["gt", "$count", 0],
+    "total": ["sum", "$samples"],
+    "mean": ["div", "$total", "$count"],
+    "averageMs": ["if", "$hasData", "$mean", 0],
+    "slow": ["gt", "$averageMs", "$thresholdMs"],
+    "alert": ["and", "$hasData", "$slow"],
+    "nextRuns": ["add", "$runs", 1],
+    "increment": ["if", "$alert", 1, 0],
+    "nextAlerts": ["add", "$alerts", "$increment"]
+  },
+  "out": {"sampleCount": "$count", "averageMs": "$averageMs", "alert": "$alert"},
+  "tests": [
+    {
+      "in": {"thresholdMs": 200},
+      "mock": {"samples": {"data": {"values": [180, 240, 300]}}},
+      "out": {"sampleCount": 3, "averageMs": 240, "alert": true},
+      "next": {"runs": 1, "alerts": 1}
+    },
+    {
+      "in": {"thresholdMs": 200},
+      "state": {"runs": 1, "alerts": 1},
+      "mock": {"samples": {"data": {"values": [180, 240, 300]}}},
+      "out": {"sampleCount": 3, "averageMs": 240, "alert": true},
+      "next": {"runs": 2, "alerts": 2}
+    },
+    {
+      "in": {"thresholdMs": 200},
+      "state": {"runs": 2, "alerts": 2},
+      "mock": {"samples": {"data": {"values": [150, 250]}}},
+      "out": {"sampleCount": 2, "averageMs": 200, "alert": false},
+      "next": {"runs": 3, "alerts": 2}
+    },
+    {
+      "in": {"thresholdMs": 200},
+      "state": {"runs": 3, "alerts": 2},
+      "mock": {"samples": {"data": {"values": []}}},
+      "out": {"sampleCount": 0, "averageMs": 0, "alert": false},
+      "next": {"runs": 4, "alerts": 2}
+    }
+  ]
+}

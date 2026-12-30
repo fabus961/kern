@@ -1,0 +1,410 @@
+const $=id=>document.getElementById(id);
+const el=(tag,cls='',text='')=>{
+  const x=document.createElement(tag); x.className=cls; x.textContent=text; return x;
+};
+function button(text,action,cls='outline'){
+  const b=el('button',cls,text); b.onclick=action; return b;
+}
+const json=x=>JSON.stringify(x), bytes=x=>new TextEncoder().encode(x).length;
+const escapeText=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const fit=(s,n)=>s.length>n?s.slice(0,n)+'…':s;
+const ops=Kern.catalog().ops;
+const hints={
+  monitor:'Lokale Testdaten. Ausführen zählt einen Lauf. Unter Laufzeit kannst du den Zustand und die Daten ändern.',
+  sync:'Modell ohne NAS-Zugriff. Klicke auf die Schalter im Graphen.',
+  upload:'Das Beispiel teilt Dateien über 50 MB in Blöcke von 10 MB.',
+  batch:'Jeder positive Wert wird in Blöcke von 10 MB aufgeteilt.',
+  latency:'Negative Messwerte werden ignoriert. Das Budget gilt für den Mittelwert.',
+  empty:'Passe das Programm und seine Eingaben an.'
+};
+function format(o,n=0){
+  const indent='  '.repeat(n), flat=json(o);
+  if(o===null||typeof o!=='object'||!Object.keys(o).length)return flat;
+  if(Array.isArray(o)&&!o.some(x=>x!==null&&typeof x==='object'))return '['+o.map(json).join(', ')+']';
+  const lines=Array.isArray(o)?o.map(x=>format(x,n+1)):Object.entries(o).map(([k,v])=>json(k)+': '+format(v,n+1));
+  if(n>0&&flat.length<65&&!lines.some(x=>x.includes('\n'))&&!Array.isArray(o)&&Object.values(o).every(x=>typeof x!=='object'))return '{'+lines.join(', ')+'}';
+  return (Array.isArray(o)?'[':'{')+'\n'+indent+'  '+lines.join(',\n'+indent+'  ')+'\n'+indent+(Array.isArray(o)?']':'}');
+}
+function err(e){return [e.code,e.path,e.message].filter(Boolean).join(' · ')}
+let timer;
+function notify(msg){
+  clearTimeout(timer);
+  $('toast').textContent=msg; $('toast').hidden=false;
+  timer=setTimeout(()=>$('toast').hidden=true,2800);
+}
+async function clipboard(s,b){
+  const fallback=()=>{
+    const field=el('textarea');field.value=s;
+    field.style.cssText='position:fixed;left:0;top:0;opacity:0';
+    ($('modal').open?$('dialogBody'):document.body).append(field);
+    field.select();const ok=document.execCommand('copy');field.remove();
+    if(!ok)throw Error();
+  };
+  try{try{await navigator.clipboard.writeText(s)}catch{fallback()}
+    if(b){const old=b.textContent;b.textContent='Kopiert';setTimeout(()=>b.textContent=old,1500)}
+    else notify('Kopiert');
+  }catch{show('Text zum Kopieren');const field=el('textarea');field.value=s;$('dialogBody').append(field);field.select()}
+}
+function save(name,text,type='application/json'){
+  const a=el('a'), url=URL.createObjectURL(new Blob([text],{type}));
+  a.href=url; a.download=name; document.body.append(a); a.click(); a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+function show(title){
+  $('modalTitle').textContent=title;$('dialogBody').replaceChildren();if(!$('modal').open)$('modal').showModal();$('modal').scrollTop=0;
+  return $('dialogBody');
+}
+$('dismiss').onclick=()=>$('modal').close();
+$('guide').onclick=()=>{
+  const area=show('Kern 1.0 · Sprache & KI');
+  area.append(el('p','','Kopiere diese Anleitung in ein Sprachmodell und ergänze deine Aufgabe. Füge das zurückgegebene JSON unter „Programm“ ein und trage die passenden Werte unter „Eingaben“ ein. Mit „Testwerte laden“ startest du direkt den ersten Testfall.'));
+  const copy=button('KI-Anleitung kopieren',()=>clipboard(data.prompt,copy),'primary');
+  area.append(copy,el('p','','Im Browser kommen APIs aus den Testdaten unter „Laufzeit“. Ein Klick auf „Ausführen“ übernimmt den Folgezustand. „Speichern“ exportiert wahlweise das Programm oder die Sitzung inklusive Werten. Echte Dienste und dauerhafte Zustandsdateien sind über die Node-CLI verfügbar.'),el('pre','',data.prompt),el('h2','','Alle Operationen'),el('pre','',Object.entries(ops).map(([k,v])=>k.padEnd(10)+v).join('\n')),
+    el('p','','Klicke auf eine Eingabe im Graphen, um sie zu ändern. „Teilprogramm“ liefert eine eigene ausführbare Datei für eine Ausgabe. Im Tab „Patch“ kannst du einzelne Knoten ersetzen. Der erwartete alte Wert und alle vorhandenen Tests werden vor der Übernahme geprüft.'));
+};
+const editor=$('codeText');
+let tab='program', view='graph', texts={}, last=null, name='sync', dirty=false, modified=false;
+let positions={};
+function state(msg,cls=''){ $('state').textContent=msg; $('state').className=cls }
+function syncScroll(){
+  $('colors').scrollTop=editor.scrollTop;$('colors').scrollLeft=editor.scrollLeft;$('gutter').scrollTop=editor.scrollTop;
+}
+function cursor(){
+  const s=editor.value.slice(0,editor.selectionStart);
+  $('cursor').textContent='Z '+s.split('\n').length+'   Sp '+(s.length-s.lastIndexOf('\n'));
+}
+function paint(){
+  const src=editor.value;
+  $('size').textContent=bytes(src).toLocaleString('de-DE')+' B';
+  if(src.length>120000){
+    $('colors').textContent=src+'\n';$('gutter').textContent='';
+  }else{
+    const lines=src.split('\n').length;
+    $('gutter').textContent=Array.from({length:lines},(_,i)=>i+1).join('\n')+'\n';
+    const regex=/"(?:[^"\\]|\\.)*"|true|false|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g;
+    let html='',next=0;
+    for(const m of src.matchAll(regex)){
+      const s=m[0], k=s.slice(1,-1);
+      const isKey=src.slice(m.index+s.length,m.index+s.length+12).trimStart().startsWith(':');
+      const cls=s[0]!=='"'?'num':isKey?(['kern','in','fn','let','return','out','tests','params','state','api','next','mock','init'].includes(k)?'kw':'ky'):k.startsWith('$')?'ref':Object.hasOwn(ops,k)?'op':'str';
+      html+=escapeText(src.slice(next,m.index))+'<span class="'+cls+'">'+escapeText(s)+'</span>';
+      next=m.index+s.length;
+    }
+    $('colors').innerHTML=html+escapeText(src.slice(next))+'\n';
+  }
+  cursor();syncScroll();
+}
+function selectTab(key,force=false){
+  if(!force) positions[tab]=[editor.scrollTop,editor.scrollLeft,editor.selectionStart];
+  tab=key;
+  for(const b of $('sources').querySelectorAll('[data-key]'))b.classList.toggle('selected',b.dataset.key===key);
+  editor.value=texts[key];editor.setAttribute('aria-label',({program:'Kern-Programm',input:'Eingaben',context:'Zustand und Mock-Daten',patch:'Patch'})[tab]);
+  $('sampleBtn').hidden=tab!=='input';
+  $('resetBtn').hidden=tab!=='context';
+  $('patchBtn').hidden=tab!=='patch';
+  $('size').hidden=tab!=='program';
+  const [y,x,s]=positions[key]||[0,0,0];
+  editor.setSelectionRange(s,s);editor.scrollTop=y;editor.scrollLeft=x;
+  paint();
+}
+function contextFor(p,sample={}){
+  const ctx={};
+  if(p.state)ctx.state=sample.state??Object.fromEntries(Object.entries(p.state).map(([k,d])=>[k,d.init]));
+  if(p.api)ctx.mock=sample.mock??p.tests?.[0]?.mock??{};
+  return ctx;
+}
+function readContext(){
+  const ctx=Kern.parse(texts.context);
+  if(!ctx||typeof ctx!=='object'||Array.isArray(ctx)||Object.keys(ctx).some(k=>!['mock','state'].includes(k)))
+    throw Error('Unter Laufzeit sind nur state und mock erlaubt.');
+  return ctx;
+}
+function loadProgram(p,input,id,edits=[],ctx=contextFor(p)){
+  texts={program:format(p),input:format(input),patch:format(edits),context:format(ctx)};positions={};name=id;modified=false;dirty=false;
+  selectTab('program',true);view='graph';execute();
+}
+function choose(id){
+  const ex=data.examples[id]||{p:{kern:1,in:{x:'num'},let:{y:['mul','$x',2]},out:{value:'$y'},tests:[{in:{x:3},out:{value:6}}]},input:{x:3}};
+  const patches={
+    monitor:{id:'slow',was:['gt','$averageMs','$thresholdMs'],set:['lt','$thresholdMs','$averageMs']},
+    sync:{id:'running',was:['and','$jobStarted','$nasOnline'],set:['and','$nasOnline','$jobStarted']},
+    upload:{id:'chunked',was:['gt','$sizeMB',50],set:['lt',50,'$sizeMB']},
+    batch:{fn:'partCount',id:'positive',was:['max','$mb',0],set:['max',0,'$mb']},
+    latency:{id:'over',was:['gt','$average','$budget'],set:['lt','$budget','$average']},
+    empty:{id:'y',was:['mul','$x',2],set:['add','$x','$x']}
+  };
+  loadProgram(ex.p,ex.input,id,[patches[id]],contextFor(ex.p,ex));
+}
+function discard(){return !modified||confirm('Ungespeicherte Änderungen verwerfen?')}
+$('example').onchange=()=>{
+  const id=$('example').value;if(!discard()){$('example').value=name;return}
+  if(id==='file'){ $('example').value=name; $('file').click();return }
+  $('example').querySelector('[value="file"]')?.remove();
+  choose(id);
+};
+$('file').onchange=async()=>{
+  const f=$('file').files[0];if(!f)return;$('file').value='';
+  if(!discard())return;
+  try{
+    if(f.size>4194304)throw Error('Datei ist zu groß');
+    const binary=/[.]kbc$/i.test(f.name);
+    const doc=binary?Kern.decompile(new Uint8Array(await f.arrayBuffer())):Kern.parse(await f.text());
+    const session=doc?.kernSession===1;
+    const p=session?doc.program:doc;Kern.check(p);
+    const input=(session?doc.input:undefined)??p.tests?.[0]?.in??Object.fromEntries(Object.entries(p.in).map(([k,t])=>[k,t.endsWith('[]')?[]:t==='str'?'':t==='bool'?false:0]));
+    $('example').querySelector('[value="file"]')?.remove();
+    $('example').add(new Option(f.name,'file',true,true));loadProgram(p,input,'file',[],session?doc.context:contextFor(p));
+  }catch(e){notify(err(e))}
+};
+$('load').onclick=()=>$('file').click();
+$('saveBtn').onclick=()=>{
+  try{
+    const p=Kern.parse(texts.program);Kern.check(p);
+    const area=show('Speichern');
+    area.append(el('p','','Der Quelltext enthält die eingebetteten Tests. Die Sitzung enthält zusätzlich die aktuellen Eingaben, den Zustand und die simulierten API-Antworten. Prüfe diese Daten vor der Weitergabe.'));
+    const controls=el('div','actions');
+    controls.append(button('Programm · JSON',()=>{
+      save(name+'.kern.json',texts.program+'\n');modified=false;$('modal').close();
+    },'primary'),button('Sitzung · JSON',()=>{
+      try{
+        const session=json({kernSession:1,program:p,input:Kern.parse(texts.input),context:readContext()});
+        Kern.parse(session);save(name+'.session.json',session);modified=false;$('modal').close();
+      }catch(e){show('Sitzung nicht gespeichert').append(el('pre','error',err(e)))}
+    }));
+    area.append(controls);
+  }catch(e){notify(err(e))}
+};
+$('copyBtn').onclick=()=>clipboard(editor.value);
+$('outCopy').onclick=()=>{if(last)clipboard(json(last.result.out))};
+editor.oninput=()=>{
+  texts[tab]=editor.value;paint();
+  if(tab==='program')modified=true;
+  if(tab!=='patch'){ dirty=true;state('Änderungen noch nicht ausgeführt','changed');$('tip').textContent='Die Anzeige zeigt den letzten Lauf.' }
+};
+editor.addEventListener('keydown',e=>{
+  if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();editor.setRangeText('  ',editor.selectionStart,editor.selectionEnd,'end');editor.oninput()}
+});
+editor.onscroll=syncScroll;editor.onkeyup=cursor;editor.onclick=cursor;
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&!$('modal').open){e.preventDefault();execute(true)}
+});
+$('sources').querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>selectTab(b.dataset.key));
+$('views').querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>{view=b.dataset.key;renderView()});
+$('patchBtn').onclick=()=>{
+  try{
+    const p=Kern.patch(Kern.parse(texts.program),Kern.parse(texts.patch));
+    texts.program=format(p);modified=true;selectTab('program');execute();notify('Patch übernommen');
+  }catch(e){show('Patch abgewiesen').append(el('pre','error',err(e)),el('p','','Dein Programm blieb unverändert.'))}
+};
+function setInput(input){
+  if(dirty){notify('Bitte zuerst die Änderungen ausführen.');return}
+  texts.input=format(input);
+  if(tab==='input')selectTab('input',true);
+  execute();
+}
+function editInput(k){
+  if(dirty){notify('Bitte zuerst die Änderungen ausführen.');return}
+  const value=last.input[k];
+  if(typeof value==='boolean'){setInput({...last.input,[k]:!value});return}
+  const area=show(k+' · '+last.shape.inputs[k]),field=el('textarea'), error=el('p','error');
+  field.value=json(value);
+  area.append(el('p','','Gib einen JSON-Wert ein.'),field,error,button('Übernehmen',()=>{
+    try{
+      const input={...last.input,[k]:Kern.parse(field.value)};
+      Kern.run(last.p,input,readContext());$('modal').close();setInput(input);
+    }catch(e){error.textContent=err(e)}
+  },'primary'));
+  field.focus();field.select();
+}
+function locate(k){
+  if(dirty){notify('Bitte zuerst die Änderungen ausführen.');return}
+  selectTab('program');const hit=new RegExp('"'+k+'"\\s*:\\s*\\[').exec(editor.value);
+  if(hit){
+    const from=hit.index, to=editor.value.indexOf('\n',from);
+    editor.focus();editor.setSelectionRange(from,to<0?editor.value.length:to);
+    const row=editor.value.slice(0,from).split('\n').length;
+    editor.scrollTop=Math.max(0,parseFloat(getComputedStyle(editor).lineHeight)*(row-5));cursor();
+  }
+}
+function drawGraph(){
+  if(!last||view!=='graph'||$('graph').hidden)return;
+  const g=$('graph'),{shape,result,input,p}=last;
+  const combined={...input,...result.sources};
+  const all=Object.keys(combined).length+Object.keys(shape.nodes).length;
+  g.replaceChildren();
+  if(all>150||all===0){
+    g.style.width=g.style.height='100%';
+    const msg=el('p','',all?'Für große Programme bitte das Protokoll verwenden.':'Das Programm gibt Konstanten aus.');
+    msg.style.padding='30px';g.append(msg);return;
+  }
+  const done=new Map(result.trace.map(x=>[x.id,x.value]));
+  const ends=new Set(Object.values(p.out).filter(v=>typeof v==='string'&&v.startsWith('$')).map(v=>v.slice(1)));
+  const points=new Map(),layers=[],wired=new Set();
+  function add(k,layer,v,deps,op,active,isInput){
+    const pt={k,layer,v,deps,op,active,isInput};points.set(k,pt);(layers[layer]??=[]).push(pt);
+    deps.forEach(x=>wired.add(x));
+  }
+  for(const [k,t] of Object.entries(shape.inputs))add(k,0,input[k],[],t,true,true);
+  for(const [k,v] of Object.entries(result.sources??{}))add(k,0,v,[],Object.hasOwn(shape.state,k)?'state':'mock',true,true);
+  for(const [k,x] of Object.entries(shape.nodes)){
+    const layer=x.deps.length?1+Math.max(...x.deps.map(d=>points.get(d).layer)):Number(Object.keys(combined).length>0);
+    add(k,layer,done.get(k),x.deps,x.op,done.has(k),false);
+  }
+  const container=$('pane'),n=layers.length,mobile=container.clientWidth<520;
+  const min=mobile?111:140, pad=mobile?12:28, gap=mobile?22:48;
+  const maxRows=Math.max(...layers.map(l=>l.length));
+  const w=Math.max(container.clientWidth,n*min+2*pad+(n-1)*gap);
+  const h=Math.max(container.clientHeight,maxRows*74+64);
+  const bw=Math.min(202,Math.floor((w-2*pad-gap*(n-1))/n));
+  const dx=n===1?0:(w-pad*2-bw)/(n-1);
+  const spacing=Math.min(94,(h-64)/maxRows);
+  const centerY=h/2+12;
+  g.style.width=w+'px';g.style.height=h+'px';
+  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 '+w+' '+h);g.append(svg);
+  layers.forEach((list,col)=>{
+    const x=n===1?(w-bw)/2:pad+col*dx;
+    const label=el('div','column',list[0].isInput?'Eingaben':'Ebene '+(layers[0][0].isInput?col:col+1));
+    label.style.left=x+'px';label.style.top=Math.max(12,centerY-(maxRows-1)*spacing/2-64)+'px';g.append(label);
+    list.forEach((pt,i)=>{pt.x=x;pt.y=centerY+(i-(list.length-1)/2)*spacing});
+  });
+  for(const pt of points.values()){
+    const {k,x,y,v,active,isInput,op,deps}=pt;
+    for(const dep of deps){
+      const src=points.get(dep),x1=src.x+bw,m=(x1+x)/2;
+      const path=document.createElementNS(ns,'path');
+      path.setAttribute('d','M'+x1+' '+src.y+' C'+m+' '+src.y+' '+m+' '+y+' '+x+' '+y);
+      path.setAttribute('stroke',active&&src.active?(src.v===false?'#657484':'#548e82'):'#414a58');
+      path.setAttribute('stroke-width','1.6');
+      if(!src.active||!active)path.setAttribute('stroke-dasharray','4 6');
+      svg.append(path);
+    }
+    const external=isInput&&!Object.hasOwn(input,k);
+    const b=button('',()=>external?selectTab('context'):isInput?editInput(k):locate(k),'node'+(isInput?' input':'')+(ends.has(k)?' final':'')+(wired.has(k)?' hasOutput':'')+(deps.length?' hasInput':'')+(active?'':' inactive'));
+    b.style.left=x+'px';b.style.top=y-30+'px';b.style.width=bw+'px';
+    const row=el('div','row'),value=active?json(v):'–';
+    b.title=k+' = '+fit(value,150)+(isInput?' · Eingabe ändern':' · '+fit(json(p.let[k]),200));
+    b.setAttribute('aria-label',b.title);b.dataset.id=k;
+    b.append(el('span','label',k),row);row.append(el('span',isInput?'':'op',op));
+    if(isInput&&!external&&typeof v==='boolean'){row.append(el('span','switch'+(v?' on':'')));b.setAttribute('aria-pressed',String(v))}
+    else row.append(el('span','value'+(v===false||!active?' off':''),fit(value,50)));
+    g.append(b);
+  }
+}
+function renderView(){
+  for(const b of $('views').querySelectorAll('[data-key]'))b.classList.toggle('selected',b.dataset.key===view);
+  for(const key of ['graph','trace','tests'])$(key).hidden=!last||view!==key;
+  $('problem').hidden=!!last;
+  if(!last)return;
+  const {result,p,checks}=last;
+  if(view==='graph')return drawGraph();
+  const panel=$(view);panel.replaceChildren();
+  if(view==='trace'){
+    panel.append(el('h2','','Ausgeführte Knoten im Hauptprogramm'));
+    for(const [i,t] of result.trace.entries()){
+      const div=el('div','report');
+      div.append(el('span','index',String(i+1).padStart(2,'0')),el('strong','',t.id),el('pre','muted',json(p.let[t.id])),el('pre','',json(t.value)));panel.append(div);
+    }
+    const ids=new Set(result.trace.map(t=>t.id)),skipped=Object.keys(p.let).filter(k=>!ids.has(k));
+    if(skipped.length)panel.append(el('p','','Ausgelassen · '+skipped.join(', ')));
+    if(!result.trace.length)panel.append(el('p','','Keine Berechnung nötig.'));
+  }else{
+    panel.append(el('h2','',checks.results.length?checks.passed+' von '+checks.results.length+' Tests bestanden':'Keine Tests im Programm'));
+    for(const t of checks.results){
+      const sample=p.tests[t.index],row=el('div','report');
+      row.append(el('strong',t.ok?'':'error',(t.ok?'✓ ':'× ')+(t.index+1)),el('pre','muted',json(sample.in)+'\n→ '+json(sample.out)),button('Laden',()=>{if(!dirty){texts.context=format(contextFor(p,sample));if(tab==='context')selectTab('context',true)}setInput(sample.in);if(!dirty){view='graph';renderView()}}));
+      if(!t.ok)row.append(el('pre','error',t.error?err(t.error):'Erhalten · '+json(t.actual)+(t.expectedState?' · Zustand '+json(t.actualState)+' erwartet '+json(t.expectedState):'')));
+      panel.append(row);
+    }
+  }
+}
+function execute(advance=false){
+  $('stateLine').hidden=true;$('stateLine').replaceChildren();
+  $('outputs').replaceChildren();$('tip').textContent='';$('steps').textContent='';$('score').textContent='–';$('score').className='';
+  last=null;
+  let stage='Programm';
+  try{
+    const p=Kern.parse(texts.program),shape=Kern.check(p);
+    stage='Eingaben';const input=Kern.parse(texts.input);
+    stage='Laufzeit';const ctx=readContext();
+    stage='Ausführung';const result=Kern.run(p,input,{trace:true,...ctx}),checks=Kern.test(p);
+    if(result.state){
+      const commit=advance&&!checks.failed;
+      if(commit){
+        const next=format({...ctx,state:result.state});Kern.parse(next);
+        texts.context=next;positions.context=[0,0,0];if(tab==='context')selectTab('context',true);
+      }
+      $('stateLine').hidden=false;
+      $('stateLine').append(el('span','',commit?'Übernommen':'Vorschau'));
+      for(const [k,v] of Object.entries(result.state)){
+        const before=result.sources[k];
+        $('stateLine').append(el('strong','',k+'  '+fit(json(before),26)+' → '+fit(json(v),26)));
+      }
+    }
+    last={p,shape,input,result,checks};dirty=false;
+    for(const [k,value] of Object.entries(result.out)){
+      const box=el('div','result');box.append(el('span','',k),el('b',value===false?'no':'',json(value)));$('outputs').append(box);
+    }
+    $('tip').textContent=modified||name==='file'?'Klicke auf eine Eingabe oder öffne das Teilprogramm einer Ausgabe.':hints[name];
+    $('steps').textContent=result.steps+(result.steps===1?' Schritt':' Schritte');
+    $('score').textContent=checks.passed+'/'+checks.results.length;
+    $('score').className=checks.failed?'bad':'';
+    state(checks.failed?'Programm ausgeführt · Tests fehlgeschlagen':'✓ Ausgeführt · '+Object.keys(shape.nodes).length+' Knoten',checks.failed?'error':'');
+  }catch(e){
+    $('problem').textContent=stage+'\n\n'+err(e);
+    $('tip').textContent='Korrigiere das Programm oder die Eingaben und führe es erneut aus.';
+    state('Fehler · '+stage,'error');
+  }
+  $('focus').disabled=$('outCopy').disabled=!last;
+  renderView();
+}
+$('sampleBtn').onclick=()=>{
+  try{
+    const p=Kern.parse(texts.program);Kern.check(p);
+    if(!p.tests?.length)throw Error('Das Programm enthält keine Testwerte.');
+    texts.context=format(contextFor(p,p.tests[0]));texts.input=format(p.tests[0].in);positions.input=[0,0,0];selectTab('input',true);execute();
+  }catch(e){notify(err(e))}
+};
+$('runBtn').onclick=()=>{execute(true);if(last)notify('Ausgeführt · '+last.result.steps+' Schritte')};
+$('resetBtn').onclick=()=>{
+  try{
+    const p=Kern.parse(texts.program);Kern.check(p);
+    texts.context=format(contextFor(p));positions.context=[0,0,0];selectTab('context',true);execute();
+  }catch(e){notify(err(e))}
+};
+$('binary').onclick=()=>{
+  try{
+    const p=Kern.parse(texts.program), report=Kern.test(p);
+    if(report.failed)throw Error('Vor dem Export zuerst die Tests korrigieren.');
+    const bin=Kern.compile(p),info=Kern.disassemble(bin);
+    const area=show('Bytecode · KERN 01');
+    const raw=bytes(json({...p,tests:undefined}));
+    area.append(el('p','',bin.length+' Byte kompiliert · '+raw+' Byte kompaktes JSON ohne Tests. Das Binärprogramm enthält keine Tests, Sitzungswerte oder Dienstkonfiguration.'));
+    area.append(button('Bytecode speichern',()=>save(name+'.kbc',bin,'application/octet-stream'),'primary'));
+    const address=n=>n<0?'#'+(-1-n):'r'+n;
+    const listing=lines=>lines.map(x=>'r'+x.register+'  '+x.op.padEnd(8)+(x.function?x.function+' ':'')+x.args.map(address).join('  ')+'    '+x.id).join('\n');
+    const caption='r = Register · # = Konstante';
+    const sources=[...info.inputs,...info.state,...info.api].map(([k],i)=>'r'+i+'  '+k).join('\n');
+    const pool=info.constants.map((v,i)=>'#'+i+'  '+fit(json(v),100)).join('\n');
+    area.append(el('pre','',[caption,sources,pool,listing(info.code),...info.functions.map(f=>f.name+'\n'+listing(f.code))].filter(Boolean).join('\n\n')));
+  }catch(e){show('Bytecode nicht erstellt').append(el('pre','error',err(e)))}
+};
+$('focus').onclick=()=>{
+  if(!last||dirty){notify('Bitte zuerst die Änderungen ausführen.');return}
+  const area=show('Teilprogramm für eine Ausgabe');
+  const select=el('select');select.setAttribute('aria-label','Ausgabe');
+  for(const k of Object.keys(last.p.out))select.add(new Option(k,k));
+  const stats=el('p'),code=el('pre'),actions=el('div','actions');
+  area.append(select,stats,code,actions);
+  const update=()=>{
+    const k=select.value,p=Kern.slice(last.p,k),text=json(p),full=json(last.p);
+    stats.textContent=Object.keys(p.let).length+' von '+Object.keys(last.p.let).length+' Hauptknoten · '+bytes(text)+' statt '+bytes(full)+' Bytes (kompaktes JSON). Enthält die nötigen Eingaben und die auf diese Ausgabe reduzierten Tests, sofern vorhanden. Zustände werden im Ausschnitt nur gelesen.';
+    code.textContent=format(p);
+    const task='Bearbeite die folgende Kern-1-Teilansicht. Sie stammt aus einem größeren Programm. Antworte nur mit einer JSON-Liste von Änderungen an vorhandenen let-Knoten im Format [{"id":"name","was":["op","$x",1],"set":["op","$x",2]}]. Optional fn als Funktionsname. Die Arrays sind flach, "$id" verweist auf einen Eingang oder Knoten, andere Strings sind Literale. Bewahre die Tests und alle anderen Ausgaben. Für unmögliche Änderungen antworte []. Zulässige Operationen samt Signaturen: '+json(ops)+'.\n'+text+'\nAufgabe: ';
+    const copy=button('JSON kopieren',()=>clipboard(text,copy),'primary');
+    const ai=button('KI-Prompt kopieren',()=>clipboard(task,ai));
+    actions.replaceChildren(copy,ai,button('Speichern',()=>save(k+'.kern.json',format(p)+'\n')));
+  };
+  select.onchange=update;update();
+};
+window.addEventListener('beforeunload',e=>{if(modified){e.preventDefault();e.returnValue=''}});
+new ResizeObserver(()=>{drawGraph();syncScroll()}).observe($('pane'));
+choose('sync');

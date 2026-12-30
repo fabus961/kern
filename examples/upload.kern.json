@@ -1,0 +1,22 @@
+{
+  "kern": 1,
+  "in": {"sizeMB": "num"},
+  "let": {
+    "valid": ["gt", "$sizeMB", 0],
+    "chunked": ["gt", "$sizeMB", 50],
+    "ratio": ["div", "$sizeMB", 10],
+    "pieces": ["ceil", "$ratio"],
+    "singleMode": ["if", "$valid", "direct", "reject"],
+    "singleCount": ["if", "$valid", 1, 0],
+    "mode": ["if", "$chunked", "chunked", "$singleMode"],
+    "partCount": ["if", "$chunked", "$pieces", "$singleCount"]
+  },
+  "out": {"mode": "$mode", "partCount": "$partCount"},
+  "tests": [
+    {"in": {"sizeMB": -1}, "out": {"mode": "reject", "partCount": 0}},
+    {"in": {"sizeMB": 0}, "out": {"mode": "reject", "partCount": 0}},
+    {"in": {"sizeMB": 50}, "out": {"mode": "direct", "partCount": 1}},
+    {"in": {"sizeMB": 51}, "out": {"mode": "chunked", "partCount": 6}},
+    {"in": {"sizeMB": 120}, "out": {"mode": "chunked", "partCount": 12}}
+  ]
+}

@@ -1,0 +1,239 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Kern 1",
+  "description": "Struktur eines ausführbaren Kern-Programms. Die Laufzeit prüft Referenzen, Typen, Zyklen und Gesamtgrenzen.",
+  "$comment": "maxLength zählt hier Unicode-Codepunkte. Die Laufzeit zählt UTF-16-Codeeinheiten und prüft das gemeinsame Budget von 2048 Knoten.",
+  "type": "object",
+  "required": ["kern", "in", "let", "out"],
+  "additionalProperties": false,
+  "properties": {
+    "kern": {"const": 1},
+    "in": {
+      "type": "object",
+      "maxProperties": 128,
+      "propertyNames": {"$ref": "#/$defs/id"},
+      "additionalProperties": {"$ref": "#/$defs/type"}
+    },
+    "state": {
+      "description": "Gespeicherte Werte. Alle next-Ausdrücke lesen denselben vorherigen Zustand.",
+      "type": "object",
+      "maxProperties": 128,
+      "propertyNames": {"$ref": "#/$defs/id"},
+      "additionalProperties": {
+        "type": "object",
+        "required": ["type", "init", "next"],
+        "additionalProperties": false,
+        "properties": {
+          "type": {"$ref": "#/$defs/type"},
+          "init": {"$ref": "#/$defs/value"},
+          "next": {"$ref": "#/$defs/operand"}
+        }
+      }
+    },
+    "api": {
+      "description": "Benannte JSON-Quellen. Der Host wählt die URL für jede Quelle.",
+      "type": "object",
+      "maxProperties": 16,
+      "propertyNames": {"$ref": "#/$defs/id"},
+      "additionalProperties": {
+        "type": "object",
+        "required": ["type", "path"],
+        "additionalProperties": false,
+        "properties": {
+          "type": {"$ref": "#/$defs/type"},
+          "path": {
+            "description": "Objektschlüssel oder Listenindizes ab 0. [] wählt die gesamte Antwort.",
+            "type": "array",
+            "maxItems": 16,
+            "items": {
+              "oneOf": [
+                {"type": "string", "maxLength": 128},
+                {"type": "integer", "minimum": 0, "maximum": 8191}
+              ]
+            }
+          }
+        }
+      }
+    },
+    "fn": {
+      "type": "object",
+      "maxProperties": 64,
+      "propertyNames": {"$ref": "#/$defs/id"},
+      "additionalProperties": {"$ref": "#/$defs/function"}
+    },
+    "let": {"$ref": "#/$defs/nodes"},
+    "out": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 128,
+      "propertyNames": {"$ref": "#/$defs/id"},
+      "additionalProperties": {"$ref": "#/$defs/operand"}
+    },
+    "tests": {
+      "type": "array",
+      "maxItems": 128,
+      "items": {
+        "type": "object",
+        "required": ["in", "out"],
+        "additionalProperties": false,
+        "properties": {
+          "in": {"$ref": "#/$defs/record"},
+          "state": {"$ref": "#/$defs/record", "description": "Alle bisherigen Zustandswerte. Standard sind die init-Werte."},
+          "next": {"$ref": "#/$defs/record", "description": "Alle erwarteten Zustandswerte nach dem Lauf."},
+          "mock": {
+            "description": "Vollständige JSON-Antwort je API vor der Pfadauswahl.",
+            "type": "object",
+            "maxProperties": 16,
+            "propertyNames": {"$ref": "#/$defs/id"}
+          },
+          "out": {"$ref": "#/$defs/record", "minProperties": 1}
+        }
+      }
+    }
+  },
+  "if": {"required": ["api"], "properties": {"api": {"minProperties": 1}}},
+  "then": {
+    "properties": {
+      "tests": {
+        "items": {
+          "required": ["mock"],
+          "properties": {"mock": {"minProperties": 1}}
+        }
+      }
+    }
+  },
+  "else": {
+    "properties": {
+      "tests": {"items": {"properties": {"mock": {"maxProperties": 0}}}}
+    }
+  },
+  "allOf": [
+    {
+      "if": {"required": ["state"], "properties": {"state": {"minProperties": 1}}},
+      "else": {
+        "properties": {
+          "tests": {
+            "items": {
+              "properties": {
+                "state": {"maxProperties": 0},
+                "next": {"maxProperties": 0}
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}(?![\\s\\S])",
+      "not": {"enum": ["constructor", "prototype"]}
+    },
+    "type": {"enum": ["num", "bool", "str", "num[]", "bool[]", "str[]"]},
+    "number": {
+      "type": "number",
+      "minimum": -1.7976931348623157e308,
+      "maximum": 1.7976931348623157e308
+    },
+    "operand": {
+      "description": "Skalar oder $Name. Ein doppeltes $$ am Anfang ergibt ein wörtliches Dollarzeichen.",
+      "oneOf": [
+        {"$ref": "#/$defs/number"},
+        {"type": "boolean"},
+        {"type": "string", "maxLength": 32768, "not": {"pattern": "^\\$"}},
+        {"type": "string", "maxLength": 32769, "pattern": "^\\$\\$"},
+        {
+          "type": "string",
+          "pattern": "^\\$[A-Za-z][A-Za-z0-9_]{0,63}(?![\\s\\S])",
+          "not": {"enum": ["$constructor", "$prototype"]}
+        }
+      ]
+    },
+    "nodes": {
+      "type": "object",
+      "maxProperties": 2048,
+      "propertyNames": {"$ref": "#/$defs/id"},
+      "additionalProperties": {"$ref": "#/$defs/instruction"}
+    },
+    "instruction": {
+      "description": "Eine flache Operation je Knoten. Funktionsnamen stehen ohne Dollarzeichen an zweiter Stelle.",
+      "type": "array",
+      "oneOf": [
+        {
+          "minItems": 2, "maxItems": 2,
+          "prefixItems": [{"enum": ["abs", "floor", "ceil", "round", "not", "len", "sum", "range"]}],
+          "items": {"$ref": "#/$defs/operand"}
+        },
+        {
+          "minItems": 3, "maxItems": 3,
+          "prefixItems": [{"enum": ["add", "sub", "mul", "div", "mod", "min", "max", "gt", "ge", "lt", "le", "eq", "ne", "and", "or", "concat", "at"]}],
+          "items": {"$ref": "#/$defs/operand"}
+        },
+        {
+          "minItems": 4, "maxItems": 4,
+          "prefixItems": [{"const": "if"}],
+          "items": {"$ref": "#/$defs/operand"}
+        },
+        {
+          "minItems": 2, "maxItems": 130,
+          "prefixItems": [{"const": "call"}, {"$ref": "#/$defs/id"}],
+          "items": {"$ref": "#/$defs/operand"}
+        },
+        {
+          "minItems": 3, "maxItems": 3,
+          "prefixItems": [{"enum": ["map", "filter"]}, {"$ref": "#/$defs/id"}],
+          "items": {"$ref": "#/$defs/operand"}
+        },
+        {
+          "minItems": 4, "maxItems": 4,
+          "prefixItems": [{"const": "fold"}, {"$ref": "#/$defs/id"}],
+          "items": {"$ref": "#/$defs/operand"}
+        }
+      ]
+    },
+    "function": {
+      "type": "object",
+      "required": ["params", "let", "return"],
+      "additionalProperties": false,
+      "properties": {
+        "params": {
+          "type": "array",
+          "maxItems": 128,
+          "uniqueItems": true,
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "prefixItems": [{"$ref": "#/$defs/id"}, {"$ref": "#/$defs/type"}],
+            "items": false
+          }
+        },
+        "let": {"$ref": "#/$defs/nodes"},
+        "return": {"$ref": "#/$defs/operand"}
+      }
+    },
+    "record": {
+      "description": "Testdaten enthalten direkte Werte. Dollarzeichen haben hier keine Sonderbedeutung.",
+      "type": "object",
+      "maxProperties": 128,
+      "propertyNames": {"$ref": "#/$defs/id"},
+      "additionalProperties": {"$ref": "#/$defs/value"}
+    },
+    "value": {
+      "oneOf": [
+        {"$ref": "#/$defs/number"},
+        {"type": "boolean"},
+        {"type": "string", "maxLength": 32768},
+        {
+          "type": "array",
+          "maxItems": 8192,
+          "anyOf": [
+            {"items": {"$ref": "#/$defs/number"}},
+            {"items": {"type": "boolean"}},
+            {"items": {"type": "string", "maxLength": 32768}}
+          ]
+        }
+      ]
+    }
+  }
+}

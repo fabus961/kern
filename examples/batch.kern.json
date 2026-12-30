@@ -1,0 +1,26 @@
+{
+  "kern": 1,
+  "in": {"sizes": "num[]"},
+  "fn": {
+    "partCount": {
+      "params": [["mb", "num"]],
+      "let": {
+        "positive": ["max", "$mb", 0],
+        "ratio": ["div", "$positive", 10],
+        "count": ["ceil", "$ratio"]
+      },
+      "return": "$count"
+    }
+  },
+  "let": {
+    "parts": ["map", "partCount", "$sizes"],
+    "total": ["sum", "$parts"]
+  },
+  "out": {"parts": "$parts", "total": "$total"},
+  "tests": [
+    {"in": {"sizes": []}, "out": {"parts": [], "total": 0}},
+    {"in": {"sizes": [-1, 0, 0.1]}, "out": {"parts": [0, 0, 1], "total": 1}},
+    {"in": {"sizes": [9, 10, 11]}, "out": {"parts": [1, 1, 2], "total": 4}},
+    {"in": {"sizes": [15, 30, 101]}, "out": {"parts": [2, 3, 11], "total": 16}}
+  ]
+}

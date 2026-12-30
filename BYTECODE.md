@@ -1,0 +1,65 @@
+# KERN 01
+
+Der Compiler übersetzt Bezeichner in lokale Registeradressen und legt wiederverwendbare Literale in einem gemeinsamen Pool ab. Die VM liest direkt die numerischen Anweisungen. Der Loader validiert zuerst die Binärstruktur und die Adressen, rekonstruiert für die gemeinsame Typprüfung den ausführbaren Graphen und prüft, ob seine erneute Absenkung dieselbe Anweisungsstruktur erzeugt. Eine geladene Instanz kann mehrfach mit neuen Eingaben und Zuständen laufen.
+
+## Dateiaufbau
+
+Die ersten fünf Bytes sind `4B 45 52 4E 01`. Danach folgt genau eine Liste mit sieben Einträgen in dieser Reihenfolge.
+
+| Index | Inhalt | Format je Eintrag |
+| ---: | --- | --- |
+| 0 | Konstanten | Zahl, Text oder boolescher Wert |
+| 1 | Eingaben | `[id,type]` |
+| 2 | Zustand | `[id,type,init,nextAddress]` |
+| 3 | API | `[id,type,path]` |
+| 4 | Funktionen | `[id,parameters,instructions,resultAddress]` |
+| 5 | Hauptprogramm | `[id,opcode,...operands]` |
+| 6 | Ausgaben | `[id,address]` |
+
+Typcodes 0 bis 5 stehen der Reihe nach für num, bool, str, num[], bool[] und str[]. Im Hauptprogramm werden zuerst Eingaben, dann Zustand und API-Werte in Deklarationsreihenfolge nummeriert. Darauf folgen die Anweisungen in der Reihenfolge des Quellobjekts. Jede Funktion hat einen lokalen Registersatz mit den Parametern ab Register 0. Parameter haben das Format der Eingaben. Eine negative Adresse a bezeichnet die Konstante an Position −1−a. Alle anderen Adressen bezeichnen Register.
+
+| Opcode | Operationen in aufsteigender Reihenfolge |
+| --- | --- |
+| 0–10 | add, sub, mul, div, mod, min, max, abs, floor, ceil, round |
+| 11–16 | gt, ge, lt, le, eq, ne |
+| 17–21 | and, or, not, if, concat |
+| 22–25 | len, at, sum, range |
+| 26–29 | call, map, filter, fold |
+
+Bei den letzten vier Operationen ist der erste Operand ein nullbasierter Funktionsindex. Alle übrigen Operanden sind Adressen. Die VM startet bei den Ausgaben und Folgezuständen, löst Abhängigkeiten nach Bedarf auf und speichert berechnete Register pro Aufruf. Sie wertet unbenötigte Zweige von if, and und or nicht aus. Tests und externe Konfigurationen werden nicht kompiliert.
+
+## Binäre Werte
+
+| Hex | Darstellung |
+| --- | --- |
+| 00–7F | Ganzzahl von 0 bis 127 |
+| 80–BF | UTF-8-Text mit Länge in Bytes gleich Tag minus 80 hex |
+| C0–DF | Liste mit Tag minus C0 hex Elementen |
+| E0–EF | Objekt mit Tag minus E0 hex Schlüssel-Wert-Paaren |
+| F0, F1, F2 | null, false, true |
+| F3 | 128 plus vorzeichenlose LEB128-Zahl |
+| F4 | −1 minus vorzeichenlose LEB128-Zahl |
+| F5 | Endliche IEEE-754-Zahl mit 64 Bit, Little Endian |
+| F6, F7, F8 | Langer Text, Liste, Objekt mit vorangestellter LEB128-Länge |
+| F9 | Text mit isolierten Surrogaten, Anzahl UTF-16-Codeeinheiten als LEB128 und Nutzdaten in UTF-16LE |
+| FA–FF | Reserviert |
+
+Objektschlüssel sind Texte. Die Länge von UTF-8-Texten zählt Bytes. Listen zählen Elemente, Objekte zählen Paare. Ganze Zahlen im sicheren JavaScript-Bereich werden mit den Ganzzahl-Tags gespeichert, außer negativer Null. Der Decoder prüft unter anderem die Grenzen von 4 MiB, 160 Containerebenen, einer Million Werten einschließlich Objektschlüsseln und 32.768 UTF-16-Codeeinheiten je Text.
+
+## Reproduzieren
+
+~~~sh
+node cli.mjs compile examples/monitor.kern.json monitor.kbc
+node cli.mjs disasm monitor.kbc
+node cli.mjs decompile monitor.kbc
+~~~
+
+Bei den fünf mitgelieferten Programmen ergeben sich die folgenden Größen. Verglichen wird mit kompaktem JSON ohne Tests. Die Dateigröße erlaubt keine Aussage zum Tokenverbrauch eines Sprachmodells.
+
+| Beispiel | JSON in Byte | KBC in Byte |
+| --- | ---: | ---: |
+| NAS-Sync | 354 | 149 |
+| Upload | 386 | 175 |
+| Dateistapel | 300 | 111 |
+| Latenz | 460 | 170 |
+| Monitor | 629 | 227 |

@@ -1,0 +1,39 @@
+{
+  "kern": 1,
+  "in": {
+    "jobStarted": "bool",
+    "nasOnline": "bool",
+    "internet": "bool",
+    "pcOn": "bool",
+    "browserOpen": "bool"
+  },
+  "let": {
+    "running": ["and", "$jobStarted", "$nasOnline"],
+    "canContinue": ["and", "$running", "$internet"],
+    "clientOpen": ["and", "$pcOn", "$browserOpen"],
+    "canView": ["and", "$clientOpen", "$nasOnline"]
+  },
+  "out": {"canContinue": "$canContinue", "canView": "$canView"},
+  "tests": [
+    {
+      "in": {"jobStarted": true, "nasOnline": true, "internet": true, "pcOn": false, "browserOpen": false},
+      "out": {"canContinue": true, "canView": false}
+    },
+    {
+      "in": {"jobStarted": true, "nasOnline": true, "internet": true, "pcOn": true, "browserOpen": true},
+      "out": {"canContinue": true, "canView": true}
+    },
+    {
+      "in": {"jobStarted": false, "nasOnline": true, "internet": true, "pcOn": true, "browserOpen": true},
+      "out": {"canContinue": false, "canView": true}
+    },
+    {
+      "in": {"jobStarted": true, "nasOnline": true, "internet": false, "pcOn": true, "browserOpen": true},
+      "out": {"canContinue": false, "canView": true}
+    },
+    {
+      "in": {"jobStarted": true, "nasOnline": false, "internet": true, "pcOn": true, "browserOpen": true},
+      "out": {"canContinue": false, "canView": false}
+    }
+  ]
+}

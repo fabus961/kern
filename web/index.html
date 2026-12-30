@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Kern · Lokale Entwicklungsumgebung</title>
+<style>/* STYLE */</style>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="play" viewBox="0 0 24 24"><path d="M5 4Q5 2 7 3L21 11Q22 12 21 13L7 21Q5 22 5 20Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="save" viewBox="0 0 24 24"><path d="M4 16v4h16v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+<symbol id="open" viewBox="0 0 24 24"><path d="M3 19V5h6l3 3h8v3M3 19h16l3-8H6z"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M4 16V4a1 1 0 0 1 1-1h11"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 2 5v14q5-2 10 0 5-2 10 0V5q-5-2-10 1v13"/></symbol>
+<symbol id="code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5M17 7l5 5-5 5M14 4l-4 16"/></symbol>
+<symbol id="flow" viewBox="0 0 24 24"><rect x="2" y="3" width="6" height="6" rx="1"/><rect x="16" y="15" width="6" height="6" rx="1"/><path d="M8 6h7q4 0 4 4v5M5 9v9h6"/></symbol>
+<symbol id="cut" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5M8 12h8"/></symbol>
+</defs></svg>
+<header>
+  <div class="brand"><svg class="logo" viewBox="0 0 36 36" aria-hidden="true"><path d="M6 3v30M30 4 14 18l16 14" stroke-width="6" stroke-linecap="butt"/><circle cx="29" cy="18" r="3" fill="currentColor" stroke="none"/></svg>Kern</div>
+  <div class="divider"></div>
+  <div class="selectWrap"><select id="example" aria-label="Programm wählen">
+    <option value="sync">NAS-Sync</option><option value="upload">Upload-Planer</option><option value="batch">Dateistapel</option><option value="latency">Latenzprüfung</option><option value="monitor">API-Monitor</option><option value="empty">Neues Programm</option>
+  </select><svg><use href="#down"/></svg></div>
+  <div class="grow"></div>
+  <button id="guide" title="Sprachreferenz und KI-Anleitung" aria-label="Sprachreferenz und KI-Anleitung"><svg><use href="#book"/></svg><span>Sprache &amp; KI</span></button>
+  <button id="load" title="Programm öffnen" aria-label="Programm öffnen"><svg><use href="#open"/></svg><span>Öffnen</span></button>
+  <input id="file" type="file" accept=".json,.kbc,application/json,application/octet-stream" hidden>
+  <button id="saveBtn" title="Programm speichern" aria-label="Programm speichern"><svg><use href="#save"/></svg><span>Speichern</span></button>
+  <button class="primary" id="runBtn" title="Strg oder ⌘ + Eingabe"><svg><use href="#play"/></svg>Ausführen</button>
+</header>
+<main>
+<section id="editor">
+  <nav id="sources"><button data-key="program" class="selected"><svg><use href="#code"/></svg>Programm</button><button data-key="input">Eingaben</button><button data-key="context">Laufzeit</button><button data-key="patch">Patch</button><span class="grow"></span><button id="copyBtn" title="Inhalt kopieren" aria-label="Inhalt kopieren"><svg><use href="#copy"/></svg></button></nav>
+  <div id="codeArea">
+    <div id="gutter"></div>
+    <pre id="colors" aria-hidden="true"></pre>
+    <textarea id="codeText" wrap="off" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off" aria-label="Kern-Programm"></textarea>
+  </div>
+  <div class="editorBottom"><span id="cursor"></span><span class="grow"></span><span id="size"></span><button class="outline" id="resetBtn" hidden>Startwerte</button><button class="outline" id="sampleBtn" hidden>Testwerte laden</button><button class="outline" id="patchBtn" hidden>Patch anwenden</button></div>
+</section>
+<section id="inspector">
+  <nav id="views"><button data-key="graph" class="selected"><svg><use href="#flow"/></svg>Datenfluss</button><button data-key="trace">Protokoll</button><button data-key="tests">Tests <span id="score"></span></button><button id="binary">Bytecode</button><span class="grow"></span><span id="steps"></span></nav>
+  <div id="pane">
+    <div id="graph"></div>
+    <div id="trace" hidden></div>
+    <div id="tests" hidden></div>
+    <div id="problem" role="alert" hidden></div>
+  </div>
+  <div id="results">
+    <div class="resultTop"><h2>Ausgaben</h2><div class="grow"></div><button id="outCopy" class="icon" title="Ausgaben kopieren" aria-label="Ausgaben kopieren"><svg><use href="#copy"/></svg></button></div>
+    <div id="outputs"></div><div id="stateLine" hidden></div>
+    <div class="sliceLine"><span id="tip"></span><div class="grow"></div><button class="outline" id="focus"><svg><use href="#cut"/></svg>Teilprogramm</button></div>
+  </div>
+</section>
+</main>
+<footer><span id="state" role="status"></span><span class="grow"></span><span class="dot"></span> Lokal &amp; offline <i></i> Kern 1.0</footer>
+<dialog id="modal"><div class="heading"><h2 id="modalTitle"></h2><span class="grow"></span><button id="dismiss" aria-label="Schließen"><svg><use href="#close"/></svg></button></div><div id="dialogBody"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+(()=>{
+'use strict';
+const Kern=(()=>{
+/* RUNTIME */
+return {parse,check,run,test,slice,patch,catalog,compile,load,decompile,disassemble};
+})();
+const data=/* DATA */;
+/* APP */
+})();
+</script>
+</body></html>

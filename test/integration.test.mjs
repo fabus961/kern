@@ -1,0 +1,108 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createDemoServer } from '../tools/demo-server.mjs';
+
+const path = name => fileURLToPath(new URL('../' + name, import.meta.url));
+const cli = path('cli.mjs');
+const source = path('examples/monitor.kern.json');
+const input = path('examples/monitor.input.json');
+const mock = path('examples/monitor.mock.json');
+const expected = { sampleCount: 3, averageMs: 240, alert: true };
+
+async function workspace(t) {
+  const dir = await mkdtemp(join(tmpdir(), 'kern CLI '));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  // The parent process must be free to serve HTTP requests while the CLI runs.
+  async function invoke(args, failure = false) {
+    const child = spawn(process.execPath, [cli, ...args], {
+      cwd: dir, stdio: ['ignore', 'pipe', 'pipe'], timeout: 10000
+    });
+    let stdout = '', stderr = '';
+    child.stdout.setEncoding('utf8').on('data', text => { stdout += text; });
+    child.stderr.setEncoding('utf8').on('data', text => { stderr += text; });
+    const [exit, signal] = await once(child, 'close');
+    assert.equal(signal, null, 'CLI stopped by signal ' + signal);
+    if (failure) {
+      assert.notEqual(exit, 0, stdout);
+      assert.equal(stdout, '');
+      const { error } = JSON.parse(stderr);
+      assert.ok(error.code && error.message);
+      assert.equal(typeof error.path, 'string');
+      return error;
+    }
+    assert.equal(exit, 0, stderr);
+    assert.equal(stderr, '');
+    return JSON.parse(stdout);
+  }
+  return { dir, invoke };
+}
+
+test('CLI · compile, inspect, decompile and recompile the same executable bytes', async t => {
+  const { dir, invoke } = await workspace(t);
+  await invoke(['compile', source, 'monitor.kbc']);
+  const bytes = await readFile(join(dir, 'monitor.kbc'));
+  assert.equal(bytes.subarray(0, 4).toString(), 'KERN');
+  const assembly = await invoke(['disasm', 'monitor.kbc']);
+  assert.ok(assembly.code.some(line => line.id === 'mean' && line.op === 'div'));
+  const decoded = await invoke(['decompile', 'monitor.kbc']);
+  const { tests, ...executable } = JSON.parse(await readFile(source, 'utf8'));
+  assert.ok(tests.length > 0);
+  assert.deepEqual(decoded, executable);
+  await writeFile(join(dir, 'decoded.json'), JSON.stringify(decoded));
+  await invoke(['compile', 'decoded.json', 'again.kbc']);
+  assert.deepEqual(await readFile(join(dir, 'again.kbc')), bytes);
+});
+
+test('CLI · offline mock, explicit service access and zero writes on missing configuration', async t => {
+  const { dir, invoke } = await workspace(t);
+  await invoke(['run', source, input, '--state', 'counter.json'], true);
+  assert.deepEqual(await readdir(dir), []);
+  const answer = await invoke(['run', source, input, '--trace', '--mock', mock]);
+  assert.deepEqual(answer.out, expected);
+  assert.deepEqual(answer.state, { runs: 1, alerts: 1 });
+  assert.ok(answer.trace.some(node => node.id === 'averageMs' && node.value === 240));
+  assert.deepEqual(await readdir(dir), []);
+});
+
+test('CLI · source and bytecode share state across processes, HTTP failure rolls back', async t => {
+  const { dir, invoke } = await workspace(t);
+  const server = createDemoServer();
+  const requests = [];
+  server.on('request', req => requests.push([req.method, req.url]));
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => new Promise(resolve => {
+    server.close(resolve);
+    server.closeAllConnections();
+  }));
+  const base = 'http://127.0.0.1:' + server.address().port;
+  const config = route => writeFile(join(dir, 'services.json'),
+    JSON.stringify({ samples: { url: base + route } }));
+  const args = ['--state', 'counter.json', '--services', 'services.json'];
+  const state = join(dir, 'counter.json');
+  await config('/samples');
+  await invoke(['compile', source, 'monitor.kbc']);
+  const first = await invoke(['run', source, input, ...args]);
+  assert.deepEqual(first.out, expected);
+  assert.deepEqual(first.state, { runs: 1, alerts: 1 });
+  assert.deepEqual(JSON.parse(await readFile(state, 'utf8')), { kernState: 1, value: first.state });
+
+  const second = await invoke(['run', 'monitor.kbc', input, ...args]);
+  assert.deepEqual(second.out, expected);
+  assert.deepEqual(second.state, { runs: 2, alerts: 2 });
+  const saved = await readFile(state);
+  assert.deepEqual(JSON.parse(saved.toString()), { kernState: 1, value: second.state });
+
+  await config('/missing');
+  const failure = await invoke(['run', 'monitor.kbc', input, ...args], true);
+  assert.equal(failure.code, 'SERVICE_HTTP');
+  assert.deepEqual(await readFile(state), saved);
+  assert.ok(!(await readdir(dir)).includes('counter.json.lock'));
+  assert.deepEqual(requests, [['GET', '/samples'], ['GET', '/samples'], ['GET', '/missing']]);
+});

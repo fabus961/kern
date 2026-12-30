@@ -1,0 +1,7 @@
+[
+  {
+    "id": "chunked",
+    "was": ["gt", "$sizeMB", 50],
+    "set": ["lt", 50, "$sizeMB"]
+  }
+]

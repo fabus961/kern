@@ -1,0 +1,17 @@
+{
+  "name": "kern-local",
+  "description": "Typed executable dataflow graphs for model-assisted changes with a portable bytecode VM",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {"node": ">=20"},
+  "repository": {"type":"git","url":"git+https://github.com/fabus961/kern.git"},
+  "exports": {".":"./src/kern.mjs","./host":"./src/host.mjs","./schema":"./kern.schema.json"},
+  "bin": {"kern":"./cli.mjs"},
+  "scripts": {
+    "test": "node --test",
+    "build": "node tools/build.mjs",
+    "verify": "node tools/verify.mjs",
+    "demo": "node tools/demo.mjs"
+  }
+}
