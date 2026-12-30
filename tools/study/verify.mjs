@@ -18,3 +18,7 @@ for(const t of tasks.filter(t=>t.base)){
 assert.equal(score(tasks[0],await collect(tasks[0],'js','x=>({answer:x>17})')).success,false);
 assert.equal(score(tasks[0],await collect(tasks[0],'kern','{"kern":1,"in":{"x":"num"},"let":{"a":["ge","$x",17]},"out":{"answer":"$a"}}')).success,true);
 console.log('OK · paired programs and negative controls');
+
+import {synthetic} from './synthetic.mjs';
+const rehearsal=await synthetic();
+console.log('OK · S1 · '+rehearsal.results.length+' synthetic attempts · no model requests');

@@ -1,0 +1,39 @@
+# S1 · Vorbereitung der unabhängigen Hauptstudie
+
+**Stand** · Der Ablauf ist mit synthetischen Kontrollen geprüft. Es gibt keine neuen Ergebnisse einer unabhängigen Modellstudie. [P1](pilot.md) und die öffentlichen [S1-Testdaten](../../tools/study/synthetic.mjs) sind als verdeckte Aufgaben ausgeschlossen.
+
+## Rollen und Daten
+
+Eine Person entwirft die Anforderungen, eine zweite prüft die fachlichen Sollwerte ohne Kern und ohne Kenntnis der Lösungen. Die unabhängige Prüfung und die vollständige Abdeckung aller Familien sind vor der Freigabe des Datensatzes zu dokumentieren. Verschiedene Kennungen im Manifest sind ein technischer Plausibilitätstest und belegen keine Identität.
+
+Das Eingabedokument steht außerhalb des Git-Verzeichnisses. Übernimm die Struktur aus [synthetic.mjs](../../tools/study/synthetic.mjs) und verwende ausschließlich künstliche Daten. Die [Validierung](../../tools/study/protocol.mjs) prüft beim Einlesen die folgenden Felder.
+
+| Feld | Inhalt |
+| --- | --- |
+| `protocol`, `kind` | `S1` und `independent`. Die Testart `synthetic` kann keinen Modellaufruf starten. |
+| `author`, `reviewer` | Verschiedene pseudonyme Kennungen |
+| `model`, `digest` | Vorhandenes lokales Ollama-Modell und dessen 64-stelliger Digest |
+| `seed`, `repeats` | Nichtnegative Ganzzahl unter 2³¹ und 1 bis 20 Wiederholungen |
+| `tasks` | Aufgaben mit eindeutiger `id`, `family` und `group`. Variationen derselben Vorlage teilen eine Gruppe. |
+| `goal`, `inputs`, `initial` | Öffentlich sichtbarer Auftrag, Eingabetypen und Startzustand. Verwende leere Objekte bei fehlenden Werten. |
+| `cases` | Geordnete Folge aus mindestens zwei und maximal 128 Fällen mit `input`, `mock`, `out` und `next`. Das Ergebnis des vorherigen Laufs liefert den Zustand für den nächsten. |
+| `base`, `target` | Nur für Änderungen. `base.program` enthält Kern ohne Tests und `base.js` eine äquivalente Funktionszeichenkette. `target` benennt die zu ändernde Ausgabe. Andere Ausgaben zählen als geschützt. |
+| `sliceApproved` | Erst nach fachlicher Bestätigung einschalten, dass der vorab gewählte Ausschnitt alle benötigten Informationen enthält. |
+
+Für jede Änderung führt der Prüfer beide Ausgangsprogramme isoliert aus. Die Ergebnisse müssen übereinstimmen, die Solländerung muss erkennbar sein und alle geschützten Ausgaben müssen zunächst stimmen. Die synthetische Probe deckt Zahlen, Listen, geteilte Funktionen, Zustandsfolgen und typisierte Antworten ab.
+
+## Durchführung
+
+Installiere die [Isolation](ADR-007-isolation.md) und führe `node tools/study/verify.mjs` aus. Das ist der lokale Test ohne Modell. Er simuliert 28 Abgaben einschließlich falscher Ergebnisse, verlorener Folgezustände, ungültiger Antworten und einer unterbrochenen Übertragung. Die Messdaten werden verworfen. Ein Prüflauf darf keine versteckten Referenzwerte in Prompts oder Berichte übernehmen.
+
+Für echte Messungen übergib einen frischen, unabhängig geprüften Datensatz an den [Studienablauf](../../tools/study/cohort.mjs). Die folgenden Befehle verwenden ein privates Verzeichnis neben dem Projekt. Dokumentiere Commit, Modellversion, Ollama-Version, Hardware, Hilfstext, Zahl unabhängiger Gruppen und den von `prepare` ausgegebenen Fingerabdruck im Freigabeprotokoll. Setze `DIGEST` auf diesen freigegebenen Wert.
+
+```sh
+node tools/study/cohort.mjs prepare ../studie.json ../lauf-s1
+node tools/study/cohort.mjs generate ../lauf-s1 "$DIGEST"
+node tools/study/cohort.mjs evaluate ../lauf-s1 "$DIGEST"
+```
+
+`prepare` legt die festgelegten Anforderungen, Varianten, Modellparameter, Reihenfolge und Referenzfälle gemeinsam fest. Der Fingerabdruck schützt vor versehentlichen Abweichungen. Die Referenzen bleiben im privaten Prüfbereich. Der Generator sendet pro Variante einen neuen Chat nur an `127.0.0.1:11434`. Temperatur 0, 8192 Kontexttokens, maximal 1024 Ausgabetokens, 90 Sekunden, keine Werkzeuge und keine Reparaturen. Die Reihenfolge wechselt anhand des Seeds. Der Modell-Digest wird vor dem Start geprüft.
+
+Jeder Versuch erhält vor der Generierung eine neutrale ID und eine Startmarke. Nach Abbruch setzt ein erneuter Aufruf von `generate` nur noch nicht gestartete Aufträge fort. Eine fehlende Antwort mit Startmarke zählt als Fehlschlag. Führe immer nur einen Schritt pro Verzeichnis aus. `evaluate` verwendet den vollständigen Graphen für beide Patchvarianten. Der fachliche Vergleich erhält nur Referenz und Ist-Ausgaben. Ein falscher Folgezustand zählt auch bei richtigen Ausgaben als Fehler. Bei einer technisch ungültigen Abgabe bleibt die Regression undefiniert. `metrics.json` wird einmalig erzeugt. Halte Antworten und Verzeichnisse privat und prüfe vor Weitergabe auch Kennungen und Metadaten.
