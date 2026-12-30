@@ -21,7 +21,7 @@ export function checkPaths(entries){
   }
   for(const name of ['LICENSE','README.md','CHANGELOG.md','CONTRIBUTING.md','SECURITY.md','Kern.html',
     'src/kern_vm.py','src/client.js','src/client.d.ts','src/modules.mjs','examples/batch.bundle.json',
-    'tools/isolation/Dockerfile','tools/isolation/Dockerfile.dockerignore',
+    'tools/isolation/Dockerfile','tools/isolation/Dockerfile.dockerignore','tools/isolation/batch.mjs',
     'tools/typecheck/package-lock.json','tools/client-check.ts','test/fixtures/kern-1.0.json',
     'tools/browser/package-lock.json','tools/isolation/package-lock.json',
     'examples/monitor.kern.json','test/compatibility.test.mjs','docs/users/README.md','src/kern.mjs'])

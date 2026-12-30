@@ -21,4 +21,6 @@ Nenne den betroffenen Commit oder die Version, die verwendete Umgebung, das erwa
 
 Für fremde Eingaben ist der [isolierte Runner](docs/decisions/ADR-007-isolation.md#betriebsgrenzen-der-sitzung) ausschließlich für private, einem Mandanten zugeordnete Prozesse vorgesehen. Behalte den Kommunikationskanal im vertrauenswürdigen Host. Für den öffentlichen Betrieb fehlen unabhängige Prüfung und ein freigegebenes Betriebsmodell.
 
+Für [private Stapel](docs/decisions/ADR-007-isolation.md#private-stapel-im-container) behält der vertrauenswürdige Host die Kontrolle über Docker und die Zuteilung von Berechtigungen. Der CI-Nachweis bezieht sich auf die dokumentierten Tests. Die [unabhängige Betriebsprüfung](docs/decisions/ADR-007-isolation.md#übergabe-zur-unabhängigen-prüfung) steht aus.
+
 Weitere Einzelheiten stehen im [Handbuch](docs/users/README.md) und in der [Entscheidung über Hostrechte](docs/decisions/ADR-003-host.md). Eine Übersicht über die Projektversionen bietet das [Änderungsprotokoll](CHANGELOG.md). Daraus ergibt sich keine Zusage zur Pflege älterer Versionen.

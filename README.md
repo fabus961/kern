@@ -79,7 +79,7 @@ Ein kleinerer Ausschnitt kann beim Bearbeiten helfen. Ob ein bestimmtes Modell d
 
 Im [lokalen Pilotversuch](docs/decisions/pilot-results.md) bestanden drei von acht vollständigen JavaScript-Lösungen und keine von acht vollständigen Kern-Lösungen alle Prüffälle. Bei den vier Änderungsaufgaben gelangen [drei Patches mit vorab gewähltem Ausschnitt](docs/decisions/pilot-patches.md). Ein Modell und so wenige Aufgaben reichen für eine allgemeine Aussage nicht aus.
 
-Die [Laufzeitmessung](docs/decisions/load-cost.md) vergleicht Quelltext und vorbereiteten Bytecode. [Lokale Module](docs/users/cli.md#lokale-module-einbinden) lassen sich mit der CLI prüfen. Der [isolierte Adapter](docs/decisions/ADR-007-isolation.md) verarbeitet einzelne Sitzungen. Die [Python-VM](BYTECODE.md#bytecode-in-python-ausführen) führt alle 30 Operationen aus. Die [unabhängige Studie](docs/decisions/study.md) ist vorbereitet. Die synthetische Probe liefert keine neuen Modellmessungen.
+Die [Laufzeitmessung](docs/decisions/load-cost.md) vergleicht Quelltext und vorbereiteten Bytecode. [Lokale Module](docs/users/cli.md#lokale-module-einbinden) lassen sich mit der CLI prüfen. Der [isolierte Adapter](docs/decisions/ADR-007-isolation.md) verarbeitet einzelne Sitzungen und [private Stapel](docs/decisions/ADR-007-isolation.md#private-stapel-im-container) mit eigener Berechtigung. Die [Python-VM](BYTECODE.md#bytecode-in-python-ausführen) führt alle 30 Operationen aus. Die [unabhängige Studie](docs/decisions/study.md) ist vorbereitet. Die synthetische Probe liefert keine neuen Modellmessungen.
 
 ## Wo du weiterkommst
 

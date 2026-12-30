@@ -54,6 +54,12 @@ jobs:
       - run: node tools/study/verify.mjs
       - run: docker build --file tools/isolation/Dockerfile --tag kern-isolation:check .
       - run: node tools/isolation/transport.mjs --docker
+      - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+        with:
+          name: private-runner
+          path: ${{ runner.temp }}/private-runner.json
+          retention-days: 7
+          if-no-files-found: error
       - run: git diff --exit-code
 
   offline-editor:
