@@ -32,7 +32,15 @@ Die Freigabeliste erlaubt die synthetische Dienstkonfiguration des lokalen Monit
 
 ## Offline-Editor
 
-Die [Browserprüfung](../users/editor.md#bedienprüfung) überprüft die HTML-Datei ohne Netzwerk in Chromium und Firefox. Der CI-Auftrag `offline-editor` installiert die Browser separat. Wer nur das Kern-Paket benötigt, braucht diese Zusatzpakete nicht. Die [Website-CI](https://github.com/fabus961/kern-website/actions/workflows/verify.yml) holt den eingebetteten Kern-Commit, gleicht die Offline-Datei byteweise ab und führt die Integrationsprüfung gegen eine lokale Kopie der Website aus. Prüfe nach dem Deployment zusätzlich mit `node tools/browser/site.mjs https://kern-graph.fabus961.chatgpt.site`, dass die ausgelieferte Seite die Beispiele öffnet.
+Die [Browserprüfung](../users/editor.md#bedienprüfung) überprüft die HTML-Datei ohne Netzwerk in Chromium und Firefox. Der CI-Auftrag `offline-editor` installiert die Browser separat. Wer nur das Kern-Paket benötigt, braucht diese Zusatzpakete nicht. Die [Website-CI](https://github.com/fabus961/kern-website/actions/workflows/verify.yml) holt den eingebetteten Kern-Commit, gleicht die Offline-Datei byteweise ab und führt die Integrationsprüfung gegen eine lokale Kopie der Website aus. Prüfe nach dem Deployment die ausgelieferte Seite mit demselben frischen Klon.
+
+```sh
+npm run verify:site -- https://kern-graph.fabus961.chatgpt.site
+```
+
+Der Test vergleicht den veröffentlichten Kern-Commit mit dem lokalen Git-Stand. Bei Verwendung eines ausgepackten Archivs ohne Git-Daten vergleiche die ausgegebene ID zusätzlich mit dem Prüfbericht. Beide Browser gleichen die Laufzeit, den Codec und `AI.md` mit dem Quellstand ab. Auf jeder Sprachseite prüfen sie Versionslink und Downloadziel, laden `Kern.html` herunter und vergleichen die Bytes vor dem Öffnen. Danach testen sie den heruntergeladenen Editor ohne Netzwerk einschließlich Sitzungs- und Arbeitsbereichsimport.
+
+Bei gemischten Versionen den Prüflauf nach der Cache-Aktualisierung wiederholen. Bleibt die Abweichung bestehen, prüfen, welcher Commit im Website-Repository eingebettet ist und welche Version das Hosting ausliefert. Halte den Stand erst nach einem erfolgreichen Durchlauf im Prüfbericht fest.
 
 ## Archiv und Lieferumfang
 
@@ -44,7 +52,7 @@ Die Projektgrafiken stammen aus den versionierten [Assets](../assets/kern.svg). 
 
 ## Umstieg auf 1.2.0
 
-1. Sichere offene Programmtexte, Sitzungen und Patchentwürfe vor dem Wechsel. Behalte eine Kopie der bisherigen HTML-Datei. Sprache, Bytecode und Dateiformate von 1.1.0 bleiben lesbar.
+1. Sichere offene Programmtexte, Sitzungen und Patchentwürfe vor dem Wechsel. Ab 1.2.0 kannst du den [Arbeitsbereich als Datei](../users/editor.md#einen-arbeitsbereich-wiederherstellen) übertragen. Behalte eine Kopie der bisherigen HTML-Datei. Sprache, Bytecode und Dateiformate von 1.1.0 bleiben lesbar.
 2. Prüfe `node cli.mjs --version` und öffne die neue `Kern.html`. Lade die Sitzung und vergleiche Eingaben und Zustand. Lokale automatische Sicherungen gelten für das jeweilige Browserprofil und die Adresse des Editors. Das Verhalten für lokale Dateien hängt vom Browser ab. Verwende für die Übertragung zwischen Geräten und Versionen den Dateiexport.
 3. Prüfe beide Sprachen, die [Integration](../users/editor.md#bedienprüfung) und den Offline-Download der synchronisierten Website. Bei einem Rückwechsel exportiere aktuelle Entwürfe zuerst. Version 1.1.0 kennt den neuen Arbeitsbereich und seinen Verlauf nicht.
 

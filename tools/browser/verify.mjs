@@ -1,17 +1,12 @@
 import {chromium,firefox} from 'playwright';
 import {build} from 'esbuild';
-import {mkdtemp,readFile,rm} from 'node:fs/promises';
+import {mkdtemp,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 
-// The same versioned functions also run directly via playwright-cli run-code.
-async function use(name,page){
-  const script=await readFile(new URL('../'+name+'.js',import.meta.url),'utf8');
-  const {default:check}=await import('data:text/javascript;base64,'+Buffer.from('export default '+script).toString('base64'));
-  return check(page);
-}
+import {use} from './checks.mjs';
 const dir=await mkdtemp(join(tmpdir(),'kern-browser-'));
 const cwd=process.cwd();
 try{

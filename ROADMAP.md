@@ -87,7 +87,7 @@ Bei einer Änderung bleibt die ID erhalten. Verlinke Prüfnachweis und betroffen
 
 **Vollständigkeit** — Die Archivprüfung verlangt einen vollständigen Testlauf einschließlich Python. Die CI prüft die Typdeklarationen mit TypeScript 5.9.3.
 
-**Abschlussprüfung** — [Archivvergleich und Herkunft](docs/maintainers/README.md#archiv-und-lieferumfang), Prüfung der Lockdateien und Paketexporte. Der CI-Auftrag unter Node 24 wiederholt die Archivprüfung.
+**Abschlussprüfung** — [Archivvergleich und Herkunft](docs/maintainers/README.md#archiv-und-lieferumfang), Prüfung der Lockdateien und Paketexporte. Der CI-Auftrag unter Node 24 wiederholt die Archivprüfung. Die [Auslieferungsprüfung](docs/maintainers/README.md#offline-editor) vergleicht beide Sprachseiten, Laufzeit, KI-Anleitung und Offline-Download mit dem Quellstand.
 
 **Vorbereitung umgesetzt** — [Archivprüfung](docs/maintainers/README.md#quellarchiv-prüfen) mit sauber entpacktem Git-Stand, Versionsbericht, Tests und Demo. Die fachliche Freigabe und Rechteprüfung durch die Projektverantwortung bleiben separat.
 

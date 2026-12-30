@@ -1,11 +1,70 @@
 import {chromium,firefox} from 'playwright';
 import assert from 'node:assert/strict';
 
+import {execFileSync} from 'node:child_process';
+import {existsSync,readFileSync} from 'node:fs';
+import {mkdtemp,readFile,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {use} from './checks.mjs';
+
+const root=new URL('../../',import.meta.url);
+const local=file=>readFileSync(new URL(file,root));
+const {version}=JSON.parse(local('package.json'));
+const expected=existsSync(new URL('.git',root))?
+  execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim():null;
 const base=new URL(process.argv[2]||'http://127.0.0.1:8080').origin;
+async function verifyBundle(request){
+  async function get(path){
+    const res=await request.get(base+path);
+    assert.equal(res.status(),200,path);
+    return res.body();
+  }
+  const metadata=(await get('/kern/data.js')).toString('utf8');
+  const commit=metadata.match(/^export const commit="([a-f0-9]{40})";$/m)?.[1];
+  assert.ok(commit,'Missing Kern commit');
+  if(expected)assert.equal(commit,expected,'Website uses another revision');
+  assert.ok(metadata.includes('export const version="'+version+'";'),'Website version');
+  for(const [path,content] of [
+    ['/kern/AI.md',local('AI.md')],
+    ['/kern/codec.js',local('src/codec.mjs')],
+    ['/kern/kern.js',Buffer.from(local('src/kern.mjs').toString('utf8').replace("'./codec.mjs'","'./codec.js'"))]
+  ])assert.ok(content.equals(await get(path)),path+' differs from checkout');
+  return commit;
+}
+
+async function verifyDownload(page,browser,commit){
+  const link=page.locator('a[download="Kern.html"]');
+  assert.equal(await page.locator('#version').textContent(),'v'+version);
+  assert.equal(await page.locator('#version').getAttribute('href'),
+    'https://github.com/fabus961/kern/blob/'+commit+'/CHANGELOG.md');
+  assert.equal(await link.getAttribute('href'),'/kern/editor.txt?rev='+commit);
+  const [file]=await Promise.all([page.waitForEvent('download'),link.click()]);
+  const directory=await mkdtemp(join(tmpdir(),'kern-download-'));
+  try{
+    assert.equal(file.suggestedFilename(),'Kern.html');
+    const path=join(directory,'Kern.html');
+    await file.saveAs(path);
+    assert.ok(local('Kern.html').equals(await readFile(path)),'Downloaded editor differs from Kern.html');
+    const offline=await browser.newContext({offline:true});
+    try{
+      const copy=await offline.newPage();
+      await copy.goto(pathToFileURL(path).href);
+      await use('editor-release',copy);
+    }finally{await offline.close()}
+  }finally{
+    await rm(directory,{force:true,recursive:true});
+    await file.delete();
+  }
+}
+
 for(const type of [chromium,firefox]){
   const browser=await type.launch({executablePath:process.env['KERN_'+type.name().toUpperCase()]});
   try{
     const context=await browser.newContext(),page=await context.newPage(),errors=[];
+    const commit=await verifyBundle(context.request);
+    console.log('OK',type.name(),version,commit,'runtime, codec, AI.md');
     context.on('weberror',e=>errors.push(e.error().message));
     page.on('dialog',d=>d.accept());
     const dialog=page.locator('.editor-dialog'),frame=page.frameLocator('.editor-dialog iframe');
@@ -15,6 +74,7 @@ for(const type of [chromium,firefox]){
     for(const [path,width,en] of [['/',1330,false],['/en/',385,true]]){
       await page.setViewportSize({width,height:840});
       await page.goto(base+path);
+      await verifyDownload(page,browser,commit);
       await page.fill('#field','wrong');
       assert.equal(await page.getAttribute('#continue','aria-disabled'),'true');
       await page.locator('#continue').evaluate(link=>link.click());
@@ -82,7 +142,7 @@ for(const type of [chromium,firefox]){
       assert.equal(await page.locator('html').getAttribute('lang'),en?'en':'de');
       assert.equal(JSON.parse(await page.inputValue('#codeText'))[0].set[0],'ge');
       assert.deepEqual(errors,[]);
-      console.log('OK',type.name(),width,'playground, draft, focus, state, patches, operation, tutorial');
+      console.log('OK',type.name(),width,'download, offline workspace, playground, draft, focus, state, patches, operation, tutorial');
     }
     await page.goto(base+'/editor.html');
     await page.selectOption('#example','monitor');

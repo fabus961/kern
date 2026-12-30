@@ -145,7 +145,7 @@ tools/browser/node_modules/.bin/playwright install --only-shell chromium firefox
 node tools/browser/verify.mjs
 ```
 
-Die [Integrationsprüfung](../../tools/browser/site.mjs) braucht eine laufende Kopie der Website mit demselben Kern-Stand. Starte im Website-Projekt `python3 -m http.server 8080 --bind 127.0.0.1 --directory dist` und danach hier `node tools/browser/site.mjs`. Beide Browser testen die Übergabe, Rückkehr per Tastatur, Testdaten, Patchvarianten, Operationsreferenz und die [Lernseite](https://kern-graph.fabus961.chatgpt.site/lernen/) auf Deutsch und Englisch. Anschließend prüfen sie Rückgängig, Wiederholen, Vollbild und die Wiederherstellung eines ungültigen JSON-Entwurfs. Bei einer Änderung in einem zweiten Fenster muss das erste Fenster die automatische Sicherung anhalten und seinen Stand behalten.
+Die [Integrationsprüfung](../../tools/browser/site.mjs) braucht eine laufende Kopie der Website mit demselben Kern-Stand. Starte im Website-Projekt `python3 -m http.server 8080 --bind 127.0.0.1 --directory dist` und danach hier `npm run verify:site`. Die [Auslieferungsprüfung](../maintainers/README.md#offline-editor) vergleicht zusätzlich die tatsächlich heruntergeladene Datei mit `Kern.html` und öffnet sie offline. Beide Browser testen die Übergabe, Rückkehr per Tastatur, Testdaten, Patchvarianten, Operationsreferenz und die [Lernseite](https://kern-graph.fabus961.chatgpt.site/lernen/) auf Deutsch und Englisch. Anschließend prüfen sie Rückgängig, Wiederholen, Vollbild und die Wiederherstellung eines ungültigen JSON-Entwurfs. Bei einer Änderung in einem zweiten Fenster muss das erste Fenster die automatische Sicherung anhalten und seinen Stand behalten.
 
 ### Native Sprachausgabe
 
