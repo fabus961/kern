@@ -1,6 +1,23 @@
 import assert from 'node:assert/strict';
 
 export const method={confidence:0.95,resamples:5000,seed:1931,qualityMargin:0.05,minSaving:0.2};
+const widthFactor=2*Math.log(2/(1-method.confidence));
+export const halfWidth=groups=>Math.sqrt(widthFactor/groups);
+export const requiredGroups=Math.ceil(widthFactor/method.qualityMargin**2);
+const comparisons=[['kern','js'],['full-patch','kern'],['slice-patch','full-patch']];
+export function coverage(rows){
+  const result=[];
+  for(const [family,items] of groupBy(rows,r=>r.family)){
+    for(const [left,right] of comparisons){
+      const attempts=items.filter(row=>row.mode===left);
+      if(!attempts.length)continue;
+      const groups=new Set(attempts.map(row=>row.group)).size;
+      result.push({family,left,right,pairs:attempts.length,groups,halfWidth:halfWidth(groups),
+        missingGroups:Math.max(0,requiredGroups-groups)});
+    }
+  }
+  return result;
+}
 const sum=items=>items.reduce((a,b)=>a+b,0);
 const mean=items=>sum(items)/items.length;
 const known=items=>items.every(x=>Number.isFinite(x)&&x>=0)?sum(items):null;
@@ -55,7 +72,7 @@ function compare(rows,left,right){
   const stats=(list,mode)=>totals(list.filter(r=>r.mode===mode));
   const blocks=[...groupBy(subset,r=>r.group).values()].map(g=>[stats(g,left),stats(g,right)]);
   const difference=mean(blocks.map(([a,b])=>a.solved/a.attempts-b.solved/b.attempts));
-  const margin=Math.sqrt(2*Math.log(2/(1-method.confidence))/blocks.length);
+  const margin=halfWidth(blocks.length);
   const a=stats(subset,left),b=stats(subset,right);
   return {left,right,groups:blocks.length,counts:{[left]:a,[right]:b},difference,
     qualityInterval:[Math.max(-1,difference-margin),Math.min(1,difference+margin)],
@@ -68,7 +85,7 @@ export function analyze(metrics){
   const report={...metadata,method,comparisons:[]};
   const families=groupBy(results,r=>r.family);
   for(const [family,rows] of families){
-    for(const [left,right] of [['kern','js'],['full-patch','kern'],['slice-patch','full-patch']]){
+    for(const [left,right] of comparisons){
       const result=compare(rows,left,right);
       if(result)report.comparisons.push({family,...result});
     }

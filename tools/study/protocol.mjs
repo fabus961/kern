@@ -1,9 +1,20 @@
 import assert from 'node:assert/strict';
 import {isDeepStrictEqual} from 'node:util';
 import {createHash} from 'node:crypto';
-import {catalog,check,slice} from '../../src/kern.mjs';
+import {catalog,check,slice,compile,load} from '../../src/kern.mjs';
 import {isolated} from '../isolation/compartment.mjs';
 import {guestRuntime} from '../isolation/service.mjs';
+import {tasks as pilot} from './tasks.mjs';
+import {tasks as fixtures} from './fixtures.mjs';
+
+const published=[...fixtures,...pilot.map(t=>({
+  goal:t.goal,cases:t.cases.map(({input,expected})=>({input,out:expected,mock:{},next:{}}))
+}))];
+function publishedTask(task){
+  const goal=text=>text.trim().replace(/\s+/g,' ').toLowerCase();
+  const cases=task.cases.map(({input,out,next,mock})=>({input,out,next,mock}));
+  return published.some(t=>goal(t.goal)===goal(task.goal)||isDeepStrictEqual(cases,t.cases));
+}
 
 export const protocol='S1';
 export const hash=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -29,16 +40,22 @@ export function validate(study){
     families.set(t.group,t.family);
     assert.ok(typeof t.goal==='string'&&t.goal.trim()&&object(t.inputs)&&object(t.initial));
     assert.ok(Array.isArray(t.cases)&&t.cases.length>1&&t.cases.length<=128);
+    if(study.kind==='independent'&&publishedTask(t))throw Error('Published task');
+    if(t.sliceApproved!==undefined)assert.equal(typeof t.sliceApproved,'boolean');
+    const inputs=load(compile({kern:1,in:t.inputs,let:{},out:{probe:0}}));
     if(t.base){
       assert.ok(typeof t.base.js==='string'&&object(t.base.program)&&!Object.hasOwn(t.base.program,'tests'));
       assert.deepEqual(t.base.program.in,t.inputs);
       const shape=check(t.base.program);
       assert.ok(key(t.target)&&Object.hasOwn(shape.outputs,t.target));
       if(t.sliceApproved)assert.ok(slice(t.base.program,t.target));
-    }else assert.ok(!t.sliceApproved);
+    }else assert.ok(!t.sliceApproved&&t.target===undefined);
     for(const c of t.cases){
       assert.ok(object(c.input)&&object(c.mock)&&object(c.out)&&object(c.next));
-      assert.deepEqual(Object.keys(c.input).sort(),Object.keys(t.inputs).sort());
+      inputs.run(c.input);
+      assert.deepEqual(Object.keys(c.next).sort(),Object.keys(t.initial).sort(),'State fields');
+      assert.ok(Object.keys(c.out).length>0,'Missing output');
+      assert.deepEqual(Object.keys(c.out).sort(),Object.keys(t.cases[0].out).sort(),'Output fields');
       if(t.base)assert.deepEqual(Object.keys(c.out).sort(),Object.keys(t.base.program.out).sort());
     }
   }

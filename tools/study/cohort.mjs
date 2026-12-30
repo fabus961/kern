@@ -3,7 +3,7 @@ import {dirname,join,relative,resolve,sep} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {isDeepStrictEqual} from 'node:util';
 import {parse} from '../../src/kern.mjs';
-import {analyze,method} from './analysis.mjs';
+import {analyze,method,coverage,requiredGroups} from './analysis.mjs';
 import {protocol,validate,controls,design,hash,collectSequence,blindScore} from './protocol.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
@@ -50,12 +50,28 @@ async function writePacket(path,{tasks,...header}){
   await writeFile(path,data,{flag:'wx',mode:0o600});
 }
 
-export async function prepare(study,directory,review){
-  await outside(dirname(resolve(directory)));
+async function checked(study,review){
   const reviewHash=study.kind==='independent'||review!==undefined?checkReview(study,review):null;
   await controls(study);
   const designRows=design(study);
   const digest=hash([protocol,method,study,reviewHash,designRows]);
+  return {digest,reviewHash,designRows};
+}
+
+// Intentionally omit prompts, answers, reviewer names, task IDs and model parameters.
+export async function plan(study,review){
+  const {digest,designRows}=await checked(study,review);
+  const tasks=new Map(study.tasks.map(t=>[t.id,t]));
+  const rows=designRows.map(({task,mode})=>{
+    const {family,group}=tasks.get(task);
+    return {family,group,mode};
+  });
+  return {protocol,kind:study.kind,digest,count:rows.length,requiredGroups,comparisons:coverage(rows)};
+}
+
+export async function prepare(study,directory,review){
+  await outside(dirname(resolve(directory)));
+  const {digest,reviewHash,designRows}=await checked(study,review);
   await mkdir(directory,{mode:0o700});
   await write(join(directory,'frozen.json'),{study,digest,reviewHash});
   await mkdir(join(directory,'requests'),{mode:0o700});
@@ -142,8 +158,9 @@ export async function evaluate(directory,approved){
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   const [action,a,b,c]=process.argv.slice(2);
   if(action==='packet'&&a&&b)await writePacket(b,packet(await readStudy(a)));
+  else if(action==='plan'&&a)console.log(JSON.stringify(await plan(await readStudy(a),b?await readStudy(b):undefined)));
   else if(action==='prepare'&&a&&b)console.log(await prepare(await readStudy(a),b,c?await readStudy(c):undefined));
   else if(action==='generate'&&a&&b)await generate(a,b);
   else if(action==='evaluate'&&a&&b)console.log('Evaluated', (await evaluate(a,b)).results.length);
-  else throw Error('packet FILE REVIEW.jsonl | prepare FILE DIRECTORY REVIEW.jsonl | generate DIRECTORY DIGEST | evaluate DIRECTORY DIGEST');
+  else throw Error('packet FILE REVIEW.jsonl | plan FILE REVIEW.jsonl | prepare FILE DIRECTORY REVIEW.jsonl | generate DIRECTORY DIGEST | evaluate DIRECTORY DIGEST');
 }

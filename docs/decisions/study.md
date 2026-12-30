@@ -1,6 +1,6 @@
 # S1 · Vorbereitung der unabhängigen Hauptstudie
 
-**Stand** · Der Ablauf ist mit synthetischen Kontrollen geprüft. Es gibt keine neuen Ergebnisse einer unabhängigen Modellstudie. [P1](pilot.md) und die öffentlichen [S1-Testdaten](../../tools/study/synthetic.mjs) sind als verdeckte Aufgaben ausgeschlossen.
+**Stand** · Der Ablauf ist mit synthetischen Kontrollen geprüft. Es gibt keine neuen Ergebnisse einer unabhängigen Modellstudie. [P1](pilot.md) und die öffentlichen [S1-Testdaten](../../tools/study/fixtures.mjs) sind als verdeckte Aufgaben ausgeschlossen.
 
 ## Rollen und Daten
 
@@ -33,6 +33,14 @@ node tools/study/cohort.mjs packet ../studie.json ../pruefblatt.jsonl
 Gib nur das Prüfblatt an die zweite Person. Es enthält Auftrag, Eingaben, Startwerte und simulierte Antworten. Prüfe diese Freitexte und Daten vorab. Lösungen, Modell, Varianten und Sollwerte bleiben ausgeblendet. Die zweite Person berechnet für jeden Fall `out` und `next` in der vorgegebenen Reihenfolge und trägt die beiden Objekte anstelle von `null` ein. Leere Zustände sind `{}`. Sichere die Rückgabe als `geprueft.jsonl`. Bei Abweichungen klären beide Personen die fachliche Ursache vor Beginn der Messung.
 
 Für größere Datensätze akzeptiert das Werkzeug auch die Studie als `.jsonl`. Die erste Zeile enthält die Kopfdaten ohne `tasks`, jede weitere Zeile eine vollständige Aufgabe. Die Grenze von einer Million Zeichen gilt pro Zeile. Jede Datei wird vollständig eingelesen. Plane Speicher für Datensatz, Anfragen und Auswertung ein.
+
+## Vorprüfung ohne Modellaufruf
+
+Installiere für die isolierten Ausgangsprogramme die [lokale Prüfumgebung](ADR-007-isolation.md). Prüfe nach der Rückgabe des Prüfblatts mit `node tools/study/cohort.mjs plan ../studie.json ../geprueft.jsonl`, ob der Stand zum Versuchsplan passt. `plan` schreibt keine Dateien und sendet weder Modellanfragen noch Daten an die Website. Es prüft die Eingaben mit der Kern-Laufzeit. Die Namen der Zustandsfelder müssen über alle Schritte hinweg erhalten bleiben, die der Ausgaben innerhalb jeder Aufgabe. Ein fehlendes Prüfblatt stoppt die Planung einer unabhängigen Studie.
+
+Der Plan nennt je Familie und Vergleich die Anzahl der Paare und Gruppen, die theoretische Halbbreite vor Begrenzung auf den Wertebereich und die für fünf Prozentpunkte noch fehlenden Gruppen. `count` zählt alle geplanten Modellanfragen. Wiederholungen erhöhen die Zahl der Anfragen, während die Zahl der Gruppen gleich bleibt. Vergleiche `digest` vor dem ersten Aufruf mit dem Wert aus `prepare`. Der Bericht enthält Familiennamen, aber weder Fallwerte noch Auftrags- oder Antworttexte.
+
+Die Prüfung erkennt bereits veröffentlichte Aufträge anhand des gleichlautenden Texts oder der vollständigen geordneten Fallfolge aus P1 und den [S1-Kontrollen](../../tools/study/fixtures.mjs). Überarbeitete Varianten müssen weiterhin fachlich geprüft werden. Der Vergleich kann weder die Unabhängigkeit einer Person noch die Neuheit einer Aufgabe feststellen.
 
 ## Durchführung
 

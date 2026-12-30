@@ -8,6 +8,8 @@ Bearbeite die Werte aus dem [Playground](https://kern-graph.fabus961.chatgpt.sit
 
 Die [Integrationsprüfung](tools/browser/site.mjs) deckt beide Sprachen, die lokale Wiederherstellung und konkurrierende Fenster ab. Die Prüfung mit Orca beendet ihre eigenen Hilfsprozesse auch dann, wenn die normale Beendigung hängen bleibt. Der [Umstieg](docs/maintainers/README.md#umstieg-auf-120) erfordert keine Konvertierung von Programm-, Bytecode- oder Sitzungsdateien.
 
+Die [Vorprüfung für S1](docs/decisions/study.md#vorprüfung-ohne-modellaufruf) erkennt falsche Eingabetypen und bereits veröffentlichte Aufgaben vor einer Messung. Sie weist die geplante Anzahl an Modellaufrufen und die unabhängigen Gruppen getrennt aus.
+
 ## 1.2.0-beta.4 · Lernseite und Handbuch
 
 Der [Editor](https://kern-graph.fabus961.chatgpt.site/editor) öffnet Beispiele aus Playground, Lernseite und Referenz mit den passenden Werten und Tests. Die Offline-Datei enthält dieselbe zweisprachige Bedienung, sechs Anleitungsprogramme und alle 30 Operationsbeispiele. Jeder Programm-Tab hat seinen eigenen Verlauf. Die automatische lokale Sicherung benötigt eine ausdrückliche Bestätigung.
