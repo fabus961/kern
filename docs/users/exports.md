@@ -21,3 +21,5 @@ Prüfe die sichtbare Vorschau und verwende bei Beispielen synthetische Daten. Ei
 Die [Integrationstests](../../test/integration.test.mjs) verfolgen synthetische Marker. Das Testtoken erreicht den Loopback-Dienst, das ungenutzte Antwortfeld fehlt im Trace. Eine ungültige Antwort liefert eine allgemeine Diagnose. Die [Editortests](../../test/editor.test.mjs) vergleichen den kopierten Ausschnitt vor und nach Entfernen der Tests.
 
 Ein Dienst könnte Daten in einem bewusst ausgewählten Antwortfeld zurücksenden. Die Laufzeit erkennt die Bedeutung eines solchen Werts nicht. Auch Dateinamen, Feldnamen und Parsermeldungen können Informationen enthalten.
+
+Die [automatische lokale Sicherung](editor.md#lokal-automatisch-speichern) umfasst bei Aktivierung alle offenen Tabs, auch unvollständige Eingaben, Zustände, Patches und Mock-Daten. Sie bleibt bis zur Löschung im Browserprofil verfügbar.

@@ -2,6 +2,10 @@
 
 Die Einträge beschreiben den Quellstand des Projekts. Paketversionen, Git-Tags und veröffentlichte Releases können voneinander abweichen.
 
+## 1.2.0-beta.1 · Arbeitsbereich
+
+Der [Editor](docs/users/editor.md#programme-im-arbeitsbereich) verwaltet mehrere Programme mit eigenem Verlauf. Vollbild und lokale Wiederherstellung sind optional. Programm-, Bytecode- und Sitzungsformate bleiben unverändert.
+
 ## 1.1.0 · Lokale Ausführung und Offline-Editor
 
 Die Version umfasst CLI, JavaScript-Laufzeit, TypeScript-Client, Python-VM und Offline-Editor. Die [Anleitung zum Wechsel](docs/maintainers/README.md#umstieg-auf-110) beschreibt die Voraussetzungen und den Rückweg.

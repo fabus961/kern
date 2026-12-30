@@ -192,3 +192,45 @@ test('K-10 · Ungesicherte Werte, Entwürfe und Folgezustände bleiben bei Abbru
   assert.equal(parse(ui.codeText.value).state.runs,1);
   assert.equal(ui.example.value,'monitor');
 });
+
+test('Editor · getrennte Entwürfe, Verlauf und Zustände pro Programm',()=>{
+  const ui=start();
+  ui.example.value='monitor';ui.example.onchange();
+  ui.runBtn.onclick();ui.runBtn.onclick();
+  ui.undo.onclick();
+  assert.equal(parse(ui.codeText.value).state.runs,1);
+  ui.newDoc.onclick();
+  assert.equal(ui.documents.children.length,2);
+  assert.equal(ui.undo.disabled,true);
+  ui.codeText.value='{';ui.codeText.oninput();
+  ui.documents.children[0].children[0].onclick();
+  assert.equal(parse(ui.codeText.value).state.runs,1);
+  ui.redo.onclick();assert.equal(parse(ui.codeText.value).state.runs,2);
+  ui.documents.children[1].children[0].onclick();
+  assert.equal(ui.codeText.value,'{');
+  ui.undo.onclick();assert.equal(parse(ui.codeText.value).kern,1);
+  ui.codeText.value='[]';ui.codeText.oninput();
+  assert.equal(ui.redo.disabled,true);
+});
+
+test('Editor · Autosave nur nach Zustimmung, Konflikte erhalten fremde Daten',()=>{
+  const store=new Map(),events={};
+  const window={addEventListener(k,f){events[k]=f},localStorage:{
+    getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)
+  }};
+  const ui=start([],()=>true,window);
+  ui.newDoc.onclick();ui.codeText.value='{';ui.codeText.oninput();
+  events.pagehide();assert.equal(store.size,0);
+  ui.autosave.onclick();
+  const key='kern.workspace.1';
+  assert.equal(JSON.parse(store.get(key)).docs.length,2);
+  const reopened=start([],()=>true,window);
+  assert.equal(reopened.codeText.value,'{');
+  assert.equal(reopened.undo.disabled,true);
+  store.set(key,'SYNTHETIC_OTHER_WINDOW');
+  events.pagehide();
+  assert.equal(store.get(key),'SYNTHETIC_OTHER_WINDOW');
+  assert.equal(reopened.saveState.textContent,'Autosave aus');
+  assert.doesNotThrow(()=>start([],()=>true,window));
+  assert.equal(store.get(key),'SYNTHETIC_OTHER_WINDOW');
+});

@@ -4,6 +4,12 @@
 
 [Projektstart](README.md) · [Anwendung](docs/users/README.md) · [KI-Dokumentation](docs/ai/README.md) · [Rollen](docs/roles/README.md) · [Entscheidungen](docs/decisions/README.md)
 
+## Editor für Kern 1.2
+
+- **K-17** · [Arbeitsbereich](docs/users/editor.md#programme-im-arbeitsbereich) mit getrennten Programm-Tabs, Verlauf, optionaler lokaler Sicherung und Vollbild umgesetzt.
+- **K-18** · Zweisprachige Bedienung und ausführbare Sprachreferenz im gemeinsamen Editor.
+- **K-19** · Übergabe vom Playground, direkte Beispiele und Navigation zwischen Website und Editor.
+
 ## Umsetzungsstand
 
 - **K-01 bis K-12** enthalten Implementierungen und Prüfnachweise. Der [Stand 1.1.0](CHANGELOG.md) richtet sich an lokale Anwendungen. K-10 umfasst auch einen [Hörtest mit Orca](docs/users/editor.md#native-sprachausgabe).

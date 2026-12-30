@@ -35,6 +35,15 @@
   <button id="saveBtn" title="Programm speichern" aria-label="Programm speichern"><svg><use href="#save"/></svg><span>Speichern</span></button>
   <button class="primary" id="runBtn" title="Strg oder ⌘ + Eingabe"><svg><use href="#play"/></svg>Ausführen</button>
 </header>
+<div id="workspace">
+  <div id="documents" role="group" aria-label="Offene Programme"></div>
+  <button id="newDoc" title="Neues Programm" aria-label="Neues Programm"><svg><path d="M3 9h12M9 3v12"/></svg></button>
+  <div class="grow"></div>
+  <button id="undo" aria-label="Rückgängig" title="Rückgängig (Ctrl/⌘ Z)"><svg><path d="M7 3 2 8l5 5M3 8h7q6 0 6 7"/></svg></button>
+  <button id="redo" aria-label="Wiederholen" title="Wiederholen (Ctrl/⌘ Shift Z)"><svg><path d="m11 3 5 5-5 5M15 8H8q-6 0-6 7"/></svg></button>
+  <button id="autosave" aria-label="Automatisch lokal speichern" aria-pressed="false" title="Automatisch lokal speichern"><svg><ellipse cx="9" cy="4" rx="6" ry="2.4"/><path d="M3 4v9c0 3 12 3 12 0V4M3 8.5c0 3 12 3 12 0"/></svg><span id="saveState">Autosave aus</span></button>
+  <button id="expand" title="Vollbild" aria-label="Vollbild" aria-pressed="false"><svg><path d="M2 7V2h5m4 0h5v5m0 4v5h-5m-4 0H2v-5"/></svg></button>
+</div>
 <main>
 <section id="editor">
   <nav id="sources" aria-label="Quelltext und Eingaben"><button data-key="program" class="selected"><svg><use href="#code"/></svg>Programm</button><button data-key="input">Eingaben</button><button data-key="context">Laufzeit</button><button data-key="patch">Patch</button><span class="grow"></span><button id="copyBtn" title="Inhalt kopieren" aria-label="Inhalt kopieren"><svg><use href="#copy"/></svg></button></nav>
@@ -73,6 +82,7 @@ return {parse,diagnose,check,run,test,slice,patch,previewPatch,catalog,compile,l
 })();
 const data=/* DATA */;
 /* APP */
+/* WORKSPACE */
 })();
 </script>
 </body></html>

@@ -27,7 +27,8 @@ export function renderEditor(prompt = read('AI.md')) {
     .replace('/* STYLE */', () => read('web/style.css'))
     .replace('/* RUNTIME */', () => moduleText)
     .replace('/* DATA */', () => JSON.stringify({examples, prompt, version}).replaceAll('<', '\\u003c'))
-    .replace('/* APP */', () => read('web/app.js'));
+    .replace('/* APP */', () => read('web/app.js'))
+    .replace('/* WORKSPACE */', () => read('web/workspace.js'));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

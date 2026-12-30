@@ -125,8 +125,9 @@ function readContext(){
     throw Error('Unter Laufzeit sind nur state und mock erlaubt.');
   return ctx;
 }
-function loadProgram(p,input,id,edits=[],ctx=contextFor(p)){
+function loadProgram(p,input,id,edits=[],ctx=contextFor(p),label=id){
   texts={program:format(p),input:format(input),patch:format(edits),context:format(ctx)};positions={};name=id;saved={...texts};dirty=false;
+  resetDocument(label);
   selectTab('program',true);view='graph';execute();
 }
 function choose(id){
@@ -153,6 +154,7 @@ $('example').onchange=()=>{
   choose(id);
 };
 $('file').onchange=async()=>{
+  const target=currentDoc;
   const f=$('file').files[0];if(!f)return;$('file').value='';
   try{
     if(f.size>4194304)throw Error('Datei ist zu groß');
@@ -161,9 +163,9 @@ $('file').onchange=async()=>{
     const session=doc?.kernSession===1;
     const p=session?doc.program:doc;Kern.check(p);
     const input=(session?doc.input:undefined)??p.tests?.[0]?.in??Object.fromEntries(Object.entries(p.in).map(([k,t])=>[k,t.endsWith('[]')?[]:t==='str'?'':t==='bool'?false:0]));
-    if(!discard())return;
+    if(target!==currentDoc||!discard())return;
     $('example').querySelector('[value="file"]')?.remove();
-    $('example').add(new Option(f.name,'file',true,true));loadProgram(p,input,'file',[],session?doc.context:contextFor(p));
+    $('example').add(new Option(f.name,'file',true,true));loadProgram(p,input,'file',[],session?doc.context:contextFor(p),f.name);
   }catch(e){notify(err(e))}
 };
 $('load').onclick=()=>$('file').click();
@@ -175,17 +177,17 @@ $('saveBtn').onclick=()=>{
     controls.append(button('Programm · JSON',()=>{
       try{
         Kern.check(Kern.parse(texts.program));
-        save(name+'.kern.json',texts.program+'\n');saved.program=texts.program;$('modal').close();
+        save(name+'.kern.json',texts.program+'\n');saved.program=texts.program;remember();$('modal').close();
       }catch(e){show('Programm nicht gespeichert').append(el('pre','error',err(e)))}
     },'primary'),button('Sitzung · JSON',()=>{
       try{
         const p=Kern.parse(texts.program);Kern.check(p);
         const session=json({kernSession:1,program:p,input:Kern.parse(texts.input),context:readContext()});
-        Kern.parse(session);save(name+'.session.json',session);saved={...texts,patch:saved.patch};$('modal').close();
+        Kern.parse(session);save(name+'.session.json',session);saved={...texts,patch:saved.patch};remember();$('modal').close();
       }catch(e){show('Sitzung nicht gespeichert').append(el('pre','error',err(e)))}
     }));
     controls.append(button('Patch · Text',()=>{
-      save(name+'.patch.txt',texts.patch,'text/plain');saved.patch=texts.patch;$('modal').close();
+      save(name+'.patch.txt',texts.patch,'text/plain');saved.patch=texts.patch;remember();$('modal').close();
     }));
     area.append(controls);
   }catch(e){notify(err(e))}
@@ -193,7 +195,7 @@ $('saveBtn').onclick=()=>{
 $('copyBtn').onclick=()=>clipboard(editor.value);
 $('outCopy').onclick=()=>{if(last)clipboard(json(last.result.out))};
 editor.oninput=()=>{
-  texts[tab]=editor.value;paint();
+  texts[tab]=editor.value;paint();remember(true);
   if(tab!=='patch'){ dirty=true;state('Änderungen noch nicht ausgeführt','changed');$('tip').textContent='Die Anzeige zeigt den letzten Lauf.' }
 };
 editor.onscroll=syncScroll;editor.onkeyup=cursor;editor.onclick=cursor;
@@ -438,6 +440,7 @@ function execute(advance=false){
   }
   $('focus').disabled=$('outCopy').disabled=!last;
   renderView();
+  remember();
   if(!last&&advance)$('problem').focus();
 }
 $('sampleBtn').onclick=()=>{
@@ -495,6 +498,4 @@ $('focus').onclick=()=>{
   };
   select.onchange=omit.onchange=update;update();
 };
-window.addEventListener('beforeunload',e=>{if(changed().length){e.preventDefault();e.returnValue=''}});
 new ResizeObserver(()=>{drawGraph();syncScroll()}).observe($('pane'));
-choose('sync');
