@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "version": "1.3.1",
+  "version": "1.4.0",
   "node": ">=20",
   "license": "MIT",
   "package": {
@@ -249,7 +249,7 @@
     ]
   },
   "cli": [
-    "Kern 1.3.1 · Programs, bytecode and runtime",
+    "Kern 1.4.0 · Programs, bytecode and runtime",
     "",
     "  node cli.mjs check PROGRAM",
     "  node cli.mjs plan PROGRAM --services CONFIG",
@@ -405,7 +405,7 @@
     "web/index.html": "59bc643b2849b3e16e57d61594cbf5c63c0331e1c3f6ff3a6588eefe1ec940ba",
     "web/style.css": "61302255912d7f05b388f4a3e19adde53d2e7861d0e925bd77d5455d17ffe451",
     "docs/ai/prompt.md": "9bafa6908cb6615e0c5b662fda61fecdf6f4ef60f64b613fbaf43caec7157666",
-    "package.json": "6e3f4b385f4fd382df2c52baf07d41f73072efcfd9f75815e9b59555b8c9db32",
+    "package.json": "a175b3773965ac473ba1960fe68f3325d3fd5c241ce75fe594d75d6a871dcb9f",
     "examples/operations.json": "251028255073e96101fe3608caca48895ed635efe800d40141585cd54ef45e8a",
     "examples/sync.kern.json": "4e1d8e020f5f4296a220295a19d64a3c5868291c43ae269505e8370ace685ed7",
     "examples/sync.input.json": "3a9f91dc1830bd4b9d7adfcde5c26f9fd24a5039db74bfd98ba848f68bfbe3b9",

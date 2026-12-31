@@ -2,6 +2,17 @@
 
 Entries describe the project's source state. Package versions, Git tags, and published releases may differ from one another.
 
+## 1.4.0 · Kern Ledger
+
+2026-12-31 · [npm package](https://www.npmjs.com/package/kern-graph/v/1.4.0)
+
+- Track checked revisions, test results and rejected proposals in an opt-in encrypted local history.
+- Use the offline and embedded editor in English or German to filter history, compare revisions, restore by appending an event and export encrypted files. Keep the matching key separately. Export before closing the tab.
+- Use `kern ledger` and `kern-graph/ledger` to query bounded summaries, detect stale writes, rotate compressed segments and recover from verified backups. Replay local runs only when a synthetic fixture was explicitly retained.
+- Sign checkpoints with Ed25519, verify an encrypted bundle without decrypting it, and advance a replica only from a signed extension. A local chain alone cannot detect rollback. Keep the latest checkpoint and trusted public key separately.
+- [Ledger guide](https://github.com/fabus961/kern/blob/v1.4.0/docs/users/ledger.md) · [Storage limits and synthetic evidence](https://github.com/fabus961/kern/blob/v1.4.0/docs/decisions/ADR-008-ledger.md)
+- Existing programs, CLI commands, language version 1 and KERN 01 bytecode remain compatible. Recording is disabled by default. Keep the 1.4.0 tools and keys to read history if you roll back to an older runtime.
+
 ## 1.3.1 · Fix
 
 2026-12-31 · [npm package](https://www.npmjs.com/package/kern-graph/v/1.3.1)
