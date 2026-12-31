@@ -2,6 +2,12 @@
 
 Entries describe the project's source state. Package versions, Git tags, and published releases may differ from one another.
 
+## 1.3.1 · Fix
+
+2026-12-31 · [npm package](https://www.npmjs.com/package/kern-graph/v/1.3.1)
+
+- Suggest kern ops for unknown operations in installed packages and provide English help and documentation
+
 ## 1.3.0 · Installation via npm
 
 2026-12-31 · [npm package](https://www.npmjs.com/package/kern-graph/v/1.3.0)
