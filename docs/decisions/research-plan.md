@@ -16,7 +16,7 @@
 
 Wiederkehrend bedeutet für diese Auswahl mindestens zweimal in vier Wochen. Mindestens drei von fünf Personen aus zusammen mindestens zwei Teams müssen denselben vermeidbaren Aufwand beschreiben. Das ist eine Auswahlregel für einen kleinen Versuch. Sie liefert keine Schätzung der Marktgröße.
 
-**R-07** · Beschreibe je Arbeitsablauf Eingaben, Zieländerung, geschützte Werte, erlaubte Nebenwirkungen, Zeitgrenze und Rückweg. Nutze eine einfache Änderung und eine Änderung mit geteilter Abhängigkeit. Baue zuerst die günstigste Alternative mit den vorhandenen Mitteln. Halte je Verfahren fest, welche Aufgaben es abdeckt, wie viel Einrichtung es erfordert und ob unabhängige Tests dieselben Ergebnisse liefern. Ungeeignete Verfahren mit Grund kennzeichnen. Reicht eine getestete Tabelle, entfällt ein Modellvergleich für diese Aufgabe.
+**R-07** · Die [technische Probe](rehearsals.md) vergleicht drei Varianten ohne Modell. Beschreibe je Arbeitsablauf Eingaben, Zieländerung, geschützte Werte, erlaubte Nebenwirkungen, Zeitgrenze und Rückweg. Nutze eine einfache Änderung und eine Änderung mit geteilter Abhängigkeit. Baue zuerst die günstigste Alternative mit den vorhandenen Mitteln. Halte je Verfahren fest, welche Aufgaben es abdeckt, wie viel Einrichtung es erfordert und ob unabhängige Tests dieselben Ergebnisse liefern. Ungeeignete Verfahren mit Grund kennzeichnen. Reicht eine getestete Tabelle, entfällt ein Modellvergleich für diese Aufgabe.
 
 ## Prüfung durch Menschen
 
