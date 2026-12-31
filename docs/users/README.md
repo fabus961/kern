@@ -11,7 +11,7 @@ Mit Kern kannst du eine Regel als JSON aufschreiben, an Beispielen prüfen und a
 3. Klicke im **Datenfluss** auf `sizeMB`, ersetze den Wert durch `50` und wähle **Übernehmen**. Die Ausgabe wechselt zu `"direct"` und einem Teil.
 4. Verwende jetzt `51`. Du siehst sechs Teile. Unter **Protokoll** kannst du prüfen, wie die Regel die Zahl `5.1` auf `6` aufrundet.
 
-Der Planer simuliert eine Beispielregel. Positive Größen bis einschließlich 50 MB gehen direkt durch, größere Dateien werden in Blöcke von 10 MB aufgeteilt. Es werden keine Dateien übertragen.
+Probiere auch `50.25`. Schon ein Viertel MB über der Schwelle führt zu sechs Teilen. Der Planer simuliert eine Beispielregel. Positive Größen bis einschließlich 50 MB gehen direkt durch, größere Dateien werden in Blöcke von 10 MB aufgeteilt. Es werden keine Dateien übertragen.
 
 ## Erster Lauf im Terminal
 
@@ -23,7 +23,7 @@ node cli.mjs test examples/upload.kern.json
 node cli.mjs run examples/upload.kern.json examples/upload.input.json
 ```
 
-Der Testbericht enthält fünf bestandene Fälle. Der Aufruf mit `run` führt den Planer mit 127 MB aus.
+Der Testbericht enthält sechs bestandene Fälle. Der Aufruf mit `run` führt den Planer mit 127 MB aus.
 
 ```json
 {

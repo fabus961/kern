@@ -7,10 +7,10 @@ const limits = catalog().limits;
 const example = name => parse(readFileSync(new URL('../examples/' + name + '.json', import.meta.url), 'utf8'));
 const expr = operation => ({ kern: 1, in: {}, let: { result: operation }, out: { value: '$result' } });
 
-test('Beispiele: 14 eingebettete Fälle und alle drei Eingabedateien', () => {
+test('Beispiele: 15 eingebettete Fälle und alle drei Eingabedateien', () => {
   for (const [name, count, expected] of [
     ['sync', 5, { canContinue: true, canView: false }],
-    ['upload', 5, { mode: 'chunked', partCount: 13 }],
+    ['upload', 6, { mode: 'chunked', partCount: 13 }],
     ['batch', 4, { parts: [2, 3, 11], total: 16 }]
   ]) {
     const program = example(name + '.kern');

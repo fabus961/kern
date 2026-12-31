@@ -125,7 +125,7 @@ JSON-Größen gelten für kompakten UTF-8-Quelltext ohne Tests. Die Befehle verw
 | Programm | Tests | JSON | Bytecode |
 | --- | --- | --- | --- |
 | [sync](../../examples/sync.kern.json) | 5 | 354 | 149 |
-| [upload](../../examples/upload.kern.json) | 5 | 386 | 175 |
+| [upload](../../examples/upload.kern.json) | 6 | 386 | 175 |
 | [batch](../../examples/batch.kern.json) | 4 | 300 | 111 |
 | [latency](../../examples/latency.kern.json) | 3 | 460 | 170 |
 | [monitor](../../examples/monitor.kern.json) | 4 | 629 | 227 |

@@ -79,14 +79,14 @@ for(const type of [chromium,firefox]){
       assert.equal(await page.getAttribute('#continue','aria-disabled'),'true');
       await page.locator('#continue').evaluate(link=>link.click());
       assert.equal(await dialog.count(),0);
-      await page.fill('#field','51');
+      await page.fill('#field',en?'50.25':'50,25');
       await page.click('#continue');
       await active('upload');
       assert.equal(await frame.locator('.docName').count(),1);
       assert.equal(await frame.locator('html').getAttribute('lang'),en?'en':'de');
       assert.equal((await frame.locator('#outputs b').allTextContents()).join(','),'"chunked",6');
       await frame.locator('#sources [data-key=input]').click();
-      assert.equal((await read()).sizeMB,51);
+      assert.equal((await read()).sizeMB,50.25);
       await frame.locator('#codeText').fill('{"sizeMB":45}');
       await page.keyboard.press('Escape');
       await dialog.waitFor({state:'hidden'});
@@ -105,10 +105,12 @@ for(const type of [chromium,firefox]){
       assert.deepEqual(runtime.mock.samples.data.values,[180,240,300]);
       await close();
 
-      for(const [op,title] of [['ge',en?'Patch rejected':'Patch abgewiesen'],['lt',en?'Review patch':'Patch prüfen']]){
+      for(const [op,title] of [['ge',en?'Patch rejected':'Patch abgewiesen'],['shift',en?'Patch rejected':'Patch abgewiesen'],['lt',en?'Review patch':'Patch prüfen']]){
         await page.click('[data-patch='+op+']');
+        if(op==='shift')assert.match(await page.locator('#verdict').innerText(),/50[,.]25/);
         await page.click('#try-patch');
         await frame.locator('#patchBtn').waitFor();
+        if(op==='shift')assert.deepEqual((await read())[0].set,['gt','$sizeMB',50.5]);
         await frame.locator('#patchBtn').click();
         assert.equal(await frame.locator('#modalTitle').innerText(),title);
         await page.keyboard.press('Escape');
@@ -129,7 +131,7 @@ for(const type of [chromium,firefox]){
       await page.click('#open-tutorial');
       await active('tutorial.kern');
       assert.deepEqual(await read(),tutorial);
-      assert.equal(await frame.locator('#score').innerText(),'3/3');
+      assert.equal(await frame.locator('#score').innerText(),'4/4');
       assert.equal(await frame.locator('#outputs b').innerText(),'6');
       await close();
       await page.click('#open-change');

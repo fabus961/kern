@@ -9,12 +9,21 @@ async page=>{
     const check=(test,stage)=>{if(!test)throw Error(stage)};
     await p.selectOption('#example','upload');
     await tab('input');
-    for(const [sizeMB,mode,count] of [[50,'direct',1],[51,'chunked',6]]){
+    for(const [sizeMB,mode,count] of [[50,'direct',1],[50.25,'chunked',6],[51,'chunked',6]]){
       await p.fill('#codeText',JSON.stringify({sizeMB}));
       await run();
       const values=await p.locator('#outputs b').allTextContents();
       check(values.join(',')===JSON.stringify(mode)+','+count,'upload '+sizeMB);
     }
+    check(await p.locator('#score').innerText()==='6/6','upload cases');
+    await tab('patch');
+    const before=await p.inputValue('#codeText');
+    await p.fill('#codeText',JSON.stringify([{id:'chunked',was:['gt','$sizeMB',50],set:['gt','$sizeMB',50.5]}]));
+    await p.click('#patchBtn');
+    check(await p.locator('#modalTitle').innerText()==='Patch abgewiesen','fractional boundary');
+    await p.click('#dismiss');
+    await p.fill('#codeText',before);
+    await tab('input');
     const exportFile=async label=>{
       await p.click('#saveBtn');
       const [download]=await Promise.all([p.waitForEvent('download'),p.locator('#dialogBody button').filter({hasText:label}).click()]);
@@ -90,6 +99,6 @@ async page=>{
       check((await context()).state.runs===3,'import workspace state');
       check(await p.locator('#autosave').getAttribute('aria-pressed')==='false','storage opt-in');
     }finally{await workspace.delete()}
-    return 'OK · Upload 50/51, Zustand 2, Download, Reset, Import, Zustand 3, Arbeitsbereich';
+    return 'OK · Upload 50/50.25/51, Zustand 2, Download, Reset, Import, Zustand 3, Arbeitsbereich';
   }finally{await p.close()}
 }

@@ -16,6 +16,7 @@
     {"in": {"sizeMB": -1}, "out": {"mode": "reject", "partCount": 0}},
     {"in": {"sizeMB": 0}, "out": {"mode": "reject", "partCount": 0}},
     {"in": {"sizeMB": 50}, "out": {"mode": "direct", "partCount": 1}},
+    {"in": {"sizeMB": 50.25}, "out": {"mode": "chunked", "partCount": 6}},
     {"in": {"sizeMB": 51}, "out": {"mode": "chunked", "partCount": 6}},
     {"in": {"sizeMB": 120}, "out": {"mode": "chunked", "partCount": 12}}
   ]

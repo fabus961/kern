@@ -12,8 +12,9 @@ function launch({example,operation,input,patch}){
   Kern.run(program,values,{mock:source?.mock});
   let edits;
   if(patch!==undefined){
-    if(!['upload','tutorial'].includes(example)||!['ge','lt'].includes(patch))throw Error('PATCH');
-    edits={id:'chunked',was:program.let.chunked,set:patch==='ge'?['ge','$sizeMB',50]:['lt',50,'$sizeMB']};
+    const changes={ge:['ge','$sizeMB',50],lt:['lt',50,'$sizeMB'],shift:['gt','$sizeMB',50.5]};
+    if(!['upload','tutorial'].includes(example)||typeof patch!=='string'||!Object.hasOwn(changes,patch))throw Error('PATCH');
+    edits={id:'chunked',was:program.let.chunked,set:changes[patch]};
   }
   if(op||lesson){
     if(!openExample(program,(op?operation:example)+'.kern',values,edits?[edits]:[]))return false;

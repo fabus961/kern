@@ -64,7 +64,7 @@ node cli.mjs patch examples/upload.kern.json examples/upload.patch.json
 node cli.mjs test examples/upload.kern.json
 ```
 
-[Prüfe denselben Patch im Editor](https://kern-graph.fabus961.chatgpt.site/editor?example=upload&patch=lt). Der erste Befehl reduziert den Graphen von acht auf vier Knoten. Die Vorschau nennt `mode` und `partCount` als betroffene Ausgaben und meldet fünf bestandene Tests. `patch` prüft den [Änderungsvorschlag](examples/upload.patch.json) am vollständigen Programm und gibt die neue Fassung auf stdout aus. Das Original bleibt erhalten. Der letzte Befehl prüft die ursprüngliche Datei separat. Ein vollständiger Ablauf mit gespeicherter Änderung steht im [KI-Handbuch](docs/ai/workflows.md).
+[Prüfe denselben Patch im Editor](https://kern-graph.fabus961.chatgpt.site/editor?example=upload&patch=lt). Der erste Befehl reduziert den Graphen von acht auf vier Knoten. Die Vorschau nennt `mode` und `partCount` als betroffene Ausgaben und meldet sechs bestandene Tests. `patch` prüft den [Änderungsvorschlag](examples/upload.patch.json) am vollständigen Programm und gibt die neue Fassung auf stdout aus. Das Original bleibt erhalten. Der letzte Befehl prüft die ursprüngliche Datei separat. Ein vollständiger Ablauf mit gespeicherter Änderung steht im [KI-Handbuch](docs/ai/workflows.md).
 
 | Schutzmechanismus | Was er leistet |
 | --- | --- |
@@ -77,7 +77,7 @@ Ein kleinerer Ausschnitt kann beim Bearbeiten helfen. Ob ein bestimmtes Modell d
 
 ## Was bisher gemessen wurde
 
-Im [lokalen Pilotversuch](docs/decisions/pilot-results.md) gelangen drei von acht vollständigen JavaScript-Lösungen und keine von acht vollständigen Kern-Lösungen. Bei den vier Änderungen löste dasselbe Modell jeweils drei Aufgaben mit JavaScript und mit einem [Kern-Patch bei vorgegebenem Ausschnitt](docs/decisions/pilot-patches.md). Es verbrauchte dabei insgesamt 409 bzw. 983 Tokens. Der [Forschungsreview](docs/decisions/research-review.md) zeigt, welche Aufgaben sich unterscheiden, wo ein falscher Patch die Tests besteht und unter welchen Bedingungen sich Kern lohnen könnte.
+Im [lokalen Pilotversuch](docs/decisions/pilot-results.md) gelangen drei von acht vollständigen JavaScript-Lösungen und keine von acht vollständigen Kern-Lösungen. Bei den vier Änderungen löste dasselbe Modell jeweils drei Aufgaben mit JavaScript und mit einem [Kern-Patch bei vorgegebenem Ausschnitt](docs/decisions/pilot-patches.md). Es verbrauchte dabei insgesamt 409 bzw. 983 Tokens. Der [Forschungsreview](docs/decisions/research-review.md) zeigt, welche Aufgaben sich unterscheiden, wo ein falscher Patch die früheren Tests bestand und unter welchen Bedingungen sich Kern lohnen könnte.
 
 Die [Bedarfserhebung](docs/decisions/needs.md) lässt sich mit `node tools/study/needs.mjs demo` lokal durchspielen. Die Übung enthält keine Nutzerdaten. Der Bedarf ist offen.
 

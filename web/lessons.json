@@ -6,7 +6,7 @@
       "in": {"sizeMB":"num"},
       "let": {"chunked":["gt","$sizeMB",50],"ratio":["div","$sizeMB",10],"pieces":["ceil","$ratio"],"partCount":["if","$chunked","$pieces",1]},
       "out": {"partCount":"$partCount"},
-      "tests": [{"in":{"sizeMB":50},"out":{"partCount":1}},{"in":{"sizeMB":51},"out":{"partCount":6}},{"in":{"sizeMB":60},"out":{"partCount":6}}]
+      "tests": [{"in":{"sizeMB":50},"out":{"partCount":1}},{"in":{"sizeMB":50.25},"out":{"partCount":6}},{"in":{"sizeMB":51},"out":{"partCount":6}},{"in":{"sizeMB":60},"out":{"partCount":6}}]
     }
   },
   "readme": {

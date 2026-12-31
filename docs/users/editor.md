@@ -78,6 +78,8 @@ Teste anschließend bewusst einen Fehler am frisch geladenen Upload-Planer. Dies
 
 Der dritte Test verhindert die Übernahme. Falls du vorher den Beispielpatch angewandt hast, stimmt der Ausgangsknoten bereits nicht mehr. Dann greift zuerst die Prüfung `STALE`.
 
+Probiere auch den [Patch mit verschobener Grenze](https://kern-graph.fabus961.chatgpt.site/editor?example=upload&patch=shift). Er setzt die Grenze auf 50,5 MB. Bei 50 und 51 MB wäre der Unterschied unsichtbar. Der vierte Test prüft 50,25 MB und erwartet sechs Teile. Die Änderung würde die Datei in einem Teil lassen und wird abgewiesen. Die [unabhängige Grenztabelle](../../test/upload.test.mjs) bleibt getrennt vom Programm.
+
 Für ein komplett neues Programm findest du unter **Sprache & KI → Programm mit KI erstellen → KI-Anleitung kopieren** in der deutschen Ansicht dieselben Regeln wie in [AI.md](../../AI.md). Ergänze deine Aufgabe und füge das reine JSON unter **Programm** ein.
 
 ## Sprache und Referenz

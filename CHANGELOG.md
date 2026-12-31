@@ -2,6 +2,11 @@
 
 Die Einträge beschreiben den Quellstand des Projekts. Paketversionen, Git-Tags und veröffentlichte Releases können voneinander abweichen.
 
+## Nach 1.2.0
+
+- [R-04](docs/decisions/needs.md) bereitet die lokale Bedarfserhebung vor. Die Proben verwenden synthetische Daten.
+- R-05 ergänzt den Upload-Planer und die Lernlektion um 50,25 MB. Der [Beispielpatch](docs/users/editor.md#einzelne-knoten-mit-einer-ki-ändern) mit einer auf 50,5 MB verschobenen Grenze scheitert jetzt an diesem Test. Ältere lokale Kopien und eigene Programme behalten ihre bisherigen Tests.
+
 ## 1.2.0 · Integrierter Editor
 
 Bearbeite die Werte aus dem [Playground](https://kern-graph.fabus961.chatgpt.site/#playground) direkt im [Editor](https://kern-graph.fabus961.chatgpt.site/editor). Du kannst mehrere Programme öffnen, Änderungen zurücknehmen und Entwürfe auf Wunsch im Browser sichern. Die Sprachreferenz und die Beispiele aus den Anleitungen stehen auch in der Offline-Datei zur Verfügung.

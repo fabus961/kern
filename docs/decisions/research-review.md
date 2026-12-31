@@ -41,6 +41,8 @@ Für die **vier Änderungen E bis H** ergibt die erneute Zuordnung der [Vollprog
 
 Im [Upload-Planer](../../examples/upload.kern.json) gilt oberhalb von 50 MB die Aufteilung in Blöcke. Der Eingabetyp `num` erlaubt Bruchteile. Ersetze in einer Kopie die Schwelle 50 durch 50,5. Im untersuchten Stand nennt die Vorschau korrekt die beiden Ausgaben `mode` und `partCount`. Alle fünf eingebetteten Tests bestehen und der Patch wird angenommen. Bei **50,25 MB** wechselt die Ausgabe von sechs Blöcken zu einer direkten Übertragung mit einem Teil. Das verletzt die beschriebene Regel.
 
+**Nachtrag R-05** · Im aktuellen Programm erkennt der zusätzliche Test für 50,25 MB diese Verschiebung. Die [getrennten Kontrollfälle](../../test/upload.test.mjs) prüfen auch den nächstgrößeren darstellbaren Wert nach 50 und eine fehlerhafte Teilezahl. Die Beobachtung oben bezieht sich auf den verlinkten Ausgangsstand. Für andere Regeln bleibt die Abdeckung einzeln zu prüfen.
+
 Der [Prüflauf](../../tools/study/review-p1.mjs) berechnet die Tabelle zu Treffern und Tokens aus den veröffentlichten Daten und probiert danach die Schwellenänderung im Speicher. Er gibt die tatsächliche Entscheidung des jeweiligen Checkouts aus. Der Fall gehört zu keiner Studie.
 
 ```sh

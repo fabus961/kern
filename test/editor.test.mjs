@@ -53,7 +53,7 @@ test('Editorlogik · Beispiel wechseln, Eingaben umschalten, Teilprogramm erzeug
   const part=parse(ui.dialogBody.children[2].textContent);
   assert.equal(run(part,{jobStarted:true,nasOnline:true,internet:false}).out.canContinue,false);
   ui.dismiss.onclick();
-  for(const [name,score] of [['batch','4/4'],['latency','3/3'],['monitor','4/4'],['upload','5/5'],['empty','1/1'],['sync','5/5']]){
+  for(const [name,score] of [['batch','4/4'],['latency','3/3'],['monitor','4/4'],['upload','6/6'],['empty','1/1'],['sync','5/5']]){
     ui.example.value=name;ui.example.onchange();
     assert.equal(ui.score.textContent,score);
     ui.views.children[1].onclick();
@@ -254,7 +254,11 @@ test('Editorlinks · Patch nur als Vorschau, keine Übernahme beliebiger URL-Dat
   assert.equal(parse(ui.codeText.value).let.chunked[0],'gt');
   ui.sources.children[1].onclick();
   assert.deepEqual(parse(ui.codeText.value),parse(readFileSync(new URL('../examples/upload.input.json',import.meta.url),'utf8')));
-  for(const invalid of ['?operation=constructor','?example=upload&patch=inject','?operation=gt&example=batch']){
+  const shifted=openLink('?example=upload&patch=shift');
+  assert.deepEqual(parse(shifted.codeText.value)[0].set,['gt','$sizeMB',50.5]);
+  shifted.patchBtn.onclick();
+  assert.equal(shifted.modalTitle.textContent,'Patch abgewiesen');
+  for(const invalid of ['?example=upload&patch=constructor','?operation=constructor','?example=upload&patch=inject','?operation=gt&example=batch']){
     assert.equal(openLink(invalid).example.value,'sync');
   }
 });

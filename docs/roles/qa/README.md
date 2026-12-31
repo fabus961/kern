@@ -8,7 +8,7 @@ Du machst beobachtetes Verhalten reproduzierbar. Isoliere den Fehler auf ein kle
 
 **[R-05, R-06](../../../ROADMAP.md#arbeitsplan-nach-120) · Kontrollfälle mit erwarteten Fehlern**
 
-Führe `node tools/study/review-p1.mjs` aus. Ergänze für den Upload-Planer 50,25 MB mit sechs Teilen. Prüfe bei genau 50 MB den Unterschied zwischen `gt` und `ge`, danach den falschen Grenzwert 50,5 und eine gleichwertige Umformulierung. Wiederhole die Prüfung an Quelle und Bytecode.
+Führe `node tools/study/review-p1.mjs` aus. Erhalte die [unabhängigen Kontrollen](../../../test/upload.test.mjs) für beide Ausgaben, auch wenn ein Modell alle eigenen Tests entfernt. Prüfe bei genau 50 MB den Unterschied zwischen `gt` und `ge`, danach den falschen Grenzwert 50,5 und eine gleichwertige Umformulierung. Wiederhole die Prüfung an Quelle und Bytecode.
 
 **Übergabe** · Übergib Forschung eine Matrix aus absichtlichem Fehler und erwarteter Diagnose. Ein unverändertes Ziel mit falschem Zustand, eine zusätzliche Ausgabe und ein unerlaubter Mock-Zugriff müssen getrennt auffallen. Bleibt ein Kontrollfehler unentdeckt, sperre die Messung.
 
