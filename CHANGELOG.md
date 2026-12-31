@@ -2,6 +2,15 @@
 
 Entries describe the project's source state. Package versions, Git tags, and published releases may differ from one another.
 
+## 1.4.1 · Ledger security maintenance
+
+2026-12-31 · [npm package](https://www.npmjs.com/package/kern-graph/v/1.4.1)
+
+- Keep Ledger tabs out of plaintext Autosave, require confirmation for ordinary exports and restrict the editor to its built script.
+- Check event and range consistency in both readers. Bound compact query pages to 2 MiB. Continue paging with the last sequence. Check file permissions before reading and keep supplied filenames and raw diagnostics out of Ledger CLI errors.
+- Use `--expected TIP` to bind export, checkpoint creation and archival to the reviewed revision. For signed handoffs select `verify --exact` with both the checkpoint and trusted public key. The archive command can enforce the same signed coverage before retiring a range.
+- The Ledger format remains version 1. Preserve existing archives and keys. Verify the download before acknowledging **File saved**. Review any earlier plaintext workspace backups separately. [Security review and upgrade steps](https://github.com/fabus961/kern/blob/v1.4.1/docs/decisions/ledger-assurance.md) · [Ledger guide](https://github.com/fabus961/kern/blob/v1.4.1/docs/users/ledger.md)
+
 ## 1.4.0 · Kern Ledger
 
 2026-12-31 · [npm package](https://www.npmjs.com/package/kern-graph/v/1.4.0)
