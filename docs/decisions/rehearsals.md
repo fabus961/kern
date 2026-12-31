@@ -163,3 +163,26 @@ Before any actual run, independently review new tasks, assess coverage and freez
 | Double Frequency | 48 | 180 | 4 Months |
 
 `scenarios` accepts `monthly` as frequency, `hourly` as common hourly rate, `setupHours` and `setupOther` for one-time effort, `extraFixed` for additional monthly costs. `current` and `kern` each contain `minutes` including failures, review, and rework plus `other` for further costs per successful change, such as model operation. All monetary values must be in the same unit. If net effect is non-positive, `months` remains empty. For later field exercises, actual sizes per team must be recorded separately. The example calculation evaluates no error risks and justifies no investment.
+
+## R-11 and R-12 · Paired work and decision rehearsal
+
+After installing the isolation dependencies as described in [Interim findings](research-status.md#repeat-technical-samples), run the local controls.
+
+```sh
+node --test test/adoption.test.mjs
+node tools/study/decision.mjs
+```
+
+The [paired example](../../tools/study/operations.mjs) assigns one completed change to each of ten working days in two fictional weeks. It uses no clock measurements. The current workflow totals 160 minutes including review and ten minutes of corrections. Kern totals 120 minutes including review, four minutes for questions, ten for corrections and six for rollback. Its first unaided repeat takes ten minutes. Missing pairs, unfinished changes or unknown time block the projection. No one has performed a two-week comparison.
+
+For this **separate example**, assume 60 units per hour, 12 hours of setup, 60 extra units of maintenance per month and a 12-month payback limit. The assumed monthly volume is independent of the number of sample rows. The difference is four units per completed change.
+
+| Assumed changes per month | Monthly net units | Months to recover setup | Within 12 months |
+| ---: | ---: | ---: | --- |
+| 10 | −20 | Never | No |
+| 20 | 20 | 36 | No |
+| 40 | 100 | 7.2 | Yes |
+
+The [decision rehearsal](../../tools/study/decision.mjs) runs the R-04 cross-team and single-team examples, R-07 alternatives, R-08 review controls, R-09 fixed responses and R-10 accounting. Critical errors stop the example. Existing settings lead to maintenance. Removing eight decisions leaves the review unresolved. A review signal alone points to a preview experiment in the existing tool. Even with assumed model savings, the first two volumes above fail the payment horizon. Only the high-volume example with all other conditions assumed favorable reaches consideration of a reversible trial.
+
+The command accepts no input. It leaves observed need and the owner decision unset and field approval false. The [decision template](research-plan.md#decision) requires evidence and human judgment.

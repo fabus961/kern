@@ -16,7 +16,7 @@ The [Research Area Plan](research-service.md) describes which data applies to wh
 | [R-05](../../test/upload.test.mjs) | 50.25 MB results in six parts. The threshold of 50.5 fails against the embedded test. Both the second output and equivalent changes are checked. | Protection applies to the tested rule. Old copies retain the original five cases. |
 | [R-06](study-s2.md) | Seven correct control submissions pass two tasks. Targeted errors in states, service access, and pairing detection are caught. | Synthetic testing, no new model responses, and no real services. |
 | [R-07 to R-09](rehearsals.md) | Three implementations satisfy two sample tasks including abort and rollback. Existing settings suffice here. The [review exercise](rehearsals.md#browser-review-exercise) separates practice from timed work. We scored 64 simulated decisions and twelve fixed responses in six variants locally. | [Variant F](rehearsals.md#search-costs-and-counterexamples) required 870 input bytes compared with 821 for B. These are synthetic inputs. We observed neither people nor model behavior. Search was tailored to the exercise formats. |
-| [R-10 and R-11](rehearsals.md#r-10-and-r-11--capacity-and-operating-cost) | Capacity and amortization are calculable. With the lowest assumed usage, no surplus remains. | Amounts and frequencies are assumptions. There is no field measurement. |
+| [R-10 and R-11](rehearsals.md#r-10-and-r-11--capacity-and-operating-cost) | The 288-slot accounting control caught incomplete schedules. In the [paired cost example](rehearsals.md#r-11-and-r-12--paired-work-and-decision-rehearsal), 20 changes per month would require 36 months to recover setup, beyond the assumed 12-month limit. | Amounts and frequencies are assumptions. There is no field measurement. |
 
 ## What Would Change the Next Decision
 
@@ -36,6 +36,7 @@ The [conservative planning](study.md#paired-evaluation-and-sample-size) would re
 ```sh
 npm ci --prefix tools/isolation --ignore-scripts --no-audit --no-fund
 npm run verify:research
+node tools/study/decision.mjs
 ```
 
 Installation requires network access. Testing subsequently uses only public synthetic cases and local mocks. It does not conduct surveys, call models, or send anything to the website. [Data Sheet](needs.md), [S2](study-s2.md), and [Exercises](rehearsals.md) describe the individual commands.

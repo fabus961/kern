@@ -1,3 +1,4 @@
+import {dryRun} from './decision.mjs';
 import assert from 'node:assert/strict';
 import {tasks,design} from './tasks.mjs';
 import {collect,score} from './judge.mjs';
@@ -97,3 +98,13 @@ for(const arm of ['D','E','F'])assert.equal((await grade(task,arm,'[{"id":"thres
 prefix.results.pop();
 await assert.rejects(rehearse({resume:prefix}),/Wrong plan/);
 console.log('OK · R-09 · 12 synthetic submissions, six arms, budgets, interruption and resume');
+
+const decision=await dryRun();
+assert.equal(decision.modelRequests,0);
+assert.equal(decision.fieldApproved,false);
+assert.equal(decision.observedNeed,null);
+assert.equal(decision.ownerDecision,null);
+assert.deepEqual(decision.examples,{unsafe:'stop',existingSettings:'maintain',incompleteReview:'unresolved',
+  reviewOnly:'test-preview-only',assumedSavingLowUse:'withhold-adoption',
+  assumedSavingTypicalUse:'withhold-adoption',assumedSavingHighUse:'consider-reversible-trial'});
+console.log('OK · R-04 to R-12 · synthetic counterexamples and decision branches, no field approval');
