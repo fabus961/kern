@@ -11,8 +11,10 @@ export async function publishedArchive(pkg,filename,request,{wait=false,pause=de
     assert.ok(response.ok,'Registry HTTP '+response.status)
     return response
   }
-  for(let n=0;n<=(wait?60:0);n++){
-    if(n)await pause(5000)
+  // A queued upload and a cached negative lookup can each take several minutes.
+  const interval=10000, maxWait=12*60*1000
+  for(let elapsed=0;elapsed<=(wait?maxWait:0);elapsed+=interval){
+    if(elapsed)await pause(interval)
     const metadata=await (await read(registry+'/'+pkg.version))?.json()
     if(!metadata)continue
     assert.equal(metadata.name,pkg.name)

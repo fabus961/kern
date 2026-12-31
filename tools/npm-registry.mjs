@@ -1,9 +1,10 @@
 // Only compare a known version to the public registry. Never run code from a downloaded archive.
 import assert from 'node:assert/strict'
-import {resolve} from 'node:path'
+import {resolve,join} from 'node:path'
+import {tmpdir} from 'node:os'
 import {createHash} from 'node:crypto'
 import {execFileSync} from 'node:child_process'
-import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
+import {readFileSync,writeFileSync,mkdirSync,mkdtempSync,rmSync} from 'node:fs'
 import {publishedArchive} from './registry-read.mjs'
 import {files,build,publicMarkdown} from './npm-package.mjs'
 import {notes} from './release-step.mjs'
@@ -22,14 +23,25 @@ const args=['publish',file,'--ignore-scripts','--access','public','--tag','lates
 const mode=process.argv[2]
 assert.ok(process.argv.length<=3 && [undefined,'--dry-run','--publish'].includes(mode))
 const publish=mode==='--publish'
-if(mode==='--dry-run'||publish){
-  const report=JSON.parse(execFileSync('npm',[...args,'--dry-run','--offline','--json'],{encoding:'utf8'}))
-  const preview=report[pkg.name]??report
-  assert.equal(preview.id,pkg.name+'@'+pkg.version)
-  assert.equal(preview.integrity,pack.integrity)
-  assert.equal(preview.filename,pack.filename)
-  console.log('Verified npm publish dry run for '+preview.id)
-  if(!publish)process.exit(0)
+function dryRun(){
+  // npm checks for existing versions even offline when its normal cache contains metadata.
+  const cache=mkdtempSync(join(tmpdir(),'kern-npm-preview-'))
+  const env={...process.env}
+  delete env.ACTIONS_ID_TOKEN_REQUEST_URL
+  delete env.ACTIONS_ID_TOKEN_REQUEST_TOKEN
+  try{
+    const options=[...args,'--dry-run','--offline','--json','--cache',cache]
+    const report=JSON.parse(execFileSync('npm',options,{encoding:'utf8',env}))
+    const preview=report[pkg.name]??report
+    assert.equal(preview.id,pkg.name+'@'+pkg.version)
+    assert.equal(preview.integrity,pack.integrity)
+    assert.equal(preview.filename,pack.filename)
+    console.log('Verified npm publish dry run for '+preview.id)
+  }finally{rmSync(cache,{recursive:true,force:true})}
+}
+if(mode==='--dry-run'){
+  dryRun()
+  process.exit(0)
 }
 if(publish){
   const current=await request(registry+'/'+pkg.version)
@@ -44,10 +56,11 @@ if(publish){
     const existing=await latest.json()
     assert.equal(existing.repository.url,pkg.repository.url)
     assert.ok(pkg.version.localeCompare(existing.version,'en',{numeric:true})>0,'Refusing a downgrade')
+    dryRun()
     execFileSync('npm',[...args,'--provenance'],{stdio:'inherit'})
   }
 }
-const {bytes,metadata}=await publishedArchive(pkg,pack.filename,request,{wait:publish})
+const {bytes,metadata}=await publishedArchive(pkg,pack.filename,request,{wait:publish||process.env.GITHUB_ACTIONS==='true'})
 assert.equal('sha512-'+createHash('sha512').update(bytes).digest('base64'),metadata.dist.integrity)
 const tar=(bytes,...args)=>execFileSync('tar',args,{input:bytes,maxBuffer:2**21})
 const names=tar(bytes,'-tzf','-').toString().trim().split('\n').sort()

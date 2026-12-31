@@ -30,11 +30,21 @@ test('npm · wait for version, latest and archive in order without publishing ag
   let elapsed=0
   const options={wait:true,pause:async ms=>{elapsed+=ms}}
   const result=await publishedArchive(pkg,'sample.tgz',()=>replies.shift(),options)
-  assert.equal(elapsed,15000)
+  assert.equal(elapsed,30000)
   assert.equal(result.bytes.toString(),'package')
   assert.deepEqual(result.metadata,metadata)
+  let delayed=0
+  const late=await publishedArchive(pkg,'sample.tgz',url=>{
+    if(delayed<360000)return absent()
+    return url.endsWith('.tgz')?new Response('package'):ok()
+  },{wait:true,pause:async ms=>{delayed+=ms}})
+  assert.equal(late.bytes.toString(),'package')
+  assert.equal(delayed,360000)
+  let timeout=0
+  await assert.rejects(publishedArchive(pkg,'sample.tgz',absent,{wait:true,pause:async ms=>{timeout+=ms}}),/not all available/)
+  assert.equal(timeout,720000)
   await assert.rejects(publishedArchive(pkg,'sample.tgz',absent),/not all available/)
   await assert.rejects(publishedArchive(pkg,'other.tgz',ok,options),/other.tgz/)
   await assert.rejects(publishedArchive(pkg,'sample.tgz',url=>url.endsWith('latest')?Response.json({version:'1.5.0'}):ok(),options),/Newer version/)
-  assert.equal(elapsed,15000)
+  assert.equal(elapsed,30000)
 })
