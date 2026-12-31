@@ -57,7 +57,7 @@ jobs:
       - run: npm run verify:research
       - run: docker build --file tools/isolation/Dockerfile --tag kern-isolation:check .
       - run: node tools/isolation/transport.mjs --docker
-      - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: private-runner
           path: ${{ runner.temp }}/private-runner.json
@@ -125,7 +125,7 @@ jobs:
             fi
           done
       - if: always()
-        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: orca-offline
           path: ${{ runner.temp }}/clips/*.wav
