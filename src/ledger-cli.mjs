@@ -21,7 +21,7 @@ const spec = {
   witness: [3],
   sync: [3],
   'import-local': [1, 'budget'],
-  archive: [1, 'expected', 'checkpoint', 'public'],
+  archive: [1, 'expected', 'checkpoint', 'public', 'receipt'],
   log: [0, 'node', 'actor', 'kind', 'ref', 'after', 'limit'],
   why: [1, 'limit', 'after', 'ref'],
   run: [1, 'state', 'mock', 'capture'],
@@ -95,7 +95,7 @@ export async function ledgerCommand([action, ...args], { usage }) {
   }
   if (!allowed.includes(pos.length) || pos.filter((x) => x === '-').length > 1)
     usage('Incorrect ledger arguments.')
-  if (!!opts.checkpoint !== !!opts.public || (opts.exact && !opts.checkpoint))
+  if (!!opts.checkpoint !== !!opts.public || ((opts.exact || opts.receipt) && !opts.checkpoint))
     usage('Supply both --checkpoint and --public.')
   const [a, b, c] = pos
   const integer = (value) => {
@@ -134,6 +134,7 @@ export async function ledgerCommand([action, ...args], { usage }) {
         : book.verify()
     case 'archive':
       return book.archive(a, {
+        receipt: opts.receipt ? await readBundle(opts.receipt, { checkpoint: true }) : undefined,
         expected: opts.expected,
         checkpoint: opts.checkpoint
           ? await readBundle(opts.checkpoint, { checkpoint: true })

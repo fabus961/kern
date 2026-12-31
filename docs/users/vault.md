@@ -64,3 +64,30 @@ npx kern ledger vault reconcile review.kplan review.ledger-sign.pub recovered.kr
 ```
 
 Only a single unambiguous current version with matching content and retention qualifies. A conflicting version, delete marker or ambiguous listing requires operator review. Do not change the prefix to force another write. The stable name deduplicates the same start sequence within one prefix. It does not detect overlaps between different prefixes, starts or accounts. Keep a range inventory and budget for additional reads.
+
+## Verify and recover
+
+Protect the original receipt from substitution. Check its owner, bucket, prefix, version, digest and expected range against your independent inventory. A different signed range could be genuine and still be the wrong backup. Use the original public key from a trusted source.
+
+```sh
+npx kern ledger vault verify review.kreceipt review.ledger-sign.pub
+npx kern ledger vault recover review.kreceipt review.ledger-sign.pub restored
+npx kern ledger sync restored/range.kledger restored/range.kledger.checkpoint review.ledger-sign.pub --dir replica --key dev.ledger-key
+npx kern ledger verify --dir replica --key dev.ledger-key --public review.ledger-sign.pub --checkpoint restored/range.kledger.checkpoint --exact
+```
+
+Both reads request the receipt's version directly, even behind a newer version or delete marker. Verification requires active COMPLIANCE retention through the exact approved date and matching storage class. Recovery still permits a valid signed object with unconfirmed protection, for example after expiry. In that case it reports `protected: false`. Recovery creates a new private directory with the encrypted range and checkpoint, never overwriting existing files. Use the original decryption key to open a fresh replica. Allow enough disk space for temporary data, recovered files and a new ledger. If a local write fails, keep the receipt, inspect the incomplete directory and retry in a new location.
+
+## Retire a local range only after a recovery drill
+
+This optional command **removes local details** and starts a new linked range. It requires the exact local backup, an independently trusted public key, the checkpoint and a verified active remote version for the same range. Compare the restored program first. Supply the reviewed tip explicitly.
+
+```sh
+npx kern ledger archive review.kledger --key dev.ledger-key --expected REVIEWED_TIP --checkpoint review.kledger.checkpoint --public review.ledger-sign.pub --receipt review.kreceipt
+```
+
+Without `--receipt` the original local workflow stays available and does not check remote retention. No Vault operation automatically retires history or deletes storage. Restore each retired range independently. Check the same ledger ID, contiguous sequence and each new checkpoint's `previous` against the prior `tip`. Schedule periodic drills and alert well before expiry. Object Lock protects a version, not its visibility or availability. Follow your retention policy for authorised expiry of current and noncurrent versions and delete markers. Expiration alone does not stop storage charges.
+
+## Node API
+
+Import `planVault(bundle, checkpoint, trusted, policy)`, `encodeVault(bundle, checkpoint, trusted)` and `decodeVault(bytes, trusted)` from `kern-graph/vault` for offline work. Remote calls return promises. Use `lockVault(plan, bundle, checkpoint, trusted, approval)` or read-only `reconcileVault(plan, trusted)` for a receipt, `verifyVault(receipt, trusted)` for status and `recoverVault(receipt, trusted)` for the signed range and status. Pass `receipt` in the ledger's `archive` options to require a remote check. Keep signing and decryption keys out of Vault.

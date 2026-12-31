@@ -44,6 +44,8 @@ In the [upload planner](https://kern-artificial.dev/en/?example=upload#playgroun
 
 Which patch changed the upload decision at 50 MB? [Kern Ledger](docs/users/ledger.md) connects checked revisions, test counts and rejected proposals in an opt-in encrypted history. Try **Ledger** in the [editor](https://kern-artificial.dev/editor.html?lang=en&example=upload) or use `kern ledger` and `kern-graph/ledger`. Compare revisions and restore one as a new event. For team review keep a signed checkpoint separately. Local files alone cannot prove that the entire history was never replaced. See the [security review and upgrade steps](docs/decisions/ledger-assurance.md).
 
+[Ledger Vault](docs/users/vault.md) packs a signed range into one binary object. Estimate billable storage and requests offline, then optionally lock a specific version in your S3 bucket until an approved UTC date. Verify and recover by receipt. Remote operations require AWS CLI v2. Keep the keys and receipt separately.
+
 ## Run the source demo
 
 ```sh

@@ -490,7 +490,15 @@ export function createLedger(path, { key, budget = defaultBudget } = {}) {
         return commit(dir, parts, local.budget, true, local.info.segments - 1)
       })
     },
-    async archive(path, { expected, checkpoint, trusted } = {}) {
+    async archive(path, { expected, checkpoint, trusted, receipt } = {}) {
+      // Check the external copy without holding the local writer lock. Bind
+      // the result to the exact current range again inside the lock below.
+      let proof
+      if (receipt !== undefined) {
+        ensure(checkpoint && trusted, 'CHECKPOINT')
+        const { verifyVault } = await import('./vault.mjs')
+        proof = await verifyVault(receipt, trusted)
+      }
       const k = await core.key(key)
       ensure(!(await realpath(path)).startsWith((await realpath(dir)) + sep), 'ARCHIVE')
       return locked(dir, async () => {
@@ -509,6 +517,17 @@ export function createLedger(path, { key, budget = defaultBudget } = {}) {
         // Compare approved bytes, including every frame and its order, before retiring anything.
         const backup = await readFile(path, state.info.bytes)
         ensure(backup === json(pack(state.parts)), 'ARCHIVE')
+        if (proof) {
+          const { id, first, last, tip } = proof.info
+          ensure(
+            state.info.id === id &&
+              state.info.first === first &&
+              state.info.last === last &&
+              state.info.tip === tip &&
+              Date.parse(proof.retainUntil + 'T00:00:00Z') > Date.now(),
+            'RECEIPT',
+          )
+        }
         const next = await core.append(k, core.fresh(state.tail), { kind: 'archive', actor: 'system' })
         const info = await commit(dir, [next.part], state.budget)
         cached = undefined

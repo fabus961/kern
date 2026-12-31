@@ -4,8 +4,16 @@ import { generateKeyPairSync } from 'node:crypto'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
-import { createLedger, generateLedgerKey } from '../src/ledger.mjs'
-import { encodeVault, decodeVault, planVault, lockVault, reconcileVault } from '../src/vault.mjs'
+import { createLedger, generateLedgerKey, writeBundle } from '../src/ledger.mjs'
+import {
+  encodeVault,
+  decodeVault,
+  planVault,
+  lockVault,
+  reconcileVault,
+  verifyVault,
+  recoverVault,
+} from '../src/vault.mjs'
 const program = JSON.parse(await readFile(new URL('../examples/upload.kern.json', import.meta.url)))
 const policy = {
   bucket: 'example-kern-archive',
@@ -195,5 +203,37 @@ test(
       await assert.rejects(reconcile(), { code: 'VAULT_' + code })
     }
     assert.equal((await calls()).split('put-object').length, 2)
+  },
+)
+
+test(
+  'L-16 · verified retirement and recovery stay pinned despite a current marker',
+  remote,
+  async (t) => {
+    const f = await fixture(t)
+    const { root, book, bundle, point, publicKey, plan } = f
+    const { mode, calls } = await service(t, f)
+    const receipt = await lockVault(plan, bundle, point, publicKey, plan.approval)
+    const backup = join(root, 'backup')
+    await writeBundle(backup, bundle)
+    const options = { receipt, checkpoint: point, trusted: publicKey }
+    await assert.rejects(verifyVault({ ...receipt, versionId: 'null' }, publicKey), {
+      code: 'VAULT_VERSION',
+    })
+    await assert.rejects(verifyVault(receipt, generateKeyPairSync('ed25519').publicKey), {
+      code: 'LEDGER_SIGNATURE',
+    })
+    await mode('expired')
+    await assert.rejects(book.archive(backup, options), { code: 'VAULT_RETENTION' })
+    assert.equal((await recoverVault(receipt, publicKey)).protected, false)
+    assert.equal((await book.verify()).tip, point.tip)
+    await mode('deleted')
+    const proof = await verifyVault(receipt, publicKey)
+    assert.equal(proof.protected, true)
+    const copy = await recoverVault(receipt, publicKey)
+    assert.deepEqual(copy.bundle, bundle)
+    assert.deepEqual(copy.checkpoint, point)
+    assert.equal((await book.archive(backup, options)).first, point.last + 1)
+    assert.equal((await calls()).split('list-object-versions').length, 2)
   },
 )

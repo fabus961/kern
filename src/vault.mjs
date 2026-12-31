@@ -119,7 +119,7 @@ function quote(p, bytes, created) {
   fields(p, 'bucket region owner prefix retainUntil storageClass maxBytes maxUsd rates')
   requireValue(
     matches(/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/, p.bucket) &&
-      matches(/^[a-z]{2}-[a-z]+-\d+$/, p.region) &&
+      matches(/^[a-z]{2}-[a-z]{2,20}-\d{1,2}$/, p.region) &&
       matches(/^\d{12}$/, p.owner) &&
       matches(/^[A-Za-z0-9][A-Za-z0-9_-]{0,62}$/, p.prefix),
     'TARGET',
@@ -354,4 +354,20 @@ export async function lockVault(plan, bundle, checkpoint, trusted, approval) {
     id = pin(result.VersionId)
   }
   return attest(p, id, trusted)
+}
+
+async function pinned(receipt, trusted, allowExpired) {
+  const copy = structuredClone(receipt)
+  fields(copy, 'version plan versionId')
+  requireValue(copy.version === 1, 'VERSION')
+  const plan = reviewed(copy.plan)
+  const result = await readPinned(plan, copy.versionId, trusted, allowExpired)
+  return { ...result, versionId: copy.versionId, retainUntil: plan.policy.retainUntil }
+}
+export async function verifyVault(receipt, trusted) {
+  const { info, protected: active, versionId, retainUntil } = await pinned(receipt, trusted, false)
+  return { info, protected: active, versionId, retainUntil }
+}
+export async function recoverVault(receipt, trusted) {
+  return pinned(receipt, trusted, true)
 }

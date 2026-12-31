@@ -76,7 +76,7 @@ Install `npm install kern-graph`. Public entry points are `kern-graph`, `kern-gr
 
 [Runtime](../../src/kern.mjs) exports `catalog`, `check`, `compile`, `decompile`, `diagnose`, `disassemble`, `load`, `parse`, `patch`, `previewPatch`, `run`, `runAsync`, `slice`, `test`.
 
-[Vault](../users/vault.md) exports `decodeVault`, `encodeVault`, `lockVault`, `planVault`, `reconcileVault`.
+[Vault](../users/vault.md) exports `decodeVault`, `encodeVault`, `lockVault`, `planVault`, `reconcileVault`, `recoverVault`, `verifyVault`.
 
 [Ledger](../users/ledger.md) exports `createLedger`, `generateLedgerKey`, `readBundle`, `readLedgerKey`, `readSigningKey`, `verifyBundle`, `writeBundle`, `writeLedgerKey`, `writeSigningKey`.
 
@@ -121,10 +121,12 @@ Kern 1.4.1 · Programs, bytecode and runtime
   node cli.mjs ledger sign-key NEW.ledger-sign | checkpoint SIGNING_KEY NEW_CHECKPOINT
   node cli.mjs ledger verify --checkpoint FILE --public FILE [--exact]
   node cli.mjs ledger witness BUNDLE CHECKPOINT PUBLIC_KEY | sync BUNDLE CHECKPOINT PUBLIC_KEY
-  node cli.mjs ledger import-local OWN_BUNDLE | archive VERIFIED_BACKUP [--checkpoint FILE --public FILE]
+  node cli.mjs ledger import-local OWN_BUNDLE | archive VERIFIED_BACKUP [--checkpoint FILE --public FILE [--receipt FILE]]
   node cli.mjs ledger vault plan BUNDLE CHECKPOINT PUBLIC_KEY POLICY NEW_PLAN
   node cli.mjs ledger vault lock PLAN BUNDLE CHECKPOINT PUBLIC_KEY NEW_RECEIPT --approve HASH
   node cli.mjs ledger vault reconcile PLAN PUBLIC_KEY NEW_RECEIPT
+  node cli.mjs ledger vault verify RECEIPT PUBLIC_KEY
+  node cli.mjs ledger vault recover RECEIPT PUBLIC_KEY NEW_DIRECTORY
 Vault planning is local and uses no private key. Use a private path for each new plan.
 Use --key FILE and optional --dir DIR (default .kern-ledger) except for keygen, sign-key, witness and vault.
 Use --expected TIP when recording, exporting, signing or archiving a reviewed revision.

@@ -41,3 +41,5 @@ Keep contribution notes [contribution hints](../../../CONTRIBUTING.md) and [docu
 ## Current responsibilities
 
 **R-09, R-10, R-25, R-28** · Keep builds reproducible, check lockfiles and isolate runners. Give Release Engineering verified builds and Operations deployment procedures. Escalate stale or skipped jobs.
+
+**L-13 to L-17** · For [Vault](../../users/vault.md), isolate test storage from real profiles. Check conditional creation, compliance retention and recovery by version ID. Hand the operator a reviewed cost model, expiry alerts and the restore drill. Keep bucket management and credentials outside Kern.

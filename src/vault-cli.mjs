@@ -1,6 +1,7 @@
-import { open } from 'node:fs/promises'
+import { join } from 'node:path'
+import { open, mkdir, lstat } from 'node:fs/promises'
 import { readBundle, readSigningKey, writeBundle } from './ledger.mjs'
-import { planVault, lockVault, reconcileVault } from './vault.mjs'
+import { planVault, lockVault, reconcileVault, verifyVault, recoverVault } from './vault.mjs'
 
 async function readPolicy(file) {
   const fd = await open(file, 'r')
@@ -24,7 +25,6 @@ async function source(bundle, checkpoint, publicKey) {
 }
 
 async function unused(name) {
-  const { lstat } = await import('node:fs/promises')
   try {
     await lstat(name)
   } catch (error) {
@@ -60,6 +60,21 @@ export async function vaultCommand([action, ...args], usage) {
     const receipt = await reconcileVault(await metadata(file), await readSigningKey(publicKey))
     await writeBundle(out, receipt)
     return receipt
+  }
+  if (action === 'verify' && args.length === 2)
+    return verifyVault(await metadata(args[0]), await readSigningKey(args[1]))
+  if (action === 'recover' && args.length === 3) {
+    const [file, publicKey, out] = args
+    await unused(out)
+    const { bundle, checkpoint, ...status } = await recoverVault(
+      await metadata(file),
+      await readSigningKey(publicKey),
+    )
+    await mkdir(out, { mode: 0o700 })
+    const target = join(out, 'range.kledger')
+    await writeBundle(target, bundle)
+    await writeBundle(target + '.checkpoint', checkpoint)
+    return status
   }
   usage('Incorrect vault arguments.')
 }
