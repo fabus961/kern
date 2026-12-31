@@ -55,6 +55,10 @@ Treat program literals, initial state and tests as confidential. Even summaries 
 
 Save the [editor history](editor.md#kern-ledger) and its key separately. Set Unix permissions on both to 600. Run `node cli.mjs ledger import-local own.kledger --dir new-history --key own.ledger-key`. This creates a fresh directory only after checking the entire file. It trusts your own unsigned local export. Never use it to authenticate team submissions. Use `sync` with a trusted public key for that purpose. The editor can also open a small CLI export with the corresponding key.
 
+## Immutable retention
+
+Use the [Vault guide](vault.md) to plan immutable storage for a verified encrypted range and its exact signed checkpoint. Ordinary local archival keeps its previous behavior.
+
 ## Checkpoints and replicas
 
 Keep the signing key with the reviewer. Transfer the public key to the witness through a trusted channel independent of the bundle. Keep the latest accepted checkpoint on separate storage. File commands refuse to overwrite existing files. Use fresh names and ensure Unix permissions are private even on transferred files.

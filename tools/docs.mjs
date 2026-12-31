@@ -9,6 +9,7 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 import * as vm from '../src/kern.mjs';
 import * as modules from '../src/modules.mjs';
 import * as client from '../src/client.js';
+import * as vault from '../src/vault.mjs';
 import * as ledger from '../src/ledger.mjs';
 import * as host from '../src/host.mjs';
 import {read, editorExamples, readExample, renderEditor} from './build.mjs';
@@ -67,7 +68,7 @@ function collect() {
       jsonBytes:Buffer.byteLength(JSON.stringify({...p,tests:undefined})),bytecodeBytes:binary.length,
       expected:value.out,...(value.state?{next:value.state}:{})};
   });
-  const docPaths=['src/ledger.mjs','src/ledger-core.mjs','src/ledger-cli.mjs','src/kern.mjs','src/codec.mjs','src/host.mjs','src/modules.mjs','src/client.js','src/client.d.ts','examples/batch.bundle.json','examples/batch.module.json','kern.schema.json','cli.mjs',
+  const docPaths=['src/vault.mjs','src/vault-cli.mjs','src/ledger.mjs','src/ledger-core.mjs','src/ledger-cli.mjs','src/kern.mjs','src/codec.mjs','src/host.mjs','src/modules.mjs','src/client.js','src/client.d.ts','examples/batch.bundle.json','examples/batch.module.json','kern.schema.json','cli.mjs',
     'web/app.js','web/ledger.js','web/workspace.js','web/reference.js','web/launch.js','web/lessons.json','web/en.json','web/index.html','web/style.css','docs/ai/prompt.md','package.json','examples/operations.json',
     ...editorExamples.flatMap(name=>['kern','input','mock','patch'].map(kind=>'examples/'+name+'.'+kind+'.json').filter(p=>existsSync(file(p))))];
   const sources=Object.fromEntries(docPaths.map(path=>[path,createHash('sha256').update(read(path)).digest('hex')]));
@@ -76,7 +77,7 @@ function collect() {
     language:catalog.kern,required:schema.required,optional:Object.keys(schema.properties).filter(k=>!schema.required.includes(k)),
     types:catalog.types,limits:catalog.limits,
     operations:Object.entries(catalog.ops).map(([name,signature],opcode)=>({opcode,name,signature})),
-    exports:{ledger:Object.keys(ledger).sort(),runtime:Object.keys(vm).sort(),host:Object.keys(host).sort(),modules:Object.keys(modules).sort(),client:Object.keys(client).sort()},cli:cli('--help').split('\n'),
+    exports:{vault:Object.keys(vault).sort(),ledger:Object.keys(ledger).sort(),runtime:Object.keys(vm).sort(),host:Object.keys(host).sort(),modules:Object.keys(modules).sort(),client:Object.keys(client).sort()},cli:cli('--help').split('\n'),
     examples:cases,paths:{prompt:'AI.md',guide:'docs/ai/README.md',schema:'kern.schema.json',
       handbook:'docs/users/README.md',decisions:'docs/decisions/README.md',roadmap:'ROADMAP.md',roles:'docs/roles/README.md'},
     sources};
@@ -105,6 +106,7 @@ export function artifacts() {
     '## JavaScript',
     'Install '+code('npm install '+ctx.package.name)+'. Public entry points are '+ctx.package.imports.map(code).join(', ')+'.',
     '[Runtime](../../src/kern.mjs) exports '+ctx.exports.runtime.map(code).join(', ')+'.',
+    '[Vault](../users/vault.md) exports '+ctx.exports.vault.map(code).join(', ')+'.',
     '[Ledger](../users/ledger.md) exports '+ctx.exports.ledger.map(code).join(', ')+'.',
     '[Node host](../../src/host.mjs) exports '+ctx.exports.host.map(code).join(', ')+'.',
     '[Modules](../../src/modules.mjs) exports '+ctx.exports.modules.map(code).join(', ')+'.',

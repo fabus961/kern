@@ -36,7 +36,7 @@ test('Docs · schreibfreie Prüfung und reproduzierbare Reparatur in separater A
   }
   cpSync(join(root,'docs/users'),join(dir,'docs/users'),{recursive:true,filter:path=>path.endsWith('users')});
   // Provide the linked manuals without copying any private local files.
-  for(const name of ['docs/ai/README.md','BYTECODE.md','docs/users/ledger.md'])writeFileSync(join(dir,name),'# Handbuch\n');
+  for(const name of ['docs/ai/README.md','BYTECODE.md','docs/users/ledger.md','docs/users/vault.md'])writeFileSync(join(dir,name),'# Handbuch\n');
   const before=targets.map(f=>readFileSync(join(dir,f),'utf8'));
   const invoke=arg=>spawnSync(process.execPath,['tools/docs.mjs',arg],{cwd:dir,encoding:'utf8',timeout:30000});
   appendFileSync(join(dir,'AI.md'),'falsch');

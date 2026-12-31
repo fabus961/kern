@@ -18,6 +18,7 @@
       "default": "./src/client.js"
     },
     "./modules": "./src/modules.mjs",
+    "./vault": "./src/vault.mjs",
     "./ledger": "./src/ledger.mjs",
     "./host": "./src/host.mjs",
     "./schema": "./kern.schema.json"

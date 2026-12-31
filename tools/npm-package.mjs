@@ -10,7 +10,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url'
 const root=fileURLToPath(new URL('../',import.meta.url))
 const read=path=>readFileSync(join(root,path),'utf8')
 const source=JSON.parse(read('package.json'))
-const payload=['LICENSE','examples/operations.json','cli.mjs','kern.schema.json','src/client.d.ts','src/client.js','src/codec.mjs','src/host.mjs','src/ledger.mjs','src/ledger-core.mjs','src/ledger-cli.mjs','src/kern.mjs','src/modules.mjs']
+const payload=['LICENSE','examples/operations.json','cli.mjs','kern.schema.json','src/client.d.ts','src/client.js','src/codec.mjs','src/host.mjs','src/ledger.mjs','src/vault.mjs','src/vault-cli.mjs','src/ledger-core.mjs','src/ledger-cli.mjs','src/kern.mjs','src/modules.mjs']
 const docs=['README.md','CHANGELOG.md']
 export const files=[...payload,...docs,'package.json'].sort()
 export function publicPackage(pkg){
@@ -78,6 +78,8 @@ export function build(buildDir){
       import {run,compile,load} from 'kern-graph'
       import {evaluate} from 'kern-graph/client'
       import {linkBundle} from 'kern-graph/modules'
+      import {planVault} from 'kern-graph/vault'
+      assert.equal(typeof planVault,'function')
       import {createLedger,readLedgerKey} from 'kern-graph/ledger'
       const book=createLedger('.kern-ledger',{key:await readLedgerKey('local.ledger-key')})
       assert.equal((await book.test()).tests.passed,3)

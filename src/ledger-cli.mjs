@@ -67,6 +67,10 @@ function readJSON(source) {
 }
 
 export async function ledgerCommand([action, ...args], { usage }) {
+  if (action === 'vault') {
+    const { vaultCommand } = await import('./vault-cli.mjs')
+    return vaultCommand(args, usage)
+  }
   if (!Object.hasOwn(spec, action)) usage('Unknown ledger command.')
   const allowed = [...spec[action]]
   if (!['keygen', 'sign-key', 'witness'].includes(action)) allowed.push('dir', 'key')

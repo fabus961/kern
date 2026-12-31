@@ -37,7 +37,9 @@ const help = `Kern ${version} · Programs, bytecode and runtime
   node cli.mjs ledger verify --checkpoint FILE --public FILE [--exact]
   node cli.mjs ledger witness BUNDLE CHECKPOINT PUBLIC_KEY | sync BUNDLE CHECKPOINT PUBLIC_KEY
   node cli.mjs ledger import-local OWN_BUNDLE | archive VERIFIED_BACKUP [--checkpoint FILE --public FILE]
-Use --key FILE and optional --dir DIR (default .kern-ledger) except for keygen, sign-key and witness.
+  node cli.mjs ledger vault plan BUNDLE CHECKPOINT PUBLIC_KEY POLICY NEW_PLAN
+Vault planning is local and uses no private key. Use a private path for each new plan.
+Use --key FILE and optional --dir DIR (default .kern-ledger) except for keygen, sign-key, witness and vault.
 Use --expected TIP when recording, exporting, signing or archiving a reviewed revision.
 Event labels use --actor ROLE and --ref ID. enable is an alias for init.
 The encrypted history includes program literals and tests. Protect the separate key.

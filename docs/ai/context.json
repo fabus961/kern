@@ -12,6 +12,7 @@
       "kern-graph",
       "kern-graph/client",
       "kern-graph/modules",
+      "kern-graph/vault",
       "kern-graph/ledger",
       "kern-graph/host",
       "kern-graph/schema"
@@ -204,6 +205,11 @@
     }
   ],
   "exports": {
+    "vault": [
+      "decodeVault",
+      "encodeVault",
+      "planVault"
+    ],
     "ledger": [
       "createLedger",
       "generateLedgerKey",
@@ -280,7 +286,9 @@
     "  node cli.mjs ledger verify --checkpoint FILE --public FILE [--exact]",
     "  node cli.mjs ledger witness BUNDLE CHECKPOINT PUBLIC_KEY | sync BUNDLE CHECKPOINT PUBLIC_KEY",
     "  node cli.mjs ledger import-local OWN_BUNDLE | archive VERIFIED_BACKUP [--checkpoint FILE --public FILE]",
-    "Use --key FILE and optional --dir DIR (default .kern-ledger) except for keygen, sign-key and witness.",
+    "  node cli.mjs ledger vault plan BUNDLE CHECKPOINT PUBLIC_KEY POLICY NEW_PLAN",
+    "Vault planning is local and uses no private key. Use a private path for each new plan.",
+    "Use --key FILE and optional --dir DIR (default .kern-ledger) except for keygen, sign-key, witness and vault.",
     "Use --expected TIP when recording, exporting, signing or archiving a reviewed revision.",
     "Event labels use --actor ROLE and --ref ID. enable is an alias for init.",
     "The encrypted history includes program literals and tests. Protect the separate key.",
@@ -384,9 +392,11 @@
     "roles": "docs/roles/README.md"
   },
   "sources": {
+    "src/vault.mjs": "7eb0b661ff620b3ea004a87fb6ce5ee4dc8e9f7a837a13a584c8eee68713cb60",
+    "src/vault-cli.mjs": "22c7c0cefd6abe48faa2bdc50b44e164b73eb4694da9689807f33b53dea6cdd5",
     "src/ledger.mjs": "088fa2447b6c46624c37557d5bdd0af64264a799eeb425dc45b920c2ebd0a4c4",
     "src/ledger-core.mjs": "c0829cddb72f8693bc7e7a2d1941977039a2620ede518c7286eda03b40435fbb",
-    "src/ledger-cli.mjs": "4314836231498438f246f5b9ae5342a9c2f9286e8d184eebe6f04158f0c19465",
+    "src/ledger-cli.mjs": "93670940518c0391d95c43084bb56696ec5d5f472066cba4653970d8ebc7bf9a",
     "src/kern.mjs": "3231d491cad8016e320a16af6523a9fd9ad50c9bf9e2352d694477560ba117f6",
     "src/codec.mjs": "ce63c86a494e61d5121ab953feca033b4659b143bd2f254ec399da800fc38de1",
     "src/host.mjs": "49849e4cf9ffd226a33140010f3073a9fd7bdd9c4918c927a31aeb12e35c5e11",
@@ -396,7 +406,7 @@
     "examples/batch.bundle.json": "166a55737d876675c2df5e133fd92f6cee72e2191543f7d85dadedea9997d288",
     "examples/batch.module.json": "dfff131335e2a1cea582d2bd68a8ad685b3e019e9c01360ed11f5776312a575d",
     "kern.schema.json": "6758d711f7f4f1f1bc5711bc59113cb1b0cd8bff0ea358a57b6eb71e12621938",
-    "cli.mjs": "4528638d52b48ab55ff753e917bcc23b74f0eadb6159b7afdd11233966a09615",
+    "cli.mjs": "849390f82402e31d6abf03bb7794f59ade123a10de59bd0538602c4455137102",
     "web/app.js": "6ae136d2bc8ef5f9102c19b4ff936a059221c272e8502617354ffc145344d64a",
     "web/ledger.js": "aecb327ae98a9fbe0956ca9aefdb695b8e85cdc50e9ac027dd3541d8e550fa49",
     "web/workspace.js": "7488822a49acb1f197572b5a5567ad4c6ef780f30bacd294c5c9a03f01b060dc",
@@ -407,7 +417,7 @@
     "web/index.html": "6a4c357828c1740b32b117a1e575056c54d9db23b6b44a1767cdfbfe44bca2e6",
     "web/style.css": "61302255912d7f05b388f4a3e19adde53d2e7861d0e925bd77d5455d17ffe451",
     "docs/ai/prompt.md": "9bafa6908cb6615e0c5b662fda61fecdf6f4ef60f64b613fbaf43caec7157666",
-    "package.json": "336339ad46bf0bacf06f64c168ce2c24d790db56c386917df094f90f11002aa2",
+    "package.json": "dd50025483c9ff97a25c5b0cb27942257d6d4fd71092a8dcc553b4a7c4b5e5f9",
     "examples/operations.json": "251028255073e96101fe3608caca48895ed635efe800d40141585cd54ef45e8a",
     "examples/sync.kern.json": "4e1d8e020f5f4296a220295a19d64a3c5868291c43ae269505e8370ace685ed7",
     "examples/sync.input.json": "3a9f91dc1830bd4b9d7adfcde5c26f9fd24a5039db74bfd98ba848f68bfbe3b9",
