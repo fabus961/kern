@@ -16,3 +16,10 @@ Thumbs.db
 *.state.json.lock
 __pycache__/
 *.pyc
+
+.kern-ledger/
+*.kledger
+*.kledger.*
+*.ledger-key
+*.ledger-sign
+*.ledger-lock

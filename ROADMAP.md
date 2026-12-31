@@ -4,6 +4,10 @@
 
 **Current recommendation.** Maintain the local tools. Test whether a team has a recurring rule change that would benefit from a graph, a focused review tool or a simpler configuration. The [research review](docs/decisions/research-review.md) records the pilot cost, a missed boundary defect and alternatives. We have no evidence of a general time, quality or token advantage. The next decision depends on R-04.
 
+## Kern Ledger · 1.4.0
+
+[L-01 through L-12](docs/decisions/ADR-008-ledger.md) cover optional local history, verified recovery and signed transfer. L-01 defines the design and trust boundary. Runtime, Security, Frontend, QA and Release own the corresponding acceptance checks. User benefit remains a research question.
+
 ## Work plan after 1.2.0
 
 Eight research tasks remain open below. Checked items have technical evidence. Unchecked items require further decisions or observations even when a rehearsal already passes. The [interim report](docs/decisions/research-status.md), [task owners](docs/roles/README.md) and [review sheets](docs/decisions/research-plan.md) state the evidence required. A public deployment does not authorize participant data collection.

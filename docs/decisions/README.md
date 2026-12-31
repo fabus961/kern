@@ -8,6 +8,7 @@ The [Utility Review Progress Report](research-status.md) shows documented result
 
 | ID | Question | Status | Relation to Roadmap |
 | --- | --- | --- | --- |
+| [ADR-008](ADR-008-ledger.md) | How can a team verify a program history and limit its storage? | Ledger design | L-01 through L-12 |
 | [ADR-001](ADR-001-graph.md) | Why flat, typed graphs with named nodes? | Implemented in Kern 1 | K-01, K-03, K-12, K-14 |
 | [ADR-002](ADR-002-bytecode.md) | Why JSON as source and a custom binary format for the VM? | Implemented in Kern 1 | K-02, K-16, R-03 |
 | [ADR-003](ADR-003-host.md) | What rights does a program have and how is the next state created? | Implemented in Kern 1 | K-05, K-07, K-08, K-15 |
