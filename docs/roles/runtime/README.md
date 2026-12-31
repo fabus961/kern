@@ -29,4 +29,4 @@ For new opcodes or changed boundaries, update the format description and clarify
 
 ## Current responsibilities
 
-**R-05, R-11** · Check source and bytecode equivalence, load costs and state transitions. Give QA reference vectors and Product the measured costs. Stop on compatibility drift.
+**R-03, R-05, R-11** · Check source and bytecode equivalence, load costs and state transitions. Give QA reference vectors and Product the measured costs. Stop on compatibility drift.

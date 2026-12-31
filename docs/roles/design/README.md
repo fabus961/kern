@@ -35,4 +35,4 @@ Hand over deviations with these details to [Frontend](../frontend/README.md). Ne
 
 ## Current responsibilities
 
-**R-08, R-17** · Show input, decision and effect together. Test the wording and visual hierarchy. Give Frontend annotated cases, localization notes and observed mistakes. Escalate barriers to Accessibility.
+**R-08, R-17, R-29** · Show input, decision and effect together. Test the wording and visual hierarchy. Give Frontend annotated cases, localization notes and observed mistakes. Escalate barriers to Accessibility.

@@ -29,4 +29,4 @@ The [Editor Tests](../../../test/editor.test.mjs) simulate UI elements. Check fo
 
 ## Current responsibilities
 
-**R-08, R-17, R-24** · Maintain editor, website, local exercises and language parity. Give Design and QA reproducible browser steps, widths and revision IDs. Keep exercises local.
+**R-08, R-17, R-24, R-29** · Maintain editor, website, local exercises and language parity. Give Design and QA reproducible browser steps, widths and revision IDs. Keep exercises local.

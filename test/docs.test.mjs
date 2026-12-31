@@ -86,7 +86,16 @@ test('The AI contract and role directory expose the real package and all operati
   assert.ok(read('AI.md').includes('## Contract for Kern '+ctx.language));
   const root=new URL('../docs/roles/',import.meta.url);
   const folders=readdirSync(root,{withFileTypes:true}).filter(entry=>entry.isDirectory()).map(entry=>entry.name);
-  const links=[...read('docs/roles/README.md').matchAll(/^\| \[.+?\]\(([\w-]+)\/README\.md\)/gm)].map(match=>match[1]);
+  const rows=[...read('docs/roles/README.md').matchAll(/^\| \[.+?\]\(([\w-]+)\/README\.md\) \| ([^|]+) \|/gm)];
+  const links=rows.map(match=>match[1]);
+  const assigned=new Set();
+  for(const [,directory,ids] of rows){
+    const guide=read('docs/roles/'+directory+'/README.md');
+    assert.ok(guide.includes('**'+ids+'** ·'),directory+' assignments differ from the directory');
+    for(const id of ids.split(', '))assigned.add(id);
+  }
+  const roadmap=new Set(read('ROADMAP.md').match(/\bR-\d+\b/g));
+  assert.deepEqual([...roadmap].filter(id=>!assigned.has(id)),[],'Roadmap items without an owner');
   assert.deepEqual(links.sort(),folders.sort());
   for(const name of ['release','accessibility','privacy','operations'])assert.ok(links.includes(name));
   const procedure=read('docs/maintainers/README.md');

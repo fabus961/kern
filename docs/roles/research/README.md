@@ -36,4 +36,4 @@ Verify hidden cases with [QA](../qa/README.md). Document method changes before t
 
 ## Current responsibilities
 
-**R-06, R-09, R-10, R-13, R-18, R-20** · Freeze tasks, budgets and comparisons before collecting results. Separate preparation and scoring. Give Methods the frozen protocol, complete denominator and exclusions. Do not approve your own replication.
+**R-01, R-02, R-06, R-09, R-10, R-13, R-18, R-20** · Freeze tasks, budgets and comparisons before collecting results. Separate preparation and scoring. Give Methods the frozen protocol, complete denominator and exclusions. Do not approve your own replication.

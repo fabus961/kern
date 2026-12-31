@@ -31,8 +31,8 @@ npm run docs:check
 npm run verify
 ```
 
-Then check the changes to the generated files and read the affected section in context. A correct link confirms only the goal. Let [QA](../qa/README.md) verify the professional expectation and ask open questions about automation at [DevOps](../devops/README.md).
+Then check the changes to the generated files and read the affected section in context. A working link only establishes that its target exists. Ask [QA](../qa/README.md) to verify expected behavior and [Build and infrastructure](../devops/README.md) to check automation.
 
 ## Current responsibilities
 
-**R-12, R-24, R-27** · Maintain public English documentation, generated references and both site languages. Give Maintainers links to evidence, versions and known limitations. Remove unsupported claims.
+**R-12, R-24, R-27, R-29** · Maintain public English documentation, generated references and both site languages. Give Maintainers links to evidence, versions and known limitations. Remove unsupported claims.

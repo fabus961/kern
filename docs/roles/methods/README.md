@@ -30,4 +30,4 @@ Independently check the assignment of all test IDs at a private, frozen state. F
 
 ## Current responsibilities
 
-**R-06, R-09, R-10, R-13, R-14, R-18, R-20** · Verify randomization, missing attempts and precision. Reproduce analysis independently. Give the owner a discrepancy report and an appropriately bounded conclusion. A primary analyst cannot certify replication.
+**R-01, R-02, R-06, R-09, R-10, R-13, R-14, R-18, R-20** · Verify randomization, missing attempts and precision. Reproduce analysis independently. Give the owner a discrepancy report and an appropriately bounded conclusion. A primary analyst cannot certify replication.

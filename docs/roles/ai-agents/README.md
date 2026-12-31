@@ -31,4 +31,4 @@ Describe for [QA](../qa/README.md) the changed node, affected outputs, and remai
 
 ## Current responsibilities
 
-**R-09** · Maintain generation and patch instructions. Record selection costs and failed attempts. Give Research sanitized task identifiers and results. An agent cannot certify independent review.
+**R-02, R-09, R-29** · Maintain generation and patch instructions. Record selection costs and failed attempts. Give Research sanitized task identifiers and results. An agent cannot certify independent review.
