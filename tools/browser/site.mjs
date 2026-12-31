@@ -105,12 +105,19 @@ for(const type of [chromium,firefox]){
       assert.deepEqual(runtime.mock.samples.data.values,[180,240,300]);
       await close();
 
-      for(const [op,title] of [['ge',en?'Patch rejected':'Patch abgewiesen'],['shift',en?'Patch rejected':'Patch abgewiesen'],['lt',en?'Review patch':'Patch prüfen']]){
+      for(const [op,set] of [['ge',['ge','$sizeMB',50]],['shift',['gt','$sizeMB',50.5]],['lt',['lt',50,'$sizeMB']]]){
+        const title=op==='lt'?(en?'Review patch':'Patch prüfen'):(en?'Patch rejected':'Patch abgewiesen');
         await page.click('[data-patch='+op+']');
         if(op==='shift')assert.match(await page.locator('#verdict').innerText(),/50[,.]25/);
         await page.click('#try-patch');
-        await frame.locator('#patchBtn').waitFor();
-        if(op==='shift')assert.deepEqual((await read())[0].set,['gt','$sizeMB',50.5]);
+        // The reused iframe can still show the previous document until postMessage runs.
+        await page.waitForFunction(expected=>{
+          const editor=document.querySelector('.editor-dialog iframe')?.contentDocument;
+          const text=editor?.querySelector('#codeText')?.value;
+          try{return JSON.stringify(JSON.parse(text)[0]?.set)===JSON.stringify(expected)}
+          catch{return false}
+        },set);
+        assert.deepEqual((await read())[0].set,set);
         await frame.locator('#patchBtn').click();
         assert.equal(await frame.locator('#modalTitle').innerText(),title);
         await page.keyboard.press('Escape');
