@@ -6,7 +6,7 @@
 
 ## Bedarf und Alternativen
 
-**R-04** · Beginne ohne Vorführung von Kern. Bitte um die letzte konkrete Änderung einer Regel. Was löste sie aus? Wer erkannte welche Folgen? Wie wurde geprüft, was ging schief, was kostete die Korrektur? Wie oft kam das in den letzten vier Wochen vor? Warum genügt eine Einstellung oder ein normaler Test heute nicht? Erfasse auch eine problemlos gelungene Änderung.
+**R-04** · [Leitfaden, Eingabefelder und synthetischer Probelauf](needs.md). Beginne ohne Vorführung von Kern. Bitte um die letzte konkrete Änderung einer Regel. Was löste sie aus? Wer erkannte welche Folgen? Wie wurde geprüft, was ging schief, was kostete die Korrektur? Wie oft kam das in den letzten vier Wochen vor? Was leistet eine Einstellung oder ein normaler Test heute? Erfasse auch eine problemlos gelungene Änderung.
 
 **Blatt pro Gespräch** · Freiwillige Teilnahme, vereinbarte Nutzung und Löschdatum vorab klären. Halte außerhalb des Repositories nur die benötigten Angaben fest. Kein Mitschnitt als Voreinstellung. In den öffentlichen Bericht gehören zusammengefasste Ergebnisse und erfundene Aufgaben. Keine Namen, Geschäftsregeln, Produktionsdaten oder wörtlichen Zitate übernehmen.
 
