@@ -35,7 +35,10 @@
     "docs:sync": "node tools/docs.mjs --write",
     "docs:check": "node tools/docs.mjs --check",
     "package:check": "node tools/npm-package.mjs",
-    "package:build": "node tools/npm-package.mjs --build"
+    "package:build": "node tools/npm-package.mjs --build",
+    "release:feature": "node tools/release-step.mjs minor",
+    "release:fix": "node tools/release-step.mjs patch",
+    "release:major": "node tools/release-step.mjs major"
   },
   "license": "MIT",
   "homepage": "https://kern-artificial.dev/",

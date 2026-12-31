@@ -68,3 +68,7 @@ Sichte auch KI-generierte Beiträge selbst und prüfe Behauptungen an ausführba
 ## Freigabe prüfen
 
 Nutze für die [Archivprüfung](docs/maintainers/README.md) eine Umgebung mit `python3`. Die lokale Standardprüfung kann bei fehlendem Python Tests überspringen. `npm run release:check` lehnt diesen Stand ab. Für Änderungen an der [TypeScript-Schnittstelle](docs/roles/integrations/README.md#typescript-client) ist der Compiler separat mit festgeschriebener Version verfügbar.
+
+## Releases
+
+Für jede neue Funktion einen eigenen Beitrag mit `feat:`, für eine Korrektur `fix:` verwenden. Schreibe den Betreff so, dass er auch im Changelog verständlich ist. Markiere inkompatible Änderungen mit `!` und dokumentiere die Migration in einer Zeile mit `BREAKING CHANGE:`. Der [Release-Ablauf](docs/maintainers/README.md#r-27--ein-release-pro-funktion) beschreibt die Automatik und die Alternative für ausführliche Versionshinweise.

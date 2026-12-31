@@ -32,8 +32,8 @@ export function checkInventory(list){
   assert.ok(list.every(f=>f.size>0))
 }
 export function publicMarkdown(text,ref){
-  return text.replace(/(!?)\[([^\]\n]+)\]\((?!https?:|mailto:|#)([^)\s]+)\)/g,
-    (_,image,label,path)=>image+'['+label+'](https://github.com/fabus961/kern/'+(image?'raw':'blob')+'/'+ref+'/'+path+')')
+  return text.replace(/\]\((?!https?:|mailto:|#)([^)\s]+)\)/g,
+    (_,path)=>']('+(path.startsWith('docs/assets/')?'https://raw.githubusercontent.com/fabus961/kern/':'https://github.com/fabus961/kern/blob/')+ref+'/'+path+')')
 }
 export function build(buildDir){
   const pkg=publicPackage(source)

@@ -29,3 +29,7 @@ Lies vor R-04 bis R-13 den [Auftrag deiner Rolle](docs/roles/README.md#aufträge
 - Führe `npm run docs:sync` und `npm run verify` aus. Bei Änderungen an Host, VM oder Beispielen zusätzlich `npm run demo`. Dokumentiere fehlende Prüfungen und ihre Ursache.
 - Prüfe den Diff und die tatsächlich betroffenen Handbuchabschnitte. Begutachte die erzeugten Dateien und nimm sie mit den Quellen in denselben Beitrag auf. Berichte über verbleibende Grenzen und offene Aufgaben.
 - Die Website wird getrennt in [kern-website](https://github.com/fabus961/kern-website) gepflegt. Prüfe bei Änderungen der Beispiele und der Browser-API, ob dort eine Aktualisierung nötig ist.
+
+## npm-Releases
+
+Pro Funktion einen eigenen Push mit `feat:`, pro Korrektur `fix:`. Bei einer inkompatiblen Änderung `!` und Migrationshinweis verwenden. Für den [Release-Ablauf](docs/maintainers/README.md#r-27--ein-release-pro-funktion) zusätzlich `npm run package:check` ausführen. Nach automatischer Versionierung den geprüften Release-Commit mit `git pull --ff-only` übernehmen und Website sowie Dokumentation abgleichen.

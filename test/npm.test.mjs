@@ -15,5 +15,6 @@ test('npm · public distribution contains only the runtime and its documentation
   assert.throws(()=>checkInventory(list.slice(1)))
   assert.throws(()=>publicPackage({...pkg,name:'kern'}))
   assert.throws(()=>publicPackage({...pkg,exports:{'.':'./.env'}}))
+  assert.match(publicMarkdown('[![Kern](docs/assets/kern.svg)](https://example.org)','v1.3.0'),/raw\.githubusercontent\.com\/fabus961\/kern\/v1\.3\.0\/docs\/assets\/kern\.svg/)
   assert.equal(publicMarkdown('[A](docs/a.md#b) [B](https://example.org)','v1.3.0'),'[A](https://github.com/fabus961/kern/blob/v1.3.0/docs/a.md#b) [B](https://example.org)')
 })

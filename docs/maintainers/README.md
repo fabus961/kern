@@ -64,3 +64,24 @@ Die Projektgrafiken stammen aus den versionierten [Assets](../assets/kern.svg). 
 4. Bei einer Abweichung die Verarbeitung anhalten und auf das vorherige Verzeichnis und die gesicherte Zustandskopie zurückwechseln. Seit der Sicherung übernommene Werte und externe Aktionen separat abgleichen. Bereits ausgeführte Schreibzugriffe nicht automatisch wiederholen.
 
 Als Freigabenachweis dienen die [Prüfläufe des konkreten Commits](https://github.com/fabus961/kern/actions/workflows/verify.yml) einschließlich Node 20, 22 und 24 auf Linux sowie ein frischer Klon unter macOS. Der [Prüfbericht](#quellarchiv-prüfen) gehört zum Archiv. Forschungswerkzeuge und isolierte Sitzungen bleiben experimentell. Eine allgemeine Aussage über die Qualität von Modellantworten und der Betrieb fremder Programme als öffentlicher Dienst sind ausgenommen.
+
+## R-27 · Ein Release pro Funktion
+
+Nutze für jede neue Funktion einen eigenen Merge oder Push nach `main`. Eine kurze, öffentliche Betreffzeile beschreibt, was sich für die Anwender ändert. Bei Pull Requests empfiehlt sich Squash mit diesem Betreff.
+
+| Beispiel | Nächste Version aus 1.3.2 |
+| --- | --- |
+| `feat(cli): Zeige den Ergebnistyp vor dem Lauf` | 1.4.0 |
+| `fix(client): Melde die Position des fehlenden Knotens` | 1.3.3 |
+| `feat!: Ersetze einen inkompatiblen Aufruf` | 2.0.0, mit eigener Zeile `BREAKING CHANGE:` und Umstieg im Committext |
+| `docs: Ergänze einen Hinweis` | keine Veröffentlichung |
+
+Die [Versionslogik](../../tools/release-step.mjs) erzeugt aus dem Betreff die Versionszeile und den Changelog-Eintrag. Der [Workflow](../../.github/workflows/verify.yml) prüft zuerst den Beitrag und dann den erzeugten Release-Commit. Ein roter Lauf, ein veralteter Commit oder ein ungekennzeichneter Eingriff in die Paketquellen stoppt die Veröffentlichung. Der Bot pusht ausschließlich vorwärts. Nach seinem eigenen Push startet er [die Prüfungen ausdrücklich neu](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow). Deshalb ist nach einem automatisch versionierten Feature vor dem nächsten Beitrag `git pull --ff-only` nötig.
+
+Für redaktionelle Versionshinweise stattdessen **vor** dem Commit einmal lokal `npm run release:feature -- "Titel" "Beschreibung der Änderung"` ausführen. Für Fehlerkorrekturen und inkompatible Änderungen gibt es `release:fix` und `release:major`. Beschreibe im letzten Fall die Migration und den Rückweg. Nimm die geänderten Dateien einschließlich Versionsnummer, Changelog und Offline-Editor gemeinsam auf. Die CI erkennt die vorbereitete Version und überspringt die automatische Erhöhung.
+
+Das [npm-Paket](https://www.npmjs.com/package/kern-graph) wird aus 13 explizit geprüften Dateien erstellt. Der Veröffentlichungsjob verwendet [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/) für `fabus961/kern` und `verify.yml` auf GitHub-gehosteten Runnern. Nur dieser Job erhält `id-token: write`. Keine Registry-Tokens als GitHub-Secrets hinterlegen. Die einmalige Erstveröffentlichung mit persönlicher npm-Anmeldung erfolgt vor der [Einrichtung der Vertrauensbeziehung](https://docs.npmjs.com/cli/v11/commands/npm-trust/).
+
+Nach einer Veröffentlichung vergleicht `node tools/npm-registry.mjs` Version, Repository, SHA-512, Dateiliste und die Inhalte mit dem lokalen Build. Erst danach erstellt der Workflow den annotierten Tag und das [GitHub-Release](https://github.com/fabus961/kern/releases) mit Changelog, npm-Archiv, Quellarchiv, Offline-Editor, Prüfbericht und SHA-256-Prüfsummen. Eine fehlgeschlagene Veröffentlichung am selben Commit erneut starten. Bei falschem Paketinhalt eine höhere korrigierte Version veröffentlichen. Keine Tags verschieben. Bei einem Rückwechsel lokal mit `npm install kern-graph@VERSION` die letzte geprüfte Version installieren.
+
+Die Hauptwebsite gleicht die stabile Version mit npm und dem GitHub-Release ab. Nach dem Wechsel Installationsbefehl und Versionslinks in beiden Sprachen kontrollieren. Für den separat verwalteten Sites-Spiegel gilt die eigene Veröffentlichung aus dem geprüften Website-Stand.

@@ -14,6 +14,8 @@
 
 **R-14 bis R-26** · Der [Arbeitsplan für die Erhebung](docs/decisions/research-service.md) trennt öffentliche Vorschau, synthetische Sitzungen und die gesondert freizugebende Datenerhebung. Die Vorschau ist zweisprachig. Der getrennte Dienst mit Node.js und MySQL ist erreichbar. Alle drei Studien sind pausiert. Die Freigabe in R-23 bleibt gesperrt. Die technischen Schritte ändern keine Schwelle aus R-04 bis R-13.
 
+**R-27 · Paketverteilung** · Der [Release-Ablauf](docs/maintainers/README.md#r-27--ein-release-pro-funktion) für `kern-graph` verbindet Versionsnummer, Changelog, Installationstest, npm und GitHub-Release. Der Befehl für die CLI bleibt `kern`.
+
 Jede offene Zeile steht für einen eigenen Beitrag mit Prüfnachweis. **Priorität A** klärt Bedarf und Messbarkeit. **B** prüft eine mögliche Lösung. **C** setzt eine begründete Folgeentscheidung voraus.
 
 ### Woche 1 bis 2

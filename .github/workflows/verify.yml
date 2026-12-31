@@ -130,3 +130,127 @@ jobs:
           path: ${{ runner.temp }}/clips/*.wav
           retention-days: 3
           if-no-files-found: warn
+
+  release-plan:
+    name: Decide release after all checks
+    if: github.repository == 'fabus961/kern' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    needs: [verify, isolation, offline-editor, native-reader]
+    runs-on: ubuntu-latest
+    outputs:
+      task: ${{ steps.plan.outputs.task }}
+      version: ${{ steps.plan.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - id: plan
+        env:
+          PUSH_BASE: ${{ github.event.before }}
+        run: |
+          test "$(git rev-parse origin/main)" = "$GITHUB_SHA"
+          node tools/release-step.mjs --plan >> "$GITHUB_OUTPUT"
+
+  version:
+    name: Prepare feature or fix and verify the resulting revision
+    needs: release-plan
+    if: needs.release-plan.outputs.task == 'bump'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - env:
+          PUSH_BASE: ${{ github.event.before }}
+        run: |
+          node tools/release-step.mjs --auto
+          npm run verify
+          npm run package:check
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- package.json CHANGELOG.md AI.md docs/ai/context.json docs/ai/reference.md Kern.html
+          git diff --cached --check
+          git commit -m "release: $(node -p "require('./package.json').version")"
+          git push origin HEAD:main
+      - name: Run checks against the new commit before publishing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run verify.yml --ref main
+
+  publish:
+    name: Publish and verify the npm archive
+    needs: release-plan
+    if: needs.release-plan.outputs.task == 'publish'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    concurrency: kern-npm
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Publish via npm trusted publishing only if this version is absent
+        run: |
+          test "$(git rev-parse origin/main)" = "$GITHUB_SHA"
+          tag="v$(node -p "require('./package.json').version")"
+          if git rev-parse --verify "refs/tags/$tag" >/dev/null 2>&1; then
+            test "$(git rev-list -1 "$tag")" = "$GITHUB_SHA"
+          fi
+          node tools/npm-registry.mjs --publish
+
+  release:
+    name: Publish tag, GitHub release, offline editor and checksums
+    needs: [release-plan, publish]
+    if: needs.publish.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency: kern-github-release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Match registry bytes to the checked source
+        run: |
+          node tools/npm-registry.mjs
+          node tools/release.mjs dist/release/kern-source.tar > dist/release/verification.json
+          cp Kern.html dist/release/
+          (cd dist/release && sha256sum *.tgz *.tar *.json Kern.html > SHA256SUMS)
+      - name: Never move an existing tag or overwrite a published release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.release-plan.outputs.version }}
+        run: |
+          tag="v$VERSION"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if git rev-parse --verify "refs/tags/$tag" >/dev/null 2>&1; then
+            test "$(git rev-list -1 "$tag")" = "$GITHUB_SHA"
+          else
+            git tag -a "$tag" -m "Kern $VERSION"
+            git push origin "refs/tags/$tag"
+          fi
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" --verify-tag --title "Kern $VERSION" --notes-file dist/notes.md dist/release/*
+          fi

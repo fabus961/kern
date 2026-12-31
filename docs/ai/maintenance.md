@@ -33,7 +33,7 @@ Sind alle Änderungen vorgemerkt, erzeugt der Hook die vier Ausgaben und merkt n
 
 ## Bei Pull Requests und Änderungen an main
 
-Der [Workflow](../../.github/workflows/verify.yml) prüft den eingereichten Stand bei Push, Pull Request und manuellem Start mit Leserechten. Veraltete Dateien lassen den Lauf scheitern. Ein zusätzlicher Git-Vergleich erkennt Änderungen an versionierten Dateien. Erzeuge die vier Ausgaben vor dem Commit mit `npm run docs:sync` und nimm sie gemeinsam mit den Quellen auf. So verweist auch die Website auf genau den geprüften Stand.
+Der [Workflow](../../.github/workflows/verify.yml) prüft den eingereichten Stand bei Push, Pull Request und manuellem Start in Jobs mit Leserechten. Der [Release-Ablauf](../maintainers/README.md#r-27--ein-release-pro-funktion) trennt davon die Schritte zur Versionierung und Veröffentlichung auf dem Hauptbranch. Veraltete Dateien lassen den Lauf scheitern. Ein zusätzlicher Git-Vergleich erkennt Änderungen an versionierten Dateien. Erzeuge die vier Ausgaben vor dem Commit mit `npm run docs:sync` und nimm sie gemeinsam mit den Quellen auf. So verweist auch die Website auf genau den geprüften Stand.
 
 ## Was redaktionell geprüft wird
 
