@@ -1,6 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+import {publishedArchive} from '../tools/registry-read.mjs'
 import {checkInventory,files,publicPackage,publicMarkdown} from '../tools/npm-package.mjs'
 
 test('npm · public distribution contains only the runtime and its documentation',()=>{
@@ -17,4 +18,23 @@ test('npm · public distribution contains only the runtime and its documentation
   assert.throws(()=>publicPackage({...pkg,exports:{'.':'./.env'}}))
   assert.match(publicMarkdown('[![Kern](docs/assets/kern.svg)](https://example.org)','v1.3.0'),/raw\.githubusercontent\.com\/fabus961\/kern\/v1\.3\.0\/docs\/assets\/kern\.svg/)
   assert.equal(publicMarkdown('[A](docs/a.md#b) [B](https://example.org)','v1.3.0'),'[A](https://github.com/fabus961/kern/blob/v1.3.0/docs/a.md#b) [B](https://example.org)')
+})
+
+test('npm · wait for version, latest and archive in order without publishing again',async()=>{
+  const pkg={name:'kern-graph',version:'1.4.0',repository:{url:'repo'}}
+  const base='https://registry.npmjs.org/kern-graph'
+  const metadata={...pkg,dist:{tarball:base+'/-/sample.tgz',integrity:'expected'}}
+  const absent=()=>new Response(null,{status:404})
+  const ok=()=>Response.json(metadata)
+  const replies=[absent(),ok(),Response.json({version:'1.3.0'}),ok(),ok(),absent(),ok(),ok(),new Response('package')]
+  let elapsed=0
+  const options={wait:true,pause:async ms=>{elapsed+=ms}}
+  const result=await publishedArchive(pkg,'sample.tgz',()=>replies.shift(),options)
+  assert.equal(elapsed,15000)
+  assert.equal(result.bytes.toString(),'package')
+  assert.deepEqual(result.metadata,metadata)
+  await assert.rejects(publishedArchive(pkg,'sample.tgz',absent),/not all available/)
+  await assert.rejects(publishedArchive(pkg,'other.tgz',ok,options),/other.tgz/)
+  await assert.rejects(publishedArchive(pkg,'sample.tgz',url=>url.endsWith('latest')?Response.json({version:'1.5.0'}):ok(),options),/Newer version/)
+  assert.equal(elapsed,15000)
 })

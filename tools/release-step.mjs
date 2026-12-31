@@ -43,12 +43,15 @@ export function update(pkg,log,kind,title,detail,date){
   notes(changelog,version)
   return {pkg:{...pkg,version},changelog}
 }
-function range(){
+function range(git,version){
+  // A later docs push can supersede an earlier check. Include pending work since the stable tag.
+  const tag='refs/tags/v'+version
+  if(git('tag','--merged','HEAD','--list','v'+version))return tag
   const before=process.env.PUSH_BASE
   return before&&/^[a-f0-9]{40}$/.test(before)&&!/^0+$/.test(before)?before:'HEAD^'
 }
-function changes(git){
-  const commits=git('log','--format=%B%x00',range()+'..HEAD').split('\0').map(m=>m.trim())
+function changes(git,base){
+  const commits=git('log','--format=%B%x00',base+'..HEAD').split('\0').map(m=>m.trim())
   const relevant=commits.filter(change)
   const features=relevant.filter(m=>change(m).kind!=='patch')
   assert.ok(features.length<=1,'Push one feature at a time, or prepare the corresponding version explicitly.')
@@ -59,16 +62,17 @@ function main(){
   const git=(...args)=>execFileSync('git',args,{encoding:'utf8'}).trim()
   const pkg=JSON.parse(readFileSync('package.json','utf8'))
   const log=readFileSync('CHANGELOG.md','utf8')
+  const base=(arg==='--plan'||arg==='--auto')?range(git,pkg.version):null
   if(arg==='--plan'){
     const message=git('log','-1','--format=%B')
-    const previous=JSON.parse(git('show',range()+':package.json'))
+    const previous=JSON.parse(git('show',base+':package.json'))
     notes(log,pkg.version)
     let task='skip'
-    if(previous.version!==pkg.version || message.split('\n')[0]==='release: '+pkg.version || process.env.GITHUB_EVENT_NAME==='workflow_dispatch'){
+    if(previous.version!==pkg.version || message.split('\n')[0]==='release: '+pkg.version){
       if(previous.version!==pkg.version)assert.ok(['major','minor','patch'].some(kind=>nextVersion(previous.version,kind)===pkg.version),'Unexpected version step')
       task='publish'
-    }else if(changes(git))task='bump'
-    else if(git('diff','--name-only',range(),'HEAD','--','src','cli.mjs','kern.schema.json','examples/operations.json'))
+    }else if(changes(git,base))task='bump'
+    else if(git('diff','--name-only',base,'HEAD','--','src','cli.mjs','kern.schema.json','examples/operations.json'))
       throw Error('Package changed. Use a feat: or fix: commit or prepare a version with npm run release:feature.')
     console.log('task='+task)
     console.log('version='+pkg.version)
@@ -76,7 +80,7 @@ function main(){
   }
   let kind=arg,summary=title,detail=description
   if(arg==='--auto'){
-    const message=changes(git)
+    const message=changes(git,base)
     assert.ok(message)
     const proposed=change(message)
     assert.ok(proposed)
