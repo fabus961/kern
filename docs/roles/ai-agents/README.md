@@ -4,6 +4,16 @@
 
 Für ein neues Kern-Programm brauchst du den Vertrag für Eingaben, Ausgaben und mögliche Zustandsübergänge. Formuliere unabhängige Beispiele einschließlich eines Grenzfalls. Bei Änderungen an vorhandenen Programmen identifiziere zuerst das Ziel und alle Ausgaben, die davon abhängen.
 
+## Auftrag nach 1.2.0
+
+**[R-09](../../../ROADMAP.md#arbeitsplan-nach-120) · Versionierte Anweisungen und Suchprotokolle**
+
+Erstelle für jeden Arm eine nachvollziehbare Vorlage mit demselben fachlichen Auftrag. Verwende nur offene Übungsfälle. Bei den Suchvarianten dürfen weder Ziel-ID noch Musterlösung einfließen. Zähle Hilfstext, Suchergebnis, Fehlwahl und Nachladen mit.
+
+**Übergabe** · Gib Forschung ein künstliches Beispiel pro Arm und die vollständige Kostenaufstellung. Keine Reparatur im Erstversuch und keine Änderungen an den Prüffällen. Übernimm weder unabhängige Fachprüfung noch Teilnahme im Nutzertest.
+
+[Prüfblätter und Entscheidungsregeln](../../decisions/research-plan.md) · [Weitere Aufträge](../README.md#aufträge-nach-120)
+
 ## Beispiel für eine lokale Änderung
 
 Formuliere den Vergleich im [Upload-Planer](../../../examples/upload.kern.json) um, ohne seine Bedeutung zu ändern. Der Ausschnitt zu `mode` enthält den Knoten `chunked`. Derselbe Knoten beeinflusst auch `partCount` im Gesamtprogramm.

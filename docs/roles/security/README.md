@@ -4,6 +4,16 @@
 
 Du prüfst, welche Daten von außen eintreffen, welche Ressourcen sie beanspruchen und welche Zugriffe der Host erlaubt. Nutze für mögliche Schwachstellen den in der Sicherheitsrichtlinie beschriebenen Meldeweg. Halte private Sitzungen, Tokens und Originalantworten aus öffentlichen Berichten heraus.
 
+## Auftrag nach 1.2.0
+
+**[R-06, R-09](../../../ROADMAP.md#arbeitsplan-nach-120) · Freigabegrenzen für Daten und Zugriffe**
+
+Zeichne den Weg von Aufgabe, Prüfblatt, Prompt, Lösung, Mock und Bericht nach. Prüfe mit erfundenen Markierungen, dass private Sollwerte die Generierung und Berichte nicht erreichen. Erlaube im Gast nur die vereinbarten simulierten Zugriffe.
+
+**Übergabe** · Gib Forschung ein bereinigtes Protokoll über erlaubte und beobachtete Zugriffe, Abbruch und Löschung. Stoppe den betroffenen Lauf bei zusätzlichem Zugriff oder offengelegtem Prüfwert. Melde tatsächliche Sicherheitsprobleme vertraulich.
+
+[Prüfblätter und Entscheidungsregeln](../../decisions/research-plan.md) · [Weitere Aufträge](../README.md#aufträge-nach-120)
+
 ## Freigabe eines HTTP-Adapters prüfen
 
 Verfolge im [Host](../../../src/host.mjs) den Weg von `createServices` bis zur Antwortprüfung. Vergleiche die freigegebenen Felder mit dem Inhalt einer Anfrage an einen lokalen Testdienst. Verwende dabei synthetische Daten.

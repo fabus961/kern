@@ -4,6 +4,16 @@
 
 Du verbindest Editor, Graph, Protokoll und Laufzeit. Bearbeite die Quellen in `web/`. Der [Build](../../../tools/build.mjs) erzeugt daraus die eigenständig nutzbare HTML-Datei und bindet Beispiele und Modellanleitung ein.
 
+## Auftrag nach 1.2.0
+
+**[R-08](../../../ROADMAP.md#arbeitsplan-nach-120) · Reproduzierbarer Prüfablauf**
+
+Stelle eine feste Editorversion mit denselben Aufgaben online und offline bereit. Prüfe, ob betroffene Ausgaben, Folgezustand, Testergebnis und Zurücksetzen per Tastatur und Screenreader erreichbar sind. Entferne Hinweise auf versteckte Fehler aus den Aufgaben.
+
+**Übergabe** · Gib Design Version, Bedienfolge und bekannte Hürden. Protokolliere keine Programme oder Nutzungsdaten im Hintergrund. Bei abweichenden Inhalten, verlorener Eingabe oder fehlendem Fokus korrigiere zuerst den Ablauf und kennzeichne betroffene Sitzungen.
+
+[Prüfblätter und Entscheidungsregeln](../../decisions/research-plan.md) · [Weitere Aufträge](../README.md#aufträge-nach-120)
+
 ## Vorschau und Ausführen unterscheiden
 
 Prüfe am API-Monitor, wann `execute` die Werte in `texts.context` ändert. Eine automatische Vorschau darf die Zähler nicht weiterstellen. Ein Klick auf **Ausführen** übernimmt bei erfolgreicher Berechnung und bestandenen Tests genau einen Folgezustand.

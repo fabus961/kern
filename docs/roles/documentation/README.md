@@ -11,6 +11,16 @@ Du hältst Beispiele ausführbar und zeigst, wo eine Aussage überprüft werden 
 | Darstellung einer Anweisung | [Codec](../../../src/codec.mjs) und [VM-Tests](../../../test/vm.test.mjs) | [Binärformat](../../../BYTECODE.md), betroffene Entscheidungen |
 | Beschriftung oder Tastenkürzel | [Editor](../../../web/app.js) | Bedienweg im Handbuch, Hinweise zu Exporten |
 
+## Auftrag nach 1.2.0
+
+**[R-12](../../../ROADMAP.md#arbeitsplan-nach-120) · Öffentliche Aussage mit Beleg**
+
+Führe für jede Aussage zu Zeit, Kosten oder Qualität eine Zeile mit Zielgruppe, Ausgangslösung, Modell, Zähler, Nenner, Grenzen und Quelle. Trenne die beobachtete Wirkung von der nächsten Hypothese. Nenne bei Ausschnitten immer, wer sie ausgewählt hat.
+
+**Übergabe** · Gleiche README, Studienstatus, Roadmap, deutsche und englische Website sowie `llms.txt` ab. Gib den Maintainern die geprüften Links und beide Commit-IDs. Entferne unbelegte Verallgemeinerungen vor Veröffentlichung.
+
+[Prüfblätter und Entscheidungsregeln](../../decisions/research-plan.md) · [Weitere Aufträge](../README.md#aufträge-nach-120)
+
 ## Beispiel für eine Korrektur
 
 Für eine neue Option zum API-Monitor führe den beschriebenen Befehl in einer frischen Arbeitskopie mit Testdaten aus. Vergleiche Ausgabe, neu angelegte Dateien und Verhalten bei erneutem Aufruf. Benenne Voraussetzungen, damit sich der Ablauf wiederholen lässt.

@@ -4,6 +4,16 @@
 
 Du hältst die lokal erzeugte Offline-Datei und die Prüfungen im Projekt reproduzierbar. Starte aus dem Projektstamm mit einer von `engines.node` unterstützten Node.js-Version. Unterscheide zwischen einer Kontrolle des vorhandenen Stands und einer bewussten Aktualisierung.
 
+## Auftrag nach 1.2.0
+
+**[R-09, R-10](../../../ROADMAP.md#arbeitsplan-nach-120) · Wiederholbarer Lauf mit Abbruchtest**
+
+Halte Commit, Laufzeit, Modell-Digest, Parameter, Zufallsstart, Werkzeugstände und Budget fest. Simuliere lokal Abbruch vor und nach einer Startmarke. Prüfe, dass keine Anfrage doppelt läuft und jeder geplante Versuch im Ergebnis auftaucht.
+
+**Übergabe** · Übergib der Methodenprüfung ein bereinigtes Manifest und den lokalen Wiederholungsweg. Unbekannte Versionen oder fehlende Versuchszeilen blockieren die Auswertung. Keine Modelltexte, Teilnehmerdaten oder geheimen Referenzen in CI-Artefakten.
+
+[Prüfblätter und Entscheidungsregeln](../../decisions/research-plan.md) · [Weitere Aufträge](../README.md#aufträge-nach-120)
+
 ## Einen Beitrag prüfen
 
 ```sh

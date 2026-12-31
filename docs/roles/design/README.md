@@ -4,6 +4,16 @@
 
 Du sorgst dafür, dass sich Datenfluss, Ausgaben, Fehlermeldungen und gespeicherter Zustand bereits beim ersten Versuch unterscheiden lassen. Beschreibe eine Änderung am konkreten Bedienweg und mit den betroffenen Daten.
 
+## Auftrag nach 1.2.0
+
+**[R-08](../../../ROADMAP.md#arbeitsplan-nach-120) · Beobachtungsbogen zur Fehlfreigabe**
+
+Erstelle zwei gleich schwere Pakete mit passenden korrekten und fehlerhaften Änderungen. Lose die vier Reihenfolgen gleichmäßig zu. Erkläre beide Werkzeuge gleich lang. Vermeide Hinweise zur Lösung und halte Hilfe oder Abbruch fest.
+
+**Übergabe** · Gib der Methodenprüfung die Entscheidungen pro Person und Reihenfolge. Unterscheide Fehlfreigabe, falsche Ablehnung und fehlende Entscheidung. Übergib Frontend die erste beobachtete Hürde mit einem nachstellbaren künstlichen Fall.
+
+[Prüfblätter und Entscheidungsregeln](../../decisions/research-plan.md) · [Weitere Aufträge](../README.md#aufträge-nach-120)
+
 ## Kern in Medien und auf GitHub
 
 Die gemeinsamen Vorgaben und Vektordateien findest du im [Markenhandbuch](https://github.com/fabus961/kern-website/tree/main/docs/brand) und auf der [Markenseite](https://kern-graph.fabus961.chatgpt.site/marke/). Bearbeite den Bannerentwurf im Website-Repository. Übernimm danach die exportierte Datei `dist/assets/brand/repository.jpg` unverändert als [README-Banner](../../assets/kern-banner.jpg). Die [Demo-Grafik](../../assets/kern.svg) enthält den Datenfluss aus der Terminal-Demo. Prüfe Zahlen und Beschriftungen mit `npm run demo`, wenn du die Demo änderst.

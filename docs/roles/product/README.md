@@ -4,6 +4,16 @@
 
 Du übersetzt einen Bedarf in ein beobachtbares Ergebnis. Beschreibe, wer die Funktion an welcher Stelle braucht, welche Daten verfügbar sind und woran man die Lösung erkennt. Trenne vorgeschlagene Änderungen von Verhalten, das bereits ausgeliefert wird.
 
+## Auftrag nach 1.2.0
+
+**[R-04, R-11](../../../ROADMAP.md#arbeitsplan-nach-120) · Bedarf und Rechnung je Team**
+
+Bitte vor der ersten Demo um eine Beschreibung der letzten tatsächlichen Änderung. Trenne Häufigkeit, beobachtete Minuten, vermutete Einsparung und Folgen eines Fehlers. Lege vor dem Versuch mit ihnen die tragbare Fehlergrenze und Amortisationszeit fest.
+
+**Übergabe** · Gib Architektur zwei künstliche Arbeitsabläufe und die heutige Lösung. Übergib den Maintainern die Rechnung mit halber, typischer und doppelter Häufigkeit. Fehlt das wiederkehrende Problem, dokumentiere den Abbruch.
+
+[Prüfblätter und Entscheidungsregeln](../../decisions/research-plan.md) · [Weitere Aufträge](../README.md#aufträge-nach-120)
+
 ## Beispiel für eine Anforderung
 
 „Ich möchte einen Alarm erst dann sehen, wenn der Mittelwert den Grenzwert überschreitet.“ Halte für den [API-Monitor](../../../examples/monitor.kern.json) fest, wie Gleichstand und fehlende Messwerte behandelt werden. Alle folgenden Fälle verwenden eine Schwelle von 200 ms.

@@ -4,6 +4,16 @@
 
 Du formulierst eine Regel, bestimmst ihre erwarteten Ergebnisse und prüfst, ob das Programm zu deiner Aufgabe passt. Kontrolliere besonders Annahmen über externe Systeme. Das [NAS-Beispiel](../../../examples/sync.kern.json) berechnet zwei Aussagen aus vorgegebenen Werten. Es greift auf kein Gerät zu.
 
+## Auftrag nach 1.2.0
+
+**[R-04, R-08](../../../ROADMAP.md#arbeitsplan-nach-120) · Begründete Freigabe oder Ablehnung**
+
+Beschreibe der Produktrolle den bisherigen Ablauf einschließlich eines Falls, der ohne neues Werkzeug gut lief. Prüfe im Versuch nur die bereitgestellten künstlichen Änderungen. Entscheide selbst, ob du die Änderung übernehmen würdest, und nenne die entscheidende Beobachtung.
+
+**Übergabe** · Gib Design je Fall Entscheidung, Begründung und fehlende Information. Markiere eine unklare Regel oder Hilfe. Öffne keine Musterlösung und verwende keine echten Programme.
+
+[Prüfblätter und Entscheidungsregeln](../../decisions/research-plan.md) · [Weitere Aufträge](../README.md#aufträge-nach-120)
+
 ## Beispiel für eine eigene Prüfung
 
 Wähle im Editor **NAS-Sync**. Ändere im Datenfluss die Eingaben und prüfe beide Ausgaben. Für alle drei Fälle bleiben `jobStarted` und `nasOnline` wahr.

@@ -4,6 +4,16 @@
 
 Du beurteilst, ob ein Beitrag zum vereinbarten Verhalten passt und welche Folgen er für bestehende Programme hat. Halte im Review fest, welche Schnittstellen sich ändern, wie du geprüft hast und welche Fragen offenbleiben. Die [Roadmap](../../../ROADMAP.md) hilft bei der Einordnung des Umfangs. Prüfe bei neuen Dateien auch Herkunft und Vereinbarkeit mit der [MIT-Lizenz](../../../LICENSE).
 
+## Auftrag nach 1.2.0
+
+**[R-12, R-13](../../../ROADMAP.md#arbeitsplan-nach-120) · Beschluss mit Gegenargument und Prüfanlass**
+
+Prüfe zuerst fehlende oder widersprechende Nachweise. Halte pro Zielgruppe fest, welche günstigere Lösung verglichen wurde, wer unabhängig geprüft hat und welcher Befund die Empfehlung ändern würde. Dokumentiere auch einen Abbruch.
+
+**Übergabe** · Lege der Projektverantwortung den Beschluss mit Aufwand, Risiken und offenen Fragen vor. Führe für eine Hauptstudie eine eigene Budget- und Datenentscheidung herbei. Trenne diese Entscheidung von Codefreigabe und Veröffentlichung.
+
+[Prüfblätter und Entscheidungsregeln](../../decisions/research-plan.md) · [Weitere Aufträge](../README.md#aufträge-nach-120)
+
 ## Beispiel für ein Review
 
 Ein Beitrag soll die Meldung bei einem veralteten Patch verständlicher machen. Prüfe in [patch](../../../src/kern.mjs) und der [CLI](../../../cli.mjs), ob die Änderung nur den Text betrifft. Für automatisierte Aufrufer zählen auch Fehlercode, Pfad, Ausgabekanal und Exitcode.

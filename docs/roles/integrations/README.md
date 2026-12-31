@@ -4,6 +4,16 @@
 
 Du verbindest typisierte Programme mit HTTP-Diensten und dem lokalen Zustand. Prüfe getrennt, welchen Wert das Programm braucht und welche Daten der Host dafür senden darf. Die [CLI](../../../cli.mjs) verwendet mit `--mock` eine vollständige simulierte Antwort. Mit `--services` bindet sie freigegebene Ziele ein.
 
+## Auftrag nach 1.2.0
+
+**[R-07, R-11](../../../ROADMAP.md#arbeitsplan-nach-120) · Vergleichbarer Host und Rückweg**
+
+Verdrahte die Vergleichslösungen mit identischen künstlichen Eingaben, lokalen Antworten und Anfangszuständen. Protokolliere Zugriffsfolge und Folgezustand. Simuliere einen Abbruch und stelle die Ausgangskopie wieder her.
+
+**Übergabe** · Gib QA die Abweichungen und Produkt die gemessene Einrichtungszeit. Nur bei gleicher erlaubter Wirkung und erfolgreichem Rückweg ist ein Zeitvergleich sinnvoll. Nutze keine echten Dienste oder Schreibziele.
+
+[Prüfblätter und Entscheidungsregeln](../../decisions/research-plan.md) · [Weitere Aufträge](../README.md#aufträge-nach-120)
+
 ## Einen Messdienst anbinden
 
 1. Vergleiche `api.samples.path` im [Monitor](../../../examples/monitor.kern.json) mit der [Antwort](../../../examples/monitor.mock.json). Der Pfad `["data","values"]` muss eine Zahlenliste liefern.

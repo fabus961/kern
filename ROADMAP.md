@@ -1,10 +1,44 @@
 # Roadmap für Kern
 
-**Kann ein Modell eine Regel mit weniger Kontext ändern, ohne dabei andere Ergebnisse zu verfälschen?** Kern stellt dafür eine ausführbare Sprache, einen Compiler und Prüfwerkzeuge bereit. Die nächste Entscheidung über den Sprachumfang sollte auf einem kontrollierten Vergleich mit etablierten Werkzeugen beruhen.
+**Hilft Kern einem Team, eine fehlerhafte Regeländerung zu erkennen, und lohnt sich dafür eine eigene Sprache?** Um das zu entscheiden, vergleichen wir den vollständigen Ablauf mit der bisherigen Arbeitsweise. Die Frage nach dem Kontextbedarf eines Modells untersuchen wir getrennt.
 
 [Projektstart](README.md) · [Anwendung](docs/users/README.md) · [KI-Dokumentation](docs/ai/README.md) · [Rollen](docs/roles/README.md) · [Entscheidungen](docs/decisions/README.md)
 
 **Aktuelle Bewertung** · Im [Forschungsreview zu 1.2.0](docs/decisions/research-review.md) stehen der tatsächliche Aufwand im Pilotversuch, ein unerkannter Grenzfehler und Alternativen zur Einführung einer eigenen Sprache. Vorrang hat die Prüfung, ob Menschen bei wiederkehrenden Änderungen mit Kern weniger Fehler übersehen.
+
+## Arbeitsplan nach 1.2.0
+
+**Entscheidung nach zwölf Wochen** · Braucht ein Team Kern als Sprache, reicht ihm ein Werkzeug zur Prüfung von Änderungen oder genügt seine bestehende Lösung? Die Wochen, Aufwände und Schwellen sind Vorschläge ab Projektstart. Sie setzen verfügbare Personen voraus. Die spätere Hauptstudie liegt außerhalb dieses Budgets.
+
+**Heute beginnen** · Produkt erfasst den letzten realen Änderungsablauf in eigenen Worten. QA reproduziert die Lücke bei 50,25 MB mit `node tools/study/review-p1.mjs`. Forschung und Methodenprüfung schreiben unabhängig auf, wann der Vergleich scheitern müsste. Die [Aufträge je Rolle](docs/roles/README.md#aufträge-nach-120) und die [Prüfblätter](docs/decisions/research-plan.md) legen Ergebnis und Übergabe fest.
+
+Jede offene Zeile steht für einen eigenen Beitrag mit Prüfnachweis. **Priorität A** klärt Bedarf und Messbarkeit. **B** prüft eine mögliche Lösung. **C** setzt eine begründete Folgeentscheidung voraus.
+
+### Woche 1 bis 2
+
+- [ ] **R-04 · A · Bedarf belegen** — Produkt und Community, 3 Personentage. Beschreibe mit fünf Personen aus mindestens zwei Teams jeweils die letzte Regeländerung, Häufigkeit, Werkzeug, Fehler und Nacharbeit. Verdichte die Fälle zu künstlichen Beispielen. Nur wenn mindestens drei Personen aus insgesamt mindestens zwei Teams dasselbe wiederkehrende Problem berichten, geht dieser Einsatzfall weiter. Sonst dokumentiere die Gegenbeispiele und pausiere den Ausbau.
+- [ ] **R-05 · A · Prüfgrenzen sichtbar machen** — QA und Sprachentwicklung, 2 Personentage. Ergänze einen Bruchwert, einen Gleichstand und einen Test auf unerwünschte Folgewirkungen. Im Upload-Beispiel muss die 50,5-Variante scheitern und die gleichwertige Umformulierung bestehen. Prüfe Quelle, Bytecode, Offline-Datei und Playground gemeinsam. Schütze die Fälle vor Modelländerungen.
+- [ ] **R-06 · A · Bewertung absichern** — Forschung mit QA, Sicherheit und Methodenprüfung, 5 Personentage. Spezifiziere die [vier Gegenproben](docs/decisions/research-review.md#vor-einer-hauptstudie-zu-klären) in einer versionierten Nachfolgeprüfung zu S1. Implementiere die Kontrollen für Ziel, Folgezustand, Rechte und Paarbildung. R-09 ergänzt die Suchvarianten. Verlange auch einen positiven Kontrollfall je Fehlerart. Ein übersehener Kontrollfehler oder ungeklärter Datenzugriff sperrt Modellläufe. Alte Berichte bleiben reproduzierbar.
+
+### Woche 3 bis 6
+
+- [ ] **R-07 · A · Einfachste Alternative bauen** — Architektur und Integrationen, 4 Personentage im Anschluss an R-04 und R-05. Stelle für zwei Arbeitsabläufe die heutige Lösung mit Tests, eine parametrisierte Lösung ohne Modell und Kern gegenüber. Gleiche fachliche Ausgaben, Zustandsfolgen und erlaubte Zugriffe auf denselben künstlichen Fällen sind Pflicht. Deckt die einfache Lösung den Bedarf günstiger ab, dokumentiere sie als Empfehlung.
+- [ ] **R-08 · B · Menschliche Prüfung beobachten** — Design mit Anwendenden und Frontend, 5 Personentage im Anschluss an R-07. Vergleiche bei acht Personen die vorhandene Prüfmethode mit der Kern-Vorschau in wechselnder Reihenfolge. Liefere Entscheidungszeiten, übersehene Fehler, falsche Ablehnungen und Abbrüche nach [Prüfblatt](docs/decisions/research-plan.md#prüfung-durch-menschen). Eine kritische Fehlfreigabe verlangt Ursachenklärung vor einem Feldversuch.
+- [ ] **R-09 · B · Modellvergleich vorbereiten** — Forschung mit KI-Agenten, DevOps und Methodenprüfung, 6 Personentage im Anschluss an R-06 und R-07. Implementiere die sechs Varianten aus dem [Versuchsplan](docs/decisions/research-plan.md#vergleich-der-werkzeuge) in einem getrennten Probelauf. Prüfe vollständige Paare, Budgets, Abbruch, Wiederaufnahme und Ergebnisgleichheit mit künstlichen Antworten. Kein Modellaufruf in dieser Stufe.
+
+### Woche 7 bis 12
+
+- [ ] **R-10 · B · Machbarkeit messen** — Forschung und unabhängige Fachprüfung, 6 Personentage im Anschluss an R-09. Nur bei belegtem Bedarf, offener Frage zum Zusatznutzen eines Modells und freigegebenem Budget den explorativen Vergleich mit frischen Übungsgruppen ausführen. Höchstens 288 erste Modellaufrufe. Liefere je Modell Fehlerprofil, Kosten, erreichbare Präzision und Replikationsbericht. Keine Übungsgruppe wiederverwenden. Bei fehlender unabhängiger Prüfung bleibt es beim synthetischen Test.
+- [ ] **R-11 · B · Betrieb durchrechnen** — Produkt, Laufzeit und Integrationen, 4 Personentage im Anschluss an R-08. Erprobe bei positivem Signal zwei Wochen lang einen parallelen lokalen Ablauf mit künstlichen Aufgaben ohne Produktivzugriffe. Messe Einrichtung, wiederholte Nutzung, Pflege, Rückweg und monatlichen Nettoeffekt. Fehlt der Feldzugang, kennzeichne alle Szenarien als Annahmen.
+- [ ] **R-12 · A · Entscheiden und veröffentlichen** — Maintainer und Dokumentation, 2 Personentage. Beschluss spätestens in Woche 12 oder bei früherem Abbruch. Halte pro Zielgruppe fest, was belegt, offen oder widerlegt ist. Wähle Pflege, isoliertes Prüfwerkzeug oder begrenzten weiteren Versuch nach den [Entscheidungsregeln](docs/decisions/research-plan.md#entscheidung). Verlinke auch negative Resultate in README, Roadmap sowie Website auf Deutsch und Englisch. Vertrauliche Unterlagen bleiben außerhalb der Repositories.
+
+### Erst nach der Entscheidung
+
+- [ ] **R-13 · C · Unabhängige Hauptstudie** — Forschung, Fachprüfung und Methodenprüfung. Nur bei einem tragfähigen Anwendungsfall, ausreichender Präzision, unabhängig geprüften neuen Referenzen und eigenem Budget. Lege vorab den primären Vergleich für R-01 oder R-02 fest. [S1](docs/decisions/study.md) bleibt die Grundlage für die dort definierten Vergleiche. Eine geänderte Methode benötigt einen eigenen Plan. Wiederhole die Auswertung unabhängig und begrenze jede Aussage auf die untersuchte Population.
+
+**Kapazität** · Insgesamt 37 Personentage für R-04 bis R-12 als erste Schätzung einschließlich gemeinsamer Arbeit, zuzüglich Zeit der Teilnehmenden, Wartezeiten und Modellbetrieb. Bei knappen Mitteln zuerst R-04, R-05 und die Entscheidung R-12. Ohne R-06 bleibt jeder neue Modellvergleich gesperrt. Kein Termin ersetzt einen ausstehenden Nachweis.
+
+**Zurückgestellt** · Neue Operatoren, weitere virtuelle Maschinen, ein öffentlicher Runner und zusätzliche Modellanbindungen brauchen jeweils einen belegten Engpass. Kompatibilität, Sicherheit, Barrierefreiheit und Fehlerkorrekturen laufen weiter. Der folgende Katalog dokumentiert die bisherigen Lieferziele und ihre Nachweise.
 
 ## Editor für Kern 1.2.0
 
@@ -39,7 +73,7 @@ Für die lokale Bestandsaufnahme dienen `npm run verify`, `npm run demo` und `no
 
 ## So liest du die Prioritäten
 
-**Jetzt** sichert die bestehenden Formate und die Nachprüfbarkeit. **Danach** verbessert konkrete Arbeitsabläufe. **Später** enthält Optionen mit einer eigenen Entscheidung vor der Umsetzung. **Forschung** darf parallel beginnen. Die Kürzel sind stabile Verweise für Beiträge und Diskussionen. Sie sind keine GitHub-Issue-Nummern. Die Reihenfolge enthält weder Termine noch Zusagen an eine bestimmte Person.
+Die Bezeichnungen in den folgenden K-Abschnitten beziehen sich auf die ursprüngliche Reihenfolge. **Jetzt** sichert die bestehenden Formate und die Nachprüfbarkeit. **Danach** verbessert konkrete Arbeitsabläufe. **Später** enthält Optionen mit einer eigenen Entscheidung vor der Umsetzung. **Forschung** darf parallel beginnen. Die Kürzel sind stabile Verweise für Beiträge und Diskussionen. Sie sind keine GitHub-Issue-Nummern. Die Reihenfolge enthält weder Termine noch Zusagen an eine bestimmte Person.
 
 Bei einer Änderung bleibt die ID erhalten. Verlinke Prüfnachweis und betroffene Entscheidung. Ist ein Ziel teilweise erreicht, beschreibe den Rest. Der aktuelle Code und die Tests sind die erste Anlaufstelle für den tatsächlichen Funktionsumfang.
 

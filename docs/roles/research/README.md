@@ -10,6 +10,16 @@ node --test test/generation.test.mjs test/properties.test.mjs
 
 Der [Referenztest](../../../test/generation.test.mjs) prüft ein erzeugtes Programm mit 1.024 berechneten Eingaben. Die Zahl der separat erzeugten Programme beträgt hier eins. Daraus lässt sich keine allgemeine Trefferquote ableiten.
 
+## Auftrag nach 1.2.0
+
+**[R-06, R-09, R-10, R-13](../../../ROADMAP.md#arbeitsplan-nach-120) · Versionierter Vergleich und Fehlerbericht**
+
+Schreibe vorab die widerlegbare Frage und den primären Vergleich auf. Versioniere die Nachfolgeprüfung separat von S1. Trenne Sprachwechsel, Antwortformat, Kontextmenge und bezahlte Suche. Protokolliere Treffer, ungültige Antworten und Schäden je Modell und Familie.
+
+**Übergabe** · Lass Fachprüfung und Methodenprüfung ihre Nachweise separat abgeben. Bei Lücken nur synthetisch prüfen. Übergib Produkt alle Resultate einschließlich negativer Befunde, Intervalle und vollständiger Kosten. R-10 bleibt eine Vorstudie.
+
+[Prüfblätter und Entscheidungsregeln](../../decisions/research-plan.md) · [Weitere Aufträge](../README.md#aufträge-nach-120)
+
 ## Hauptstudie vorbereiten
 
 Der [Ablauf S1](../../decisions/study.md) beschreibt Referenzprüfung, getrennte Datensätze, Ablauf bei Unterbrechungen und Gruppenauswertung. Teste ihn mit `node tools/study/verify.mjs` nach der [Installation der Isolation](../../decisions/ADR-007-isolation.md). Die synthetische Probe darf die [Pilotmessung](../../decisions/pilot-results.md) nicht erweitern.
