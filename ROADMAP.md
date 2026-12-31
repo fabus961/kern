@@ -6,7 +6,7 @@
 
 ## Kern Ledger · 1.4.0
 
-[L-01 through L-12](docs/decisions/ADR-008-ledger.md) cover optional local history, verified recovery and signed transfer. L-01 defines the design and trust boundary. Runtime, Security, Frontend, QA and Release own the corresponding acceptance checks. User benefit remains a research question.
+[L-01 through L-12](docs/decisions/ADR-008-ledger.md) cover optional local history, verified recovery and signed transfer. The [Node adapter and CLI](docs/users/ledger.md), [offline editor](docs/users/editor.md#kern-ledger) and [synthetic acceptance checks](docs/decisions/ADR-008-ledger.md#l-12--acceptance-evidence) implement L-01 through L-12. Runtime and Security maintain the format and trust boundary. Frontend and QA maintain the editor scenarios and retention tests. Release verifies the npm archive and both site languages. User benefit remains a research question.
 
 ## Work plan after 1.2.0
 

@@ -29,6 +29,7 @@ jobs:
       - run: npm run verify
       - run: git diff --exit-code
       - run: npm run demo
+      - run: npm run bench:ledger
       - if: matrix.node == 24
         name: Verify typed consumer and extracted archive
         run: |

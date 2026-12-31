@@ -20,6 +20,7 @@ export function checkPaths(entries){
     paths.add(path);
   }
   for(const name of ['LICENSE','README.md','CHANGELOG.md','CONTRIBUTING.md','SECURITY.md','Kern.html',
+    'src/ledger.mjs','src/ledger-cli.mjs','src/ledger-core.mjs','web/ledger.js','docs/users/ledger.md',
     'src/kern_vm.py','src/client.js','src/client.d.ts','src/modules.mjs','examples/batch.bundle.json',
     'tools/isolation/Dockerfile','tools/isolation/Dockerfile.dockerignore','tools/isolation/batch.mjs',
     'tools/typecheck/package-lock.json','tools/client-check.ts','test/fixtures/kern-1.0.json',

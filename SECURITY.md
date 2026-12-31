@@ -19,3 +19,7 @@ Include the version or commit, environment, expected behavior, observed impact a
 - Only the [release workflow](.github/workflows/verify.yml) publishes via npm trusted publishing. Never commit registry credentials. Read the [update policy](.github/DEPENDENCIES.md) before changing privileged automation.
 
 See the [user guide](docs/users/README.md), [host decision](docs/decisions/ADR-003-host.md) and [changelog](CHANGELOG.md). Historical releases carry no guarantee of future maintenance.
+
+## Ledger reports
+
+Review the [threat model](docs/decisions/ADR-008-ledger.md). Reproduce with synthetic programs and freshly generated disposable keys only. Never include a real archive, signing key, encryption key, service response or participant data. Report unexpected acceptance of altered history, incorrect recovery, accidental disclosure or a bypass of explicit consent through the private reporting channel above.
