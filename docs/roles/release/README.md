@@ -12,3 +12,7 @@
 4. Verify the npm version, GitHub tag, changelog, source, editor, checksums and published links in both languages. Record the package integrity, repository SHAs and workflow run URLs in the handoff. If they differ, follow the documented recovery path.
 
 **Handoff** · Give Maintainers exact revisions and installation results. Stop on mismatched artifacts or an unverified release.
+
+## L-12 · Ledger distribution
+
+Review the [control record and operator steps](../../decisions/ledger-assurance.md). Keep key material, bundles and temporary diagnostics out of Git and package artifacts. Check the generated script policy in the editor and hosted copy. Confirm the trusted publishing workflow, tagged archive and actual download before changing the website package reference.

@@ -42,7 +42,7 @@ In the [upload planner](https://kern-artificial.dev/en/?example=upload#playgroun
 
 ## Kern Ledger
 
-Which patch changed the upload decision at 50 MB? [Kern Ledger](docs/users/ledger.md) connects checked revisions, test counts and rejected proposals in an opt-in encrypted history. Try **Ledger** in the [editor](https://kern-artificial.dev/editor.html?lang=en&example=upload) or use `kern ledger` and `kern-graph/ledger`. Compare revisions and restore one as a new event. For team review keep a signed checkpoint separately. Local files alone cannot prove that the entire history was never replaced.
+Which patch changed the upload decision at 50 MB? [Kern Ledger](docs/users/ledger.md) connects checked revisions, test counts and rejected proposals in an opt-in encrypted history. Try **Ledger** in the [editor](https://kern-artificial.dev/editor.html?lang=en&example=upload) or use `kern ledger` and `kern-graph/ledger`. Compare revisions and restore one as a new event. For team review keep a signed checkpoint separately. Local files alone cannot prove that the entire history was never replaced. See the [security review and upgrade steps](docs/decisions/ledger-assurance.md).
 
 ## Run the source demo
 

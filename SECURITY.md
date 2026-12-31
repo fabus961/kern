@@ -22,4 +22,4 @@ See the [user guide](docs/users/README.md), [host decision](docs/decisions/ADR-0
 
 ## Ledger reports
 
-Review the [threat model](docs/decisions/ADR-008-ledger.md). Reproduce with synthetic programs and freshly generated disposable keys only. Never include a real archive, signing key, encryption key, service response or participant data. Report unexpected acceptance of altered history, incorrect recovery, accidental disclosure or a bypass of explicit consent through the private reporting channel above.
+See the [Ledger review, evidence and upgrade steps](docs/decisions/ledger-assurance.md). Review the [threat model](docs/decisions/ADR-008-ledger.md). Reproduce with synthetic programs and freshly generated disposable keys only. Never include a real archive, signing key, encryption key, service response or participant data. Report unexpected acceptance of altered history, incorrect recovery, accidental disclosure or a bypass of explicit consent through the private reporting channel above.

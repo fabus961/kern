@@ -31,3 +31,7 @@ Provide an unclear technical expectation to [Product](../product/README.md) and 
 ## Current responsibilities
 
 **R-05, R-06, R-22** · Design regression tests from an independent expectation. Exercise negative cases. Give Maintainers a minimal reproduction, failing and passing results, and remaining gaps.
+
+## L-12 · Ledger regression checks
+
+Run the [Ledger control suite](../../decisions/ledger-assurance.md) and compare at least one signed history from the previous release. Include a segment boundary, a failed operation, restore, a private replay fixture and a normal tab with Autosave enabled. Confirm unchanged state on cancellation. Check both website languages after embedding and compare the editor download with the release artifact.

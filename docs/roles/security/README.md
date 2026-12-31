@@ -34,3 +34,7 @@ Clarify new permissions or changed trust boundaries with [Architecture](../archi
 ## Current responsibilities
 
 **R-06, R-09, R-16, R-22, R-26, R-28** · Review permissions, isolation, credentials, data flow and dependency policy. Use private reporting for vulnerabilities. Stop unsafe runs and record only sanitized evidence.
+
+## L-12 · Ledger
+
+Keep the [review record](../../decisions/ledger-assurance.md) current. Check the user-approved data flow from editor and CLI to history, summaries, ordinary workspace storage and exports. Verify that an unrelated tab remains usable. Check exact signature coverage, the expected revision and recovery from a separate backup with disposable keys. Record only synthetic counts and dispositions. Give the release owner the tested version, trust assumptions and any unresolved limits.
