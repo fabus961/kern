@@ -2,7 +2,15 @@
 
 Die Einträge beschreiben den Quellstand des Projekts. Paketversionen, Git-Tags und veröffentlichte Releases können voneinander abweichen.
 
-## Nach 1.2.0
+## 1.3.0 · Installation über npm
+
+2026-12-31 · [npm-Paket](https://www.npmjs.com/package/kern-graph/v/1.3.0)
+
+- Installiere die CLI und die JavaScript-Laufzeit mit `npm install kern-graph`. Der Befehl `npx kern ops round | npx kern test -` prüft drei mitgelieferte Fälle.
+- Der Client mit TypeScript-Deklarationen, Module, Host und das Schema haben eigene Importpfade. Der frühere projektinterne Selbstverweis `kern-local` heißt jetzt `kern-graph`. Sprachversion 1, Bytecode KERN 01 und Zustandsdateien bleiben kompatibel.
+- Das Paket enthält keine Installationsskripte und keine externen Laufzeitabhängigkeiten. Der Editor bleibt als [eigener Download](https://kern-artificial.dev/#docs) verfügbar.
+
+### Weitere Änderungen im Projekt
 
 - [R-04](docs/decisions/needs.md) bereitet die lokale Bedarfserhebung vor. Die Proben verwenden synthetische Daten.
 - R-05 ergänzt den Upload-Planer und die Lernlektion um 50,25 MB. Der [Beispielpatch](docs/users/editor.md#einzelne-knoten-mit-einer-ki-ändern) mit einer auf 50,5 MB verschobenen Grenze scheitert jetzt an diesem Test. Ältere lokale Kopien und eigene Programme behalten ihre bisherigen Tests.

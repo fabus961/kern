@@ -15,7 +15,9 @@ Probiere auch `50.25`. Schon ein Viertel MB über der Schwelle führt zu sechs T
 
 ## Erster Lauf im Terminal
 
-Wechsle in den Projektordner mit `cli.mjs` und `package.json`. Alle Befehle dieses Handbuchs starten dort. Node.js ab Version 20 genügt. Die Werkzeuge verwenden die Standardbibliothek und benötigen kein `npm install`.
+Mit `npm install kern-graph` installierst du das [npm-Paket](https://www.npmjs.com/package/kern-graph). Prüfe es mit `npx kern --version` und `npx kern ops round | npx kern test -`. Das Rundungsbeispiel hat drei Tests.
+
+Für die folgenden Beispiele mit Dateipfaden wechsle in den Projektordner mit `cli.mjs` und `package.json`. Node.js ab Version 20 genügt. Die Werkzeuge verwenden die Standardbibliothek und benötigen kein `npm install`.
 
 ```sh
 node --version

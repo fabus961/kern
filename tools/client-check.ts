@@ -1,4 +1,4 @@
-import {catalog,checkText,evaluate,type Diagnostic} from 'kern-local/client';
+import {catalog,checkText,evaluate,type Diagnostic} from 'kern-graph/client';
 
 export function preview(source:string){
   const checked=checkText(source);

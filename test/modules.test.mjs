@@ -38,7 +38,7 @@ test('K-14 · Version, Namenskonflikt und zusätzliche Rechte werden abgewiesen'
 });
 
 import {spawnSync} from 'node:child_process';
-import {moduleDigest,linkBundle} from 'kern-local/modules';
+import {moduleDigest,linkBundle} from 'kern-graph/modules';
 const bundleText=readFileSync(new URL('../examples/batch.bundle.json',import.meta.url),'utf8');
 
 test('K-14 · gebundene Inhalte, vollständige Tests und CLI',()=>{

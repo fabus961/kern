@@ -22,7 +22,7 @@ git status --short
 
 ## Übergabe
 
-Beschreibe Nutzen, mögliche Inkompatibilitäten, bekannte Einschränkungen, geprüfte Systeme und die Herkunft der veröffentlichten Dateien. Ein Abschnitt in der Versionsgeschichte ist noch keine Freigabe. Die Veröffentlichung eines Tags, eines GitHub-Releases und eines Pakets sind getrennte Entscheidungen. Derzeit verhindert `private: true` eine versehentliche npm-Veröffentlichung.
+Beschreibe Nutzen, mögliche Inkompatibilitäten, bekannte Einschränkungen, geprüfte Systeme und die Herkunft der veröffentlichten Dateien. Ein Abschnitt in der Versionsgeschichte ist noch keine Freigabe. Die Veröffentlichung eines Tags, eines GitHub-Releases und eines Pakets sind getrennte Entscheidungen. Der Projektordner bleibt mit `private: true` gesperrt. `npm run package:check` packt einen isolierten öffentlichen Paketordner und installiert das Ergebnis offline in einem leeren Testprojekt. `npm run package:build` hinterlegt das geprüfte Archiv in `dist/`. Nur dieses Archiv gehört zu npm.
 
 ## Quellarchiv prüfen
 

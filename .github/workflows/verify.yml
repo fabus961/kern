@@ -35,6 +35,8 @@ jobs:
           tools/typecheck/node_modules/.bin/tsc --strict --module nodenext --target es2022 --noEmit tools/client-check.ts
           npm run release:check
           git diff --exit-code
+      - name: Install and exercise the npm tarball offline
+        run: npm run package:check
 
   isolation:
     name: Worker and container isolation

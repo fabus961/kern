@@ -37,7 +37,7 @@ test('K-09 · fehlende Referenz und syntaktisch unvollständiges Dokument',()=>{
 });
 
 import {readFileSync} from 'node:fs';
-import {checkText,evaluate,catalog} from 'kern-local/client';
+import {checkText,evaluate,catalog} from 'kern-graph/client';
 test('K-13 · gemeinsames Fehlerdokument für CLI, Editor und Client',()=>{
   const text=readFileSync(new URL('./fixtures/diagnostic.json',import.meta.url),'utf8');
   assert.deepEqual(checkText(text),{ok:false,error:diagnostic(text)});

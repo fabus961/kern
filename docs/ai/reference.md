@@ -1,4 +1,4 @@
-# Technische Referenz für Kern 1.2.0
+# Technische Referenz für Kern 1.3.0
 
 <!-- Generiert mit npm run docs:sync. Quellen und Pflege stehen in docs/ai/README.md. -->
 
@@ -83,7 +83,7 @@ Die Eingabegrenze zählt auch Zustände und APIs. Textgrößen sind in UTF-16-Co
 ## CLI
 
 ```text
-Kern 1.2.0 · Programm, Bytecode und Laufzeit
+Kern 1.3.0 · Programm, Bytecode und Laufzeit
 
   node cli.mjs check PROGRAMM
   node cli.mjs plan PROGRAMM --services KONFIG

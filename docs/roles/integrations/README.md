@@ -33,10 +33,10 @@ Dokumentiere neue Konfigurationsfelder, Freigaben und Fehler im [Nutzerleitfaden
 
 Zwei Arbeitsabläufe teilen sich die schmale [Schnittstelle](../../../src/client.d.ts). Beim Tippen zeigt ein Editor die Signaturen aus `catalog().ops` an und markiert Fehler aus `checkText` mit `location.offset` in UTF-16. Eine lokale Vorschau führt denselben Text über `evaluate` mit Eingaben und optionalem Zustand oder Mock aus. Dadurch braucht die Vorschau keine Zugriffsrechte auf Dienste. Alle drei Aufrufe sind synchron. Nutze für große Dokumente einen Worker.
 
-`kern-local/client` ist ein Selbstverweis innerhalb dieses privaten Pakets. Du kannst [client.js](../../../src/client.js) und seine Nachbardateien auch relativ importieren.
+Nach `npm install kern-graph` enthält `kern-graph/client` auch die TypeScript-Deklarationen. Du kannst [client.js](../../../src/client.js) und seine Nachbardateien auch relativ importieren.
 
 ```ts
-import {checkText,evaluate} from 'kern-local/client';
+import {checkText,evaluate} from 'kern-graph/client';
 const source = '{"kern":1,"in":{"x":"num"},"let":{"y":["round","$x"]},"out":{"answer":"$y"}}';
 const doc = checkText(source);
 if (!doc.ok) console.error(doc.error.path, doc.error.location?.offset);

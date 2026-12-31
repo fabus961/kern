@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "version": "1.2.0",
+  "version": "1.3.0",
   "node": ">=20",
   "license": "MIT",
   "language": 1,
@@ -224,7 +224,7 @@
     ]
   },
   "cli": [
-    "Kern 1.2.0 · Programm, Bytecode und Laufzeit",
+    "Kern 1.3.0 · Programm, Bytecode und Laufzeit",
     "",
     "  node cli.mjs check PROGRAMM",
     "  node cli.mjs plan PROGRAMM --services KONFIG",
@@ -349,7 +349,7 @@
     "examples/batch.bundle.json": "166a55737d876675c2df5e133fd92f6cee72e2191543f7d85dadedea9997d288",
     "examples/batch.module.json": "dfff131335e2a1cea582d2bd68a8ad685b3e019e9c01360ed11f5776312a575d",
     "kern.schema.json": "6758d711f7f4f1f1bc5711bc59113cb1b0cd8bff0ea358a57b6eb71e12621938",
-    "cli.mjs": "f4630a83587d31aa3e9ff6a92fa9517f2cfa8e91a9f9ed7dad7c7d56e2ffefe8",
+    "cli.mjs": "5b23516959f050360155e180eccb0b685bcf014d0190a0bdb304932020d64ffd",
     "web/app.js": "e0db05d99c1ab2cec76d9142972e107cab79eeab3621d47c7f9f99c12e21e3f2",
     "web/workspace.js": "8f091b08fd8df1971baddfd806e08288581b42bb1124e4d2e9c305b79f185f51",
     "web/reference.js": "9e939654d03435f7f1e02d29d5be05b06d0acdf69f8c8f1ccfb926b46c01cf8f",
@@ -359,7 +359,7 @@
     "web/index.html": "7458398ec7865b08f5d6ae0ac94e92f3603a8d7db8a5da7a53eaf68efa03e266",
     "web/style.css": "6dafbd12de403302dae2a758b1bc8dae0d63cef4ab11ef5cd2c3ff4d5bc78ce7",
     "docs/ai/prompt.md": "553853f4f422db66d404d753a169e1645a3e1d41898edd58322d53ff0aba04b0",
-    "package.json": "f9bad7b5f478683fa4eea0cef772ddd80b91aad7549e3696223166c7a67896b0",
+    "package.json": "8017951463ee9c9da35ea6b07c52a5af52a3ac5cef7bfcac00e7d12aeb01cc9b",
     "examples/operations.json": "251028255073e96101fe3608caca48895ed635efe800d40141585cd54ef45e8a",
     "examples/sync.kern.json": "4e1d8e020f5f4296a220295a19d64a3c5868291c43ae269505e8370ace685ed7",
     "examples/sync.input.json": "3a9f91dc1830bd4b9d7adfcde5c26f9fd24a5039db74bfd98ba848f68bfbe3b9",

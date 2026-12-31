@@ -2,7 +2,7 @@
 
 [Handbuch](README.md) · [Dienste und Zustand](services.md) · [Fehlersuche](troubleshooting.md)
 
-Alle Befehle laufen im Projektordner mit Node.js ab Version 20. Die Beispiele mit Dateinamen funktionieren auch in PowerShell. Für direktes JSON und Umleitungen verwenden die Beispiele die Syntax von Bash und Zsh.
+Nach `npm install kern-graph` kannst du `node cli.mjs` durch `npx kern` ersetzen. Die hier verwendeten Beispieldateien liegen im [Projekt](../../examples/upload.kern.json). Die Befehle laufen mit Node.js ab Version 20. Die Beispiele mit Dateinamen funktionieren auch in PowerShell. Für direktes JSON und Umleitungen verwenden die Beispiele die Syntax von Bash und Zsh.
 
 ## Prüfen, testen, ausführen
 
@@ -153,4 +153,4 @@ node cli.mjs link examples/batch.bundle.json | node cli.mjs run - examples/batch
 
 Prüfe die Herkunft eines Moduls vor der Übernahme. Vergleiche den berechneten Wert mit dem separat freigegebenen `sha256`. Ein Paket, in dem Inhalt und Prüfsumme gemeinsam ausgetauscht werden, bietet keinen Herkunftsnachweis. Lasse jede Version und ihre Prüfsumme zusammen mit der Änderung prüfen.
 
-Format 1 erwartet `program`, `modules` und eine nichtleere Liste `imports`. Jeder Import nennt `module`, `version`, `as` und `sha256`. Die Prüfsumme bezieht sich auf das kompakte UTF-8-JSON von `[version, fn]` in unveränderter Schlüsselreihenfolge. Unbenutzte Module, zusätzliche Felder, falsche Prüfsummen, fehlende Tests und jeder Testfehler stoppen die Ausgabe. Die [Modulregeln](../decisions/ADR-006-modules.md) gelten auch für `linkBundle(text)` aus `kern-local/modules`.
+Format 1 erwartet `program`, `modules` und eine nichtleere Liste `imports`. Jeder Import nennt `module`, `version`, `as` und `sha256`. Die Prüfsumme bezieht sich auf das kompakte UTF-8-JSON von `[version, fn]` in unveränderter Schlüsselreihenfolge. Unbenutzte Module, zusätzliche Felder, falsche Prüfsummen, fehlende Tests und jeder Testfehler stoppen die Ausgabe. Die [Modulregeln](../decisions/ADR-006-modules.md) gelten auch für `linkBundle(text)` aus `kern-graph/modules`.

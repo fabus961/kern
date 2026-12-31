@@ -8,7 +8,7 @@
 
 [Handbuch](docs/users/README.md) · [KI-Dokumentation](docs/ai/README.md) · [Markenhandbuch](https://kern-artificial.dev/marke/) · [Roadmap](ROADMAP.md) · [Mitmachen](CONTRIBUTING.md) · [MIT](LICENSE)
 
-**Kern 1.2.0 mit [Editor-Arbeitsbereich](docs/users/editor.md#programme-im-arbeitsbereich)** · [Änderungen und Einsatzgrenzen](CHANGELOG.md). Sprachversion 1 und Bytecode KERN 01 bleiben kompatibel. Eine Zustandsbindung ist optional. Der [isolierte Runner](docs/decisions/ADR-007-isolation.md) ist für private Tests vorgesehen.
+**[Kern auf npm](https://www.npmjs.com/package/kern-graph)** · [Editor-Arbeitsbereich](docs/users/editor.md#programme-im-arbeitsbereich) · [Änderungen und Einsatzgrenzen](CHANGELOG.md). Sprachversion 1 und Bytecode KERN 01 bleiben kompatibel. Eine Zustandsbindung ist optional. Der [isolierte Runner](docs/decisions/ADR-007-isolation.md) ist für private Tests vorgesehen.
 
 ## In einer Minute ausprobieren
 
@@ -16,7 +16,27 @@ Wechsle im [Upload-Planer](https://kern-artificial.dev/#playground) von **50 auf
 
 Für die Offline-Nutzung kannst du [Kern.html herunterladen](https://github.com/fabus961/kern/raw/refs/heads/main/Kern.html) und direkt öffnen. Wähle **Upload-Planer** und ändere die Dateigröße im Graphen. Unter **Protokoll** findest du die ausgeführten Knoten. Über **Speichern → Arbeitsbereich · JSON** kannst du [alle Tabs und unfertigen Entwürfe sichern](docs/users/editor.md#einen-arbeitsbereich-wiederherstellen).
 
-### Im Terminal
+### Mit npm installieren
+
+Installiere Kern im Projekt mit Node.js ab 20. Die CLI heißt `kern`. Das mitgelieferte Rundungsbeispiel hat drei Tests.
+
+```sh
+npm install kern-graph
+npx kern --version
+npx kern ops round | npx kern test -
+```
+
+Ohne Installation im Projekt funktioniert `npx --yes --package=kern-graph kern ops round`. Für den Befehl `kern` im gesamten System nutze `npm install -g kern-graph`.
+
+```js
+import { run } from 'kern-graph'
+const graph = { kern: 1, in: { x: 'num' }, let: { y: ['round', '$x'] }, out: { answer: '$y' } }
+console.log(run(graph, { x: 2.4 }).out) // { answer: 2 }
+```
+
+Der [TypeScript-Client](docs/roles/integrations/README.md#typescript-client) ist über `kern-graph/client` verfügbar. Module, Host und JSON-Schema findest du unter `kern-graph/modules`, `kern-graph/host` und `kern-graph/schema`. Das Paket benötigt keine Laufzeitabhängigkeiten. Mit `npm outdated kern-graph` siehst du verfügbare Updates. Prüfe das [Changelog](CHANGELOG.md) vor einem Wechsel mit `npm install kern-graph@latest`.
+
+### Demo aus dem Quellcode
 
 Mit Node.js ab Version 20 kannst du die Demo ohne Paketinstallation starten.
 
