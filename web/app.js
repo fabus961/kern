@@ -36,6 +36,7 @@ function notify(msg){
   timer=setTimeout(()=>$('toast').hidden=true,2800);
 }
 async function clipboard(s,b){
+  if(ledgerPrivate.has(currentDoc)&&!confirm(ledgerText('Text aus einem Ledger-Tab unverschlüsselt in die Zwischenablage kopieren?','Copy plain text from a Ledger tab to the clipboard?')))return;
   const fallback=()=>{
     const field=el('textarea');field.value=s;
     field.style.cssText='position:fixed;left:0;top:0;opacity:0';
@@ -48,7 +49,12 @@ async function clipboard(s,b){
     else notify(tr('Kopiert'));
   }catch{show(tr('Text zum Kopieren'));const field=el('textarea');field.value=s;$('dialogBody').append(field);field.select()}
 }
-function save(name,text,type='application/json'){
+function save(name,text,type,docs=[currentDoc]){
+  if(!confirmPlaintext(docs))return false;
+  downloadFile(name,text,type);
+  return true;
+}
+function downloadFile(name,text,type='application/json'){
   const a=el('a'), url=URL.createObjectURL(new Blob([text],{type}));
   a.href=url; a.download=name; document.body.append(a); a.click(); a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
 }
@@ -126,9 +132,10 @@ function readContext(){
     throw Error(tr('Unter Laufzeit sind nur state und mock erlaubt.'));
   return ctx;
 }
-function loadProgram(p,input,id,edits=[],ctx=contextFor(p),label=id){
+function loadProgram(p,input,id,edits=[],ctx=contextFor(p),label=id,ledgerSession){
   texts={program:format(p),input:format(input),patch:format(edits),context:format(ctx)};positions={};name=id;saved={...texts};dirty=false;
   resetDocument(label);
+  if(ledgerSession)ledgerAttach(currentDoc,ledgerSession);
   selectTab('program',true);view='graph';execute();
 }
 function choose(id,input,patch){
@@ -185,17 +192,21 @@ $('saveBtn').onclick=()=>{
     controls.append(button(tr('Programm · JSON'),()=>{
       try{
         Kern.check(Kern.parse(texts.program));
-        save(name+'.kern.json',texts.program+'\n');saved.program=texts.program;remember();$('modal').close();
+        if(!save(name+'.kern.json',texts.program+'\n'))return;
+        saved.program=texts.program;remember();$('modal').close();
       }catch(e){show(tr('Programm nicht gespeichert')).append(el('pre','error',err(e)))}
     },'primary'),button(tr('Sitzung · JSON'),()=>{
       try{
         const p=Kern.parse(texts.program);Kern.check(p);
         const session=json({kernSession:1,program:p,input:Kern.parse(texts.input),context:readContext()});
-        Kern.parse(session);save(name+'.session.json',session);saved={...texts,patch:saved.patch};remember();$('modal').close();
+        Kern.parse(session);
+        if(!save(name+'.session.json',session))return;
+        saved={...texts,patch:saved.patch};remember();$('modal').close();
       }catch(e){show(tr('Sitzung nicht gespeichert')).append(el('pre','error',err(e)))}
     }));
     controls.append(button('Patch · Text',()=>{
-      save(name+'.patch.txt',texts.patch,'text/plain');saved.patch=texts.patch;remember();$('modal').close();
+      if(!save(name+'.patch.txt',texts.patch,'text/plain'))return;
+      saved.patch=texts.patch;remember();$('modal').close();
     }));
     area.append(controls,el('p','workspaceHelp',tr('Der Arbeitsbereich enthält alle offenen Programme, Eingaben, Laufzeitdaten und Patchentwürfe, auch unvollständige Texte. Prüfe den Inhalt vor der Weitergabe.')),button(tr('Arbeitsbereich · JSON'),exportWorkspace,'outline'));
   }catch(e){notify(err(e))}

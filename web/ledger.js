@@ -1,6 +1,30 @@
 // Encrypted, document-local history. No browser storage permission or server required.
 const ledgerEngineUI = ledgerEngine(Kern),
-  ledgers = new WeakMap()
+  ledgers = new WeakMap(),
+  ledgerPrivate = new WeakSet()
+let ledgerGeneration = 0
+$('modal').addEventListener('close', () => {
+  if (!$('modal').open && $('modalTitle').textContent === 'Kern Ledger') {
+    ledgerGeneration++
+    $('dialogBody').replaceChildren()
+  }
+})
+function ledgerAttach(doc, session) {
+  ledgerPrivate.add(doc)
+  ledgers.set(doc, session)
+  ledgerIndicator()
+}
+function confirmPlaintext(docs) {
+  return (
+    !docs.some((doc) => ledgerPrivate.has(doc)) ||
+    confirm(
+      ledgerText(
+        'Diese Datei enthält unverschlüsselte Inhalte aus einem Ledger-Tab. Trotzdem speichern?',
+        'This file contains unencrypted data from a Ledger tab. Save it anyway?',
+      ),
+    )
+  )
+}
 const ledgerBudget = 8 * 1024 * 1024
 const ledgerDirty = (doc) => !!ledgers.get(doc)?.dirty
 const ledgerText = (de, en) => (english ? en : de)
@@ -12,6 +36,7 @@ function ledgerDiscard(doc) {
 }
 function ledgerIndicator() {
   const session = ledgers.get(currentDoc)
+  statusStorage()
   $('ledger').classList.toggle('active', !!session)
   $('ledger').classList.toggle('paused', !!session?.error)
   $('ledger')
@@ -31,7 +56,7 @@ function ledgerSession(key) {
     actor: 'human',
   }
 }
-async function ledgerAppend(s, request) {
+async function ledgerAppend(s, request, commitIf = () => true) {
   const engine = ledgerEngineUI,
     prev = s.tail
   const rotate = !prev || prev.part.rows.length >= engine.width || json(prev.part).length >= 256 * 1024
@@ -41,6 +66,7 @@ async function ledgerAppend(s, request) {
     ledgerBundle(parts).length <= ledgerBudget && next.size <= s.left && s.events.length < 5000,
     'BUDGET',
   )
+  if (!commitIf()) return
   s.parts = parts
   s.left -= next.size
   s.events.push(next.event)
@@ -83,7 +109,9 @@ function trackLedger(program, request) {
 async function ledgerOpen(archive, keyfile) {
   const engine = ledgerEngineUI
   engine.require(archive && archive.size <= ledgerBudget && keyfile && keyfile.size <= 256)
-  const text = await archive.text(),
+  const text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(
+      await archive.arrayBuffer(),
+    ),
     bundle = JSON.parse(text)
   engine.require(
     json(bundle) === text &&
@@ -100,7 +128,7 @@ async function ledgerOpen(archive, keyfile) {
         part.id === s.tail.part.id && part.first === s.tail.last + 1 && part.parent === s.tail.part.tip,
       )
     const tail = await engine.read(s.key, part, undefined, s)
-    engine.extend(s.events,tail)
+    engine.extend(s.events, tail)
     s.parts.push(part)
     engine.require(s.events.length <= 5000)
     s.tail = tail
@@ -114,11 +142,15 @@ async function ledgerSource(s, seq) {
 }
 function ledgerAction(body, fn) {
   return async (e) => {
-    e.currentTarget.disabled = true
+    const generation = ledgerGeneration
+    if (body.getAttribute('aria-busy') === 'true') return
+    body.setAttribute('aria-busy', 'true')
     const b = e.currentTarget
+    b.disabled = true
     try {
       await fn()
     } catch {
+      if (generation !== ledgerGeneration || !$('modal').open) return
       const error = el(
         'p',
         'error',
@@ -130,17 +162,23 @@ function ledgerAction(body, fn) {
       error.setAttribute('role', 'alert')
       body.prepend(error)
     } finally {
+      if (generation === ledgerGeneration) body.removeAttribute('aria-busy')
       b.disabled = false
     }
   }
 }
 async function ledgerPanel() {
+  const generation = ++ledgerGeneration
   const t = ledgerText,
     doc = currentDoc,
     s = ledgers.get(doc),
     body = show('Kern Ledger')
+  body.removeAttribute('aria-busy')
   const current = () =>
-    doc === currentDoc && $('modal').open && $('modalTitle').textContent === 'Kern Ledger'
+    generation === ledgerGeneration &&
+    doc === currentDoc &&
+    $('modal').open &&
+    $('modalTitle').textContent === 'Kern Ledger'
   const action = (id, text, fn, style) => {
     const b = button(text, ledgerAction(body, fn), style)
     b.id = id
@@ -160,8 +198,8 @@ async function ledgerPanel() {
         'p',
         'muted',
         t(
-          'Schlüssel separat sichern. Vor dem Schließen exportieren. Autosave sichert das Programm separat im Klartext.',
-          'Keep the key separately. Export before closing. Autosave stores the program separately in plain text.',
+          'Schlüssel separat sichern. Vor dem Schließen exportieren. Ledger-Tabs bleiben bis zum Schließen von Autosave ausgenommen.',
+          'Keep the key separately. Export before closing. Ledger tabs stay out of Autosave until closed.',
         ),
       ),
     )
@@ -170,13 +208,25 @@ async function ledgerPanel() {
         'ledgerStart',
         t('Starten und Schlüssel sichern', 'Start and save key'),
         async () => {
+          if (
+            autosave &&
+            !ledgerPrivate.has(doc) &&
+            !confirm(
+              t(
+                'Diesen Tab aus der Autosave-Sicherung entfernen und nur im Speicher weiterarbeiten? Vorhandene Dateien bleiben erhalten.',
+                'Remove this tab from the Autosave backup and keep working in memory? Existing files will remain.',
+              ),
+            )
+          )
+            return
+          const source = texts.program
           const secret = ledgerEngineUI.generateKey()
           const session = ledgerSession(await ledgerEngineUI.key(secret))
-          await ledgerAppend(session, { kind: 'init', program: Kern.parse(texts.program) })
-          if (!current() || ledgers.has(doc)) return
-          save(session.tail.part.id + '.ledger-key', secret + '\n', 'text/plain')
-          ledgers.set(doc, session)
-          ledgerIndicator()
+          await ledgerAppend(session, { kind: 'init', program: Kern.parse(source) })
+          if (!current() || ledgers.has(doc) || source !== texts.program) return
+          downloadFile(session.tail.part.id + '.ledger-key', secret + '\n', 'text/plain')
+          ledgerAttach(doc, session)
+          if (autosave) persist()
           await ledgerPanel()
         },
         'primary',
@@ -196,14 +246,16 @@ async function ledgerPanel() {
     const key = field('ledgerKey', t('Schlüssel (.ledger-key)', 'Key (.ledger-key)'))
     body.append(
       action('ledgerOpen', t('Prüfen und öffnen', 'Verify and open'), async () => {
-        const session = await ledgerOpen(archive.files[0], key.files[0])
+        const bundle = archive.files[0],
+          secret = key.files[0]
+        archive.value = ''
+        key.value = ''
+        const session = await ledgerOpen(bundle, secret)
         const p = Kern.parse(session.tail.source)
         if (!current() || ledgers.has(doc) || !newDocument()) return
         const label = 'Ledger ' + session.tail.part.id.slice(0, 6)
         $('example').add(new Option(label, 'file', true, true))
-        loadProgram(p, p.tests?.[0]?.in ?? {}, 'file', [], contextFor(p, p.tests?.[0]), label)
-        ledgers.set(currentDoc, session)
-        ledgerIndicator()
+        loadProgram(p, p.tests?.[0]?.in ?? {}, 'file', [], contextFor(p, p.tests?.[0]), label, session)
         await ledgerPanel()
       }),
     )
@@ -275,9 +327,16 @@ async function ledgerPanel() {
       'ledgerExport',
       t('Exportieren', 'Export'),
       () => {
-        save(tail.part.id + '-' + tail.last + '.kledger', ledgerBundle(s.parts))
-        s.dirty = false
-        info.textContent += ' · ' + t('Download gestartet', 'Download started')
+        downloadFile(tail.part.id + '-' + tail.last + '.kledger', ledgerBundle(s.parts))
+        if (!s.dirty) return
+        if (tools.querySelector('#ledgerSaved')) return
+        const saved = action('ledgerSaved', t('Datei ist gesichert', 'File saved'), async () => {
+          if (!current() || s.tail !== tail) return
+          s.dirty = false
+          await ledgerPanel()
+        })
+        tools.append(saved)
+        info.textContent += ' · ' + t('Download prüfen und bestätigen', 'Check and confirm the download')
       },
       'primary',
     ),
@@ -326,7 +385,7 @@ async function ledgerPanel() {
     for (const row of feed.children) row.setAttribute('aria-current', String(row === b))
     const previous = await ledgerSource(s, event.seq)
     const changes = ledgerEngineUI.diff(previous, Kern.parse(tail.source))
-    if (selected !== event) return
+    if (selected !== event || !current()) return
     detail.replaceChildren(
       el('h3', '', '#' + event.seq + ' → #' + tail.last),
       el(
@@ -365,13 +424,18 @@ async function ledgerPanel() {
               )
             )
               return
-            const result = await ledgerAppend(s, {
-              kind: 'restore',
-              actor: s.actor,
-              target: event.seq,
-              program: previous,
-            })
-            if (result.kind === 'restore' && doc === currentDoc) {
+            const source = texts.program
+            const result = await ledgerAppend(
+              s,
+              {
+                kind: 'restore',
+                actor: s.actor,
+                target: event.seq,
+                program: previous,
+              },
+              () => current() && ledgers.get(doc) === s && tail === s.tail && source === texts.program,
+            )
+            if (result?.kind === 'restore' && current()) {
               texts.program = format(previous)
               positions.program = [0, 0, 0]
               selectTab('program', true)

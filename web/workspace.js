@@ -113,7 +113,11 @@ document.addEventListener('keydown',e=>{
 });
 function statusStorage(){
   $('autosave').setAttribute('aria-pressed',String(autosave));
-  $('saveState').textContent=autosave?tr('Autosave an'):tr('Autosave aus');
+  const excluded=ledgerPrivate.has(currentDoc);
+  $('saveState').textContent=excluded?ledgerText('Tab privat','Private tab'):autosave?tr('Autosave an'):tr('Autosave aus');
+  const label=excluded?ledgerText('Autosave für andere Tabs. Dieser Tab bleibt privat.','Autosave for other tabs. This tab stays private.'):tr('Automatisch lokal speichern');
+  $('autosave').setAttribute('aria-label',label);
+  $('autosave').title=label;
 }
 function storageFailure(){
   autosave=false;lastWriteOK=false;statusStorage();
@@ -122,7 +126,8 @@ function storageFailure(){
 const archiveLimit=32*1024*1024;
 function workspaceSnapshot(local){
   snapshot();
-  return {index:documents.indexOf(currentDoc),docs:documents.map(doc=>({
+  const included=local?documents.filter(doc=>!ledgerPrivate.has(doc)):documents;
+  return {index:Math.max(0,included.indexOf(currentDoc)),docs:included.map(doc=>({
     name:doc.name,label:doc.label,tab:doc.tab,view:doc.view,texts:revision(doc),
     ...(local?{dirty:keys.filter(k=>doc.saved[k]!==revision(doc)[k])}:{})
   }))};
@@ -162,7 +167,7 @@ function exportWorkspace(){
   try{
     const archive=json({kernWorkspace:1,...workspaceSnapshot(false)});
     if(bytes(archive)>archiveLimit)throw Error();
-    save('Kern.workspace.json',archive);
+    if(!save('Kern.workspace.json',archive,undefined,documents))return;
     for(const doc of documents)doc.saved={...revision(doc)};
     saved=currentDoc.saved;
     refreshBar();remember();$('modal').close();
@@ -175,7 +180,13 @@ function persist(){
   try{
     const storage=window.localStorage;
     if(storage.getItem(storageKey)!==stored)throw Error('CONFLICT');
-    const payload=json({v:1,...workspaceSnapshot(true)});
+    const snapshotData=workspaceSnapshot(true);
+    if(!snapshotData.docs.length){
+      if(stored!==null)storage.removeItem(storageKey);
+      stored=null;lastWriteOK=true;
+      return;
+    }
+    const payload=json({v:1,...snapshotData});
     if(payload.length>4000000)throw Error('LIMIT');
     if(payload!==stored)storage.setItem(storageKey,payload);
     stored=payload;lastWriteOK=true;
@@ -201,7 +212,8 @@ $('autosave').onclick=()=>{
       if(storage.getItem(storageKey)!==stored)throw Error('CONFLICT');
       storage.removeItem(storageKey);stored=null;autosave=false;lastWriteOK=false;
     }else{
-      if(!confirm(tr('Alle offenen Programme mit Tests, Eingaben, Zustand, simulierten Antworten und Patches dauerhaft in diesem Browser sichern? Auf geteilten Geräten können andere darauf zugreifen.')))return;
+      if(documents.some(doc=>ledgerPrivate.has(doc))&&!confirm(ledgerText('Autosave nur für Tabs ohne Ledger aktivieren?','Enable Autosave only for tabs without Ledger?')))return;
+      if(!documents.some(doc=>ledgerPrivate.has(doc))&&!confirm(tr('Alle offenen Programme mit Tests, Eingaben, Zustand, simulierten Antworten und Patches dauerhaft in diesem Browser sichern? Auf geteilten Geräten können andere darauf zugreifen.')))return;
       if(storage.getItem(storageKey)&&!confirm(tr('Vorhandene lokale Sicherung überschreiben?')))return;
       stored=storage.getItem(storageKey);
       autosave=true;persist();
@@ -214,7 +226,7 @@ window.addEventListener('pagehide',persist);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)persist()});
 window.addEventListener('beforeunload',e=>{
   if(autosave)persist();
-  if(documents.some(ledgerDirty)||(!(autosave&&lastWriteOK)&&documents.some(unsaved))){e.preventDefault();e.returnValue=''}
+  if(documents.some(doc=>ledgerDirty(doc)||ledgerPrivate.has(doc)&&unsaved(doc))||(!(autosave&&lastWriteOK)&&documents.some(unsaved))){e.preventDefault();e.returnValue=''}
 });
 function fullscreenStatus(){
   $('expand').setAttribute('aria-pressed',String(!!document.fullscreenElement));

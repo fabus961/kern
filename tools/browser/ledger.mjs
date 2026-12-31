@@ -28,7 +28,12 @@ try {
       page.on('request', (r) => {
         if (/^https?:/.test(r.url())) failures.push('unexpected network')
       })
-      page.on('dialog', (d) => d.accept())
+      let decline = false,
+        confirmations = 0
+      page.on('dialog', (d) => {
+        confirmations++
+        return decline ? d.dismiss() : d.accept()
+      })
       const url = new URL('../../Kern.html?example=upload&lang=' + language, import.meta.url)
       await page.goto(url.href)
       const download = async (selector) => {
@@ -38,9 +43,17 @@ try {
         await chmod(path, 0o600)
         return path
       }
+      const storage = () => page.evaluate(() => localStorage.getItem('kern.workspace.1'))
+      await page.click('#autosave')
+      assert.ok((await storage()).includes('chunked'))
       await page.click('#ledger')
+      decline = true
+      await page.click('#ledgerStart')
+      assert.ok((await storage()).includes('chunked'))
+      decline = false
       const keyfile = await download('#ledgerStart')
       await page.waitForSelector('[data-seq="1"]')
+      assert.equal(await storage(), null)
       await page.click('#dismiss')
       await page.click('#sources [data-key="patch"]')
       await page.click('#patchBtn')
@@ -57,6 +70,12 @@ try {
       await page.click('#ledgerRestore')
       await page.waitForSelector('[data-seq="5"]')
       const archive = await download('#ledgerExport')
+      const before = confirmations
+      decline = true
+      await page.click('#ledgerStop')
+      assert.equal(confirmations, before + 1)
+      decline = false
+      await page.click('#ledgerSaved')
       const bundle = await readBundle(archive),
         key = await readLedgerKey(keyfile)
       const engine = ledgerEngine(Kern)
@@ -75,6 +94,9 @@ try {
       assert.equal(decoded.events[3].replayable, false)
       assert.ok(!JSON.stringify(bundle).includes('chunked'))
       await page.click('#ledgerStop')
+      await page.click('#newDoc')
+      await page.waitForFunction(() => !!localStorage.getItem('kern.workspace.1'))
+      assert.equal(JSON.parse(await storage()).docs.length, 1)
       await page.click('#ledger')
       await page.setInputFiles('#ledgerArchive', archive)
       await page.setInputFiles('#ledgerKey', {
@@ -84,15 +106,30 @@ try {
       })
       await page.click('#ledgerOpen')
       await page.waitForSelector('#dialogBody [role=alert]')
+      await page.setInputFiles('#ledgerArchive', archive)
       await page.setInputFiles('#ledgerKey', keyfile)
       await page.click('#ledgerOpen')
       await page.waitForSelector('[data-seq="5"]')
-      assert.ok(await page.evaluate(() => !localStorage.getItem('kern.workspace.1')))
+      await page.click('#dismiss')
+      await page.evaluate(() => window.dispatchEvent(new Event('pagehide')))
+      const raw = await storage()
+      assert.equal(JSON.parse(raw).docs.length, 1)
+      assert.ok(!raw.includes('chunked') && !raw.includes(key) && !raw.includes(bundle.parts[0].id))
+      decline = true
+      const prompts = confirmations
+      await page.click('#saveBtn')
+      await page.click('#dialogBody .primary')
+      await page.locator('#dialogBody .workspaceHelp + button').click()
+      await page.click('#dismiss')
+      await page.click('#copyBtn')
+      assert.equal(confirmations, prompts + 3)
+      assert.equal(await storage(), raw)
+      decline = false
       assert.deepEqual(failures, [])
       console.log(
         type.name(),
         language,
-        '· opt-in, patch, run, diff, restore, export, key rejection, reopen',
+        '· opt-in, patch, run, diff, restore, export, key rejection, reopen, Autosave separation',
       )
     } finally {
       await browser.close()

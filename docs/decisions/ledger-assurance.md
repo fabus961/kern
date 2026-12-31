@@ -15,6 +15,7 @@ The [OWASP logging guidance](https://cheatsheetseries.owasp.org/cheatsheets/Logg
 | Agent output | Page by event count and compact JSON bytes. Reject empty filters. No implicit source, fixture or raw error text. |
 | Local I/O | Require a private directory on reads and writes, check the open file identity and size, bound input before parsing and publish complete files with exclusive creation. Use a public verification key and keep generated secrets separate. [Node controls](../../test/ledger.test.mjs) |
 | Diagnostics | CLI errors retain machine-readable codes and omit local paths, private labels and raw input. The embedding application still owns its error and output handling. |
+| Browser persistence | Exclude Ledger tabs from Autosave, ask before removing an ordinary backup or exporting unencrypted data and keep the unsaved indicator until acknowledgement. Check failed imports, cancellation and retention of an unrelated tab in [Chromium and Firefox](../../tools/browser/ledger.mjs). |
 
 Keep controls and tests together. Run `node --test test/ledger*.test.mjs`, `npm run bench:ledger` and `node tools/browser/ledger.mjs`. Compare the packed CLI and module with the same revision. Keep operational reports private under [the reporting policy](../../SECURITY.md).
 
