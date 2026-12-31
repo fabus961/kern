@@ -8,7 +8,7 @@ Du verbindest typisierte Programme mit HTTP-Diensten und dem lokalen Zustand. Pr
 
 **[R-07, R-11](../../../ROADMAP.md#arbeitsplan-nach-120) · Vergleichbarer Host und Rückweg**
 
-Verdrahte die Vergleichslösungen mit identischen künstlichen Eingaben, lokalen Antworten und Anfangszuständen. Protokolliere Zugriffsfolge und Folgezustand. Simuliere einen Abbruch und stelle die Ausgangskopie wieder her.
+Prüfe mit `node tools/study/compare.mjs --trace` die Ausgangsregel, die Änderung und den Rückweg. Trenne technische Ladezeit von personellem Einrichtungsaufwand. Verdrahte die Vergleichslösungen mit identischen künstlichen Eingaben, lokalen Antworten und Anfangszuständen. Protokolliere Zugriffsfolge und Folgezustand. Simuliere einen Abbruch und stelle die Ausgangskopie wieder her.
 
 **Übergabe** · Gib QA die Abweichungen und Produkt die gemessene Einrichtungszeit. Nur bei gleicher erlaubter Wirkung und erfolgreichem Rückweg ist ein Zeitvergleich sinnvoll. Nutze keine echten Dienste oder Schreibziele.
 

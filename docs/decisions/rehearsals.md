@@ -9,13 +9,15 @@
 Die [drei Varianten](../../tools/study/alternatives.mjs) erhalten dieselben synthetischen Eingaben und dieselbe lokale Dienstsimulation. Die [Sollwerte](../../test/alternatives.test.mjs) liegen getrennt vom Programm. Die Aufgaben sind absichtlich von den bestehenden Beispielregeln abgegrenzt.
 
 ```sh
+node tools/study/compare.mjs
+node tools/study/compare.mjs --trace
 node --test test/alternatives.test.mjs
 ```
 
 | Geänderte Anforderung in der Übung | Eingaben und erwartete Wirkung |
 | --- | --- |
-| Ein anderer Upload-Tarif setzt die Grenze auf 60 MB. Im öffentlichen Upload-Planer bleibt sie bei 50 MB. | 0 MB abweisen. 50,25 und 60 MB direkt übertragen. 60,25 MB ergeben sieben Teile, 120 MB zwölf. Keine Dienstzugriffe. |
-| Die Anzeige warnt bereits bei Gleichstand. Der Zähler erfasst weiterhin nur strikte Überschreitungen. | Die vier Mittelwerte 240, 200, 0 bei leerer Liste und 180 führen zu zwei sichtbaren Warnungen und einem gezählten Alarm. Je Schritt genau ein Aufruf von `samples` mit der Schwelle 200. |
+| Ein anderer Upload-Tarif setzt die Grenze auf 60 MB. Im öffentlichen Upload-Planer bleibt sie bei 50 MB. | −1 und 0 MB abweisen. 50, 50,25 und 60 MB direkt übertragen. 60,25 MB ergeben sieben Teile, 120 MB zwölf. Keine Dienstzugriffe. |
+| Die Anzeige warnt bereits bei Gleichstand. Der Zähler erfasst weiterhin nur strikte Überschreitungen. | Die fünf Mittelwerte 240, 200, 0 bei leerer Liste, 180 und 200,25 führen zu drei sichtbaren Warnungen und zwei gezählten Alarmen. Aus sieben Läufen und zwei Alarmen werden zwölf Läufe und vier Alarme. Je Schritt genau ein Aufruf von `samples` mit der Schwelle 200. |
 
 **Beobachtung** · JavaScript, parametrisierte Konfiguration und Kern erfüllen beide Übungsaufträge. Ein Abbruch vor dem Speichern erhält in allen drei Varianten die letzte Zustandskopie. Der anschließende Lauf erreicht das Soll. Die falsche Konfiguration `count: "ge"` lässt die Anzeige richtig erscheinen und zählt trotzdem einen Alarm zu viel. Der lokale Rückweg betrifft den Zustand im Speicher. Bereits erfolgte Dienstzugriffe werden dadurch nicht rückgängig gemacht.
 
@@ -25,7 +27,11 @@ node --test test/alternatives.test.mjs
 | Konfiguration | Fachverantwortliche mit validierten Einstellungen | Beim Upload genügt ein Parameter. Für den Monitor muss der Host schon zwei getrennte Vergleiche unterstützen. Alte Einstellungen und passenden Zustand wiederherstellen. |
 | Kern | Regelpflege und Hostentwicklung | Beim Upload einen Ausdruck ändern. Beim Monitor den gemeinsamen Vergleich für die Anzeige auftrennen. Für die zusätzlichen Knoten ist ein vollständiger Graph erforderlich. Vorige Quelle und Zustandskopie behalten. |
 
-**Einordnung** · Sind die passenden Parameter bereits vorhanden, decken sie diese beiden Übungen ab. Die Einrichtung eines solchen Hosts ist Arbeit. Die Probe belegt weder geringere Kosten noch eine bessere Bedienung. Die tatsächliche Ausgangslösung, Einrichtung, Pflege und Umstellung eines Teams müssen später separat erhoben werden.
+**R07-2** · Der [Vergleich](../../tools/study/compare.mjs) prüft zuerst die bisherige Regel mit 50 MB und strikter Warnschwelle, dann die Änderung und anschließend die wiederhergestellte Regel mit dem alten Anfangszustand. Nur bei 50,25 und 60 MB sowie beim Gleichstand des Monitors soll sich die Ausgabe ändern. Vor jeder Speicherung wird einmal abgebrochen und mit dem zuletzt gültigen Zustand wiederholt. Pro Methode sind das 36 gespeicherte Schritte und 36 Abbrüche. Die Ausgabe mit `--trace` enthält jeden Zugriff und Folgezustand. Zusätzliche Zugriffe, eine falsch zurückgeladene Version und der falsche Zähler brechen den Vergleich ab. Die Prüfung umfasst keine Wiederherstellung eines externen Dienstes.
+
+**Aufwand** · Das technische Budget beträgt fünf Sekunden pro Kombination aus Methode und Ablauf, geprüft nach jedem Schritt. `prepareMs` misst das Laden und Vorbereiten der jeweiligen Regel, bei Kern einschließlich Dateizugriff und Kompilierung. `replayMs` enthält die gesamte Wiedergabe einschließlich der Prüfung. Die Werte hängen vom Rechner und der Reihenfolge ab. Die menschliche Einrichtungszeit `humanSetupMinutes` bleibt unbekannt.
+
+**Empfehlung** · Für beide Aufgaben zuerst vorhandene, getestete Einstellungen nutzen. Hat der Monitor nur eine gemeinsame Schwelle, reicht ein einzelner Wechsel des Vergleichszeichens nicht aus. Dann zuerst die getrennte Anzeige im vorhandenen Code prüfen. Für die zwei Übungen entfällt ein Modellvergleich. Die Einrichtung eines solchen Hosts ist Arbeit. Die Probe belegt weder geringere Kosten noch eine bessere Bedienung. Die tatsächliche Ausgangslösung, Einrichtung, Pflege und Umstellung eines Teams müssen später separat erhoben werden.
 
 ## R-08 · Prüfsitzungen simulieren
 
