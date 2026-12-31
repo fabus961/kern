@@ -2,7 +2,7 @@
 
 **Stand** · Der Ablauf ist mit synthetischen Kontrollen geprüft. Es gibt keine neuen Ergebnisse einer unabhängigen Modellstudie. [P1](pilot.md) und die öffentlichen [S1-Testdaten](../../tools/study/fixtures.mjs) sind als verdeckte Aufgaben ausgeschlossen.
 
-Vor einer Hauptstudie sind die [offenen Prüfaufträge aus dem Forschungsreview](research-review.md#vor-einer-hauptstudie-zu-klären) zu klären. S1 erfasst bei der Regression nur geschützte Ausgaben. Abweichungen im Folgezustand beeinflussen den Erfolg. Zugriffsfolgen wertet S1 bisher nicht aus. Die [sechs Varianten für einen künftigen Versuch](research-plan.md#vergleich-der-werkzeuge) liegen als Entwurf vor. Für S1 gelten weiterhin die folgenden Befehle und Vergleiche.
+[S2](study-s2.md) führt für Änderungen eine eigene Wertung und Plankontrolle ein. Vor einer Hauptstudie sind die [offenen Prüfaufträge aus dem Forschungsreview](research-review.md#vor-einer-hauptstudie-zu-klären) zu klären. S1 erfasst bei der Regression nur geschützte Ausgaben. Abweichungen im Folgezustand beeinflussen den Erfolg. Zugriffsfolgen wertet S1 bisher nicht aus. Die [sechs Varianten für einen künftigen Versuch](research-plan.md#vergleich-der-werkzeuge) liegen als Entwurf vor. Für S1 gelten weiterhin die folgenden Befehle und Vergleiche.
 
 ## Rollen und Daten
 

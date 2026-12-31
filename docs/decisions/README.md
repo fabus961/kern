@@ -11,7 +11,7 @@ Der [Forschungsreview zu 1.2.0](research-review.md) prüft den praktischen Nutze
 | [ADR-001](ADR-001-graph.md) | Warum flache, typisierte Graphen mit benannten Knoten? | In Kern 1 umgesetzt | K-01, K-03, K-12, K-14 |
 | [ADR-002](ADR-002-bytecode.md) | Warum JSON als Quelle und ein eigenes Binärformat für die VM? | In Kern 1 umgesetzt | K-02, K-16, R-03 |
 | [ADR-003](ADR-003-host.md) | Welche Rechte hat ein Programm und wie entsteht der nächste Zustand? | In Kern 1 umgesetzt | K-05, K-07, K-08, K-15 |
-| [ADR-004](ADR-004-evaluation.md) | Wann trägt ein Versuch Aussagen über KI-Qualität und Tokenverbrauch? | [Pilot](pilot-results.md), [Hauptstudie vorbereitet](study.md) | R-01, R-02 |
+| [ADR-004](ADR-004-evaluation.md) | Wann trägt ein Versuch Aussagen über KI-Qualität und Tokenverbrauch? | [Pilot](pilot-results.md), [S1](study.md), [S2-Kontrollen](study-s2.md) | R-01, R-02 |
 | [ADR-005](ADR-005-maintenance.md) | Wie bleiben Code, Anleitungen, Artefakte und Freigabe auf demselben Stand? | Pflegekonzept mit prüfbaren Zielen | K-04, K-06, K-09, K-10, K-11, K-13 |
 | [ADR-006](ADR-006-modules.md) | Wie teilen sich zwei Programme lokale Funktionen? | [Lokale Pakete](../users/cli.md#lokale-module-einbinden) | K-14 |
 | [ADR-007](ADR-007-isolation.md) | Welche Grenzen braucht ein fremdes Programm? | [Begrenzte Einzelsitzungen](ADR-007-isolation.md#container-für-eine-einzelne-sitzung) | K-15 |

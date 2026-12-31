@@ -22,6 +22,8 @@ Schreibe vorab die widerlegbare Frage und den primären Vergleich auf. Versionie
 
 ## Hauptstudie vorbereiten
 
+Prüfe für neue Änderungsvergleiche zuerst die [S2-Kontrollen](../../decisions/study-s2.md). Vergleiche ihre Regressionszahlen nur bei identischem Vertrag. Die verschiedenen Protokolle zählen Folgefehler unterschiedlich.
+
 Der [Ablauf S1](../../decisions/study.md) beschreibt Referenzprüfung, getrennte Datensätze, Ablauf bei Unterbrechungen und Gruppenauswertung. Teste ihn mit `node tools/study/verify.mjs` nach der [Installation der Isolation](../../decisions/ADR-007-isolation.md). Die synthetische Probe darf die [Pilotmessung](../../decisions/pilot-results.md) nicht erweitern.
 
 ## Versuchsaufgabe zum Kontextbedarf

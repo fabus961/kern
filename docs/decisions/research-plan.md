@@ -36,7 +36,7 @@ Wiederkehrend bedeutet für diese Auswahl mindestens zweimal in vier Wochen. Min
 
 ## Vergleich der Werkzeuge
 
-**R-06 und R-09** · Baue eine neue Protokollversion neben [S1](study.md). Sie ist noch nicht implementiert. Trenne den Nutzen der Sprache vom Nutzen der Werkzeuge. Lege für die praktische Frage vorab F gegen B fest. Die übrigen Vergleiche dienen der Fehlersuche.
+**R-06 und R-09** · Baue eine neue Protokollversion neben [S1](study.md). Die [ersten S2-Kontrollen](study-s2.md) liegen vor. Der Vergleich mit allen sechs Varianten bleibt ein Entwurf. Trenne den Nutzen der Sprache vom Nutzen der Werkzeuge. Lege für die praktische Frage vorab F gegen B fest. Die übrigen Vergleiche dienen der Fehlersuche.
 
 | Arm | Sichtbarer Kontext und Rückgabe | Welche Frage ist damit erreichbar? |
 | --- | --- | --- |
