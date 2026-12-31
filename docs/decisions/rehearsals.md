@@ -26,3 +26,21 @@ node --test test/alternatives.test.mjs
 | Kern | Regelpflege und Hostentwicklung | Beim Upload einen Ausdruck ändern. Beim Monitor den gemeinsamen Vergleich für die Anzeige auftrennen. Für die zusätzlichen Knoten ist ein vollständiger Graph erforderlich. Vorige Quelle und Zustandskopie behalten. |
 
 **Einordnung** · Sind die passenden Parameter bereits vorhanden, decken sie diese beiden Übungen ab. Die Einrichtung eines solchen Hosts ist Arbeit. Die Probe belegt weder geringere Kosten noch eine bessere Bedienung. Die tatsächliche Ausgangslösung, Einrichtung, Pflege und Umstellung eines Teams müssen später separat erhoben werden.
+
+## R-08 · Prüfsitzungen simulieren
+
+Der [Ablauf](../../tools/study/reviews.mjs) erzeugt für acht fiktive Plätze je zwei Übungspakete mit vier Aufgaben. Pro Paket sind zwei Änderungen korrekt. Eine verwechselt den Gleichstand, eine verändert den geschützten Zähler. Die zweite Fehlerart ist für diese Übung als kritisch markiert. Jeder Vorschlag wird viermal pro Methode vorgelegt. Auf den Aufgabenblättern fehlen Sollentscheidung und Fehlerklasse.
+
+```sh
+node tools/study/reviews.mjs sheets
+node tools/study/reviews.mjs
+node --test test/reviews.test.mjs
+```
+
+Der erste Befehl erzeugt die Arbeitsblätter für den Zufallsstart 1931. Der zweite spielt 64 künstliche Entscheidungen durch. **Die Zeiten sind vorgegeben.** 100 und 80 Sekunden prüfen genau die 20-Prozent-Grenze. Das Rechenergebnis ist kein beobachteter Zeitgewinn. Die [Tests](../../test/reviews.test.mjs) verändern einzelne Entscheidungen, brechen Blöcke ab und prüfen den Umgang mit fehlenden oder ungültigen Zeiten.
+
+`assess(seed, observations)` erwartet pro Planzeile `choice` mit `accept`, `reject` oder `abort`, die tatsächlichen `seconds` bis 300 und zwei Wahrheitswerte für Moderationshilfe und ausreichende Begründung. Personen, Pakete und Reihenfolge stammen aus `schedule(seed)`. Ein Abbruch erhält ebenso wie ein falsches Urteil 300 Sekunden für die Zeitwertung. Die tatsächliche Zeit steht separat im Bericht.
+
+`acceptedFaults` bezieht sich auf alle fehlerhaften Vorschläge in `faults`. `rejectedCorrect` bezieht sich auf alle korrekten Vorschläge in `correct`. Der Nenner für Abbrüche ist ihre Summe. Die Auswertung zeigt die Zähler pro Person, Reihenfolge und Methode. Für die Zeitersparnis zählt der Median der acht relativen Unterschiede. Eine fehlende Beobachtung sperrt die Entscheidung. Eine kritische Fehlfreigabe mit Kern sperrt die Fortsetzung auch bei geringerer Prüfzeit.
+
+Die Ausgabe bleibt ausdrücklich synthetisch. Für R-08 fehlen die praktische Auswahl aus R-04 und R-07, acht freiwillige Personen, die Einschätzung der Aufgabenschwierigkeit und tatsächliche Beobachtungen nach dem [Moderationsplan](research-plan.md#prüfung-durch-menschen). Dieses Werkzeug nimmt keine persönlichen Angaben oder Begründungstexte über die Website entgegen.

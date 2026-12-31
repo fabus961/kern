@@ -8,7 +8,7 @@ Du sorgst dafür, dass sich Datenfluss, Ausgaben, Fehlermeldungen und gespeicher
 
 **[R-08](../../../ROADMAP.md#arbeitsplan-nach-120) · Beobachtungsbogen zur Fehlfreigabe**
 
-Erstelle zwei gleich schwere Pakete mit passenden korrekten und fehlerhaften Änderungen. Lose die vier Reihenfolgen gleichmäßig zu. Erkläre beide Werkzeuge gleich lang. Vermeide Hinweise zur Lösung und halte Hilfe oder Abbruch fest.
+Probiere die [Zuteilung und Zeitwertung](../../decisions/rehearsals.md#r-08--prüfsitzungen-simulieren) mit Übungsdaten aus. Erstelle zwei gleich schwere Pakete mit passenden korrekten und fehlerhaften Änderungen. Lose die vier Reihenfolgen gleichmäßig zu. Erkläre beide Werkzeuge gleich lang. Vermeide Hinweise zur Lösung und halte Hilfe oder Abbruch fest.
 
 **Übergabe** · Gib der Methodenprüfung die Entscheidungen pro Person und Reihenfolge. Unterscheide Fehlfreigabe, falsche Ablehnung und fehlende Entscheidung. Übergib Frontend die erste beobachtete Hürde mit einem nachstellbaren künstlichen Fall.
 
