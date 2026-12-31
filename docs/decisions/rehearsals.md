@@ -44,3 +44,31 @@ Der erste Befehl erzeugt die Arbeitsblätter für den Zufallsstart 1931. Der zwe
 `acceptedFaults` bezieht sich auf alle fehlerhaften Vorschläge in `faults`. `rejectedCorrect` bezieht sich auf alle korrekten Vorschläge in `correct`. Der Nenner für Abbrüche ist ihre Summe. Die Auswertung zeigt die Zähler pro Person, Reihenfolge und Methode. Für die Zeitersparnis zählt der Median der acht relativen Unterschiede. Eine fehlende Beobachtung sperrt die Entscheidung. Eine kritische Fehlfreigabe mit Kern sperrt die Fortsetzung auch bei geringerer Prüfzeit.
 
 Die Ausgabe bleibt ausdrücklich synthetisch. Für R-08 fehlen die praktische Auswahl aus R-04 und R-07, acht freiwillige Personen, die Einschätzung der Aufgabenschwierigkeit und tatsächliche Beobachtungen nach dem [Moderationsplan](research-plan.md#prüfung-durch-menschen). Dieses Werkzeug nimmt keine persönlichen Angaben oder Begründungstexte über die Website entgegen.
+
+## R-09 · Sechs Varianten durchspielen
+
+Die [Probe R09-1](../../tools/study/arms.mjs) verwendet zwei öffentliche Änderungsaufgaben und zwölf vorbereitete Antworten. Nach [Installation der Isolation](study-s2.md#plankontrolle-vor-dem-bericht) läuft alles lokal. Es gibt keinen Modellaufruf. Die 288 Anfragen aus R-10 sind ein späterer Planungsvorschlag.
+
+```sh
+node tools/study/arms.mjs prompts
+node tools/study/arms.mjs
+node --test test/arms.test.mjs
+node tools/study/verify.mjs
+```
+
+Der erste Befehl erzeugt die Anweisungen. Der zweite unterbricht die Probe nach fünf Ergebnissen und setzt sie aus dem Prüfstand im Speicher fort. Der letzte Befehl prüft auch einen Abbruch **nach** dem Start eines Einzelversuchs. In diesem Fall gibt es keine zweite Abgabe. Die fehlende Antwort zählt als `REQUEST`. Ein veränderter Zwischenstand wird abgelehnt. Die Prüfsumme erkennt versehentliche Änderungen. Die Probe simuliert die Übergabe eines Zwischenstands. Eine dauerhaft gespeicherte Auftragsliste für reale Läufe ist davon getrennt.
+
+| Arm | Was tatsächlich durchlaufen wird |
+| --- | --- |
+| A | Die vollständige JavaScript-Funktion ersetzt die Ausgangsfunktion. |
+| B | Eine lokale Symbolsuche wählt Deklarationen und Abhängigkeiten aus. Nur eine eindeutig vorhandene alte Zeile darf ersetzt werden. Die gesamte Funktion wird ausgeführt. |
+| C | Der vollständige Kern-Graph wird eingelesen und als neue Lösung ausgeführt. |
+| D | Die Anweisung enthält den vollständigen Graphen. Der Patch wird am Original geprüft. |
+| E | Der fachlich vorgewählte Ausschnitt ersetzt den Graphen in der Anweisung. Die Prüfung umfasst das vollständige Programm. |
+| F | Die Suche bestimmt den Ausschnitt aus dem Auftrag und den sichtbaren Knoten. Die Rückgabevorgabe ist dieselbe wie bei E. |
+
+Die Suche vergleicht Wörter mit Teilen von Symbolnamen. Sie erhält weder Ziel-ID noch Referenzfälle. Pro Sucharm gibt es einen Suchlauf und bei fehlender eindeutiger Auswahl höchstens einen Rückfall auf den vollständigen Text. JavaScript ist auf einzeilige Deklarationen des Übungsformats begrenzt. Kern verlangt hier eine direkte Zuordnung der gewählten Berechnung zu einer Ausgabe. Das ist keine allgemeine Quelltextanalyse.
+
+Die Probe begrenzt Eingabe und Antwort jeweils auf 4.096 UTF-8-Bytes. Der Bericht weist Suchzeit, verwendete Bytes, Treffer der relevanten Stelle und Rückfälle pro Versuch aus. Tokenzahlen bleiben `null`. Die [Tests](../../test/arms.test.mjs) prüfen auch mehrdeutige Auswahl und veraltete Änderungen. Die künstlichen Antworten sind unabhängig von der Auswahl vorgegeben. Dass alle zwölf erwarteten Lösungen im [S2-Prüfer](study-s2.md) bestehen, prüft die technische Vergleichbarkeit. Es sagt nichts darüber aus, ob ein Modell diese Lösungen aus dem bereitgestellten Kontext erzeugen würde.
+
+**Vor einer echten Messung** · R-04 und R-07 müssen die Wahl des Anwendungsfalls tragen. Suche, Vorlagen und Budget sind für die gewählte Umgebung neu festzulegen. Es fehlen eine unabhängige Prüfung, neue Aufgaben und eine gesonderte Entscheidung über den Modellbetrieb.

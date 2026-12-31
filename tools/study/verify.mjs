@@ -49,3 +49,23 @@ console.log('OK · Paare, Gruppengewichtung, fehlende Kosten und Wiederholbarkei
 import {verifyS2} from './s2-verify.mjs';
 const s2=await verifyS2();
 console.log('OK · S2 · '+s2.positive+' positive controls · negative controls · no model requests');
+
+import {rehearse} from './arms.mjs';
+const prefix=await rehearse({stopAfter:5});
+assert.equal(prefix.complete,false);
+const complete=await rehearse({resume:prefix});
+assert.equal(complete.passed,true);
+assert.equal(complete.results.length,12);
+assert.equal(complete.modelRequests,0);
+assert.deepEqual(complete.results.slice(0,5),prefix.results);
+const interrupted=await rehearse({interruptAt:12});
+assert.equal(interrupted.complete,false);
+const continued=await rehearse({resume:interrupted});
+assert.equal(continued.passed,false);
+assert.equal(continued.results.at(-1).error,'REQUEST');
+assert.equal(continued.results.length,12);
+await assert.rejects(rehearse({maxInput:1}),/Input budget/);
+await assert.rejects(rehearse({maxOutput:1}),/Output budget/);
+prefix.results.pop();
+await assert.rejects(rehearse({resume:prefix}),/Wrong plan/);
+console.log('OK · R-09 · 12 synthetic submissions, six arms, budgets, interruption and resume');

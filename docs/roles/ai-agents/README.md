@@ -8,7 +8,7 @@ Für ein neues Kern-Programm brauchst du den Vertrag für Eingaben, Ausgaben und
 
 **[R-09](../../../ROADMAP.md#arbeitsplan-nach-120) · Versionierte Anweisungen und Suchprotokolle**
 
-Erstelle für jeden Arm eine nachvollziehbare Vorlage mit demselben fachlichen Auftrag. Verwende nur offene Übungsfälle. Bei den Suchvarianten dürfen weder Ziel-ID noch Musterlösung einfließen. Zähle Hilfstext, Suchergebnis, Fehlwahl und Nachladen mit.
+Prüfe zuerst die [sechs Übungsvarianten](../../decisions/rehearsals.md#r-09--sechs-varianten-durchspielen) mit `node tools/study/arms.mjs prompts`. Erstelle für jeden Arm eine nachvollziehbare Vorlage mit demselben fachlichen Auftrag. Verwende nur offene Übungsfälle. Bei den Suchvarianten dürfen weder Ziel-ID noch Musterlösung einfließen. Zähle Hilfstext, Suchergebnis, Fehlwahl und Nachladen mit.
 
 **Übergabe** · Gib Forschung ein künstliches Beispiel pro Arm und die vollständige Kostenaufstellung. Keine Reparatur im Erstversuch und keine Änderungen an den Prüffällen. Übernimm weder unabhängige Fachprüfung noch Teilnahme im Nutzertest.
 
