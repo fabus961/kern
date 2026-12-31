@@ -321,6 +321,26 @@ export function createLedger(path,{key,budget=defaultBudget}={}){
       })
     },
     async log(filter){return structuredClone(core.select((await read()).events,filter))},
+    async why(node,options={}){
+      ensure(typeof node==='string'&&node.length>0&&node.length<=512,'QUERY')
+      const {events,info}=await read()
+      const recent=core.select([...events].reverse(),{limit:10,...options,node})
+      const change=recent.find(e=>['edit','patch','restore'].includes(e.kind))
+      return {node,tip:info.tip,latestChange:change?.seq??null,events:structuredClone(recent)}
+    },
+    async run(input,{actor,ref,expected,state,mock,capture=false}={}){
+      return append({kind:'run',input,actor,ref,state,mock,capture},{expected})
+    },
+    async replay(seq){
+      ensure(Number.isSafeInteger(seq),'SEQUENCE')
+      const {selected}=await read(seq)
+      const {event,source,capture}=selected
+      ensure(event.kind==='run'&&event.replayable&&capture,'CAPTURE')
+      const {input,state,mock}=capture
+      const value=Kern.run(Kern.parse(source),input,{state,mock})
+      ensure(hash(json(value))===event.result,'REPLAY')
+      return {seq,revision:event.revision,result:event.result,steps:value.steps,matched:true}
+    },
     async inspect(seq){
       ensure(Number.isSafeInteger(seq),'SEQUENCE')
       return (await read(seq)).selected.event

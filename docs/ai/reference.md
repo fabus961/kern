@@ -113,6 +113,8 @@ Kern 1.3.1 · Programs, bytecode and runtime
   node cli.mjs ledger verify | log [--node ID] [--actor human|agent|system] [--kind TYPE] [--after N] [--limit N]
   node cli.mjs ledger inspect N | diff N M | program [N] | export NEW.kledger
   node cli.mjs ledger record PROGRAM | test | preview CHANGES | patch CHANGES | snapshot | restore N
+  node cli.mjs ledger why NODE [--ref ID] [--after N] [--limit N]
+  node cli.mjs ledger run INPUT [--state FILE] [--mock FILE] [--capture] | replay N
   node cli.mjs ledger approve REF | deploy REF
   node cli.mjs ledger sign-key NEW.ledger-sign | checkpoint SIGNING_KEY NEW_CHECKPOINT
   node cli.mjs ledger verify --checkpoint FILE --public FILE

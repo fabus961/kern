@@ -118,8 +118,9 @@ export function ledgerEngine(Kern) {
   }
   const count=({passed,failed})=>({passed,failed});
   function summary(event){
-    const {data,capture,...publicFields}=event;
-    return publicFields;
+    const fields=['seq','kind','action','actor','ref','time','revision','nodes','tests','impact',
+      'restored','proposal','error','result','steps','storage','replayable'];
+    return Object.fromEntries(fields.filter(key=>event[key]!==undefined).map(key=>[key,event[key]]));
   }
   function validate(e,seq){
     require(e&&e.seq===seq&&kinds.includes(e.kind)&&actors.includes(e.actor)&&
@@ -201,12 +202,13 @@ export function ledgerEngine(Kern) {
       program=current;
     }
     if(kind==='run'){
-      const input=request.input??{},opts={state:request.state,mock:request.mock};
+      const fixture=Kern.parse(json({input:request.input===undefined?{}:request.input,state:request.state,mock:request.mock}));
+      const {input,...opts}=fixture;
       try{
         value=Kern.run(program,input,opts);
         record.result=await hash(json(value));
         record.steps=value.steps;
-        if(request.capture===true)record.capture={input,...opts};
+        if(request.capture===true)record.capture=fixture;
       }catch(error){
         if(!error.code)throw error;
         record.error=error.code;
@@ -231,10 +233,10 @@ export function ledgerEngine(Kern) {
     const item=JSON.parse(json({...summary(event),hash:tip}));
     return {part,size,last:seq,revision,source,events:[...view.events,item],event:item,value};
   }
-  const select=(events,{node,actor,kind,after=0,limit=50}={})=>{
+  const select=(events,{node,actor,kind,ref,after=0,limit=50}={})=>{
     require(Number.isSafeInteger(limit)&&limit>0&&limit<=500&&Number.isSafeInteger(after)&&after>=0&&
       (actor===undefined||actors.includes(actor))&&(kind===undefined||kinds.includes(kind)),'QUERY');
-    return events.filter(e=>e.seq>after&&(!actor||e.actor===actor)&&(!kind||e.kind===kind)&&
+    return events.filter(e=>e.seq>after&&(!ref||e.ref===ref)&&(!actor||e.actor===actor)&&(!kind||e.kind===kind)&&
       (!node||e.nodes.some(n=>n===node||n.endsWith('/'+node)))).slice(0,limit);
   };
   return {header,context,generateKey,key,fresh,hash,read,append,diff,select,require,width,seal,unseal};

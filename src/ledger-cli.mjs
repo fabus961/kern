@@ -2,11 +2,11 @@ import {createLedger,readLedgerKey,readBundle,readSigningKey,writeSigningKey,ver
 
 const spec={
   keygen:[1], init:[1,'budget'], enable:[1,'budget'], verify:[0,'checkpoint','public'], 'sign-key':[1], checkpoint:[2], witness:[3], sync:[3], archive:[1],
-  log:[0,'node','actor','kind','after','limit'], inspect:[1], diff:[2], program:[0,1],
+  log:[0,'node','actor','kind','ref','after','limit'],why:[1,'limit','after','ref'],run:[1,'state','mock','capture'],replay:[1], inspect:[1], diff:[2], program:[0,1],
   record:[1], test:[0], preview:[1], patch:[1], snapshot:[0], restore:[1],
   approve:[1], deploy:[1], export:[1],
 }
-const writes=['record','test','preview','patch','snapshot','restore','approve','deploy']
+const writes=['run','record','test','preview','patch','snapshot','restore','approve','deploy']
 export async function ledgerCommand([action,...args],{readJSON,usage}){
   if(!Object.hasOwn(spec,action))usage('Unknown ledger command.')
   const allowed=[...spec[action]]
@@ -18,6 +18,7 @@ export async function ledgerCommand([action,...args],{readJSON,usage}){
     if(!arg.startsWith('--')){pos.push(arg);continue}
     const name=arg.slice(2)
     if(!allowed.includes(name)||Object.hasOwn(opts,name))usage('Unknown or repeated ledger option.')
+    if(name==='capture'){opts.capture=true;continue}
     const value=args[++i]
     if(!value||value.startsWith('--')||value==='-')usage('Missing ledger option value.')
     opts[name]=value
@@ -54,8 +55,12 @@ export async function ledgerCommand([action,...args],{readJSON,usage}){
       return point
     }
     case 'sync':return book.sync(await readBundle(a),await readBundle(b),await readSigningKey(c))
-    case 'log':return book.log({actor:opts.actor,node:opts.node,kind:opts.kind,
+    case 'log':return book.log({actor:opts.actor,node:opts.node,kind:opts.kind,ref:opts.ref,
       after:opts.after?integer(opts.after):0,limit:opts.limit?integer(opts.limit):50})
+    case 'why':return book.why(a,{ref:opts.ref,after:opts.after?integer(opts.after):0,limit:opts.limit?integer(opts.limit):10})
+    case 'run':event=(await book.run(readJSON(a),{...options,capture:opts.capture,
+      state:opts.state?readJSON(opts.state):undefined,mock:opts.mock?readJSON(opts.mock):undefined})).event;break
+    case 'replay':return book.replay(integer(a))
     case 'inspect':return book.inspect(integer(a))
     case 'diff':return book.diff(integer(a),integer(b))
     case 'program':return book.program(a===undefined?undefined:integer(a))

@@ -67,3 +67,14 @@ node cli.mjs ledger sync review.kledger review.kledger.checkpoint review.ledger-
 - Set a review interval for storage usage. Export, sign, witness and test recovery to a separate directory before retirement. Retain the verified copy on separately administered storage with the required lifetime. For enforced immutability configure write-once storage there. Set deletion dates for backups and keys according to the sensitivity of the program.
 - `node cli.mjs ledger archive review.kledger --key dev.ledger-key` checks that the external file matches the entire current encrypted range byte for byte, commits a new full snapshot linked to its tip, then removes the retired local segments. This is an explicit, destructive retention decision. The command cannot ensure long-term durability of an external backup. Paired signatures and independent copies are an operator responsibility.
 - After retirement, compare the new `previous` to the prior signed `tip` and confirm the same `id` and contiguous sequence. Sign the new range and bootstrap new replicas in fresh directories. Query old details in a recovered replica. A new range alone cannot reconstruct retired events. Old files may remain in backups, pending files and filesystem snapshots. There is no secure erase guarantee.
+
+## Focused review and replay
+
+`ledger why chunked --limit 10` returns matching events in reverse sequence order and the latest accepted change within that window. A null result does not rule out older or archived changes. `--ref task-17` narrows both `why` and `log`. Agent clients should start with these summaries, request only relevant diffs and submit changes with the reviewed `--expected TIP`. The proposal hash ties a preview to the submitted patch. It cannot reconstruct a discarded proposal.
+
+```sh
+node cli.mjs ledger run '{"sizeMB":51}' --key dev.ledger-key --capture
+node cli.mjs ledger replay 5 --key dev.ledger-key
+```
+
+Here 5 assumes the four review events above and no retirement. Use the actual returned sequence. Runs use the local runtime and optional `--state FILE` and `--mock FILE`. There is no host call or external state commit. The CLI reports a digest and step count. Node `history.run(input, options)` additionally returns the live value. By default no run fixture is retained. Explicit `--capture` stores the entire input, supplied state and mocks encrypted alongside the event. Use only disposable synthetic fixtures. Replay executes the recorded revision with that fixture and compares the digest. Preserve the matching runtime version for later replays. A changed runtime can produce a mismatch.
