@@ -36,7 +36,7 @@
 
 ## R-25 · Hosting und MySQL
 
-Die Subdomain `research.kern-artificial.dev` ist für die Erhebung vorgesehen. Verantwortlich ist dieselbe Stelle wie im [Impressum](https://kern-graph.fabus961.chatgpt.site/impressum/). Datenschutzanfragen gehen an [research@kern-artificial.dev](mailto:research@kern-artificial.dev). Bitte keine Antworten, Zugangsdaten oder Löschcodes per E-Mail senden.
+Der [Studieneinstieg](https://research.kern-artificial.dev/) ist in [zwei Sprachen](https://research.kern-artificial.dev/en/) für die Vorschau vorgesehen. Er verweist auf die Übungen, Befunde und Hinweise zum Datenschutz. Die statische Seite speichert keine Antworten. Verantwortlich ist dieselbe Stelle wie im [Impressum](https://kern-graph.fabus961.chatgpt.site/impressum/). Datenschutzanfragen gehen an [research@kern-artificial.dev](mailto:research@kern-artificial.dev). Bitte keine Antworten, Zugangsdaten oder Löschcodes per E-Mail senden.
 
 Die lokale Generalprobe verwendet MySQL 8.4 und InnoDB. Die Umstellung übernimmt keine Altdaten. Im Test bleiben wiederholte Migrationen ohne Einfluss auf den Studienstatus. Die Probe prüft parallele Anmeldungen, Einmalcodes, Fristen und die Wiederherstellung nach Widerruf. Die Freigabe am Zielsystem ist ein eigener Schritt. Zugangsdaten bleiben außerhalb von Git und öffentlich ausgelieferten Ordnern.
 
