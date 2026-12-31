@@ -48,7 +48,7 @@ function start(){
 function inspect(){
   const result=task.probes[Number($('probe').value)];
   const yes=ok=>ok?t('ja','yes'):t('nein','no');
-  $('results').textContent=task.upload?
+  $('outcome').textContent=task.upload?
     t('Aufteilen · ','Split · ')+yes(result.split)+t(' · Kein Folgezustand',' · No next state'):
     t('Warnung · ','Warning · ')+yes(result.show)+t(' · Zähler danach · ',' · Next count · ')+(2+Number(result.increment));
 }
@@ -74,7 +74,7 @@ function exercise(practice){
   $('reset').onclick=()=>{$('probe').selectedIndex=0;inspect()};
   text('reset','Wert zurücksetzen','Reset value');
   inspect();
-  text('tests',task.tests+' von 2 Tests bestanden · '+(n-1)+unit+' und '+(n+1)+unit,
+  text('testCount',task.tests+' von 2 Tests bestanden · '+(n-1)+unit+' und '+(n+1)+unit,
     task.tests+' of 2 tests passed · '+(n-1)+unit+' and '+(n+1)+unit);
   text('experienceLabel','Erfahrung mit dieser Darstellung','Experience with this format');
   options('experience',[['','Bitte wählen','Select'],['new','Neu','New'],['some','Gelegentlich','Occasional'],['regular','Regelmäßig','Regular']]);
@@ -138,6 +138,11 @@ function record(choice){
   $('next').onclick=()=>exercise(i===3);
 }
 for(const choice of ['accept','reject','abort'])$(choice).onclick=()=>record(choice);
-$('language').onclick=()=>{en=!en;start()};
+$('language').onclick=()=>{
+  const slot=$('slot').value;
+  en=!en;
+  start();
+  $('slot').value=slot;
+};
 $('restart').onclick=start;
 start();

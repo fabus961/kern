@@ -40,7 +40,7 @@ try{
         await page.setViewportSize({width,height:820});
         await page.selectOption('#slot',String(slot));
         if(slot===5)await keys('language');
-        if(slot===5)await page.selectOption('#slot','5');
+        if(slot===5)assert.equal(await page.inputValue('#slot'),'5');
         await keys('next');
         for(let i=0;i<8;i++){
           if(i%4===0){
@@ -53,6 +53,7 @@ try{
           await page.selectOption('#probe','1');
           const result=await page.innerText('#results');
           assert.match(result,/Zähler danach|Next count|Kein Folgezustand|No next state/);
+          assert.equal(await page.getByRole('group',{name:result,exact:true}).count(),1);
           await keys('reset');
           assert.equal(await page.inputValue('#probe'),'0');
           await page.keyboard.press('Tab');
@@ -60,6 +61,10 @@ try{
           assert.equal(await page.getAttribute('#results','aria-live'),'polite');
           await page.keyboard.press('Tab');
           assert.equal(await page.evaluate(()=>document.activeElement.id),'tests');
+          for(const id of ['results','tests']){
+            const name=await page.innerText('#'+id);
+            assert.equal(await page.getByRole('group',{name,exact:true}).count(),1);
+          }
           await keys('accept');
           assert.equal(await page.evaluate(()=>document.activeElement.id),'reason');
           if(slot===1&&i===0)await page.clock.fastForward(301000);
