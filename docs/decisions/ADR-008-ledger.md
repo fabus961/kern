@@ -2,6 +2,8 @@
 
 [Roadmap](../../ROADMAP.md) · [Threat reporting](../../SECURITY.md)
 
+[External retention design](ADR-009-vault.md)
+
 ## L-01 · Boundary
 
 A project owner can choose to keep a local, encrypted history of one Kern program. The normal runtime, editor undo stack, npm library, research service and network remain independent. No logging by default. Only actions performed through an enabled recorder are in scope. Editing a file elsewhere cannot be observed. A missing event cannot be proved to have taken place.

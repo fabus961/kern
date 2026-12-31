@@ -4,6 +4,10 @@
 
 **Current recommendation.** Maintain the local tools. Test whether a team has a recurring rule change that would benefit from a graph, a focused review tool or a simpler configuration. The [research review](docs/decisions/research-review.md) records the pilot cost, a missed boundary defect and alternatives. We have no evidence of a general time, quality or token advantage. The next decision depends on R-04.
 
+## Ledger Vault · 1.5.0
+
+[L-13 through L-17](docs/decisions/ADR-009-vault.md) define optional immutable, version-specific retention with local cost review and recovery. No provider or retention period is selected for users.
+
 ## Kern Ledger · 1.4.0
 
 [L-01 through L-12](docs/decisions/ADR-008-ledger.md) cover optional local history, verified recovery and signed transfer. The [Node adapter and CLI](docs/users/ledger.md), [offline editor](docs/users/editor.md#kern-ledger) and [synthetic acceptance checks](docs/decisions/ADR-008-ledger.md#l-12--acceptance-evidence) implement L-01 through L-12. Runtime and Security maintain the format and trust boundary. Frontend and QA maintain the editor scenarios and retention tests. Release verifies the npm archive and both site languages. The [1.4.1 review](docs/decisions/ledger-assurance.md) records the verified controls and remaining operating assumptions. User benefit remains a research question.

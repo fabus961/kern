@@ -23,3 +23,9 @@ __pycache__/
 *.ledger-key
 *.ledger-sign
 *.ledger-lock
+
+# Ledger retention plans, receipts and recovery material
+*.kvault
+*.kvault.*
+*.kreceipt
+*.kplan
