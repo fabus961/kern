@@ -3,7 +3,7 @@
   "private":true,
   "type":"module",
   "dependencies":{
-    "@guidepup/virtual-screen-reader":"0.37.1",
+    "@guidepup/virtual-screen-reader":"0.38.0",
     "esbuild":"0.28.2",
     "playwright":"1.66.1"
   }

@@ -48,7 +48,7 @@ else {
 
 Öffne den Inhalt des [Fehlerdokuments](../../../test/fixtures/diagnostic.json) unter **Programm** und drücke **Ausführen**. `node cli.mjs check test/fixtures/diagnostic.json` und `checkText` melden ebenfalls `TYPE` an `/let/x/1`, Zeile 2, Spalte 21. Die CLI endet dabei mit Code 1.
 
-Die CI prüft die Schnittstelle mit TypeScript 5.9.3 auf Node 24. Zum lokalen Nachvollziehen installiere den Compiler im getrennten Prüfverzeichnis.
+CI checks the public client with TypeScript on Node 24. The exact version is pinned in the [type checker manifest](../../../tools/typecheck/package.json). Install the compiler in its own directory to repeat this check.
 
 ```sh
 npm ci --prefix tools/typecheck --ignore-scripts

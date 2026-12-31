@@ -25,6 +25,7 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
           package-manager-cache: false
+      - run: node --test .github/dependabot-policy.test.mjs
       - run: npm run verify
       - run: git diff --exit-code
       - run: npm run demo

@@ -8,6 +8,8 @@
 
 ## Arbeitsplan nach 1.2.0
 
+**R-28 · Dependency maintenance** · [Update policy](.github/DEPENDENCIES.md) for all three repositories. Check pending updates, compatibility and lockfiles before a release.
+
 **Entscheidung nach zwölf Wochen** · Braucht ein Team Kern als Sprache, reicht ihm ein Werkzeug zur Prüfung von Änderungen oder genügt seine bestehende Lösung? Die Wochen, Aufwände und Schwellen sind Vorschläge ab Projektstart. Sie setzen verfügbare Personen voraus. Die spätere Hauptstudie liegt außerhalb dieses Budgets.
 
 **Aktueller Stand** · Die Kontrollen für R-05 und R-06 bestehen. Die technischen Arbeiten für R-07 bis R-09 sind mit öffentlichen Übungen abgeschlossen. Die offenen Kästchen betreffen die praktische Auswahl und unabhängige Prüfung. Für R-04 ist die Erhebung vorbereitet. [Technische Proben und offene Entscheidungen](docs/decisions/research-status.md) sind getrennt dokumentiert. Für die Auswahl eines Einsatzfalls fehlen fünf freiwillige Gespräche. Die [Aufträge je Rolle](docs/roles/README.md#aufträge-nach-120) und die [Prüfblätter](docs/decisions/research-plan.md) legen Ergebnis und Übergabe fest.
@@ -125,7 +127,7 @@ Bei einer Änderung bleibt die ID erhalten. Verlinke Prüfnachweis und betroffen
 
 ### K-06 · Einen MIT-Release nachvollziehbar vorbereiten
 
-**Vollständigkeit** — Die Archivprüfung verlangt einen vollständigen Testlauf einschließlich Python. Die CI prüft die Typdeklarationen mit TypeScript 5.9.3.
+**Vollständigkeit** — Die Archivprüfung verlangt einen vollständigen Testlauf einschließlich Python. The [type checker](tools/typecheck/package.json) runs in CI.
 
 **Abschlussprüfung** — [Archivvergleich und Herkunft](docs/maintainers/README.md#archiv-und-lieferumfang), Prüfung der Lockdateien und Paketexporte. Der CI-Auftrag unter Node 24 wiederholt die Archivprüfung. Die [Auslieferungsprüfung](docs/maintainers/README.md#offline-editor) vergleicht beide Sprachseiten, Laufzeit, KI-Anleitung und Offline-Download mit dem Quellstand.
 
