@@ -29,7 +29,7 @@ The [Research Area Plan](research-service.md) describes which data applies to wh
 
 No main study has been started. The next verifiable step is the independent assessment of a new task family following a justified R-12 decision. Check beforehand the additional benefit compared to the simplest alternative, absolute minimum quality, allowable critical errors, achievable precision, and available budget. Document the primary comparison and grouping before insight into results.
 
-The [conservative planning](study.md#paired-evaluation-and-sample-size) would require 2,952 independent groups per primarily considered family for five percentage points half-width. The twelve proposed groups of the feasibility check are insufficient for this. Cost uncertainty must also be planned separately. Without a viable sample size, any later measurement remains exploratory.
+The [conservative planning](study.md#paired-evaluation-and-sample-size) would require 2,952 independent groups per primarily considered family for five percentage points half-width. The twelve proposed groups of the feasibility check are insufficient for this. The [synthetic precision exercise](rehearsals.md#r-13--precision-simulation) tested five assumptions. At equal 75% hit probabilities and 30% lower assumed token use, only 50 of 100 replicates at 2,952 groups met both thresholds. At twelve groups none did. These simulated frequencies cannot establish a real model effect. Without a viable sample size, any later measurement remains exploratory.
 
 ## Repeat Technical Samples
 

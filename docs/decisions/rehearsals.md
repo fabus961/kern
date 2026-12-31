@@ -186,3 +186,28 @@ For this **separate example**, assume 60 units per hour, 12 hours of setup, 60 e
 The [decision rehearsal](../../tools/study/decision.mjs) runs the R-04 cross-team and single-team examples, R-07 alternatives, R-08 review controls, R-09 fixed responses and R-10 accounting. Critical errors stop the example. Existing settings lead to maintenance. Removing eight decisions leaves the review unresolved. A review signal alone points to a preview experiment in the existing tool. Even with assumed model savings, the first two volumes above fail the payment horizon. Only the high-volume example with all other conditions assumed favorable reaches consideration of a reversible trial.
 
 The command accepts no input. It leaves observed need and the owner decision unset and field approval false. The [decision template](research-plan.md#decision) requires evidence and human judgment.
+
+## R-13 · Precision simulation
+
+The [simulation](../../tools/study/precision.mjs) exercises the unchanged [S1 estimator](study.md#paired-evaluation-and-sample-size) before any choice of new tasks or models. Run it locally with Node.js. The full command runs 500 synthetic studies. The [automated check](../../test/precision.test.mjs) uses three replicates per design.
+
+```sh
+node tools/study/precision.mjs
+node --test test/precision.test.mjs
+```
+
+**Design** · One hypothetical model, one family and one paired task per independent group. Even the small example places all twelve groups in one family. R-10 would have only three per family. No model is called. Each design starts the same pseudorandom stream at 314159. In half of the groups on average the two arms share a uniform draw for success. Otherwise they use separate draws. Both arms share task size. JavaScript consumes 800 or 1,200 tokens with equal probability. Kern consumes the stated fraction of that total multiplied by either 0.9 or 1.1 with equal probability. Failed attempts also consume tokens. Under these assumptions the population saving per success is one minus the cost fraction times the ratio of JavaScript to Kern success probabilities.
+
+**Results from 31 December 2026** · Each row contains 100 replicates. The cost column gives Kern tokens per attempt as a percentage of JavaScript tokens. Width is the average full width of defined 95% saving intervals in percentage points. Undefined intervals count against the joint pass rate. Counts for quality and savings use the lower bounds of −5 percentage points and +20% respectively.
+
+| Design | Groups | JS / Kern hit probabilities | Cost | Undefined | Width | Quality passes | Saving passes | Both |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Sparse | 12 | 10% / 10% | 70% | 100 | — | 0 | 0 | 0 |
+| Small | 12 | 75% / 75% | 70% | 8 | 48.12 | 0 | 34 | 0 |
+| No saving | 2,952 | 75% / 75% | 100% | 0 | 4.22 | 50 | 0 | 0 |
+| Equal quality | 2,952 | 75% / 75% | 70% | 0 | 2.95 | 50 | 100 | 50 |
+| Higher quality | 2,952 | 75% / 78% | 70% | 0 | 2.83 | 100 | 100 | 100 |
+
+The conservative quality half-width at 2,952 groups is almost five points. At equal underlying quality, even a small negative observed difference can miss the threshold. In the equal-quality example, all 100 cost intervals passed and only 50 quality intervals passed. A budget for that many groups alone cannot establish a high probability of a joint pass. With 100 replicates the Monte Carlo standard error of a 50% pass estimate is about five percentage points. A count of 0 or 100 does not establish impossibility or certainty.
+
+These are planning examples under assumed effects. No study population, actual model quality, cost advantage or independent replication follows. Before any main study, justify the distributions and dependence using separate evidence, agree on absolute quality and critical-error limits, plan error control for multiple claims and repeat the simulation with the proposed design and budget. Keep any underpowered comparison exploratory.

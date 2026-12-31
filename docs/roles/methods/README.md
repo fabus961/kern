@@ -10,6 +10,8 @@ You verify whether the data collection and analysis support the proposed claim. 
 
 Before viewing results, check the comparison, statistical unit, sample size, error margins, interruptions, and total costs. Then calculate from the test rows without calling the original analysis function itself.
 
+Use the [precision rehearsal](../../decisions/rehearsals.md#r-13--precision-simulation) to identify assumptions to challenge. Verify interval widths, undefined estimates and joint passes independently before accepting a proposed sample size.
+
 **Handoff** · Give Research and Maintainers a list of discrepancies and a conclusion limited to the evidence. Withhold confirmation for incomplete pairs, costs that cannot be estimated or a primary comparison selected after examining results.
 
 [Study checklists](../../decisions/research-plan.md) · [Responsibilities and handoffs](../README.md#responsibilities-and-handoffs)

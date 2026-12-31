@@ -30,7 +30,7 @@ The twelve-week windows start only when staff and approvals are available. They 
 
 ### After the decision
 
-- [ ] **R-13 · C · Independent main study** — Research, independent domain review and replication. [Requirements](docs/decisions/research-status.md) are documented. No start. Require a viable use case, sufficient precision, fresh independently verified references and a separate budget. Choose the primary R-01 or R-02 comparison beforehand. Use [S1](docs/decisions/study.md) within its scope or preregister a new plan for changed methods. Replicate the analysis independently and restrict claims to the studied population.
+- [ ] **R-13 · C · Independent main study** — Research, independent domain review and replication. [Requirements](docs/decisions/research-status.md) are documented. A [precision simulation](docs/decisions/rehearsals.md#r-13--precision-simulation) covers five hypothetical designs. No study started. Require a viable use case, sufficient precision, fresh independently verified references and a separate budget. Choose the primary R-01 or R-02 comparison beforehand. Use [S1](docs/decisions/study.md) within its scope or preregister a new plan for changed methods. Replicate the analysis independently and restrict claims to the studied population.
 
 ## Research service and release operations
 
