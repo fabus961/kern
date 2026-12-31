@@ -37,6 +37,8 @@ Programs, mocks, and inputs are limited to 300,000, 64,000, and 64,000 UTF-16 co
 
 ## Single-session container
 
+The isolation [Dockerfile](../../tools/isolation/Dockerfile) pins the Node 26 Bookworm slim image by digest. [Dependency review](https://github.com/fabus961/kern/pull/1) included a local arm64 build with Node 26.15.1, the OCI transport tests, the synthetic study checks and the core suite. The container runs independently of the minimum Node version supported by the npm library. Repeat the checks below before changing the digest.
+
 The [Adapter](../../tools/isolation/runner.mjs) reads UTF-8 lines from stdin. A trusted host starts a separate process per tenant and keeps its input channel private. No ports, no external services, no credentials. The following commands build the [Image](../../tools/isolation/Dockerfile) and verify operational parameters in [Integration tests](../../tools/isolation/transport.mjs).
 
 ```sh

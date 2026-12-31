@@ -57,7 +57,7 @@ The private operations repository holds the working checklist in `LAUNCH.md`. St
 
 The study site in [English](https://research.kern-artificial.dev/en/) and [German](https://research.kern-artificial.dev/) links to the preview, findings and privacy information. The static page stores no answers. The [imprint](https://kern-graph.fabus961.chatgpt.site/impressum/) identifies the responsible party. Send privacy questions to [research@kern-artificial.dev](mailto:research@kern-artificial.dev). Keep answers, credentials and deletion codes out of email.
 
-The local rehearsal uses MySQL 8.4 with InnoDB. The migration starts with an empty database. Repeated migrations leave study status unchanged. Tests cover concurrent sign-ins, one-time codes, expiry and restoration after withdrawal. The deployed environment requires its own checks. Keep credentials outside Git and the public document root.
+The isolated lab uses Node 26 Alpine and MySQL 26.10 with InnoDB. On 31 December 2026 a fresh project passed two migrations, both browser flows, the restore drill and the blocked launch check. The new project-scoped `mysql2610` volume leaves the 8.4 `data` volume untouched. Stop the old lab, retain the original checkout and volume together and initialize a fresh synthetic lab. Never attach an old database directory to the new server. See the [supported upgrade paths](https://dev.mysql.com/doc/refman/26.10/en/upgrade-paths.html). Hosted runtime and database versions are separate. The migration starts with an empty database. Repeated migrations leave study status unchanged. Tests cover concurrent sign-ins, one-time codes, expiry and restoration after withdrawal. The deployed environment requires its own checks. Keep credentials outside Git and the public document root.
 
 ## R-26 · Separate Node.js Service
 
@@ -75,6 +75,7 @@ The [German preview](https://kern-artificial.dev/forschung/) and [English previe
 cd kern-research
 npm ci
 node init.mjs
+node checks/lab-volume.mjs
 docker compose up -d --wait db
 npm run migrate
 npm run gate
