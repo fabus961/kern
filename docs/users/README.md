@@ -13,6 +13,14 @@ With Kern, you can write a rule as JSON, test it with examples, and execute it a
 
 Try also `50.25`. Just a quarter MB over the threshold leads to six parts. The planner simulates an example rule. Positive sizes up to and including 50 MB pass directly, larger files are split into blocks of 10 MB. No files are transferred.
 
+## Follow a value through the graph
+
+The [restocking example](https://kern-artificial.dev/editor.html?lang=en&example=stock) takes four nonnegative whole numbers. The shop counts confirmed deliveries toward the target and deducts reservations, including backorders. With 34 units on hand, nine reserved and twelve incoming, `netStock` is 37. The supplier sells cartons of twelve. Try an on-hand count of 57, then 56. Falling one unit short requires one carton. The example uses whole units and assumes every incoming delivery arrives on time.
+
+In the [support example](https://kern-artificial.dev/editor.html?lang=en&example=support), `affected` and `minutes` have type `num`. The `workaround` flag has type `bool`. With ten or more customers blocked and no workaround, `pageOnCall` becomes true. In that case the trace skips `normalRoute`. Otherwise the ticket goes to the team lead after 30 minutes or to support before that. The selected `queue` is text (`str`). Try replacing the flag with the string `"false"` in the input editor. Kern rejects it because the program expects a boolean.
+
+These are illustrative rules. Neither example places an order or contacts anyone. The programs, inputs and embedded tests are in [the editor lessons](../../web/lessons.json).
+
 ## First Run in the Terminal
 
 With `npm install kern-graph` you install the [npm package](https://www.npmjs.com/package/kern-graph). Check it with `npx kern --version` and `npx kern ops round | npx kern test -`. The rounding example has three tests.

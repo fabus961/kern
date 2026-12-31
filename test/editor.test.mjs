@@ -333,3 +333,15 @@ test('K-22 · Speicherfehler lassen den letzten gesicherten Stand und die Eingab
   events.beforeunload({preventDefault(){protectedDraft=true}});
   assert.equal(protectedDraft,true);
 });
+
+test('Playground lessons · full cartons, support priority and typed short-circuit paths',()=>{
+  const {stock,support}=parse(readFileSync(new URL('../web/lessons.json',import.meta.url),'utf8'));
+  for(const [onHand,expected] of [[57,0],[56,12],[45,12],[44,24],[0,60]]){
+    assert.equal(run(stock.p,{...stock.input,onHand}).out.orderUnits,expected);
+  }
+  const route=workaround=>run(support.p,{affected:10,minutes:30,workaround},{trace:true});
+  assert.deepEqual(route(false).out,{pageOnCall:true,queue:'onCall'});
+  assert.equal(route(false).trace.some(row=>row.id==='normalRoute'),false);
+  assert.deepEqual(route(true).out,{pageOnCall:false,queue:'teamLead'});
+  assert.throws(()=>route('false'),{code:'TYPE'});
+});

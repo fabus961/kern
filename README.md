@@ -2,7 +2,7 @@
 
 # Kern
 
-**Kern is an open-source programming language for rules you can inspect and test.** A program is a typed JSON graph. Each calculation has a name, so you or an AI agent can propose a change to one node and check the effects on the whole program.
+**Kern is an open-source, typed dataflow language.** You connect inputs, calculations and outputs in a JSON graph. Kern checks types before running the program. The runtime follows references to compute the values each output needs. People and AI agents can propose a change to one node and test its effects on the whole program.
 
 [Try the playground](https://kern-artificial.dev/en/#playground) · [Open the editor](https://kern-artificial.dev/editor.html?lang=en) · [Learn Kern](https://kern-artificial.dev/en/learn/) · [npm](https://www.npmjs.com/package/kern-graph) · [Changelog](CHANGELOG.md) · [MIT](LICENSE)
 
@@ -29,9 +29,14 @@ console.log(run(graph, { x: 2.4 }).out) // { answer: 2 }
 
 The package has no runtime dependencies. Use [`kern-graph/client`](docs/roles/integrations/README.md) for typed editor diagnostics, `kern-graph/modules` for local bundles, `kern-graph/host` for explicit service and state bindings, and `kern-graph/schema` for JSON Schema. Package releases, language version 1, bytecode KERN 01 and state versions have separate compatibility rules.
 
+## Try a rule in the browser
+
+- [Restocking](https://kern-artificial.dev/en/?example=stock#playground) · A shop has 34 units on hand, nine reserved and twelve on the way. To reach 60 available units it needs 23 more. The supplier ships cartons of twelve, so the order is for 24.
+- [Support routing](https://kern-artificial.dev/en/?example=support#playground) · Twelve customers are affected by an outage. Toggle the workaround to see why the ticket goes to the on-call engineer or the team lead.
+
 ## Try a boundary case
 
-In the [upload planner](https://kern-artificial.dev/en/#playground), change the file size from **50 MB to 51 MB**. One part becomes six. Follow the trace to see which comparison controls the result. Try 50.25 MB to catch a subtle shift in the threshold. Open the example in the editor with your inputs intact.
+In the [upload planner](https://kern-artificial.dev/en/?example=upload#playground), change the file size from **50 MB to 51 MB**. One part becomes six. Follow the trace to see which comparison controls the result. Try 50.25 MB to catch a subtle shift in the threshold. Open the example in the editor with your inputs intact.
 
 [Download the standalone editor](https://github.com/fabus961/kern/releases/latest/download/Kern.html) and open it locally. Try the upload example, inspect the graph and export the workspace to keep all your tabs and drafts. The [editor guide](docs/users/editor.md) explains offline storage and recovery.
 

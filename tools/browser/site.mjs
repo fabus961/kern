@@ -75,6 +75,7 @@ for(const type of [chromium,firefox]){
       await page.setViewportSize({width,height:840});
       await page.goto(base+path);
       await verifyDownload(page,browser,commit);
+      await page.click('[data-example=upload]');
       await page.fill('#field','wrong');
       assert.equal(await page.getAttribute('#continue','aria-disabled'),'true');
       await page.locator('#continue').evaluate(link=>link.click());

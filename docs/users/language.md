@@ -2,7 +2,7 @@
 
 [Manual](README.md) · [CLI](cli.md) · [Services and State](services.md) · [JSON Schema](../../kern.schema.json)
 
-A Kern program describes how results are derived from named values. The runtime starts with outputs and next states, calculating the necessary nodes. The order of entries under `let` does not define execution order.
+Kern is a typed dataflow language. A JSON graph describes how results are derived from named values. You declare the input types. Kern infers the type of each calculation and checks that connected values fit the operations before execution. The runtime starts with outputs and next states, calculating the necessary nodes. The order of entries under `let` does not define execution order.
 
 ## Your First Program
 
