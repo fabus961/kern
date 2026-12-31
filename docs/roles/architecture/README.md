@@ -6,13 +6,13 @@ You determine where a function belongs and which contracts it touches. The [Core
 
 ## Assignment after 1.2.0
 
-**[R-07](../../../ROADMAP.md#work-plan-after-120) · Compare Three Solution Paths**
+**[R-07](../../../ROADMAP.md#work-plan-after-120) · Compare three approaches**
 
 Describe the current code with tests for the same two workflows, a parameterized configuration, and the Kern graph. For each solution, specify who maintains the source, how changes are reviewed, and how the team switches back.
 
-**Handover** · Hand over a product decision table with domain coverage, maintenance effort, and return path. Use the simpler solution as a benchmark once it covers all required cases. Avoid two permanently manually maintained sources.
+**Handoff** · Give Product a comparison of domain coverage, maintenance cost and rollback steps. Use the simplest sufficient solution as the baseline. Avoid maintaining two independent sources of truth by hand.
 
-[Checklists and Decision Rules](../../decisions/research-plan.md) · [Further Assignments](../README.md#responsibilities-and-handoffs)
+[Study checklists](../../decisions/research-plan.md) · [Responsibilities and handoffs](../README.md#responsibilities-and-handoffs)
 
 ## Example Decision for a New Data Source
 

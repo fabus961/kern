@@ -6,13 +6,13 @@ You verify whether the data collection and analysis support the proposed claim. 
 
 ## Assignment after 1.2.0
 
-**[R-06, R-09, R-10, R-13](../../../ROADMAP.md#work-plan-after-120) · Independent Analysis and Findings**
+**[R-06, R-09, R-10, R-13](../../../ROADMAP.md#work-plan-after-120) · Independent analysis and findings**
 
 Before viewing results, check the comparison, statistical unit, sample size, error margins, interruptions, and total costs. Then calculate from the test rows without calling the original analysis function itself.
 
-**Handover** · Provide the deviation list and a limited conclusion to research and maintainers. Refuse a confirming statement for open pairs, unestimable costs, or post-hoc selected primary comparisons.
+**Handoff** · Give Research and Maintainers a list of discrepancies and a conclusion limited to the evidence. Withhold confirmation for incomplete pairs, costs that cannot be estimated or a primary comparison selected after examining results.
 
-[Checklists and Decision Rules](../../decisions/research-plan.md) · [Further Assignments](../README.md#responsibilities-and-handoffs)
+[Study checklists](../../decisions/research-plan.md) · [Responsibilities and handoffs](../README.md#responsibilities-and-handoffs)
 
 ## Pre-Collection Review
 

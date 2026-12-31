@@ -6,13 +6,13 @@ Make observed behavior reproducible. Isolate the error to a small program, minim
 
 ## Assignment after 1.2.0
 
-**[R-05, R-06](../../../ROADMAP.md#work-plan-after-120) · Reference Cases with Expected Errors**
+**[R-05, R-06](../../../ROADMAP.md#work-plan-after-120) · Reference cases and expected failures**
 
 Run `node tools/study/review-p1.mjs`. Obtain the [independent controls](../../../test/upload.test.mjs) for both outputs, even if a model removes all its own tests. Check the difference between `gt` and `ge` at exactly 50 MB, then the incorrect boundary value 50.5 and an equivalent reformulation. Repeat the check on source and bytecode.
 
-**Handoff** · Hand off research a matrix of intentional error and expected diagnosis. An unchanged goal with false state, an additional output, and unauthorized mock access must stand out separately. If a control error remains undetected, block the measurement.
+**Handoff** · Give Research a table of deliberate faults and expected diagnostics. Catch incorrect state despite an unchanged target, unexpected outputs and unauthorized mock access separately. Stop measurement if any fault passes undetected.
 
-[Checklists and Decision Rules](../../decisions/research-plan.md) · [Further Assignments](../README.md#responsibilities-and-handoffs)
+[Study checklists](../../decisions/research-plan.md) · [Responsibilities and handoffs](../README.md#responsibilities-and-handoffs)
 
 ## Example for a Regression Test
 

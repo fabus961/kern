@@ -6,13 +6,13 @@ You verify what data arrives from outside, what resources it consumes, and what 
 
 ## Assignment after 1.2.0
 
-**[R-06, R-09](../../../ROADMAP.md#work-plan-after-120) · Data and Access Allowances**
+**[R-06, R-09](../../../ROADMAP.md#work-plan-after-120) · Permitted data and operations**
 
 Trace the path from task, test case, prompt, solution, mock, and report. Verify with fabricated markers that private target values do not reach generation or reports. Permit in guest mode only agreed simulated accesses.
 
-**Handover** · Submit research as a cleaned protocol of allowed and observed accesses, termination, and deletion. Stop the affected runtime upon additional access or exposed test value. Report actual security issues confidentially.
+**Handoff** · Give Research a sanitized record of allowed and observed access, termination and deletion. Stop the affected run if it accesses extra data or exposes a test value. Report security issues privately.
 
-[Test Sheets and Decision Rules](../../decisions/research-plan.md) · [Further Assignments](../README.md#responsibilities-and-handoffs)
+[Study checklists](../../decisions/research-plan.md) · [Responsibilities and handoffs](../README.md#responsibilities-and-handoffs)
 
 ## Verify Release of an HTTP Adapter
 

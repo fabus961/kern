@@ -6,13 +6,13 @@ You define the meaning of expressions and diagnose invalid programs. Compare the
 
 ## Assignment after 1.2.0
 
-**[R-05](../../../ROADMAP.md#work-plan-after-120) · Technical Boundary Table**
+**[R-05](../../../ROADMAP.md#work-plan-after-120) · Boundary cases**
 
 Derive the allowable fractions from the rule and the declared number type. Fix for 0, 50, 50.25 and 51 MB mode and fraction count without interpreter. Distinguish an equivalent reformulation from a changed threshold.
 
-**Handover** · Compare the table with QA and the runtime. If target values differ, clarify the technical rule with the product. Propose an operator only when a specific case is insufficiently solvable with existing means.
+**Handoff** · Reconcile the case table with QA and Runtime. Ask Product to resolve conflicting expectations. Propose a new operation only for a specific case the current language cannot express adequately.
 
-[Checklists and Decision Rules](../../decisions/research-plan.md) · [Further Tasks](../README.md#responsibilities-and-handoffs)
+[Study checklists](../../decisions/research-plan.md) · [Responsibilities and handoffs](../README.md#responsibilities-and-handoffs)
 
 ## Example for a Language Rule
 

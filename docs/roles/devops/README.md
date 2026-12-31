@@ -6,13 +6,13 @@ You keep the locally generated offline file and tests reproducible in the projec
 
 ## Assignment after 1.2.0
 
-**[R-09, R-10](../../../ROADMAP.md#work-plan-after-120) · Repeatable Run with Abort Test**
+**[R-09, R-10](../../../ROADMAP.md#work-plan-after-120) · Reproduce a run and interrupt it safely**
 
-Check the [local protocol](../../decisions/rehearsals.md#resume-after-process-termination) including concurrent processes using `node tools/study/queue-verify.mjs`. Record commit, runtime, model digest, parameters, random start, tool states, and budget. Simulate local abort before and after a start marker. Verify that no request runs twice and every scheduled attempt appears in the result.
+Check the [local protocol](../../decisions/rehearsals.md#resume-after-process-termination) including concurrent processes using `node tools/study/queue-verify.mjs`. Record commit, runtime, model digest, parameters, random seed, tool states, and budget. Simulate local abort before and after a start marker. Verify that no request runs twice and every scheduled attempt appears in the result.
 
-**Handover** · Hand over the method check a cleaned manifest and the local repeat path. Unknown versions or missing test lines block evaluation. No model text, participant data, or secret references in CI artifacts.
+**Handoff** · Give Methods a sanitized manifest and local reproduction commands. Unknown versions or missing attempts block evaluation. Keep model text, participant data and secret references out of CI artifacts.
 
-[Test Sheets and Decision Rules](../../decisions/research-plan.md) · [Further Tasks](../README.md#responsibilities-and-handoffs)
+[Study checklists](../../decisions/research-plan.md) · [Responsibilities and handoffs](../README.md#responsibilities-and-handoffs)
 
 ## Review a Contribution
 

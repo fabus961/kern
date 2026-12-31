@@ -80,7 +80,7 @@ The third test prevents adoption. If you previously applied the example patch, t
 
 Also try the [Patch with shifted boundary](https://kern-artificial.dev/editor.html?lang=en&example=upload&patch=shift). It sets the boundary to 50.5 MB. At 50 and 51 MB, the difference would be invisible. The fourth test checks 50.25 MB and expects six parts. The change would leave the file in one part and is rejected. With multiple open drafts, check the expression under `set` in the active tab before adoption. The [independent boundary table](../../test/upload.test.mjs) remains separate from the program.
 
-For a completely new program, you can find the same rules as in [AI.md](../../AI.md) under **Language & AI → Create Program with AI → Copy AI Instructions** in the German view. Complete your task and insert the pure JSON under **Program**.
+To start from scratch, open the language reference and select **Copy AI instructions**. The German view uses [AI.md](../../AI.md). The English view includes an example and operation signatures. Add your task, paste the proposed JSON under **Program** and review the expected results before running it.
 
 ## Language and Reference
 
@@ -98,7 +98,7 @@ Open a new program with **+**. Then select an example or a file in the header. T
 
 ### Automatically Save Locally
 
-**Autosave** is initially disabled. After your confirmation, the editor secures open programs in local browser storage. This includes tests, inputs, state, simulated responses, and patch drafts, even with invalid JSON. The history and executed steps remain ephemeral. On a shared device, other people in the same browser profile can read the data. Avoid confidential content.
+**Autosave** is initially disabled. After your confirmation, the editor saves open programs in local browser storage. This includes tests, inputs, state, simulated responses, and patch drafts, even with invalid JSON. The history and executed steps remain ephemeral. On a shared device, other people in the same browser profile can read the data. Avoid confidential content.
 
 Upon reopening at the same address, the editor loads the last secured status. When turning off, you can remove the local backup. Open programs are retained. In case of a competing window, denied memory access, or lack of space, the backup is halted. In this case, use **Save → Workspace · JSON** before closing. This way, you also retain incomplete texts. Private windows and local files can restrict storage. Deleting website data loses the backup.
 
@@ -153,7 +153,7 @@ The [Integration Test](../../tools/browser/site.mjs) requires a running copy of 
 
 The [Test Run with Orca](../../tools/browser/orca.mjs) opens the local example in Chromium on a fresh Linux system with its own window manager. On a syntax error, the focused hint provides the full diagnosis as an accessible name. On **Run**, the diagnosis receives focus. The status line shows the position then without additional live announcement. On an error in the preview, focus remains in the input area and the status line announces the position. Orca starts after loading the local file. Thus, the announced file path upon opening remains outside the audio samples. The first Tabulator step moves from **Save** to **Run**. It compares announcements for **Run**, **List**, **running**, a JSON error, and **Go to Error Location** with expected text. Only the virtual audio output of this test system is recorded. Recording and the specially started screenreader have five seconds each before the test script forcibly terminates the respective process. The [CI](../../.github/workflows/verify.yml) provides short audio samples as `orca-offline` for three days. Check if labels are understandable and if a new announcement interrupts the previous one. Automatic level checking alone does not answer these questions.
 
-In the earlier [Hearing Test with Orca 46.1](https://github.com/fabus961/kern/actions/runs/52809459530) on Ubuntu 24.04 with Chromium 161, all five stations were audible. The node announcement stated dependencies of `running`. At source line `{`, "Line one, column two" and an invalid JSON message were heard. The test environment spoke several roles in English and repeated parts of the diagnosis. The first trial also included the previously focused **Saving**. These observations apply to the combination tested at that time. The current CI test installs the German language package and requires exactly one error position announcement in Orca's protocol.
+In the earlier [screen reader test with Orca 46.1](https://github.com/fabus961/kern/actions/runs/52809459530) on Ubuntu 24.04 with Chromium 161, all five stations were audible. The node announcement stated dependencies of `running`. At source line `{`, "Line one, column two" and an invalid JSON message were heard. The test environment spoke several roles in English and repeated parts of the diagnosis. The first trial also included the previously focused **Saving**. These observations apply to the combination tested at that time. The current CI test installs the German language package and requires exactly one error position announcement in Orca's protocol.
 
 ### Large Graphs
 

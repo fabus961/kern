@@ -6,13 +6,13 @@ You formulate a rule, determine its expected results, and verify whether the pro
 
 ## Assignment after 1.2.0
 
-**[R-04, R-08](../../../ROADMAP.md#work-plan-after-120) · Justified Approval or Rejection**
+**[R-04, R-08](../../../ROADMAP.md#work-plan-after-120) · Explain a decision to accept or reject a change**
 
 Describe the product role's current process including a case that ran well without new tools. In the test, check only the provided artificial changes. Decide yourself whether you would adopt the change and state the decisive observation.
 
-**Handover** · Provide design per case decision, reasoning, and missing information. Mark an unclear rule or help. Do not open sample solutions and do not use real programs.
+**Handoff** · Give Design your decision, reason and missing information for each case. Flag unclear rules and instructions. Do not read the solution key or submit real programs.
 
-[Checklists and Decision Rules](../../decisions/research-plan.md) · [Further Assignments](../README.md#responsibilities-and-handoffs)
+[Study checklists](../../decisions/research-plan.md) · [Responsibilities and handoffs](../README.md#responsibilities-and-handoffs)
 
 ## Example for Your Own Review
 

@@ -13,13 +13,13 @@ You execute examples and show where a statement can be verified. Assign each cha
 
 ## Assignment after 1.2.0
 
-**[R-12](../../../ROADMAP.md#work-plan-after-120) · Public statement with proof**
+**[R-12](../../../ROADMAP.md#work-plan-after-120) · Support each public claim with evidence**
 
 For each statement regarding time, cost, or quality, create a line with target audience, baseline solution, model, numerator, denominator, bounds, and source. Separate the observed effect from the next hypothesis. Always specify who selected excerpts when applicable.
 
-**Handover** · Same README, study status, roadmap, German and English website, and `llms.txt`. Provide the maintainers with the verified links and both commit IDs. Remove unproven generalizations before publication.
+**Handoff** · Reconcile the README, interim findings, roadmap, both website languages and `llms.txt`. Give Maintainers verified links and both commit IDs. Remove unsupported generalizations before publication.
 
-[Checklists and decision rules](../../decisions/research-plan.md) · [Further tasks](../README.md#responsibilities-and-handoffs)
+[Study checklists](../../decisions/research-plan.md) · [Responsibilities and handoffs](../README.md#responsibilities-and-handoffs)
 
 ## Example for a correction
 

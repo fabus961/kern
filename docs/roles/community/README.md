@@ -6,13 +6,13 @@ You help others narrow down an observation so that it can be explained or reprod
 
 ## Assignment after 1.2.0
 
-**[R-04](../../../ROADMAP.md#work-plan-after-120) · Selection and Counterexamples**
+**[R-04](../../../ROADMAP.md#work-plan-after-120) · Recruitment and counterexamples**
 
 After approval for contact, also consider people who are satisfied with a table or function today. Use the same open questions. Ask for voluntary participation, explain usage and deletion date, and do not collect team files.
 
-**Handover** · Hand over the product only the necessary summarized information for selection and counterexamples. Mark a one-sided selection. If consent is missing, recording and use of the information are void.
+**Handoff** · Give Product only the aggregate evidence needed to select cases and identify counterexamples. Flag selection bias. Without consent, do not record or use the information.
 
-[Checklists and Decision Rules](../../decisions/research-plan.md) · [Further Assignments](../README.md#responsibilities-and-handoffs)
+[Study checklists](../../decisions/research-plan.md) · [Responsibilities and handoffs](../README.md#responsibilities-and-handoffs)
 
 ## Example for a Follow-up Question
 

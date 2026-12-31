@@ -6,13 +6,13 @@ Ensure that data flow, outputs, error messages, and saved state are distinguisha
 
 ## Assignment after 1.2.0
 
-**[R-08](../../../ROADMAP.md#work-plan-after-120) · Observation Form for False Release**
+**[R-08](../../../ROADMAP.md#work-plan-after-120) · Record false approvals**
 
 Try [Allocation and Time Valuation](../../decisions/rehearsals.md#r-08--simulate-review-sessions) with exercise data. Create two equally heavy packages with matching correct and incorrect changes. Distribute the four sequences evenly. Explain both tools of equal length. Avoid hints to the solution and record help or abort status.
 
-**Handover** · Provide the method check with decisions per person and sequence. Distinguish false approval, false rejection, and missing decision. Hand over the frontend the first observed hurdle with a backtraceable artificial case.
+**Handoff** · Give Methods decisions by participant code and task order. Separate false approvals, false rejections and missing decisions. Give Frontend a reproducible synthetic case for the first observed obstacle.
 
-[Check Sheets and Decision Rules](../../decisions/research-plan.md) · [Further Assignments](../README.md#responsibilities-and-handoffs)
+[Study checklists](../../decisions/research-plan.md) · [Responsibilities and handoffs](../README.md#responsibilities-and-handoffs)
 
 ## Kern in Media and on GitHub
 

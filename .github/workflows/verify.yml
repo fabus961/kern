@@ -35,6 +35,7 @@ jobs:
           npm ci --prefix tools/typecheck --ignore-scripts --no-audit --no-fund
           tools/typecheck/node_modules/.bin/tsc --strict --module nodenext --target es2022 --noEmit tools/client-check.ts
           npm run release:check
+          node tools/npm-registry.mjs --dry-run
           git diff --exit-code
       - name: Install and exercise the npm tarball offline
         run: npm run package:check

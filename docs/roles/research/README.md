@@ -12,13 +12,13 @@ The [Reference Test](../../../test/generation.test.mjs) checks a generated progr
 
 ## Assignment after 1.2.0
 
-**[R-06, R-09, R-10, R-13](../../../ROADMAP.md#work-plan-after-120) · Versioned Comparison and Error Report**
+**[R-06, R-09, R-10, R-13](../../../ROADMAP.md#work-plan-after-120) · Versioned comparison and error report**
 
 Write the falsifiable question and primary comparison in advance. Version the follow-up check separately from S1. Separate language changes, answer format, context size, and paid search. Log hits, invalid answers, and damages per model and family.
 
-**Handover** · Let domain review and method review submit their proofs separately. Only synthetically check for gaps. Hand over the product all results including negative findings, intervals, and full costs. R-10 remains a preliminary study.
+**Handoff** · Collect separate evidence from domain and methods reviewers. Use synthetic data to check for gaps. Give Product all results, including negative findings, intervals and full costs. R-10 is a feasibility study.
 
-[Checklists and Decision Rules](../../decisions/research-plan.md) · [Further Assignments](../README.md#responsibilities-and-handoffs)
+[Study checklists](../../decisions/research-plan.md) · [Responsibilities and handoffs](../README.md#responsibilities-and-handoffs)
 
 ## Prepare Main Study
 

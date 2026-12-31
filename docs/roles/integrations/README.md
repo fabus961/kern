@@ -6,13 +6,13 @@ You connect typed programs with HTTP services and local state. Verify separately
 
 ## Assignment after 1.2.0
 
-**[R-07, R-11](../../../ROADMAP.md#work-plan-after-120) · Comparable Host and Return Path**
+**[R-07, R-11](../../../ROADMAP.md#work-plan-after-120) · Equivalent host behavior and rollback**
 
-Check the initial rule, change, and return path using `node tools/study/compare.mjs --trace`. Separate technical load time from personnel setup effort. Wire the comparison solutions with identical artificial inputs, local responses, and initial states. Log access sequence and final state. Simulate an abort and restore the initial copy.
+Check the initial rule, change, and rollback procedure using `node tools/study/compare.mjs --trace`. Separate technical load time from personnel setup effort. Wire the comparison solutions with identical artificial inputs, local responses, and initial states. Log access sequence and final state. Simulate an abort and restore the initial copy.
 
-**Handover** · Give QA the deviations and Product the measured setup time. A time comparison is only sensible if the allowed effect is identical and the return path succeeds. Do not use real services or write targets.
+**Handoff** · Give QA the discrepancies and Product the measured setup time. Compare timings only after verifying equivalent access and successful rollback. Use local mocks. Do not connect real services or write to external systems.
 
-[Checklists and Decision Rules](../../decisions/research-plan.md) · [Further Assignments](../README.md#responsibilities-and-handoffs)
+[Study checklists](../../decisions/research-plan.md) · [Responsibilities and handoffs](../README.md#responsibilities-and-handoffs)
 
 ## Connecting a Measurement Service
 

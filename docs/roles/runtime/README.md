@@ -10,9 +10,9 @@ You oversee the translation to registers, the verification of loaded binary data
 
 Check outputs and final states of the boundary case via source and loaded program. Then measure cold start, loading, repeated execution, and host time separately using the same hardware and input sequence as the existing solution.
 
-**Handover** · Provide product medians, variance, repetition count, and setup costs. Report deviations to QA before each performance comparison. Do not apply the previous six or seven runs from R-03 indiscriminately to the new workflow.
+**Handoff** · Report medians, spread, run counts and setup costs to Product. Resolve disagreements with QA before measuring performance. The six or seven runs in R-03 concerned specific inputs and do not predict the break-even point for a different workload.
 
-[Checklists and Decision Rules](../../decisions/research-plan.md) · [Further Tasks](../README.md#responsibilities-and-handoffs)
+[Study checklists](../../decisions/research-plan.md) · [Responsibilities and handoffs](../README.md#responsibilities-and-handoffs)
 
 ## Example of an Optimization
 

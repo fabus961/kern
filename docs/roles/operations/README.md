@@ -6,7 +6,7 @@
 
 ## Operating the research service
 
-Use the [hosting guide](https://github.com/fabus961/kern-research/blob/main/HOSTING.md) and [launch record](https://github.com/fabus961/kern-research/blob/main/LAUNCH.md). Production hosting runs Node.js with MySQL. Keep credentials and key material in the hosting secret store. Use individual access and two factors. Limit administrators to their assigned function.
+Use the private `HOSTING.md` guide and [launch checklist](../../decisions/research-service.md#r-23--launch-checklist). Production hosting runs Node.js with MySQL. Keep credentials and key material in the hosting secret store. Use individual access and two factors. Limit administrators to their assigned function.
 
 - Before deployment record the revision, migration plan, backups, rollback conditions and expected paused state. Rehearse on an isolated synthetic database. Never run lab initialization or a destructive drill against the hosted database.
 - Check HTTPS, application startup and status, paused studies, rejection of starts, withdrawal availability, login and logout, log redaction and storage boundaries. Confirm that Git deployment actually restarted the Node process.

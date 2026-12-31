@@ -6,13 +6,13 @@ For a new Kern program, you need the contract for inputs, outputs, and possible 
 
 ## Assignment after 1.2.0
 
-**[R-09](../../../ROADMAP.md#work-plan-after-120) · Versioned Instructions and Search Logs**
+**[R-09](../../../ROADMAP.md#work-plan-after-120) · Versioned instructions and search logs**
 
 First check the [six exercise variants](../../decisions/rehearsals.md#r-09--rehearse-six-variants) with `node tools/study/arms.mjs prompts`. Create a traceable template for each arm with the same technical task. Use only open exercise cases. For search variants, neither goal ID nor solution pattern may be included. Count help text, search results, wrong choice, and reloads.
 
-**Handover** · Submit research on an artificial example per arm and the complete cost breakdown. No repair on the first attempt and no changes to test cases. Do not take over independent technical review or participation in user testing.
+**Handoff** · Give Research a synthetic example per variant and a full cost breakdown. Do not repair first attempts or change test cases. Never act as the independent reference reviewer or as a participant in a user study.
 
-[Checklists and Decision Rules](../../decisions/research-plan.md) · [Further Assignments](../README.md#responsibilities-and-handoffs)
+[Study checklists](../../decisions/research-plan.md) · [Responsibilities and handoffs](../README.md#responsibilities-and-handoffs)
 
 ## Example for a Local Change
 

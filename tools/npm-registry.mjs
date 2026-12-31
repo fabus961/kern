@@ -1,5 +1,6 @@
 // Only compare a known version to the public registry. Never run code from a downloaded archive.
 import assert from 'node:assert/strict'
+import {resolve} from 'node:path'
 import {createHash} from 'node:crypto'
 import {execFileSync} from 'node:child_process'
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
@@ -13,10 +14,23 @@ const registry='https://registry.npmjs.org/kern-graph'
 const request=url=>fetch(url,{redirect:'error',signal:AbortSignal.timeout(20000),headers:{'cache-control':'no-cache'}})
 assert.equal(pkg.name,'kern-graph')
 const pack=build('dist')
-const file='dist/'+pack.filename
+// A bare dist/name.tgz can be parsed as a GitHub shorthand instead of a local tarball.
+const file=resolve('dist',pack.filename)
 const local=readFileSync(file)
 const entry=publicMarkdown(notes(readFileSync('CHANGELOG.md','utf8'),pkg.version),tag)
-const publish=process.argv.includes('--publish')
+const args=['publish',file,'--ignore-scripts','--access','public','--tag','latest']
+const mode=process.argv[2]
+assert.ok(process.argv.length<=3 && [undefined,'--dry-run','--publish'].includes(mode))
+const publish=mode==='--publish'
+if(mode==='--dry-run'||publish){
+  const report=JSON.parse(execFileSync('npm',[...args,'--dry-run','--offline','--json'],{encoding:'utf8'}))
+  const preview=report[pkg.name]??report
+  assert.equal(preview.id,pkg.name+'@'+pkg.version)
+  assert.equal(preview.integrity,pack.integrity)
+  assert.equal(preview.filename,pack.filename)
+  console.log('Verified npm publish dry run for '+preview.id)
+  if(!publish)process.exit(0)
+}
 if(publish){
   const current=await request(registry+'/'+pkg.version)
   assert.ok(current.ok||current.status===404,'Registry HTTP '+current.status)
@@ -30,7 +44,7 @@ if(publish){
     const existing=await latest.json()
     assert.equal(existing.repository.url,pkg.repository.url)
     assert.ok(pkg.version.localeCompare(existing.version,'en',{numeric:true})>0,'Refusing a downgrade')
-    execFileSync('npm',['publish',file,'--ignore-scripts','--provenance','--access','public','--tag','latest'],{stdio:'inherit'})
+    execFileSync('npm',[...args,'--provenance'],{stdio:'inherit'})
   }
 }
 const {bytes,metadata}=await publishedArchive(pkg,pack.filename,request,{wait:publish})

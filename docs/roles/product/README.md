@@ -6,13 +6,13 @@ You translate a requirement into an observable result. Describe who needs the fu
 
 ## Assignment after 1.2.0
 
-**[R-04, R-11](../../../ROADMAP.md#work-plan-after-120) · Requirement and Invoice per Team**
+**[R-04, R-11](../../../ROADMAP.md#work-plan-after-120) · Recurring needs and cost per team**
 
-Request a description of the last actual change before the first demo. Separate frequency, observed minutes, estimated savings, and consequences of an error. Define the tolerable error margin and amortization time before attempting with them.
+Request a description of the last actual change before the first demo. Separate frequency, observed minutes, estimated savings, and consequences of an error. Agree on an acceptable error rate and payback period before the trial.
 
-**Handover** · Provide architecture for two artificial workflows and the current solution. Hand over the invoice to the maintainers with half, typical, and double frequency. If the recurring problem is missing, document the termination.
+**Handoff** · Give Architecture two synthetic workflows and the current baseline. Show Maintainers the cost at half, typical and double the expected frequency. If no recurring problem emerges, document why work stopped.
 
-[Checklists and Decision Rules](../../decisions/research-plan.md) · [Further Assignments](../README.md#responsibilities-and-handoffs)
+[Study checklists](../../decisions/research-plan.md) · [Responsibilities and handoffs](../README.md#responsibilities-and-handoffs)
 
 ## Example of a Requirement
 

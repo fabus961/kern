@@ -6,13 +6,13 @@ You represent the expectation of technical independence from the program. The ro
 
 ## Assignment after 1.2.0
 
-**[R-10, R-13](../../../ROADMAP.md#work-plan-after-120) · Blindly calculated expected values**
+**[R-10, R-13](../../../ROADMAP.md#work-plan-after-120) · Calculate expected outcomes independently**
 
 Calculate as a second person all outputs and next states from the task sheet without knowledge of the solutions. Check allowed accesses and note unclear requirements before speaking with the task creator.
 
-**Handover** · Submit the unmodified test sheet with filled expected value fields privately to Research. Open deviations, known solutions, and your own tasks exclude an independent approval.
+**Handoff** · Return the original worksheet privately to Research with only the expected values filled in. Unresolved discrepancies, prior knowledge of the answers or authorship of the tasks disqualify an independent sign-off.
 
-[Test sheets and decision rules](../../decisions/research-plan.md) · [Further assignments](../README.md#responsibilities-and-handoffs)
+[Study checklists](../../decisions/research-plan.md) · [Responsibilities and handoffs](../README.md#responsibilities-and-handoffs)
 
 ## How to review the sheet
 

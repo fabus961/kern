@@ -6,13 +6,13 @@ You evaluate whether a contribution fits the agreed behavior and its implication
 
 ## Assignment after 1.2.0
 
-**[R-12, R-13](../../../ROADMAP.md#work-plan-after-120) · Decision with Counterargument and Review Trigger**
+**[R-12, R-13](../../../ROADMAP.md#work-plan-after-120) · Document the decision, objections and review date**
 
 First check for missing or contradictory proofs. Document per target group which cheaper solution was compared, who performed independent verification, and what finding would change the recommendation. Also document an abort.
 
-**Handover** · Present the decision regarding project responsibility including effort, risks, and open questions to the project lead. Initiate a separate budget and data decision for a major study. Separate this decision from code release and publication.
+**Handoff** · Give the owner a recommendation with costs, risks and open questions. Require separate decisions about budget and data for the main study. Review the software release and publication of findings independently.
 
-[Checklists and Decision Rules](../../decisions/research-plan.md) · [Further Assignments](../README.md#responsibilities-and-handoffs)
+[Study checklists](../../decisions/research-plan.md) · [Responsibilities and handoffs](../README.md#responsibilities-and-handoffs)
 
 ## Example of a Review
 
