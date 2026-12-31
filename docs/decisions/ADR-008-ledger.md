@@ -32,3 +32,11 @@ A revision is a checked JSON program including tests. Whitespace edits are immat
 | L-12 | Test resource use, interruption, authorization boundaries and a synthetic review task. Keep user benefit open pending independent measurement. |
 
 Use the [Node cryptography APIs](https://nodejs.org/docs/latest-v20.x/api/crypto.html) and [Web Crypto](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/encrypt). The append-only log model draws on [RFC 9162](https://www.rfc-editor.org/rfc/rfc9162.html). Kern defines its own file format. Revisit the single-writer choice if independent simultaneous authors become necessary.
+
+## Portable format · L-02 through L-04
+
+[Shared engine](../../src/ledger-core.mjs) · [Control cases](../../test/ledger-core.test.mjs)
+
+Each segment starts with a full program. Subsequent events can reuse the previous revision or store a replacement between unchanged text spans. The event metadata, program and optional replay fixture are gzip-compressed and sealed together with AES-256-GCM. The authenticated context includes the format, ledger identifier, segment start, sequence and predecessor. The chain uses SHA-256 over this context and the encoded encrypted frame. Digests refer to the compact JSON representation, including property order. Rejected patches record affected paths and test counts without copying proposed literals into the public summary.
+
+At most 64 events fit in one segment. Each frame has an 8 MiB decompression limit. There is no global content index exposing identical data across projects. Program digests, node names and reference identifiers in decrypted summaries can still be sensitive.
