@@ -76,7 +76,7 @@ Für die bisher vorgeschlagene Einsparung müssen die unteren Intervallgrenzen *
 
 ## Entscheidung
 
-**R-11** · Nutze für zwei Wochen ausschließlich eine parallele Übung mit künstlichen Fällen. Protokolliere neben der ersten Einrichtung die nächste selbständig erledigte Änderung, Rückfragen, Korrekturen und Wiederherstellung. Berechne die [Amortisation](research-review.md#wann-sich-die-einführung-lohnt) bei halber, typischer und doppelter beobachteter Häufigkeit. Vereinbare vorher den maximal tragbaren Zeitraum. Führe vermutete Einsparungen und beobachtete Zeiten getrennt auf.
+**R-11** · Der [lokale Rechner](rehearsals.md#r-10-und-r-11--kapazität-und-betrieb) enthält eine ausdrücklich hypothetische Sensitivitätsanalyse. Nutze für zwei Wochen ausschließlich eine parallele Übung mit künstlichen Fällen. Protokolliere neben der ersten Einrichtung die nächste selbständig erledigte Änderung, Rückfragen, Korrekturen und Wiederherstellung. Berechne die [Amortisation](research-review.md#wann-sich-die-einführung-lohnt) bei halber, typischer und doppelter beobachteter Häufigkeit. Vereinbare vorher den maximal tragbaren Zeitraum. Führe vermutete Einsparungen und beobachtete Zeiten getrennt auf.
 
 **R-12** · Die Projektverantwortung entscheidet anhand dieser Reihenfolge. Eine technische Freigabe oder eine Veröffentlichung benötigt weiterhin das jeweilige eigene Verfahren.
 

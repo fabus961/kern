@@ -72,3 +72,24 @@ Die Suche vergleicht Wörter mit Teilen von Symbolnamen. Sie erhält weder Ziel-
 Die Probe begrenzt Eingabe und Antwort jeweils auf 4.096 UTF-8-Bytes. Der Bericht weist Suchzeit, verwendete Bytes, Treffer der relevanten Stelle und Rückfälle pro Versuch aus. Tokenzahlen bleiben `null`. Die [Tests](../../test/arms.test.mjs) prüfen auch mehrdeutige Auswahl und veraltete Änderungen. Die künstlichen Antworten sind unabhängig von der Auswahl vorgegeben. Dass alle zwölf erwarteten Lösungen im [S2-Prüfer](study-s2.md) bestehen, prüft die technische Vergleichbarkeit. Es sagt nichts darüber aus, ob ein Modell diese Lösungen aus dem bereitgestellten Kontext erzeugen würde.
 
 **Vor einer echten Messung** · R-04 und R-07 müssen die Wahl des Anwendungsfalls tragen. Suche, Vorlagen und Budget sind für die gewählte Umgebung neu festzulegen. Es fehlen eine unabhängige Prüfung, neue Aufgaben und eine gesonderte Entscheidung über den Modellbetrieb.
+
+## R-10 und R-11 · Kapazität und Betrieb
+
+Der [Rechner](../../tools/study/scenarios.mjs) erzeugt eine Planung und drei Kostenszenarien ohne Modell- oder Dienstaufrufe. Alle Eingaben der Beispielrechnung sind Annahmen. Die [Kontrollen](../../test/scenarios.test.mjs) prüfen auch den Fall höherer laufender Kosten und fehlender Eingaben.
+
+```sh
+node tools/study/scenarios.mjs
+node --test test/scenarios.test.mjs
+```
+
+**R-10** · Zwölf unabhängige Gruppen, zwei Aufgaben pro Gruppe, sechs Varianten und zwei Modelle ergeben 288 geplante Erstversuche. Bei 1.024 Ausgabetokens und 90 Sekunden je Versuch ergeben sich maximal 294.912 Ausgabetokens und 7,2 Stunden reine serielle Anfragezeit zuzüglich Einrichtung und Prüfung. Keine dieser Modellanfragen wurde gestartet. Die konservative Halbbreite der Differenz über alle zwölf Gruppen beträgt vor Begrenzung rund 78 Prozentpunkte. Zusätzliche Varianten vergrößern die Zahl unabhängiger Gruppen nicht.
+
+**R-11** · Beispielhaft kosten zwölf Stunden Einrichtung bei 60 Recheneinheiten pro Stunde insgesamt 720 Einheiten. Die zusätzliche monatliche Pflege kostet 60 Einheiten. Jede korrekt abgeschlossene Änderung erfordert im Beispiel bisher 15 Minuten, mit Kern 10 Minuten. Die hypothetische Differenz von fünf Einheiten pro Änderung muss die monatlichen Fixkosten zuerst ausgleichen.
+
+| Annahme | Änderungen pro Monat | Monatlicher Nettoeffekt | Amortisation |
+| --- | ---: | ---: | ---: |
+| halbe Häufigkeit | 12 | 0 | keine |
+| Ausgangswert | 24 | 60 | 12 Monate |
+| doppelte Häufigkeit | 48 | 180 | 4 Monate |
+
+`scenarios` akzeptiert `monthly` als Häufigkeit, `hourly` als gemeinsamen Stundensatz, `setupHours` und `setupOther` für einmaligen Aufwand, `extraFixed` für zusätzliche monatliche Kosten. `current` und `kern` enthalten je `minutes` einschließlich Fehlversuchen, Prüfung und Nacharbeit sowie `other` für weitere Kosten je erfolgreicher Änderung, etwa Modellbetrieb. Alle Geldbeträge müssen in derselben Einheit vorliegen. Bei nicht positivem Nettoeffekt bleibt `months` leer. Für die spätere Feldübung sind die tatsächlichen Größen je Team getrennt zu erfassen. Die Beispielrechnung bewertet keine Fehlerrisiken und begründet keine Investition.
