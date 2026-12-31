@@ -51,7 +51,7 @@ jobs:
       - run: npm ci --prefix tools/isolation --ignore-scripts --no-audit --no-fund
       - run: node tools/isolation/verify.mjs
       - run: node tools/isolation/transport.mjs
-      - run: node tools/study/verify.mjs
+      - run: npm run verify:research
       - run: docker build --file tools/isolation/Dockerfile --tag kern-isolation:check .
       - run: node tools/isolation/transport.mjs --docker
       - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f

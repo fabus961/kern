@@ -4,7 +4,7 @@ Die Einträge erklären, welche Regeln die aktuelle Implementierung trägt und w
 
 [Projekt](../../README.md) · [Roadmap](../../ROADMAP.md) · [Rollen](../roles/README.md) · [Anwendung](../users/README.md) · [KI](../ai/README.md)
 
-Der [Forschungsreview zu 1.2.0](research-review.md) prüft den praktischen Nutzen, die Vergleichsverfahren und die Grenzen der bisherigen Messungen. Die [Prüfblätter](research-plan.md) beschreiben die vorgeschlagene Erhebung, Abbruchkriterien und den Beschluss für R-04 bis R-13.
+Der [Zwischenstand zur Nutzenprüfung](research-status.md) zeigt belegte Ergebnisse, Annahmen und ausstehende Entscheidungen. Der [Forschungsreview zu 1.2.0](research-review.md) prüft den praktischen Nutzen, die Vergleichsverfahren und die Grenzen der bisherigen Messungen. Die [Prüfblätter](research-plan.md) beschreiben die vorgeschlagene Erhebung, Abbruchkriterien und den Beschluss für R-04 bis R-13.
 
 | ID | Frage | Status | Bezug zur Roadmap |
 | --- | --- | --- | --- |

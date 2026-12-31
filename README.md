@@ -81,6 +81,8 @@ Im [lokalen Pilotversuch](docs/decisions/pilot-results.md) gelangen drei von ach
 
 Die [Bedarfserhebung](docs/decisions/needs.md) lässt sich mit `node tools/study/needs.mjs demo` lokal durchspielen. Die Übung enthält keine Nutzerdaten. Der Bedarf ist offen. Die [S2-Prüfung](docs/decisions/study-s2.md) kontrolliert zusätzlich Folgezustände, Lesezugriffe auf simulierte Dienste und fehlende Versuche.
 
+Der [Zwischenstand zur Nutzenprüfung](docs/decisions/research-status.md) enthält den Vergleich mit einer einfachen Konfiguration, die synthetischen Versuche und den Prüfweg über `npm run verify:research`. Für Zeitgewinn oder geringere Kosten in einem Team fehlen Beobachtungen.
+
 Zum Mitmachen findest du im [Arbeitsplan nach 1.2.0](ROADMAP.md#arbeitsplan-nach-120) die nächsten Aufgaben, [Aufträge für alle Rollen](docs/roles/README.md#aufträge-nach-120) und [Vorlagen für die Prüfung](docs/decisions/research-plan.md).
 
 Die [Laufzeitmessung](docs/decisions/load-cost.md) vergleicht Quelltext und vorbereiteten Bytecode. [Lokale Module](docs/users/cli.md#lokale-module-einbinden) lassen sich mit der CLI prüfen. Der [isolierte Adapter](docs/decisions/ADR-007-isolation.md) verarbeitet einzelne Sitzungen und [private Stapel](docs/decisions/ADR-007-isolation.md#private-stapel-im-container) mit eigener Berechtigung. Die [Python-VM](BYTECODE.md#bytecode-in-python-ausführen) führt alle 30 Operationen aus. Die [unabhängige Studie](docs/decisions/study.md) ist vorbereitet. Die synthetische Probe liefert keine neuen Modellmessungen.

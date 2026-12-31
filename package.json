@@ -28,6 +28,7 @@
     "test": "node --test",
     "build": "node tools/docs.mjs --write",
     "verify": "node tools/verify.mjs",
+    "verify:research": "node --test test/needs.test.mjs test/upload.test.mjs test/study.test.mjs test/study-s2.test.mjs test/alternatives.test.mjs test/reviews.test.mjs test/arms.test.mjs test/scenarios.test.mjs && node tools/study/verify.mjs",
     "verify:site": "node tools/browser/site.mjs",
     "demo": "node tools/demo.mjs",
     "release:check": "node tools/release.mjs",
