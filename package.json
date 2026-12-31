@@ -36,7 +36,7 @@
     "docs:check": "node tools/docs.mjs --check"
   },
   "license": "MIT",
-  "homepage": "https://kern-graph.fabus961.chatgpt.site/",
+  "homepage": "https://kern-artificial.dev/",
   "bugs": {
     "url": "https://github.com/fabus961/kern/issues"
   },

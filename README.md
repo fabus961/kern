@@ -1,18 +1,18 @@
-[![Kern – Code, den KI versteht. Zur Projektwebsite](docs/assets/kern-banner.jpg)](https://kern-graph.fabus961.chatgpt.site/)
+[![Kern – Code, den KI versteht. Zur Projektwebsite](docs/assets/kern-banner.jpg)](https://kern-artificial.dev/)
 
 # Kern
 
 **Kern ist eine quelloffene Programmiersprache für KI-Agenten.** Schreibe Regeln als typisierte JSON-Graphen. Verfolge, welche Knoten eine Entscheidung treffen. Lass einen Agenten genau diese Knoten ändern und prüfe den Patch mit den Tests im Programm.
 
-**[Website](https://kern-graph.fabus961.chatgpt.site/)** · **[Im Browser ausprobieren](https://kern-graph.fabus961.chatgpt.site/#playground)** · [Kern lernen](https://kern-graph.fabus961.chatgpt.site/lernen/) · [English](https://kern-graph.fabus961.chatgpt.site/en/)
+**[Website](https://kern-artificial.dev/)** · **[Im Browser ausprobieren](https://kern-artificial.dev/#playground)** · [Kern lernen](https://kern-artificial.dev/lernen/) · [English](https://kern-artificial.dev/en/)
 
-[Handbuch](docs/users/README.md) · [KI-Dokumentation](docs/ai/README.md) · [Markenhandbuch](https://kern-graph.fabus961.chatgpt.site/marke/) · [Roadmap](ROADMAP.md) · [Mitmachen](CONTRIBUTING.md) · [MIT](LICENSE)
+[Handbuch](docs/users/README.md) · [KI-Dokumentation](docs/ai/README.md) · [Markenhandbuch](https://kern-artificial.dev/marke/) · [Roadmap](ROADMAP.md) · [Mitmachen](CONTRIBUTING.md) · [MIT](LICENSE)
 
 **Kern 1.2.0 mit [Editor-Arbeitsbereich](docs/users/editor.md#programme-im-arbeitsbereich)** · [Änderungen und Einsatzgrenzen](CHANGELOG.md). Sprachversion 1 und Bytecode KERN 01 bleiben kompatibel. Eine Zustandsbindung ist optional. Der [isolierte Runner](docs/decisions/ADR-007-isolation.md) ist für private Tests vorgesehen.
 
 ## In einer Minute ausprobieren
 
-Wechsle im [Upload-Planer](https://kern-graph.fabus961.chatgpt.site/#playground) von **50 auf 51 MB**. Aus einer direkten Übertragung werden sechs Blöcke. Der Trace zeigt, welcher Vergleich darüber entscheidet. Mit **Im Editor weiterarbeiten** öffnest du das Programm mit deiner Eingabe auf derselben Seite. Du kannst den [Editor auch direkt öffnen](https://kern-graph.fabus961.chatgpt.site/editor).
+Wechsle im [Upload-Planer](https://kern-artificial.dev/#playground) von **50 auf 51 MB**. Aus einer direkten Übertragung werden sechs Blöcke. Der Trace zeigt, welcher Vergleich darüber entscheidet. Mit **Im Editor weiterarbeiten** öffnest du das Programm mit deiner Eingabe auf derselben Seite. Du kannst den [Editor auch direkt öffnen](https://kern-artificial.dev/editor.html).
 
 Für die Offline-Nutzung kannst du [Kern.html herunterladen](https://github.com/fabus961/kern/raw/refs/heads/main/Kern.html) und direkt öffnen. Wähle **Upload-Planer** und ändere die Dateigröße im Graphen. Unter **Protokoll** findest du die ausgeführten Knoten. Über **Speichern → Arbeitsbereich · JSON** kannst du [alle Tabs und unfertigen Entwürfe sichern](docs/users/editor.md#einen-arbeitsbereich-wiederherstellen).
 
@@ -51,7 +51,7 @@ Wie viele 10-MB-Blöcke braucht eine Datei? Jeder Knoten hat einen Namen. `$mb` 
 }
 ```
 
-[Öffne das Beispiel mit 127 MB im Editor](https://kern-graph.fabus961.chatgpt.site/editor?example=readme). Das Beispiel setzt nichtnegative Größen voraus. Für 127 MB ergibt sich `{"count":13}`. Im [Upload-Planer](examples/upload.kern.json) kommen eine Gültigkeitsprüfung und eine Schwelle für die Direktübertragung dazu.
+[Öffne das Beispiel mit 127 MB im Editor](https://kern-artificial.dev/editor.html?example=readme). Das Beispiel setzt nichtnegative Größen voraus. Für 127 MB ergibt sich `{"count":13}`. Im [Upload-Planer](examples/upload.kern.json) kommen eine Gültigkeitsprüfung und eine Schwelle für die Direktübertragung dazu.
 
 Probiere jede der [30 Operationen](docs/users/language.md#alle-30-operationen) einzeln aus. `node cli.mjs ops ceil` liefert ein vollständiges Beispielprogramm. Mit `node cli.mjs ops ceil | node cli.mjs test -` prüfst du seine drei Testfälle direkt im Terminal.
 
@@ -64,7 +64,7 @@ node cli.mjs patch examples/upload.kern.json examples/upload.patch.json
 node cli.mjs test examples/upload.kern.json
 ```
 
-[Prüfe denselben Patch im Editor](https://kern-graph.fabus961.chatgpt.site/editor?example=upload&patch=lt). Der erste Befehl reduziert den Graphen von acht auf vier Knoten. Die Vorschau nennt `mode` und `partCount` als betroffene Ausgaben und meldet sechs bestandene Tests. `patch` prüft den [Änderungsvorschlag](examples/upload.patch.json) am vollständigen Programm und gibt die neue Fassung auf stdout aus. Das Original bleibt erhalten. Der letzte Befehl prüft die ursprüngliche Datei separat. Ein vollständiger Ablauf mit gespeicherter Änderung steht im [KI-Handbuch](docs/ai/workflows.md).
+[Prüfe denselben Patch im Editor](https://kern-artificial.dev/editor.html?example=upload&patch=lt). Der erste Befehl reduziert den Graphen von acht auf vier Knoten. Die Vorschau nennt `mode` und `partCount` als betroffene Ausgaben und meldet sechs bestandene Tests. `patch` prüft den [Änderungsvorschlag](examples/upload.patch.json) am vollständigen Programm und gibt die neue Fassung auf stdout aus. Das Original bleibt erhalten. Der letzte Befehl prüft die ursprüngliche Datei separat. Ein vollständiger Ablauf mit gespeicherter Änderung steht im [KI-Handbuch](docs/ai/workflows.md).
 
 | Schutzmechanismus | Was er leistet |
 | --- | --- |
@@ -95,7 +95,7 @@ Die [Laufzeitmessung](docs/decisions/load-cost.md) vergleicht Quelltext und vorb
 | Ein Modell anleiten | [Kopierfertiger Prompt](AI.md) · [Kontext als JSON](docs/ai/context.json) · [JSON Schema](kern.schema.json) |
 | Kern einbetten | [TypeScript-Client](docs/roles/integrations/README.md#typescript-client) · [CLI](docs/users/cli.md) · [Dienste und Zustand](docs/users/services.md) · [Bytecode](BYTECODE.md) |
 | Etwas beitragen | [Rollen](docs/roles/README.md) · [Entscheidungen](docs/decisions/README.md) · [Entwicklungsplan](ROADMAP.md) |
-| Kern vorstellen | [Logos und Farben](https://kern-graph.fabus961.chatgpt.site/marke/) · [Presse- und Textvorlagen](https://github.com/fabus961/kern-website/blob/main/docs/brand/communications.md) |
+| Kern vorstellen | [Logos und Farben](https://kern-artificial.dev/marke/) · [Presse- und Textvorlagen](https://github.com/fabus961/kern-website/blob/main/docs/brand/communications.md) |
 | Hilfe finden | [Support](SUPPORT.md) · [Sicherheitsmeldungen](SECURITY.md) · [Änderungen](CHANGELOG.md) |
 
 ## Entwickeln

@@ -11,7 +11,7 @@ Die Einträge beschreiben den Quellstand des Projekts. Paketversionen, Git-Tags 
 
 ## 1.2.0 · Integrierter Editor
 
-Bearbeite die Werte aus dem [Playground](https://kern-graph.fabus961.chatgpt.site/#playground) direkt im [Editor](https://kern-graph.fabus961.chatgpt.site/editor). Du kannst mehrere Programme öffnen, Änderungen zurücknehmen und Entwürfe auf Wunsch im Browser sichern. Die Sprachreferenz und die Beispiele aus den Anleitungen stehen auch in der Offline-Datei zur Verfügung.
+Bearbeite die Werte aus dem [Playground](https://kern-artificial.dev/#playground) direkt im [Editor](https://kern-artificial.dev/editor.html). Du kannst mehrere Programme öffnen, Änderungen zurücknehmen und Entwürfe auf Wunsch im Browser sichern. Die Sprachreferenz und die Beispiele aus den Anleitungen stehen auch in der Offline-Datei zur Verfügung.
 
 Die [Integrationsprüfung](tools/browser/site.mjs) deckt beide Sprachen, die lokale Wiederherstellung und konkurrierende Fenster ab. Die Prüfung mit Orca beendet ihre eigenen Hilfsprozesse auch dann, wenn die normale Beendigung hängen bleibt. Der [Umstieg](docs/maintainers/README.md#umstieg-auf-120) erfordert keine Konvertierung von Programm-, Bytecode- oder Sitzungsdateien.
 
@@ -27,7 +27,7 @@ Mit `npm run verify:site` prüfen Chromium und Firefox die [ausgelieferten Datei
 
 ## 1.2.0-beta.4 · Lernseite und Handbuch
 
-Der [Editor](https://kern-graph.fabus961.chatgpt.site/editor) öffnet Beispiele aus Playground, Lernseite und Referenz mit den passenden Werten und Tests. Die Offline-Datei enthält dieselbe zweisprachige Bedienung, sechs Anleitungsprogramme und alle 30 Operationsbeispiele. Jeder Programm-Tab hat seinen eigenen Verlauf. Die automatische lokale Sicherung benötigt eine ausdrückliche Bestätigung.
+Der [Editor](https://kern-artificial.dev/editor.html) öffnet Beispiele aus Playground, Lernseite und Referenz mit den passenden Werten und Tests. Die Offline-Datei enthält dieselbe zweisprachige Bedienung, sechs Anleitungsprogramme und alle 30 Operationsbeispiele. Jeder Programm-Tab hat seinen eigenen Verlauf. Die automatische lokale Sicherung benötigt eine ausdrückliche Bestätigung.
 
 [Umstieg von 1.1.0](docs/maintainers/README.md#umstieg-auf-120) · Programme, Sitzungen und Bytecode bleiben kompatibel. Die Übernahme vom Playground erfolgt im selben Browserfenster. Eigene Eingaben erscheinen weder im Link noch in einer Anfrage an einen Ausführungsdienst.
 

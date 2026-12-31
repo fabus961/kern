@@ -45,7 +45,7 @@ Jede offene Zeile steht für einen eigenen Beitrag mit Prüfnachweis. **Priorit�
 - **K-17** · [Arbeitsbereich](docs/users/editor.md#programme-im-arbeitsbereich) mit getrennten Programm-Tabs, Verlauf, optionaler lokaler Sicherung und Vollbild umgesetzt.
 - **K-18** · [Deutsch und Englisch, durchsuchbare Referenz](docs/users/editor.md#sprache-und-referenz) und 30 ausführbare Beispiele umgesetzt. Website und Offline-Datei verwenden denselben Editor.
 - **K-19** · [Übergabe vom Playground](docs/users/editor.md#vom-playground-in-den-editor), Patchvorschau und direkte Links auf Programme und Operationen umgesetzt.
-- **K-20** · [Lernseite](https://kern-graph.fabus961.chatgpt.site/lernen/) und vollständige Programme aus dem Handbuch direkt im Editor ausführbar. Alle sechs Beispiele sind auch in der Offline-Datei verfügbar.
+- **K-20** · [Lernseite](https://kern-artificial.dev/lernen/) und vollständige Programme aus dem Handbuch direkt im Editor ausführbar. Alle sechs Beispiele sind auch in der Offline-Datei verfügbar.
 - **K-21** · Die [Website-Prüfung](https://github.com/fabus961/kern-website/actions/workflows/verify.yml) vergleicht den Download mit dem eingebetteten Kern-Commit und prüft beide Sprachen in Chromium und Firefox. Hinweise zum [Umstieg auf 1.2.0](docs/maintainers/README.md#umstieg-auf-120) liegen vor.
 - **K-22** · [Arbeitsbereich als Datei](docs/users/editor.md#einen-arbeitsbereich-wiederherstellen) exportieren und nach Bestätigung wiederherstellen. Mit ungültigem JSON, abgebrochener Übernahme, fehlendem Speicherplatz und zustandsbehafteten Programmen geprüft.
 

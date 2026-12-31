@@ -2,15 +2,15 @@
 
 [Handbuch](README.md) · [Sprachreferenz](language.md) · [Fehlersuche](troubleshooting.md)
 
-Verwende den [Editor der Website](https://kern-graph.fabus961.chatgpt.site/editor) oder öffne die heruntergeladene [Kern.html](../../Kern.html) in einem aktuellen Browser. In beiden Fällen läuft dein Programm lokal. Die heruntergeladene Datei arbeitet vollständig offline. API-Antworten stammen aus lokalen Testdaten, die du selbst ändern kannst. Für echte HTTP-Anfragen verwendest du die [CLI](cli.md).
+Verwende den [Editor der Website](https://kern-artificial.dev/editor.html) oder öffne die heruntergeladene [Kern.html](../../Kern.html) in einem aktuellen Browser. In beiden Fällen läuft dein Programm lokal. Die heruntergeladene Datei arbeitet vollständig offline. API-Antworten stammen aus lokalen Testdaten, die du selbst ändern kannst. Für echte HTTP-Anfragen verwendest du die [CLI](cli.md).
 
 ## Vom Playground in den Editor
 
-Gib im [Playground](https://kern-graph.fabus961.chatgpt.site/#playground) 51 MB ein und wähle **Im Editor weiterarbeiten**. Das Programm startet mit deiner Eingabe. Beim API-Monitor gehören die simulierten Antworten und der Anfangszustand dazu. Auch die [Operationsreferenz](https://kern-graph.fabus961.chatgpt.site/operationen/#gt) übernimmt eigene Werte. Im Patchbeispiel kannst du beide Vorschläge im Editor prüfen. Übernehmen ist erst nach der Prüfung mit einem weiteren Klick möglich.
+Gib im [Playground](https://kern-artificial.dev/#playground) 51 MB ein und wähle **Im Editor weiterarbeiten**. Das Programm startet mit deiner Eingabe. Beim API-Monitor gehören die simulierten Antworten und der Anfangszustand dazu. Auch die [Operationsreferenz](https://kern-artificial.dev/operationen/#gt) übernimmt eigene Werte. Im Patchbeispiel kannst du beide Vorschläge im Editor prüfen. Übernehmen ist erst nach der Prüfung mit einem weiteren Klick möglich.
 
 **Zum Beispiel** oder **Escape** bringt dich zum Ausgangspunkt zurück. Solange die Seite offen ist, führen dieselben Eingaben zum selben Entwurf. Neue Werte öffnen einen weiteren Tab. Änderungen im Editor bleiben dort. Sichere sie vor einem Seitenwechsel.
 
-Nur der eingebettete Editor erhält deine Eingaben direkt im Browser. Öffnest du einen [Beispiellink](https://kern-graph.fabus961.chatgpt.site/editor?example=upload) in einem eigenen Fenster, lädt er die mitgelieferten Werte. Links können ein Beispiel, eine Operation, eine Patchvariante und die Sprache auswählen.
+Nur der eingebettete Editor erhält deine Eingaben direkt im Browser. Öffnest du einen [Beispiellink](https://kern-artificial.dev/editor.html?example=upload) in einem eigenen Fenster, lädt er die mitgelieferten Werte. Links können ein Beispiel, eine Operation, eine Patchvariante und die Sprache auswählen.
 
 ## Eine Regel untersuchen
 
@@ -78,17 +78,17 @@ Teste anschließend bewusst einen Fehler am frisch geladenen Upload-Planer. Dies
 
 Der dritte Test verhindert die Übernahme. Falls du vorher den Beispielpatch angewandt hast, stimmt der Ausgangsknoten bereits nicht mehr. Dann greift zuerst die Prüfung `STALE`.
 
-Probiere auch den [Patch mit verschobener Grenze](https://kern-graph.fabus961.chatgpt.site/editor?example=upload&patch=shift). Er setzt die Grenze auf 50,5 MB. Bei 50 und 51 MB wäre der Unterschied unsichtbar. Der vierte Test prüft 50,25 MB und erwartet sechs Teile. Die Änderung würde die Datei in einem Teil lassen und wird abgewiesen. Bei mehreren offenen Entwürfen prüfe vor der Übernahme den Ausdruck unter `set` im aktiven Tab. Die [unabhängige Grenztabelle](../../test/upload.test.mjs) bleibt getrennt vom Programm.
+Probiere auch den [Patch mit verschobener Grenze](https://kern-artificial.dev/editor.html?example=upload&patch=shift). Er setzt die Grenze auf 50,5 MB. Bei 50 und 51 MB wäre der Unterschied unsichtbar. Der vierte Test prüft 50,25 MB und erwartet sechs Teile. Die Änderung würde die Datei in einem Teil lassen und wird abgewiesen. Bei mehreren offenen Entwürfen prüfe vor der Übernahme den Ausdruck unter `set` im aktiven Tab. Die [unabhängige Grenztabelle](../../test/upload.test.mjs) bleibt getrennt vom Programm.
 
 Für ein komplett neues Programm findest du unter **Sprache & KI → Programm mit KI erstellen → KI-Anleitung kopieren** in der deutschen Ansicht dieselben Regeln wie in [AI.md](../../AI.md). Ergänze deine Aufgabe und füge das reine JSON unter **Programm** ein.
 
 ## Sprache und Referenz
 
-Mit **EN** und **DE** wechselst du die Bedienung und die Diagnosehinweise, ohne die offenen Programme zu schließen. IDs, Texte im Programm und Ergebnisse bleiben unverändert. Die [englische Ansicht](https://kern-graph.fabus961.chatgpt.site/editor?lang=en) nutzt dieselbe lokale Laufzeit. Den Sprachwechsel gibt es auch in der Offline-Datei.
+Mit **EN** und **DE** wechselst du die Bedienung und die Diagnosehinweise, ohne die offenen Programme zu schließen. IDs, Texte im Programm und Ergebnisse bleiben unverändert. Die [englische Ansicht](https://kern-artificial.dev/editor.html?lang=en) nutzt dieselbe lokale Laufzeit. Den Sprachwechsel gibt es auch in der Offline-Datei.
 
 Unter **Sprache & KI** kannst du alle 30 Operationen nach Namen oder Typ filtern. Suche beispielsweise `fold` und öffne das Beispiel in einem eigenen Tab. Prüfe die Eingaben, ändere die Liste und wähle **Ausführen**. Unter **Protokoll** findest du die berechneten Knoten. Die Anleitung für Sprachmodelle ist aufklappbar. Nur du entscheidest, ob du etwas kopierst und weitergibst.
 
-Unter **Beispiele aus den Anleitungen** findest du sechs weitere Programme. Die [Upload-Lektion](https://kern-graph.fabus961.chatgpt.site/lernen/) startet mit 51 MB und vier Knoten. Der vollständige [Upload-Planer](https://kern-graph.fabus961.chatgpt.site/editor?example=upload) prüft zusätzlich die Gültigkeit der Dateigröße und liefert den Übertragungsmodus. Die anderen Beispiele behandeln Blockgrößen, Zeitbudget, Zustand und die Beispielregel aus der KI-Anleitung.
+Unter **Beispiele aus den Anleitungen** findest du sechs weitere Programme. Die [Upload-Lektion](https://kern-artificial.dev/lernen/) startet mit 51 MB und vier Knoten. Der vollständige [Upload-Planer](https://kern-artificial.dev/editor.html?example=upload) prüft zusätzlich die Gültigkeit der Dateigröße und liefert den Übertragungsmodus. Die anderen Beispiele behandeln Blockgrößen, Zeitbudget, Zustand und die Beispielregel aus der KI-Anleitung.
 
 ## Programme im Arbeitsbereich
 
@@ -147,7 +147,7 @@ tools/browser/node_modules/.bin/playwright install --only-shell chromium firefox
 node tools/browser/verify.mjs
 ```
 
-Die [Integrationsprüfung](../../tools/browser/site.mjs) braucht eine laufende Kopie der Website mit demselben Kern-Stand. Starte im Website-Projekt `python3 -m http.server 8080 --bind 127.0.0.1 --directory dist` und danach hier `npm run verify:site`. Die [Auslieferungsprüfung](../maintainers/README.md#offline-editor) vergleicht zusätzlich die tatsächlich heruntergeladene Datei mit `Kern.html` und öffnet sie offline. Beide Browser testen die Übergabe, Rückkehr per Tastatur, Testdaten, Patchvarianten, Operationsreferenz und die [Lernseite](https://kern-graph.fabus961.chatgpt.site/lernen/) auf Deutsch und Englisch. Anschließend prüfen sie Rückgängig, Wiederholen, Vollbild und die Wiederherstellung eines ungültigen JSON-Entwurfs. Bei einer Änderung in einem zweiten Fenster muss das erste Fenster die automatische Sicherung anhalten und seinen Stand behalten.
+Die [Integrationsprüfung](../../tools/browser/site.mjs) braucht eine laufende Kopie der Website mit demselben Kern-Stand. Starte im Website-Projekt `python3 -m http.server 8080 --bind 127.0.0.1 --directory dist` und danach hier `npm run verify:site`. Die [Auslieferungsprüfung](../maintainers/README.md#offline-editor) vergleicht zusätzlich die tatsächlich heruntergeladene Datei mit `Kern.html` und öffnet sie offline. Beide Browser testen die Übergabe, Rückkehr per Tastatur, Testdaten, Patchvarianten, Operationsreferenz und die [Lernseite](https://kern-artificial.dev/lernen/) auf Deutsch und Englisch. Anschließend prüfen sie Rückgängig, Wiederholen, Vollbild und die Wiederherstellung eines ungültigen JSON-Entwurfs. Bei einer Änderung in einem zweiten Fenster muss das erste Fenster die automatische Sicherung anhalten und seinen Stand behalten.
 
 ### Native Sprachausgabe
 

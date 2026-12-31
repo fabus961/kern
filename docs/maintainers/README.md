@@ -35,7 +35,7 @@ Die Freigabeliste erlaubt die synthetische Dienstkonfiguration des lokalen Monit
 Die [Browserprüfung](../users/editor.md#bedienprüfung) überprüft die HTML-Datei ohne Netzwerk in Chromium und Firefox. Der CI-Auftrag `offline-editor` installiert die Browser separat. Wer nur das Kern-Paket benötigt, braucht diese Zusatzpakete nicht. Die [Website-CI](https://github.com/fabus961/kern-website/actions/workflows/verify.yml) holt den eingebetteten Kern-Commit, gleicht die Offline-Datei byteweise ab und führt die Integrationsprüfung gegen eine lokale Kopie der Website aus. Prüfe nach dem Deployment die ausgelieferte Seite mit demselben frischen Klon.
 
 ```sh
-npm run verify:site -- https://kern-graph.fabus961.chatgpt.site
+npm run verify:site -- https://kern-artificial.dev
 ```
 
 Der Test vergleicht den veröffentlichten Kern-Commit mit dem lokalen Git-Stand. Bei Verwendung eines ausgepackten Archivs ohne Git-Daten vergleiche die ausgegebene ID zusätzlich mit dem Prüfbericht. Beide Browser gleichen die Laufzeit, den Codec und `AI.md` mit dem Quellstand ab. Auf jeder Sprachseite prüfen sie Versionslink und Downloadziel, laden `Kern.html` herunter und vergleichen die Bytes vor dem Öffnen. Danach testen sie den heruntergeladenen Editor ohne Netzwerk einschließlich Sitzungs- und Arbeitsbereichsimport.
