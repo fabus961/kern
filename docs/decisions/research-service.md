@@ -33,3 +33,28 @@
 3. **Zugriff und Verlust**. Keine Antwortprotokolle, auch am Proxy. Verschlüsselter Transport und verschlüsselte Datenträger vor externem Betrieb. Getrennte Rollen, kurzlebige Sitzungen, Schlüssel außerhalb von Git. Bei Verdacht pausieren, Zugänge sperren, betroffene Daten und Meldebedarf durch Verantwortliche prüfen. Widerruf weiterhin ermöglichen.
 4. **Aufbewahrung**. Zielwerte für die Probe sind 24 Stunden für Abbrüche, höchstens 90 Tage nach Ende für abgeschlossene Daten und sieben Tage für Sicherheitsereignisse. Löschungen vor Wiederanlauf aus Sicherungen erneut anwenden. Exporte in die Fristen einbeziehen.
 5. **Start**. Vor echten Daten Verantwortliche, Zweck, Rechtsgrundlage, Einwilligungstext, Kontakt und Rechte, Empfänger, Hosting, Löschfristen, Auftragsverarbeitung und Risiken prüfen. Dazu dokumentierte Wiederherstellung, Sicherheitsprüfung, fachliche Freigabe und ausdrückliche Startentscheidung für genau eine Protokollversion. Die technische Probe erteilt keine dieser Freigaben.
+
+## Stand der Umsetzung
+
+Die [deutsche Vorschau](https://kern-artificial.dev/forschung/) und [englische Vorschau](https://kern-artificial.dev/en/research/) laufen auf beiden Website-Domains. Die acht Unterseiten für Übung und Datenschutz stehen außerhalb der Sitemap. Die Formulare schicken keine Antworten. Die [Quellen](https://github.com/fabus961/kern-website/blob/main/tools/research.mjs) und die [Browserprüfung](https://github.com/fabus961/kern-website/blob/main/tools/research-browser.mjs) sind von der lokalen Studie getrennt.
+
+**R-15 bis R-20** · Das eigenständige Projekt `kern-research` benötigt als Nachbarn `kern-website`. In einem leeren Testsystem mit Node ab 24.12 und Docker Compose startet die Generalprobe mit den folgenden Befehlen. Keine echten Zugangsdaten oder Eingaben verwenden.
+
+```sh
+cd kern-research
+npm ci
+node init.mjs
+docker compose up -d --wait db
+npm run migrate
+npm run gate
+npm test
+npm run drill
+npx playwright install --only-shell chromium firefox
+npm run e2e
+```
+
+Ein lokaler Proxy schaltet die Testoberfläche ausschließlich auf Loopback frei. Die API schreibt nach Zustimmung zu `demo-1` in PostgreSQL. Die Studien beginnen pausiert. Das Dashboard unterscheidet Leitung und Analyse mit getrennten Schlüsseln und Einmalcodes. Das öffentliche Aufgabenmaterial von R08-2 ist im Dienst eingebettet. `kern-report-1` ist ein interner JSON-Bericht ohne Einzeldatensätze. Die technische Probe misst ab der Anforderung des Blatts, einschließlich Übertragungszeit. Für einen Feldvergleich muss die Abweichung vom Zeitpunkt der Anzeige vorab beurteilt werden.
+
+**R-21 und R-22** · Die lokale Wiederherstellung aus dem verschlüsselten Archiv behielt genau eine von drei synthetischen Teilnahmen mit ihrer Antwort. Ein Widerruf und eine abgelaufene Sitzung blieben ausgeschlossen. Der Browsertest in Chromium und Firefox durchlief Bedarfsbogen, Feedback, acht Plätze, 16 Übungen und 64 Entscheidungen. Durchgängiges Freigeben ergibt acht kritische Fehlfreigaben mit Kern. Das erwartete negative Signal wurde erkannt. Nach dem ersten Widerruf fehlten acht Entscheidungen, nach allen Widerrufen waren beide Fachtabellen leer.
+
+**R-23 und R-24** · Die technische Startsperre verweigert echte Daten. Die menschliche Freigabe, Prüfung am Zielsystem und unabhängige Replikation stehen aus. Die [öffentliche Auswertung](https://kern-artificial.dev/forschung/#results) beruht auf dem dokumentierten Pilotversuch und gekennzeichneten synthetischen Kontrollen. Es gibt keine automatische Veröffentlichung von Dashboard-Daten.

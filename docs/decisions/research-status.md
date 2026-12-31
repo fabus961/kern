@@ -6,7 +6,7 @@
 
 **Empfehlung** · Die lokale Version weiter pflegen und die Prüfung von Regeländerungen am konkreten Beispiel anbieten. Eine Migration wegen erwarteter KI-Einsparungen lässt sich weiterhin nicht begründen. Es gibt keine Entscheidung zur Einführung, zum Modellbudget oder zur Veröffentlichung einer neuen Version.
 
-Der [Plan für den Forschungsbereich](research-service.md) beschreibt, welche Daten für welche Frage infrage kommen. Die Erhebung ist geschlossen.
+Der [Plan für den Forschungsbereich](research-service.md) beschreibt, welche Daten für welche Frage infrage kommen. Die [Vorschau](https://kern-artificial.dev/forschung/) verarbeitet die Beispiele im Tab. Im getrennten lokalen Test führte die absichtliche Freigabe aller 64 Vorschläge zu acht kritischen Fehlfreigaben mit Kern. Damit ist der negative Kontrollfall erkannt. Die Erhebung ist geschlossen.
 
 ## Was belegt ist
 
