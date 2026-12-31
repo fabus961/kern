@@ -10,7 +10,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url'
 const root=fileURLToPath(new URL('../',import.meta.url))
 const read=path=>readFileSync(join(root,path),'utf8')
 const source=JSON.parse(read('package.json'))
-const payload=['LICENSE','examples/operations.json','cli.mjs','kern.schema.json','src/client.d.ts','src/client.js','src/codec.mjs','src/host.mjs','src/ledger.mjs','src/vault.mjs','src/vault-cli.mjs','src/ledger-core.mjs','src/ledger-cli.mjs','src/kern.mjs','src/modules.mjs']
+const payload=['LICENSE','examples/operations.json','cli.mjs','kern.schema.json','src/client.d.ts','src/client.js','src/codec.mjs','src/host.mjs','src/ledger.mjs','src/vault.mjs','src/vault-cost.mjs','src/vault-cli.mjs','src/ledger-core.mjs','src/ledger-cli.mjs','src/kern.mjs','src/modules.mjs']
 const docs=['README.md','CHANGELOG.md']
 export const files=[...payload,...docs,'package.json'].sort()
 export function publicPackage(pkg){

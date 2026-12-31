@@ -400,7 +400,8 @@
     "roles": "docs/roles/README.md"
   },
   "sources": {
-    "src/vault.mjs": "d94ad403efb449a8261f4c184ebd43d857e23b06cd0b5abea821792a127f2c03",
+    "src/vault.mjs": "2f71e894757cebe4020d934226d11eed3a1f423ec9fd616d343297b76bcb5cf3",
+    "src/vault-cost.mjs": "d044a991710bf007766a801edd6bf2b78cd627f0e1ce8c526cb3295c7a46aa5f",
     "src/vault-cli.mjs": "c0c79d5f1bd03a913f02ac217a6ac60515b984b1de445cc497d4587f50d86757",
     "src/ledger.mjs": "c62afc22d46ae33a1d27419ff9adf03a4ee513cf190c1e6a22241ed216055228",
     "src/ledger-core.mjs": "c0829cddb72f8693bc7e7a2d1941977039a2620ede518c7286eda03b40435fbb",

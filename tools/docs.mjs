@@ -68,7 +68,7 @@ function collect() {
       jsonBytes:Buffer.byteLength(JSON.stringify({...p,tests:undefined})),bytecodeBytes:binary.length,
       expected:value.out,...(value.state?{next:value.state}:{})};
   });
-  const docPaths=['src/vault.mjs','src/vault-cli.mjs','src/ledger.mjs','src/ledger-core.mjs','src/ledger-cli.mjs','src/kern.mjs','src/codec.mjs','src/host.mjs','src/modules.mjs','src/client.js','src/client.d.ts','examples/batch.bundle.json','examples/batch.module.json','kern.schema.json','cli.mjs',
+  const docPaths=['src/vault.mjs','src/vault-cost.mjs','src/vault-cli.mjs','src/ledger.mjs','src/ledger-core.mjs','src/ledger-cli.mjs','src/kern.mjs','src/codec.mjs','src/host.mjs','src/modules.mjs','src/client.js','src/client.d.ts','examples/batch.bundle.json','examples/batch.module.json','kern.schema.json','cli.mjs',
     'web/app.js','web/ledger.js','web/workspace.js','web/reference.js','web/launch.js','web/lessons.json','web/en.json','web/index.html','web/style.css','docs/ai/prompt.md','package.json','examples/operations.json',
     ...editorExamples.flatMap(name=>['kern','input','mock','patch'].map(kind=>'examples/'+name+'.'+kind+'.json').filter(p=>existsSync(file(p))))];
   const sources=Object.fromEntries(docPaths.map(path=>[path,createHash('sha256').update(read(path)).digest('hex')]));
