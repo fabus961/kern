@@ -191,6 +191,12 @@ catch(error){
   if(process.argv[2]==='ledger'&&!error.usage){
     const code=typeof error.code==='string'&&/^[A-Z][A-Z_0-9]{0,63}$/.test(error.code)?error.code:'LEDGER_ERROR'
     const message=({
+      VAULT_POLICY:'Use a regular UTF-8 policy file up to 8192 bytes with unique JSON keys.',
+      VAULT_PRICE:'Use decimal USD strings with up to six decimal places and positive required rates.',
+      VAULT_DATE:'Choose a valid future retention date in YYYY-MM-DD format (UTC).',
+      VAULT_TARGET:'Check the bucket, region, account number and prefix.',
+      VAULT_CLASS:'Select STANDARD or GLACIER_IR.',
+      LEDGER_RECEIPT:'The active receipt must cover this exact local range.',
       VAULT_APPROVAL:'Review the plan and supply its exact approval hash.',
       VAULT_BUDGET:'The plan exceeds its cost or byte limit.',
       VAULT_STALE:'Prepare and review a new plan for today (UTC).',

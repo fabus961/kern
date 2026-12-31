@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { generateKeyPairSync } from 'node:crypto'
+import { createHash, generateKeyPairSync } from 'node:crypto'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
@@ -14,6 +14,8 @@ import {
   verifyVault,
   recoverVault,
 } from '../src/vault.mjs'
+import { quote } from '../src/vault-cost.mjs'
+import { vaultCommand } from '../src/vault-cli.mjs'
 const program = JSON.parse(await readFile(new URL('../examples/upload.kern.json', import.meta.url)))
 const policy = {
   bucket: 'example-kern-archive',
@@ -43,7 +45,16 @@ async function fixture(t, n = 1) {
   const bundle = await book.export(),
     point = await book.checkpoint(privateKey.export({ format: 'pem', type: 'pkcs8' }))
   const plan = planVault(bundle, point, publicKey, policy)
-  return { root, key, book, publicKey, bundle, point, plan }
+  return {
+    root,
+    key,
+    book,
+    publicKey,
+    bundle,
+    point,
+    plan,
+    secret: privateKey.export({ format: 'pem', type: 'pkcs8' }),
+  }
 }
 test('L-14 · one binary object preserves the exact signed multi-segment range', async (t) => {
   const { root, key, publicKey, bundle, point, plan } = await fixture(t, 66)
@@ -169,6 +180,12 @@ test('L-15 · policy, approval and budget fail before any storage request', remo
   await assert.rejects(lock(planVault(bundle, point, publicKey, { ...policy, maxBytes: 1 })), {
     code: 'VAULT_BUDGET',
   })
+  const { approval, ...old } = plan
+  old.created = new Date(Date.now() - 86400000).toISOString().slice(0, 10)
+  old.cost = quote(old.policy, old.object.bytes, old.created)
+  const stale = { ...old, approval: createHash('sha256').update(JSON.stringify(old)).digest('hex') }
+  assert.notEqual(stale.approval, approval)
+  await assert.rejects(lock(stale), { code: 'VAULT_STALE' })
   await assert.rejects(calls(), { code: 'ENOENT' })
   await mode('disabled')
   await assert.rejects(lock(plan), { code: 'VAULT_BUCKET' })
@@ -237,3 +254,31 @@ test(
     assert.equal((await calls()).split('list-object-versions').length, 2)
   },
 )
+
+test('L-15 · policy input rejects duplicated approval fields and oversized files', async (t) => {
+  const { root, bundle, point, publicKey } = await fixture(t)
+  const paths = ['bundle', 'point', 'public', 'policy', 'out'].map((name) => join(root, name))
+  await writeBundle(paths[0], bundle)
+  await writeBundle(paths[1], point)
+  await writeFile(paths[2], publicKey.export({ format: 'pem', type: 'spki' }), { mode: 0o600 })
+  for (const raw of ['{"maxUsd":"0.000001",' + JSON.stringify(policy).slice(1), ' '.repeat(8193)]) {
+    await writeFile(paths[3], raw)
+    await assert.rejects(vaultCommand(['plan', ...paths], assert.fail), { code: 'VAULT_POLICY' })
+    await assert.rejects(readFile(paths[4]), { code: 'ENOENT' })
+  }
+})
+test('L-16 · a receipt for a different range cannot retire newer details', remote, async (t) => {
+  const f = await fixture(t)
+  const { root, book, bundle, point, publicKey, plan } = f
+  await service(t, f)
+  const receipt = await lockVault(plan, bundle, point, publicKey, plan.approval)
+  await book.test()
+  const tip = (await book.verify()).tip
+  const backup = join(root, 'newer')
+  await writeBundle(backup, await book.export())
+  const newer = await book.checkpoint(f.secret)
+  await assert.rejects(book.archive(backup, { receipt, checkpoint: newer, trusted: publicKey }), {
+    code: 'LEDGER_RECEIPT',
+  })
+  assert.equal((await book.verify()).tip, tip)
+})

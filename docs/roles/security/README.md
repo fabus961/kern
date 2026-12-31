@@ -38,3 +38,7 @@ Clarify new permissions or changed trust boundaries with [Architecture](../archi
 ## L-12 · Ledger
 
 Keep the [review record](../../decisions/ledger-assurance.md) current. Check the user-approved data flow from editor and CLI to history, summaries, ordinary workspace storage and exports. Verify that an unrelated tab remains usable. Check exact signature coverage, the expected revision and recovery from a separate backup with disposable keys. Record only synthetic counts and dispositions. Give the release owner the tested version, trust assumptions and any unresolved limits.
+
+## L-13 through L-17 · Vault
+
+Review the [external storage boundary](../../decisions/ADR-009-vault.md). Reject any path that writes without the reviewed plan, unique policy fields, explicit date and budget. Require independent signing-key trust, full pinned readback and active compliance for retirement. Verify interrupted-write recovery and version deletion denial with the disposable drill. Keep provider-specific approvals, spending and data eligibility with the operator.

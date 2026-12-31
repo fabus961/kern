@@ -21,3 +21,7 @@ Replace the example rule with the requested logic. Include at least three indepe
 - An example state is {"runs":{"type":"num","init":0,"next":"$nextRuns"}} with let entry {"nextRuns":["add","$runs",1]}. All transitions read the same previous state. Test at least one transition with a complete expected next. Omitting state from a test uses the initial values.
 - An example api is {"samples":{"type":"num[]","path":["data","values"]}}. A path contains keys or integer array indices. An empty path selects the full response. Supply a complete synthetic raw response for every service under mock in every test, for example {"samples":{"data":{"values":[180,240]}}}.
 - The host configures services, destinations, authentication and storage. Never embed credentials. All declared services may run before evaluation, even if an if node later skips a branch.
+
+## Optional Ledger storage
+
+- Keep history, plans, credentials and receipts out of prompts and programs. Vault planning is offline. Only the operator can approve a destination, spending and retention. Never infer permission to upload or retire a range from a plan hash.

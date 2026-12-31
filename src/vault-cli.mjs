@@ -1,17 +1,26 @@
+import { constants } from 'node:fs'
+import { parse } from './kern.mjs'
 import { join } from 'node:path'
 import { open, mkdir, lstat } from 'node:fs/promises'
 import { readBundle, readSigningKey, writeBundle } from './ledger.mjs'
 import { planVault, lockVault, reconcileVault, verifyVault, recoverVault } from './vault.mjs'
 
 async function readPolicy(file) {
-  const fd = await open(file, 'r')
+  const fd = await open(
+    file,
+    constants.O_RDONLY | (constants.O_NOFOLLOW || 0) | (constants.O_NONBLOCK || 0),
+  )
   try {
     const stat = await fd.stat()
     if (!stat.isFile() || stat.size > 8192) throw Object.assign(Error(), { code: 'VAULT_POLICY' })
     const raw = Buffer.alloc(8193)
     const { bytesRead } = await fd.read(raw, 0, raw.length, 0)
     if (bytesRead !== stat.size) throw Object.assign(Error(), { code: 'VAULT_POLICY' })
-    return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(raw.subarray(0, bytesRead)))
+    try {
+      return parse(new TextDecoder('utf-8', { fatal: true }).decode(raw.subarray(0, bytesRead)))
+    } catch {
+      throw Object.assign(Error(), { code: 'VAULT_POLICY' })
+    }
   } finally {
     await fd.close()
   }
