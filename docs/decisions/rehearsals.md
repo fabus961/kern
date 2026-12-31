@@ -138,14 +138,21 @@ node tools/study/queue-verify.mjs
 
 ## R-10 and R-11 · Capacity and operating cost
 
-The [machine](../../tools/study/scenarios.mjs) generates a plan and three cost scenarios without model or service calls. All inputs of the example calculation are assumptions. The [controls](../../test/scenarios.test.mjs) also check the case of higher running costs and missing inputs.
+The [calculator](../../tools/study/scenarios.mjs) generates a plan and three cost scenarios without model or service calls. All inputs of the example calculation are assumptions. The [controls](../../test/scenarios.test.mjs) also check the case of higher running costs and missing inputs.
 
 ```sh
 node tools/study/scenarios.mjs
-node --test test/scenarios.test.mjs
+node tools/study/feasibility.mjs
+node --test test/scenarios.test.mjs test/feasibility.test.mjs
 ```
 
-**R-10** · Twelve independent groups, two tasks per group, six variants, and two models result in 288 planned initial trials. With 1.024 output tokens and 90 seconds per trial, there are a maximum of 294.912 output tokens and 7.2 hours of pure serial request time plus setup and checking. None of these model requests was started. The conservative half-width of the difference across all twelve groups is approximately 78 percentage points before limiting. Additional variants do not increase the number of independent groups.
+**R-10** · Twelve independent groups, two tasks per group, six variants, and two models result in 288 planned initial trials. With 1,024 output tokens and 90 seconds per trial, there are a maximum of 294,912 output tokens and 7.2 hours of pure serial request time plus setup and checking. None of these model requests was started. The conservative half-width of the difference across all twelve groups is approximately 78 percentage points before limiting. Additional variants do not increase the number of independent groups.
+
+**Accounting control** · The [synthetic schedule](../../tools/study/feasibility.mjs) shuffles the twelve combinations of two placeholders and six arms within each task using seed 1931. Each of four families contains three groups with two related identifiers per group. Both program sizes occur in every family. The 24 identifiers are placeholders. No generated answers, reference cases or people enter this check.
+
+The fixture injects 58 failures, including 11 timeouts. [Tests](../../test/feasibility.test.mjs) reject replayed, missing, reordered or unstarted slots. The simulator reserves 90 seconds and 8,192 tokens including up to 1,024 output tokens before each slot. Exhaustion leaves a partial schedule that cannot be scored. A started timeout counts as a failure. Costs include failures. A missing count or zero successes leaves cost per success undefined. B and F are compared only within the same model and family. None of the injected rates or costs estimates model performance.
+
+Before any actual run, independently review new tasks, assess coverage and freeze the two models, tokenizers, real time and cost caps, and a separate comparison against the simplest working solution under the [study plan](research-plan.md).
 
 **R-11** · Example setup costs 12 hours at 60 cost units per hour, totaling 720 units. Additional monthly maintenance costs 60 units. Each correctly completed change requires 15 minutes in the example previously, with Kern requiring 10 minutes. The hypothetical difference of five units per change must first offset the monthly fixed costs.
 
