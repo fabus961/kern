@@ -15,13 +15,13 @@ const spec = {
   keygen: [1],
   init: [1, 'budget'],
   enable: [1, 'budget'],
-  verify: [0, 'checkpoint', 'public'],
+  verify: [0, 'checkpoint', 'public', 'exact'],
   'sign-key': [1],
-  checkpoint: [2],
+  checkpoint: [2, 'expected'],
   witness: [3],
   sync: [3],
   'import-local': [1, 'budget'],
-  archive: [1],
+  archive: [1, 'expected', 'checkpoint', 'public'],
   log: [0, 'node', 'actor', 'kind', 'ref', 'after', 'limit'],
   why: [1, 'limit', 'after', 'ref'],
   run: [1, 'state', 'mock', 'capture'],
@@ -37,7 +37,7 @@ const spec = {
   restore: [1],
   approve: [1],
   deploy: [1],
-  export: [1],
+  export: [1, 'expected'],
 }
 const writes = ['run', 'record', 'test', 'preview', 'patch', 'snapshot', 'restore', 'approve', 'deploy']
 // Bound bytes before allocating a program, fixture or proposal string. Kern.parse
@@ -81,8 +81,8 @@ export async function ledgerCommand([action, ...args], { usage }) {
     }
     const name = arg.slice(2)
     if (!allowed.includes(name) || Object.hasOwn(opts, name)) usage('Unknown or repeated ledger option.')
-    if (name === 'capture') {
-      opts.capture = true
+    if (name === 'capture' || name === 'exact') {
+      opts[name] = true
       continue
     }
     const value = args[++i]
@@ -91,6 +91,8 @@ export async function ledgerCommand([action, ...args], { usage }) {
   }
   if (!allowed.includes(pos.length) || pos.filter((x) => x === '-').length > 1)
     usage('Incorrect ledger arguments.')
+  if (!!opts.checkpoint !== !!opts.public || (opts.exact && !opts.checkpoint))
+    usage('Supply both --checkpoint and --public.')
   const [a, b, c] = pos
   const integer = (value) => {
     if (!/^(0|[1-9]\d*)$/.test(value) || !Number.isSafeInteger(Number(value)))
@@ -119,18 +121,24 @@ export async function ledgerCommand([action, ...args], { usage }) {
     case 'enable':
       return book.init(readJSON(a))
     case 'verify':
-      if (!!opts.checkpoint !== !!opts.public) usage('Supply both --checkpoint and --public.')
       return opts.checkpoint
         ? book.verify(
             await readBundle(opts.checkpoint, { checkpoint: true }),
             await readSigningKey(opts.public),
+            { exact: opts.exact },
           )
         : book.verify()
     case 'archive':
-      return book.archive(a)
+      return book.archive(a, {
+        expected: opts.expected,
+        checkpoint: opts.checkpoint
+          ? await readBundle(opts.checkpoint, { checkpoint: true })
+          : undefined,
+        trusted: opts.public ? await readSigningKey(opts.public) : undefined,
+      })
     case 'checkpoint': {
       if (b === '-') usage('Choose a new checkpoint file.')
-      const point = await book.checkpoint(await readSigningKey(a))
+      const point = await book.checkpoint(await readSigningKey(a), { expected: opts.expected })
       await writeBundle(b, point)
       return point
     }
@@ -177,7 +185,7 @@ export async function ledgerCommand([action, ...args], { usage }) {
       return book.program(a === undefined ? undefined : integer(a))
     case 'export':
       if (a === '-') usage('Choose a new archive file.')
-      await writeBundle(a, await book.export())
+      await writeBundle(a, await book.export({ expected: opts.expected }))
       return { exported: true }
     case 'record':
       event = await book.record(readJSON(a), options)

@@ -103,19 +103,34 @@ test('L-05 · CLI refuses bad patches and never overwrites keys or exports', asy
   assert.equal(p.kind, 'rejected')
   assert.deepEqual(cli(['program', ...flags]), program)
   assert.equal(cli(['log', '--kind', 'rejected', ...flags])[0].seq, 2)
-  cli(['export', 'out.kledger', ...flags])
+  const reviewed = ['--expected', p.hash]
+  cli(['export', 'out.kledger', ...flags, ...reviewed])
   cli(['export', 'out.kledger', ...flags], 1)
   cli(['sign-key', 'owner.ledger-sign'])
-  cli(['checkpoint', 'owner.ledger-sign', 'point', ...flags])
+  cli(['checkpoint', 'owner.ledger-sign', 'point', ...flags, ...reviewed])
   const transfer = ['out.kledger', 'point', 'owner.ledger-sign.pub']
   assert.equal(cli(['witness', ...transfer]).signedThrough, 2)
   assert.equal(cli(['sync', ...transfer, ...flags, '--dir', 'copy']).count, 2)
   assert.equal(
-    cli(['verify', '--checkpoint', 'point', '--public', 'owner.ledger-sign.pub', ...flags])
+    cli(['verify', '--checkpoint', 'point', '--public', 'owner.ledger-sign.pub', '--exact', ...flags])
       .signedThrough,
     2,
   )
-  assert.equal(cli(['archive', 'out.kledger', ...flags]).first, 3)
+  cli(['verify', '--exact', ...flags], 2)
+  cli(['archive', 'out.kledger', '--checkpoint', 'point', ...flags], 2)
+  assert.equal(
+    cli([
+      'archive',
+      'out.kledger',
+      '--checkpoint',
+      'point',
+      '--public',
+      'owner.ledger-sign.pub',
+      ...reviewed,
+      ...flags,
+    ]).first,
+    3,
+  )
   assert.equal(cli(['run', '-', '--capture', ...flags], 0, '{"sizeMB":51}').seq, 4)
   assert.equal(cli(['replay', '4', ...flags]).matched, true)
 })
@@ -321,4 +336,26 @@ test('L-05 · Ledger diagnostics omit filenames, input text and local paths', as
     assert.equal(error.path, '')
     if (code) assert.equal(error.code, code)
   }
+})
+
+test('L-08 · review, export, signing and retirement can require the same exact tip', async (t) => {
+  const { root, book, first } = await setup(t)
+  const [secret, trusted] = await keys(root)
+  const old = await book.checkpoint(secret, { expected: first.tip })
+  await book.test()
+  const current = await book.verify(),
+    expected = current.tip
+  const checkpoint = await book.checkpoint(secret, { expected })
+  assert.equal((await book.verify(old, trusted)).signedThrough, 1)
+  await assert.rejects(book.verify(old, trusted, { exact: true }), /RANGE/)
+  await assert.rejects(book.verify(undefined, undefined, { exact: true }), /CHECKPOINT/)
+  await assert.rejects(book.export({ expected: first.tip }), /STALE/)
+  await assert.rejects(book.checkpoint(secret, { expected: first.tip }), /STALE/)
+  const path = join(root, 'backup.kledger')
+  await writeBundle(path, await book.export({ expected }))
+  await assert.rejects(book.archive(path, { expected: first.tip }), /STALE/)
+  await assert.rejects(book.archive(path, { checkpoint: old, trusted }), /RANGE/)
+  await assert.rejects(book.archive(path, { checkpoint }), /CHECKPOINT/)
+  assert.deepEqual(await book.verify(), current)
+  assert.equal((await book.archive(path, { expected, checkpoint, trusted })).previous, expected)
 })

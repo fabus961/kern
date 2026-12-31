@@ -34,11 +34,12 @@ const help = `Kern ${version} · Programs, bytecode and runtime
   node cli.mjs ledger run INPUT [--state FILE] [--mock FILE] [--capture] | replay N
   node cli.mjs ledger approve REF | deploy REF
   node cli.mjs ledger sign-key NEW.ledger-sign | checkpoint SIGNING_KEY NEW_CHECKPOINT
-  node cli.mjs ledger verify --checkpoint FILE --public FILE
+  node cli.mjs ledger verify --checkpoint FILE --public FILE [--exact]
   node cli.mjs ledger witness BUNDLE CHECKPOINT PUBLIC_KEY | sync BUNDLE CHECKPOINT PUBLIC_KEY
-  node cli.mjs ledger import-local OWN_BUNDLE | archive VERIFIED_BACKUP
+  node cli.mjs ledger import-local OWN_BUNDLE | archive VERIFIED_BACKUP [--checkpoint FILE --public FILE]
 Use --key FILE and optional --dir DIR (default .kern-ledger) except for keygen, sign-key and witness.
-Writes support --expected TIP, --actor ROLE and --ref ID. enable is an alias for init.
+Use --expected TIP when recording, exporting, signing or archiving a reviewed revision.
+Event labels use --actor ROLE and --ref ID. enable is an alias for init.
 The encrypted history includes program literals and tests. Protect the separate key.
 Ordinary commands remain unrecorded. Ledger operations never overwrite program files.
 

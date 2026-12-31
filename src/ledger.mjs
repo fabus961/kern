@@ -391,11 +391,14 @@ export function createLedger(path, { key, budget = defaultBudget } = {}) {
     await syncDirectory(dirname(dir))
     return info
   }
+  function reviewed(info, expected) {
+    if (expected !== undefined) ensure(expected === info.tip, 'STALE')
+  }
   async function append(request, { expected } = {}) {
     const k = await core.key(key)
     return locked(dir, async () => {
       const state = await load(k, request.kind === 'restore' ? request.target : undefined)
-      if (expected !== undefined) ensure(expected === state.info.tip, 'STALE')
+      reviewed(state.info, expected)
       if (request.kind === 'restore') {
         ensure(state.selected, 'SEQUENCE')
         request = { ...request, program: JSON.parse(state.selected.source) }
@@ -432,19 +435,23 @@ export function createLedger(path, { key, budget = defaultBudget } = {}) {
       const state = await core.append(k, core.fresh(), { ...meta, kind: 'init', program })
       return start([state.part])
     },
-    async verify(checkpoint, trusted) {
+    async verify(checkpoint, trusted, { exact = false } = {}) {
       const { info, events } = await read()
-      if (checkpoint === undefined && trusted === undefined) return structuredClone(info)
+      if (checkpoint === undefined && trusted === undefined) {
+        ensure(!exact, 'CHECKPOINT')
+        return structuredClone(info)
+      }
       return checkPoint(
         info,
         events.map((e) => e.hash),
         checkpoint,
         trusted,
-        false,
+        exact,
       )
     },
-    async checkpoint(secret) {
+    async checkpoint(secret, { expected } = {}) {
       const { info, events } = await read()
+      reviewed(info, expected)
       const body = statement(
         info,
         events.map((e) => e.hash),
@@ -483,13 +490,25 @@ export function createLedger(path, { key, budget = defaultBudget } = {}) {
         return commit(dir, parts, local.budget, true, local.info.segments - 1)
       })
     },
-    async archive(path) {
+    async archive(path, { expected, checkpoint, trusted } = {}) {
       const k = await core.key(key)
       ensure(!(await realpath(path)).startsWith((await realpath(dir)) + sep), 'ARCHIVE')
       return locked(dir, async () => {
         const state = await load(k)
-        const backup = await readBundle(path)
-        ensure(json(backup) === json(pack(state.parts)), 'ARCHIVE')
+        reviewed(state.info, expected)
+        if (checkpoint !== undefined || trusted !== undefined) {
+          ensure(checkpoint !== undefined && trusted !== undefined, 'CHECKPOINT')
+          checkPoint(
+            state.info,
+            state.events.map((e) => e.hash),
+            checkpoint,
+            trusted,
+            true,
+          )
+        }
+        // Compare approved bytes, including every frame and its order, before retiring anything.
+        const backup = await readFile(path, state.info.bytes)
+        ensure(backup === json(pack(state.parts)), 'ARCHIVE')
         const next = await core.append(k, core.fresh(state.tail), { kind: 'archive', actor: 'system' })
         const info = await commit(dir, [next.part], state.budget)
         cached = undefined
@@ -564,8 +583,10 @@ export function createLedger(path, { key, budget = defaultBudget } = {}) {
       ensure(['approve', 'deploy'].includes(kind) && !!ref, 'ACTION')
       return (await append({ ...options, kind, ref }, options)).event
     },
-    async export() {
-      return pack((await read()).parts)
+    async export({ expected } = {}) {
+      const { info, parts } = await read()
+      reviewed(info, expected)
+      return pack(parts)
     },
   }
 }
