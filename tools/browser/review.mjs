@@ -51,9 +51,15 @@ try{
           assert.ok((await page.innerText('#tests')).includes('2'));
           assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
           await page.selectOption('#probe','1');
-          assert.ok(await page.innerText('#results'));
+          const result=await page.innerText('#results');
+          assert.match(result,/Zähler danach|Next count|Kein Folgezustand|No next state/);
           await keys('reset');
           assert.equal(await page.inputValue('#probe'),'0');
+          await page.keyboard.press('Tab');
+          assert.equal(await page.evaluate(()=>document.activeElement.id),'results');
+          assert.equal(await page.getAttribute('#results','aria-live'),'polite');
+          await page.keyboard.press('Tab');
+          assert.equal(await page.evaluate(()=>document.activeElement.id),'tests');
           await keys('accept');
           assert.equal(await page.evaluate(()=>document.activeElement.id),'reason');
           if(slot===1&&i===0)await page.clock.fastForward(301000);

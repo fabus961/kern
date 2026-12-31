@@ -92,8 +92,8 @@ try{
     await page.click('#next');
     await page.focus('#probe');
     await speech('reviewReset',()=>page.keyboard.press('Tab'),/Wert zurücksetzen/i);
-    await speech('reviewResults',()=>page.focus('#results'),/Aufteilen|Warnung/i);
-    await speech('reviewTests',()=>page.focus('#tests'),/Tests bestanden/i);
+    await speech('reviewResults',()=>page.keyboard.press('Tab'),/Warnung.*Zähler danach/i);
+    await speech('reviewTests',()=>page.keyboard.press('Tab'),/Tests bestanden/i);
   }finally{await stopChild(capture)}
 }finally{
   try{await stopChild(reader)}finally{await browser.close()}
