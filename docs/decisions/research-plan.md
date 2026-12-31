@@ -32,7 +32,7 @@ Wiederkehrend bedeutet für diese Auswahl mindestens zweimal in vier Wochen. Min
 | --- | --- | --- | --- | --- | --- | ---: | --- |
 | … | … | … | … | … | … | … | … |
 
-**Vorschlag für eine Fortsetzung** · Keine kritische Fehlfreigabe mit Kern. In der Summe keine Zunahme von Fehlfreigaben, falschen Ablehnungen oder Abbrüchen. Zusätzlich entweder mindestens zwei vermiedene Fehlfreigaben insgesamt oder mindestens 20 % geringere typische Prüfzeit. Für die Zeit zählen falsche und fehlende Entscheidungen jeweils mit dem vollen Limit. Vergleiche je Person die Mittelwerte beider Blöcke und berichte den Median der relativen Ersparnisse, daneben die tatsächlichen Zeiten. Bei unvollständigen Blöcken oder nicht berechenbarem Verhältnis bleibt die Zeitfrage offen. Zeige Reihenfolgeeffekte. Diese Grenzen steuern einen weiteren Test und tragen keine Aussage über allgemeine Überlegenheit.
+**Vorschlag für eine Fortsetzung** · Keine kritische Fehlfreigabe mit Kern. In der Summe keine Zunahme von Fehlfreigaben, falschen Ablehnungen oder Abbrüchen. Zusätzlich entweder mindestens zwei vermiedene Fehlfreigaben insgesamt oder mindestens 20 % geringere typische Prüfzeit. Für die [Zeitwertung R08-2](rehearsals.md#r-08--prüfsitzungen-simulieren) zählen falsche, unzureichend begründete und fehlende Entscheidungen jeweils mit dem vollen Limit. Bei 300 Sekunden endet die Aufgabe als Abbruch. Vergleiche je Person die Mittelwerte beider Blöcke und berichte den Median der relativen Ersparnisse, daneben die tatsächlichen Zeiten. Bei unvollständigen Blöcken oder nicht berechenbarem Verhältnis bleibt die Zeitfrage offen. Zeige Reihenfolgeeffekte. Diese Grenzen steuern einen weiteren Test und tragen keine Aussage über allgemeine Überlegenheit.
 
 ## Vergleich der Werkzeuge
 

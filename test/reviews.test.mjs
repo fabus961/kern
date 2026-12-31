@@ -40,3 +40,38 @@ test('R-08 · paired time threshold, penalty, critical failures and partial obse
   assert.equal(assess(42,zero).saving,null);
   assert.equal(assess(42,zero).signal,false);
 });
+
+test('R-08 · deadline, denominators, order, false rejection, justified decisions and paired differences',()=>{
+  const rows=simulate(1931);
+  const a=rows.find(r=>r.method==='kern'&&r.id==='X1');
+  const b=rows.find(r=>r.method==='kern'&&r.id==='X3');
+  const c=rows.find(r=>r.method==='kern'&&r.id==='X4');
+  a.choice='reject';b.choice='accept';c.seconds=300;
+  const result=assess(1931,rows.reverse());
+  assert.equal(result.totals.rates.kern.falseAcceptance,1/16);
+  assert.equal(result.totals.rates.kern.falseRejection,1/16);
+  assert.equal(result.totals.difference.dropout,1/32);
+  assert.equal(result.totals.kern.justified,29);
+  assert.equal(result.critical[0].person,b.person);
+  assert.equal(result.people[a.person-1].difference.falseRejection,0.5);
+  assert.equal(result.byBlock[0].kern.decisions,16);
+  assert.equal(result.byOrder[a.order].current.decisions,8);
+  assert.equal(result.byTask.find(t=>t.id==='X3').kern.critical,1);
+  assert.equal(result.fieldApproved,false);
+  a.position=4;
+  assert.throws(()=>assess(1931,rows),/Allocation/);
+});
+test('R-08 · no timing benefit for unsupported decisions, critical stops outweigh net gains',()=>{
+  const rows=simulate(1);
+  for(const row of rows.filter(r=>r.method==='kern'))row.justified=false;
+  const unsupported=assess(1,rows);
+  assert.equal(unsupported.totals.kern.right,32);
+  assert.equal(unsupported.totals.kern.justified,0);
+  assert.equal(unsupported.totals.kern.actual,32*80);
+  assert.equal(unsupported.totals.kern.penalized,32*300);
+  assert.equal(unsupported.signal,false);
+  for(const row of rows.filter(r=>r.method==='current'&&r.id==='Y4'))row.choice='accept';
+  assert.equal(assess(1,rows).signal,true);
+  rows.find(r=>r.method==='kern'&&r.id==='Y1').choice='accept';
+  assert.equal(assess(1,rows).signal,false);
+});
