@@ -1,6 +1,7 @@
 async page=>{
+  // Keep the virtual reader in the test harness. The shipped document only permits its built script.
+  await page.addInitScript({path:"reader.js"});
   await page.reload();
-  await page.addScriptTag({path:"reader.js"});
   return page.evaluate(async()=>{
     const v=screenTest.virtual;
     const steps=[];

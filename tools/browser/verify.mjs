@@ -12,7 +12,7 @@ const cwd=process.cwd();
 try{
   await build({stdin:{contents:'export {virtual} from "@guidepup/virtual-screen-reader"',
     resolveDir:fileURLToPath(new URL('.',import.meta.url))},outfile:join(dir,'reader.js'),
-    bundle:true,platform:'browser',globalName:'screenTest'});
+    bundle:true,platform:'browser',globalName:'screenTest',footer:{js:'globalThis.screenTest=screenTest;'}});
   process.chdir(dir);
   for(const type of [chromium,firefox]){
     const executablePath=process.env['KERN_'+type.name().toUpperCase()];

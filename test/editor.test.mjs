@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import {test} from 'node:test';
 import {strict as assert} from 'node:assert';
 import {runInNewContext} from 'node:vm';
@@ -345,3 +346,13 @@ test('Playground lessons · full cartons, support priority and typed short-circu
   assert.deepEqual(route(true).out,{pageOnCall:false,queue:'teamLead'});
   assert.throws(()=>route('false'),{code:'TYPE'});
 });
+
+test('L-12 · the editor policy pins its one generated script and disallows connections',()=>{
+  const scripts=[...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)]
+  assert.equal(scripts.length,1)
+  const digest=createHash('sha256').update(scripts[0][1]).digest('base64')
+  assert.ok(html.includes("script-src 'sha256-"+digest+"';"))
+  assert.ok(html.includes("script-src-attr 'none';"))
+  assert.ok(html.includes("connect-src 'none';"))
+  assert.ok(!html.includes("script-src 'unsafe-inline'"))
+})

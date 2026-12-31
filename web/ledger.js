@@ -236,6 +236,7 @@ async function ledgerPanel() {
     function field(id, text) {
       const label = el('label', '', text),
         input = el('input', 'ledgerFile')
+      input.autocomplete = 'off'
       input.type = 'file'
       input.id = id
       label.append(input)
@@ -349,6 +350,8 @@ async function ledgerPanel() {
   )
   const filters = el('div', 'ledgerTools')
   const search = el('input')
+  search.autocomplete = 'off'
+  search.spellcheck = false
   search.type = 'search'
   search.placeholder = t('Knoten oder Referenz', 'Node or reference')
   search.setAttribute('aria-label', search.placeholder)

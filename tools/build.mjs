@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import {readFileSync, writeFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {check, test, run, parse, compile, load} from '../src/kern.mjs';
@@ -21,7 +22,7 @@ export function renderEditor(prompt = read('AI.md')) {
   const examples = Object.fromEntries(editorExamples.map(name => [name, readExample(name)]));
   const moduleText = (read('src/codec.mjs') + '\n' + read('src/kern.mjs'))
     .replace(/^import .* from '\.\/codec\.mjs';$/gm, '').replace(/^export /gm, '');
-  return read('web/index.html')
+  const html = read('web/index.html')
     .replace('<!doctype html>', () => '<!doctype html>\n<!--\n' + read('LICENSE') + '-->')
     .replace('<!-- VERSION -->',()=>version)
     .replace('/* STYLE */', () => read('web/style.css'))
@@ -32,6 +33,11 @@ export function renderEditor(prompt = read('AI.md')) {
     .replace('/* WORKSPACE */', () => read('web/workspace.js'))
     .replace('/* LEDGER */', () => read('src/ledger-core.mjs').replace('export function ledgerEngine','function ledgerEngine')+'\n'+read('web/ledger.js'))
     .replace('/* LAUNCH */', () => read('web/launch.js'));
+  // The standalone editor has one executable script, shared verbatim with the website.
+  const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+  assert.equal(scripts.length,1);
+  const digest=createHash('sha256').update(scripts[0][1],'utf8').digest('base64');
+  return html.replace('<!-- SCRIPT_DIGEST -->',digest);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
