@@ -36,7 +36,7 @@ Wiederkehrend bedeutet für diese Auswahl mindestens zweimal in vier Wochen. Min
 
 ## Vergleich der Werkzeuge
 
-**R-06 und R-09** · Baue eine neue Protokollversion neben [S1](study.md). Die [ersten S2-Kontrollen](study-s2.md) liegen vor. Alle sechs Varianten sind als [synthetischer Probelauf](rehearsals.md#r-09--sechs-varianten-durchspielen) umgesetzt. Die Wahl der praktischen Umgebung bleibt offen. Trenne den Nutzen der Sprache vom Nutzen der Werkzeuge. Lege für die praktische Frage vorab F gegen B fest. Die übrigen Vergleiche dienen der Fehlersuche.
+**R-06 und R-09** · Baue eine neue Protokollversion neben [S1](study.md). Die [ersten S2-Kontrollen](study-s2.md) liegen vor. Alle sechs Varianten sind als [synthetischer Probelauf](rehearsals.md#r-09--sechs-varianten-durchspielen) umgesetzt. Im [Übungsvergleich F gegen B](rehearsals.md#suchkosten-und-gegenproben) ist die Eingabe von F größer. Die Wahl der praktischen Umgebung bleibt offen. Trenne den Nutzen der Sprache vom Nutzen der Werkzeuge. Lege für die praktische Frage vorab F gegen B fest. Die übrigen Vergleiche dienen der Fehlersuche.
 
 | Arm | Sichtbarer Kontext und Rückgabe | Welche Frage ist damit erreichbar? |
 | --- | --- | --- |

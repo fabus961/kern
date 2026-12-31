@@ -72,11 +72,12 @@ Die Ausgabe bleibt ausdrücklich synthetisch. Für R-08 fehlen die praktische Au
 
 ## R-09 · Sechs Varianten durchspielen
 
-Die [Probe R09-1](../../tools/study/arms.mjs) verwendet zwei öffentliche Änderungsaufgaben und zwölf vorbereitete Antworten. Nach [Installation der Isolation](study-s2.md#plankontrolle-vor-dem-bericht) läuft alles lokal. Es gibt keinen Modellaufruf. Die 288 Anfragen aus R-10 sind ein späterer Planungsvorschlag.
+Die [Probe R09-2](../../tools/study/arms.mjs) verwendet zwei öffentliche Änderungsaufgaben und zwölf vorbereitete Antworten. Nach [Installation der Isolation](study-s2.md#plankontrolle-vor-dem-bericht) läuft alles lokal. Es gibt keinen Modellaufruf. Die 288 Anfragen aus R-10 sind ein späterer Planungsvorschlag.
 
 ```sh
 node tools/study/arms.mjs prompts
 node tools/study/arms.mjs
+node tools/study/arms.mjs report
 node --test test/arms.test.mjs
 node tools/study/verify.mjs
 ```
@@ -95,6 +96,23 @@ Der erste Befehl erzeugt die Anweisungen. Der zweite unterbricht die Probe nach 
 Die Suche vergleicht Wörter mit Teilen von Symbolnamen. Sie erhält weder Ziel-ID noch Referenzfälle. Pro Sucharm gibt es einen Suchlauf und bei fehlender eindeutiger Auswahl höchstens einen Rückfall auf den vollständigen Text. JavaScript ist auf einzeilige Deklarationen des Übungsformats begrenzt. Kern verlangt hier eine direkte Zuordnung der gewählten Berechnung zu einer Ausgabe. Das ist keine allgemeine Quelltextanalyse.
 
 Die Probe begrenzt Eingabe und Antwort jeweils auf 4.096 UTF-8-Bytes. Der Bericht weist Suchzeit, verwendete Bytes, Treffer der relevanten Stelle und Rückfälle pro Versuch aus. Tokenzahlen bleiben `null`. Die [Tests](../../test/arms.test.mjs) prüfen auch mehrdeutige Auswahl und veraltete Änderungen. Die künstlichen Antworten sind unabhängig von der Auswahl vorgegeben. Dass alle zwölf erwarteten Lösungen im [S2-Prüfer](study-s2.md) bestehen, prüft die technische Vergleichbarkeit. Es sagt nichts darüber aus, ob ein Modell diese Lösungen aus dem bereitgestellten Kontext erzeugen würde.
+
+### Suchkosten und Gegenproben
+
+**Frage** · Spart die automatisch gewählte Kern-Änderung F gegenüber einer gezielten JavaScript-Änderung B Kontext bei mindestens gleich guter Lösung? Für diese technische Probe zählen die tatsächlich an die Schnittstelle übergebenen UTF-8-Bytes. Mehr Bytes oder schlechtere Lösungen sprechen gegen diese Annahme. Der primäre Vergleich ist F gegen B, die Reihenfolge innerhalb jeder Aufgabe wird mit Startwert 42 gemischt. Der Plan bindet die Eingaben, Formathilfen, Auswahl, Reihenfolge und Übungsantworten an eine Prüfsumme. Die alte Probe [R09-1](https://github.com/fabus961/kern/tree/7ed2990/tools/study) bleibt im Git-Verlauf.
+
+| Arm | Quelltext im Kontext | Eingabe insgesamt | Vorgegebene Antwort |
+| --- | ---: | ---: | ---: |
+| A | 313 | 992 | 457 |
+| B | 146 | 821 | 172 |
+| C | 471 | 1.066 | 479 |
+| D | 471 | 1.098 | 153 |
+| E | 243 | 870 | 153 |
+| F | 243 | 870 | 153 |
+
+Alle Werte sind Summen in Bytes über die zwei öffentlichen Aufgaben. Der Quelltext ist in der Eingabe bereits enthalten. Beide Suchwege finden beide vorbereiteten Stellen beim ersten Versuch. F benötigt in der Eingabe 49 Bytes mehr als B. Mit den festen Antworten zusammen sind es 1.023 gegenüber 993 Bytes. Für diese beiden Beispiele gibt es damit keine Ersparnis gegenüber B. Die Namen der Beispiele begünstigen die Wortsuche. Die separat hinterlegte Liste der zu treffenden Stellen stammt aus der Übung und hat keine unabhängige Freigabe. Es gibt keine Messung realer Modellkosten, Qualität oder Signifikanz.
+
+`report` prüft alle zwölf Zeilen, Paare, Gruppenzuordnungen und Antwortformate vor der Aggregation. Für jede Variante und Familie stehen richtige Antworten, fehlende Antworten, ungültige Formate, Ziel-, Ausgabe-, Zustands-, Deklarations- und Zugriffsfehler getrennt bereit. Mehrere Gründe je Fehler sind möglich. `runnable` ist der Nenner für Regressionen, `potentialHarms` umfasst auch unbekannte Folgen. Für die Suche stehen Treffer, Fehlwahlen, Nachladen und Zeiten separat zur Verfügung. Beim Rückfall wird der gesamte Text einmal gezählt. `searchMs` misst die Auswahl, `judgeMs` die isolierte Bewertung. Tokenzahlen, Kosten sowie Modell- und Bedienzeit bleiben offen. Die [Kontrollen](../../test/arms.test.mjs) prüfen auch ein falsches Symbol, gleichwertige Suchtreffer, veraltete Änderungen und das Entfernen aller Referenzwerte aus dem Prompt.
 
 **Vor einer echten Messung** · R-04 und R-07 müssen die Wahl des Anwendungsfalls tragen. Suche, Vorlagen und Budget sind für die gewählte Umgebung neu festzulegen. Es fehlen eine unabhängige Prüfung, neue Aufgaben und eine gesonderte Entscheidung über den Modellbetrieb.
 

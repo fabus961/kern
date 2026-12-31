@@ -89,7 +89,7 @@ export function verdict(reason){
   return {success:false,regression:invalid?null:true,error:invalid?reason:'WRONG',reasons:invalid?[]:[reason]};
 }
 
-function validVerdict(row){
+export function validVerdict(row){
   const {success,regression,error,reasons}=row;
   if(!Array.isArray(reasons)||new Set(reasons).size!==reasons.length||!reasons.every(x=>flags.includes(x)))return false;
   if(error==='INVALID'||error==='REQUEST')return success===false&&regression===null&&!reasons.length;
