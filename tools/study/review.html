@@ -64,8 +64,10 @@ pre{margin:.85rem 0;background:#0f1716;border-left:3px solid var(--mint);padding
 <p id="legend"></p>
 <label for="probe" id="probeLabel"></label>
 <div class="row"><select id="probe"></select><button id="reset"></button></div>
-<div id="results" role="group" tabindex="0" aria-live="polite" aria-atomic="true" aria-labelledby="outcome"><span id="outcome" aria-hidden="true"></span></div>
-<div id="tests" role="group" tabindex="0" aria-labelledby="testCount"><span id="testCount" aria-hidden="true"></span></div>
+<div id="results" role="group" tabindex="0" aria-live="polite" aria-atomic="true" aria-labelledby="outcome tests">
+<span id="outcome" aria-hidden="true"></span>
+<p id="tests" aria-hidden="true"></p>
+</div>
 </div><div><label for="experience" id="experienceLabel"></label>
 <select id="experience"></select>
 <div id="decision" hidden>

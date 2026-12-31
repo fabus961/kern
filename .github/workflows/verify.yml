@@ -115,7 +115,7 @@ jobs:
       - if: always()
         run: |
           mkdir -p "$RUNNER_TEMP/clips"
-          for name in run list node error jump reviewReset reviewResults reviewTests; do
+          for name in run list node error jump reviewReset reviewResults; do
             file="$RUNNER_TEMP/$name.pcm"
             if test -s "$file"; then
               sox -L -t raw -r 16000 -b 16 -c 1 -e signed-integer "$file" "$RUNNER_TEMP/clips/$name.wav"

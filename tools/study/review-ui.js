@@ -74,7 +74,7 @@ function exercise(practice){
   $('reset').onclick=()=>{$('probe').selectedIndex=0;inspect()};
   text('reset','Wert zurücksetzen','Reset value');
   inspect();
-  text('testCount',task.tests+' von 2 Tests bestanden · '+(n-1)+unit+' und '+(n+1)+unit,
+  text('tests',task.tests+' von 2 Tests bestanden · '+(n-1)+unit+' und '+(n+1)+unit,
     task.tests+' of 2 tests passed · '+(n-1)+unit+' and '+(n+1)+unit);
   text('experienceLabel','Erfahrung mit dieser Darstellung','Experience with this format');
   options('experience',[['','Bitte wählen','Select'],['new','Neu','New'],['some','Gelegentlich','Occasional'],['regular','Regelmäßig','Regular']]);

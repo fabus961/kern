@@ -92,8 +92,8 @@ try{
     await page.click('#next');
     await page.focus('#probe');
     await speech('reviewReset',()=>page.keyboard.press('Tab'),/Wert zurücksetzen/i);
-    await speech('reviewResults',()=>page.keyboard.press('Tab'),/Warnung.*Zähler danach/i);
-    await speech('reviewTests',()=>page.keyboard.press('Tab'),/Tests bestanden/i);
+    await speech('reviewResults',()=>page.keyboard.press('Tab'),/Warnung.*Zähler danach.*Tests bestanden/i);
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'results');
   }finally{await stopChild(capture)}
 }finally{
   try{await stopChild(reader)}finally{await browser.close()}
@@ -109,8 +109,8 @@ for(const {name,expected,audible} of clips){
   assert.ok(audible>500,name+' silent');
   index=words.findIndex((text,i)=>i>index&&expected.test(text));
   assert.ok(index>=0,name+' missing from Orca transcript');
-  if(name==='reviewResults'||name==='reviewTests'){
-    const phrase=name==='reviewResults'?/Zähler danach/gi:/Tests bestanden/gi;
-    assert.equal(words[index].match(phrase)?.length,1,name+' repeated on focus');
+  if(name==='reviewResults'){
+    for(const phrase of [/Zähler danach/gi,/Tests bestanden/gi])
+      assert.equal(words[index].match(phrase)?.length,1,name+' repeated on focus');
   }
 }

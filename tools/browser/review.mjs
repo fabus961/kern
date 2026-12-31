@@ -51,7 +51,8 @@ try{
           assert.ok((await page.innerText('#tests')).includes('2'));
           assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
           await page.selectOption('#probe','1');
-          const result=await page.innerText('#results');
+          const readResult=async()=>[await page.innerText('#outcome'),await page.innerText('#tests')].join(' ');
+          const result=await readResult();
           assert.match(result,/Zähler danach|Next count|Kein Folgezustand|No next state/);
           assert.equal(await page.getByRole('group',{name:result,exact:true}).count(),1);
           await keys('reset');
@@ -59,12 +60,9 @@ try{
           await page.keyboard.press('Tab');
           assert.equal(await page.evaluate(()=>document.activeElement.id),'results');
           assert.equal(await page.getAttribute('#results','aria-live'),'polite');
+          assert.equal(await page.getByRole('group',{name:await readResult(),exact:true}).count(),1);
           await page.keyboard.press('Tab');
-          assert.equal(await page.evaluate(()=>document.activeElement.id),'tests');
-          for(const id of ['results','tests']){
-            const name=await page.innerText('#'+id);
-            assert.equal(await page.getByRole('group',{name,exact:true}).count(),1);
-          }
+          assert.equal(await page.evaluate(()=>document.activeElement.id),'reason');
           await keys('accept');
           assert.equal(await page.evaluate(()=>document.activeElement.id),'reason');
           if(slot===1&&i===0)await page.clock.fastForward(301000);
