@@ -19,6 +19,8 @@
 | R-22 | Sicherheit und Qualität | Negative API-Tests und vollständige Browserprobe auf einer leeren Testinstallation |
 | R-23 | Projektverantwortung | Freigaben separat dokumentieren. Unvollständige Prüfung sperrt die Erhebung. |
 | R-24 | Redaktion, unabhängige Prüfung | Grenzen der bisherigen Messungen auf der Website zeigen. Keine automatische Veröffentlichung. |
+| R-25 | Betrieb | Getrennten Einstieg ausliefern und MySQL-Migration ohne Altdaten prüfen. |
+| R-26 | Betrieb und Sicherheit | Serverprozess, Datenbank, Zwei-Faktor-Anmeldung, Abmeldung und gesperrten Start am Ziel prüfen. |
 
 ## Welche Frage gehört wohin?
 
@@ -40,11 +42,17 @@ Der [Studieneinstieg](https://research.kern-artificial.dev/) ist in [zwei Sprach
 
 Die lokale Generalprobe verwendet MySQL 8.4 und InnoDB. Die Umstellung übernimmt keine Altdaten. Im Test bleiben wiederholte Migrationen ohne Einfluss auf den Studienstatus. Die Probe prüft parallele Anmeldungen, Einmalcodes, Fristen und die Wiederherstellung nach Widerruf. Die Freigabe am Zielsystem ist ein eigener Schritt. Zugangsdaten bleiben außerhalb von Git und öffentlich ausgelieferten Ordnern.
 
+## R-26 · Getrennter Node.js-Dienst
+
+Der [Status des Dienstes](https://research.kern-artificial.dev/healthz) zeigt die technische Bereitschaft und die Sperre für echte Daten. Die Einrichtung auf der Subdomain wurde mit Node.js 24 und einem eigenen MySQL-Schema geprüft. Alle drei Studien waren pausiert. Beide Rollen konnten sich mit Schlüssel und Einmalcode anmelden. Die Sitzungscookies waren auf HTTPS beschränkt und nach der Abmeldung ungültig. Es wurden keine Studienantworten am Ziel eingegeben.
+
+Die Konfiguration liegt in der Node.js-Umgebung des Hosters. Passwort und Schlüsselmaterial werden als getrennte Secrets verwaltet. Der Webserver liefert nur den öffentlichen Unterordner und die vorgesehenen Anwendungsrouten aus. Der Modus `closed` sperrt neue Starts und Abgaben. Der [Löschcode](https://research.kern-artificial.dev/forschung/datenschutz/) bleibt nutzbar. Tests mit vollständigen Durchläufen erfolgen auf einer isolierten Datenbank. Die Wiederherstellung am Ziel und die unabhängigen Prüfungen aus R-23 bleiben offen.
+
 ## Stand der Umsetzung
 
 Die [deutsche Vorschau](https://kern-artificial.dev/forschung/) und [englische Vorschau](https://kern-artificial.dev/en/research/) laufen auf beiden Website-Domains. Die acht Unterseiten für Übung und Datenschutz stehen außerhalb der Sitemap. Die Formulare schicken keine Antworten. Die [Quellen](https://github.com/fabus961/kern-website/blob/main/tools/research.mjs) und die [Browserprüfung](https://github.com/fabus961/kern-website/blob/main/tools/research-browser.mjs) sind von der lokalen Studie getrennt.
 
-**R-15 bis R-20** · Das eigenständige Projekt `kern-research` benötigt als Nachbarn `kern-website`. In einem leeren Testsystem mit Node ab 24.12 und Docker Compose startet die Generalprobe mit den folgenden Befehlen. Keine echten Zugangsdaten oder Eingaben verwenden.
+**R-15 bis R-20** · Der lokale Docker-Test im Projekt `kern-research` benötigt als Nachbarn `kern-website`. In einem leeren Testsystem mit Node ab 24.12 und Docker Compose startet die Generalprobe mit den folgenden Befehlen. Keine echten Zugangsdaten oder Eingaben verwenden.
 
 ```sh
 cd kern-research
@@ -57,9 +65,10 @@ npm test
 npm run drill
 npx playwright install --only-shell chromium firefox
 npm run e2e
+npm run e2e:hosted
 ```
 
-Ein lokaler Proxy schaltet die Testoberfläche ausschließlich auf Loopback frei. Die API schreibt nach Zustimmung zu `demo-1` in MySQL. Die Studien beginnen pausiert. Das Dashboard unterscheidet Leitung und Analyse mit getrennten Schlüsseln und Einmalcodes. Das öffentliche Aufgabenmaterial von R08-2 ist im Dienst eingebettet. `kern-report-1` ist ein interner JSON-Bericht ohne Einzeldatensätze. Die technische Probe misst ab der Anforderung des Blatts, einschließlich Übertragungszeit. Für einen Feldvergleich muss die Abweichung vom Zeitpunkt der Anzeige vorab beurteilt werden.
+Beide Browsertests laufen auf Loopback. Der zweite prüft die eigenständige Node.js-Anwendung über einen lokalen HTTPS-Proxy. Die API schreibt nach Zustimmung zu `demo-1` in MySQL. Die Studien beginnen pausiert. Das Dashboard unterscheidet Leitung und Analyse mit getrennten Schlüsseln und Einmalcodes. Das öffentliche Aufgabenmaterial von R08-2 ist im Dienst eingebettet. `kern-report-1` ist ein interner JSON-Bericht ohne Einzeldatensätze. Die technische Probe misst ab der Anforderung des Blatts, einschließlich Übertragungszeit. Für einen Feldvergleich muss die Abweichung vom Zeitpunkt der Anzeige vorab beurteilt werden.
 
 **R-21 und R-22** · Die lokale Wiederherstellung aus dem verschlüsselten Archiv behielt genau eine von drei synthetischen Teilnahmen mit ihrer Antwort. Ein Widerruf und eine abgelaufene Sitzung blieben ausgeschlossen. Der Browsertest in Chromium und Firefox durchlief Bedarfsbogen, Feedback, acht Plätze, 16 Übungen und 64 Entscheidungen. Durchgängiges Freigeben ergibt acht kritische Fehlfreigaben mit Kern. Das erwartete negative Signal wurde erkannt. Nach dem ersten Widerruf fehlten acht Entscheidungen, nach allen Widerrufen waren beide Fachtabellen leer.
 
