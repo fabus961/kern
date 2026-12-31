@@ -107,7 +107,7 @@ export function ledgerEngine(Kern) {
       if(json(left)===json(right))return;
       if([left,right].every(x=>x&&typeof x==='object'&&!Array.isArray(x))){
         for(const name of new Set([...Object.keys(left),...Object.keys(right)]))
-          walk(path+'/'+name,left[name],right[name]);
+          walk(path+'/'+name.replaceAll('~','~0').replaceAll('/','~1'),Object.hasOwn(left,name)?left[name]:undefined,Object.hasOwn(right,name)?right[name]:undefined);
       }else changes.push({path,from:left,to:right});
     }
     walk('',a,b);
@@ -129,17 +129,22 @@ export function ledgerEngine(Kern) {
     require(e.ref===undefined||typeof e.ref==='string'&&/^[a-zA-Z0-9._-]{1,64}$/.test(e.ref));
     require(e.tests&&['passed','failed'].every(n=>Number.isSafeInteger(e.tests[n])&&e.tests[n]>=0));
   }
-  async function read(k,part,until){
+  function header(part){
     exact(part,'first id parent rows tip version');
     require(part.version===1&&typeof part.id==='string'&&/^[\w-]{22}$/.test(part.id)&&
       Number.isSafeInteger(part.first)&&part.first>0&&validHash(part.parent)&&validHash(part.tip)&&
       (part.first===1)===(part.parent===empty)&&Array.isArray(part.rows)&&part.rows.length>=1&&part.rows.length<=width);
+  }
+  async function read(k,part,until,quota={left:128*1024*1024}){
+    header(part);
     const events=[];
     let parent=part.parent,source,revision,selected;
     for(const row of part.rows){
       const seq=part.first+events.length,ctx=context(part,seq,parent);
       const e=await unseal(k,ctx,row);
       validate(e,seq);
+      quota.left-=bytes(json(e)).length;
+      require(quota.left>=0,'SIZE');
       require((seq===1)===(e.kind==='init'));
       const next=expand(source,e.data);
       if(next!==source){
@@ -220,10 +225,11 @@ export function ledgerEngine(Kern) {
       replayable:!!record.capture,data};
     validate(event,seq);
     const ctx=context(view.part,seq,view.part.tip);
+    const size=bytes(json(event)).length;
     const row=await seal(k,ctx,event),tip=await hash(ctx+'\n'+row);
     const part={...view.part,rows:[...view.part.rows,row],tip};
     const item=JSON.parse(json({...summary(event),hash:tip}));
-    return {part,last:seq,revision,source,events:[...view.events,item],event:item,value};
+    return {part,size,last:seq,revision,source,events:[...view.events,item],event:item,value};
   }
   const select=(events,{node,actor,kind,after=0,limit=50}={})=>{
     require(Number.isSafeInteger(limit)&&limit>0&&limit<=500&&Number.isSafeInteger(after)&&after>=0&&
@@ -231,5 +237,5 @@ export function ledgerEngine(Kern) {
     return events.filter(e=>e.seq>after&&(!actor||e.actor===actor)&&(!kind||e.kind===kind)&&
       (!node||e.nodes.some(n=>n===node||n.endsWith('/'+node)))).slice(0,limit);
   };
-  return {generateKey,key,fresh,hash,read,append,diff,select,require,width,seal,unseal};
+  return {header,context,generateKey,key,fresh,hash,read,append,diff,select,require,width,seal,unseal};
 }

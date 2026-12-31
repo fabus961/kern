@@ -2,7 +2,7 @@
 import {open,lstat,mkdir,rename,unlink,link} from 'node:fs/promises'
 import {constants} from 'node:fs'
 import {resolve,join,dirname} from 'node:path'
-import {createHash,randomUUID} from 'node:crypto'
+import {createHash,randomUUID,createPrivateKey,createPublicKey,generateKeyPairSync,sign,verify} from 'node:crypto'
 import * as Kern from './kern.mjs'
 import {ledgerEngine} from './ledger-core.mjs'
 
@@ -91,15 +91,15 @@ function structure(parts,budget){
 async function scan(k,parts,budget,seq){
   const info=structure(parts,budget)
   let selected,tail
-  const events=[]
+  const events=[],quota={left:maximum}
   for(const part of parts){
-    tail=await core.read(k,part,seq)
+    tail=await core.read(k,part,seq,quota)
     if(tail.selected)selected=tail.selected
     events.push(...tail.events)
   }
   if(info.first>1)ensure(events[0].kind==='archive')
   if(seq!==undefined)ensure(selected,'SEQUENCE')
-  return {info,events,tail,selected}
+  return {info,events,tail,selected,left:quota.left}
 }
 function pack(parts){return {version:1,parts}}
 function unpack(data){
@@ -170,6 +170,63 @@ export async function writeBundle(path,data){
   await syncDirectory(dirname(resolve(path)))
 }
 
+export async function writeSigningKey(path){
+  const pair=generateKeyPairSync('ed25519')
+  await writeNew(path,pair.privateKey.export({format:'pem',type:'pkcs8'}))
+  await writeNew(path+'.pub',pair.publicKey.export({format:'pem',type:'spki'}))
+  await syncDirectory(dirname(resolve(path)))
+}
+export async function readSigningKey(path){
+  return readFile(path,4096)
+}
+// A Merkle commitment to ordered frame digests. Promote an unpaired rightmost subtree.
+function merkle(ids){
+  let level=ids.map(id=>hash(Buffer.from('00'+id,'hex')))
+  while(level.length>1){
+    const parents=[]
+    for(let i=0;i<level.length;i+=2){
+      parents.push(i+1===level.length?level[i]:hash(Buffer.from('01'+level[i]+level[i+1],'hex')))
+    }
+    level=parents
+  }
+  return level[0]
+}
+function statement(info,ids){
+  return {version:1,id:info.id,first:info.first,previous:info.previous,
+    last:info.first+ids.length-1,tip:ids.at(-1),root:merkle(ids)}
+}
+const signed=body=>Buffer.from('KernLedger-Checkpoint-v1\n'+json(body))
+function checkPoint(info,ids,checkpoint,trusted,exact){
+  ensure(checkpoint&&Number.isSafeInteger(checkpoint.last)&&checkpoint.last>=info.first&&
+    checkpoint.last<=info.last&&(!exact||checkpoint.last===info.last),'RANGE')
+  const expected=statement(info,ids.slice(0,checkpoint.last-info.first+1))
+  const signature=checkpoint.signature
+  ensure(typeof signature==='string'&&signature.length===86&&
+    json(checkpoint)===json({...expected,signature}),'CHECKPOINT')
+  const pub=createPublicKey(trusted)
+  const bytes=Buffer.from(signature,'base64url')
+  ensure(pub.asymmetricKeyType==='ed25519'&&bytes.toString('base64url')===signature&&
+    verify(null,signed(expected),pub,bytes),'SIGNATURE')
+  return {...info,signedThrough:expected.last}
+}
+// A witness only sees the envelope, encrypted rows and a separately trusted public key.
+export function verifyBundle(bundle,checkpoint,trusted){
+  const parts=unpack(bundle),info=structure(parts,maximum)
+  const ids=[]
+  for(const p of parts){
+    core.header(p)
+    let parent=p.parent
+    for(const [i,row] of p.rows.entries()){
+      ensure(typeof row==='string'&&/^[\w-]{16}\.[\w-]+$/.test(row))
+      parent=hash(core.context(p,p.first+i,parent)+'\n'+row)
+      ids.push(parent)
+    }
+    ensure(parent===p.tip)
+  }
+  const {budget,...verified}=checkPoint(info,ids,checkpoint,trusted,true)
+  return verified
+}
+
 // Every operation reloads the committed head. The private cache only skips decoding identical data.
 export function createLedger(path,{key,budget=defaultBudget}={}){
   const dir=resolve(path)
@@ -199,11 +256,12 @@ export function createLedger(path,{key,budget=defaultBudget}={}){
       const {parts,tail}=state
       const rotate=tail.part.rows.length>=core.width||byteLength(tail.part)>=segmentBytes
       const next=await core.append(k,rotate?core.fresh(tail):tail,request)
+      ensure(state.left>=next.size,'SIZE')
       if(rotate)parts.push(next.part)
       else parts[parts.length-1]=next.part
       const info=await commit(dir,parts,state.budget,true,state.info.segments-1)
       const events=[...state.events,next.event]
-      cached={fingerprint:hash(json([parts,state.budget])),view:{info,events,tail:{
+      cached={fingerprint:hash(json([parts,state.budget])),view:{info,events,left:state.left-next.size,tail:{
         part:next.part,last:next.last,revision:next.revision,source:next.source,events:next.events}}}
       return structuredClone({event:next.event,value:next.value})
     })
@@ -214,7 +272,54 @@ export function createLedger(path,{key,budget=defaultBudget}={}){
       const state=await core.append(k,core.fresh(),{...meta,kind:'init',program})
       return start([state.part])
     },
-    async verify(){return structuredClone((await read()).info)},
+    async verify(checkpoint,trusted){
+      const {info,events}=await read()
+      if(checkpoint===undefined&&trusted===undefined)return structuredClone(info)
+      return checkPoint(info,events.map(e=>e.hash),checkpoint,trusted,false)
+    },
+    async checkpoint(secret){
+      const {info,events}=await read()
+      const body=statement(info,events.map(e=>e.hash))
+      const privateKey=createPrivateKey(secret)
+      ensure(privateKey.asymmetricKeyType==='ed25519','SIGNATURE')
+      return {...body,signature:sign(null,signed(body),privateKey).toString('base64url')}
+    },
+    async sync(bundle,checkpoint,trusted){
+      const parts=unpack(structuredClone(bundle))
+      verifyBundle(pack(parts),checkpoint,trusted)
+      const k=await core.key(key)
+      const candidate=await scan(k,parts,maximum)
+      try{await checkDirectory(dir)}catch(e){
+        if(e.code==='ENOENT')return start(parts)
+        throw e
+      }
+      return locked(dir,async()=>{
+        const local=await load(k)
+        const {id,first,last,tip}=local.info
+        ensure(candidate.info.id===id&&candidate.info.first===first&&candidate.info.last>last&&
+          candidate.events[last-first]?.hash===tip,'FORK')
+        return commit(dir,parts,local.budget,true,local.info.segments-1)
+      })
+    },
+    async archive(path){
+      const k=await core.key(key)
+      ensure(!resolve(path).startsWith(dir+'/')&&!resolve(path).startsWith(dir+'\\'),'ARCHIVE')
+      return locked(dir,async()=>{
+        const state=await load(k)
+        const backup=await readBundle(path)
+        ensure(json(backup)===json(pack(state.parts)),'ARCHIVE')
+        const next=await core.append(k,core.fresh(state.tail),{kind:'archive',actor:'system'})
+        const info=await commit(dir,[next.part],state.budget)
+        cached=undefined
+        for(const part of state.parts.slice(0,-1)){
+          const text=json(part),file=join(dir,hash(text)+'.segment')
+          ensure(await readFile(file)===text)
+          await unlink(file)
+        }
+        await syncDirectory(dir)
+        return info
+      })
+    },
     async log(filter){return structuredClone(core.select((await read()).events,filter))},
     async inspect(seq){
       ensure(Number.isSafeInteger(seq),'SEQUENCE')

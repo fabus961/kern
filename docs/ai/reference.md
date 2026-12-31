@@ -76,7 +76,7 @@ Install `npm install kern-graph`. Public entry points are `kern-graph`, `kern-gr
 
 [Runtime](../../src/kern.mjs) exports `catalog`, `check`, `compile`, `decompile`, `diagnose`, `disassemble`, `load`, `parse`, `patch`, `previewPatch`, `run`, `runAsync`, `slice`, `test`.
 
-[Ledger](../users/ledger.md) exports `createLedger`, `generateLedgerKey`, `readBundle`, `readLedgerKey`, `writeBundle`, `writeLedgerKey`.
+[Ledger](../users/ledger.md) exports `createLedger`, `generateLedgerKey`, `readBundle`, `readLedgerKey`, `readSigningKey`, `verifyBundle`, `writeBundle`, `writeLedgerKey`, `writeSigningKey`.
 
 [Node host](../../src/host.mjs) exports `createServices`, `inspectState`, `planServices`, `withState`.
 
@@ -114,7 +114,11 @@ Kern 1.3.1 · Programs, bytecode and runtime
   node cli.mjs ledger inspect N | diff N M | program [N] | export NEW.kledger
   node cli.mjs ledger record PROGRAM | test | preview CHANGES | patch CHANGES | snapshot | restore N
   node cli.mjs ledger approve REF | deploy REF
-Ledger commands use --key FILE and optional --dir DIR (default .kern-ledger).
+  node cli.mjs ledger sign-key NEW.ledger-sign | checkpoint SIGNING_KEY NEW_CHECKPOINT
+  node cli.mjs ledger verify --checkpoint FILE --public FILE
+  node cli.mjs ledger witness BUNDLE CHECKPOINT PUBLIC_KEY | sync BUNDLE CHECKPOINT PUBLIC_KEY
+  node cli.mjs ledger archive VERIFIED_BACKUP
+Use --key FILE and optional --dir DIR (default .kern-ledger) except for keygen, sign-key and witness.
 Writes support --expected TIP, --actor ROLE and --ref ID. enable is an alias for init.
 The encrypted history includes program literals and tests. Protect the separate key.
 Ordinary commands remain unrecorded. Ledger operations never overwrite program files.

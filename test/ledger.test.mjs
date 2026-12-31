@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {spawnSync} from 'node:child_process'
-import {createLedger,generateLedgerKey} from '../src/ledger.mjs'
+import {writeSigningKey,readSigningKey,writeBundle,verifyBundle,createLedger,generateLedgerKey} from '../src/ledger.mjs'
 const file=fileURLToPath(new URL('../examples/upload.kern.json',import.meta.url))
 const program=JSON.parse(await readFile(file,'utf8'))
 const changes=[{id:'chunked',was:['gt','$sizeMB',50],set:['lt',50,'$sizeMB']}]
@@ -87,4 +87,75 @@ test('L-07 · configured limit rejects a write atomically',async t=>{
     }
   }
   assert.fail('Budget not enforced')
+})
+
+async function keys(root,name='admin'){
+  const path=join(root,name+'.ledger-sign')
+  await writeSigningKey(path)
+  return [await readSigningKey(path),await readSigningKey(path+'.pub')]
+}
+test('L-07 · rotate, authenticate sealed files, require exact backup before retirement',async t=>{
+  const {root,dir,book,first,key}=await setup(t)
+  const path=join(root,'backup.kledger')
+  const [secret,pub]=await keys(root)
+  await writeBundle(path,await book.export())
+  for(let n=0;n<64;n++)await book.test()
+  const info=await book.verify()
+  assert.equal(info.segments,2)
+  assert.equal((await book.inspect(65)).storage,'snapshot')
+  await assert.rejects(book.archive(path),/ARCHIVE/)
+  const sealed=join(dir,(await readdir(dir)).find(name=>name.endsWith('.segment')))
+  const raw=await readFile(sealed,'utf8')
+  await writeFile(sealed,raw.slice(0,-1))
+  await assert.rejects(book.verify(),/INTEGRITY/)
+  await writeFile(sealed,raw)
+  const data=await book.export(),point=await book.checkpoint(secret)
+  assert.equal(verifyBundle(data,point,pub).signedThrough,65)
+  await writeBundle(path+'.2',data)
+  const next=await book.archive(path+'.2')
+  await assert.rejects(stat(sealed),/ENOENT/)
+  assert.equal(next.first,66)
+  assert.equal(next.previous,info.tip)
+  assert.equal(next.id,first.id)
+  assert.deepEqual(await book.program(),program)
+  assert.equal((await book.inspect(66)).kind,'archive')
+  const recovered=createLedger(join(root,'recovered'),{key})
+  assert.equal((await recovered.sync(data,point,pub)).tip,info.tip)
+  assert.deepEqual(await recovered.program(1),program)
+})
+test('L-08 · checkpoints bind ciphertext, range and pinned signer even without a decryption key',async t=>{
+  const {root,book,head}=await setup(t)
+  const [secret,pub]=await keys(root)
+  const [,other]=await keys(root,'other')
+  const raw=await readFile(head)
+  await book.test()
+  await book.mark('approve','review-19')
+  const checkpoint=await book.checkpoint(secret)
+  const bundle=await book.export()
+  assert.equal(verifyBundle(bundle,checkpoint,pub).signedThrough,3)
+  assert.throws(()=>verifyBundle(bundle,checkpoint,other),/SIGNATURE/)
+  assert.throws(()=>verifyBundle(bundle,{...checkpoint,root:'a'.repeat(64)},pub),/CHECKPOINT/)
+  bundle.parts[0].rows.reverse()
+  assert.throws(()=>verifyBundle(bundle,checkpoint,pub),/INTEGRITY/)
+  await book.test()
+  assert.equal((await book.verify(checkpoint,pub)).signedThrough,3)
+  await writeFile(head,raw)
+  await assert.rejects(book.verify(checkpoint,pub),/RANGE/)
+})
+test('L-11 · replicas accept a signed extension and reject replay, forks and wrong keys',async t=>{
+  const {root,book,key}=await setup(t)
+  const [secret,pub]=await keys(root)
+  const mirror=createLedger(join(root,'mirror'),{key})
+  const sync=async target=>target.sync(await book.export(),await book.checkpoint(secret),pub)
+  await assert.rejects(sync(createLedger(join(root,'bad'),{key:generateLedgerKey()})),/INTEGRITY/)
+  await sync(mirror)
+  await assert.rejects(sync(mirror),/FORK/)
+  await book.patch(changes)
+  await sync(mirror)
+  assert.deepEqual(await book.verify(),await mirror.verify())
+  const local=await mirror.snapshot()
+  await book.test()
+  await book.snapshot()
+  await assert.rejects(sync(mirror),/FORK/)
+  assert.equal((await mirror.verify()).tip,local.hash)
 })

@@ -48,3 +48,22 @@ const recent = await history.log({node: 'chunked', after: 0, limit: 10})
 Keep keys outside the history, project and version control. Back them up separately. Losing a key makes the encrypted history unrecoverable. On Unix use owner-only files (`chmod 600`) and directories (`chmod 700`). On Windows restrict access with filesystem ACLs. Use an owned directory with trusted ancestors. No network shares. If a writer crashes, stop all writers, preserve a copy of the directory, run `verify` and check the last event before removing a stale `LOCK`. Never blindly retry after an I/O failure. Check whether the operation already committed. Files named `.pending-*` are never authoritative.
 
 Treat program literals, initial state and tests as confidential. Even summaries can disclose paths, counts and fingerprints of predictable values. Anyone with the key can read the entire history and create a replacement. A local verification alone cannot detect replacement or rollback of the entire directory.
+
+## Checkpoints and replicas
+
+Keep the signing key with the reviewer. Transfer the public key to the witness through a trusted channel independent of the bundle. Keep the latest accepted checkpoint on separate storage. File commands refuse to overwrite existing files. Use fresh names and ensure Unix permissions are private even on transferred files.
+
+```sh
+node cli.mjs ledger sign-key review.ledger-sign
+node cli.mjs ledger checkpoint review.ledger-sign review.kledger.checkpoint --key dev.ledger-key
+node cli.mjs ledger witness review.kledger review.kledger.checkpoint review.ledger-sign.pub
+node cli.mjs ledger verify --checkpoint review.kledger.checkpoint --public review.ledger-sign.pub --key dev.ledger-key
+node cli.mjs ledger sync review.kledger review.kledger.checkpoint review.ledger-sign.pub --dir replica --key dev.ledger-key
+```
+
+- Freeze writes between export and signing. `witness` checks exact signed coverage of encrypted frames, their order, ledger ID, predecessor, tip and Merkle root without a decryption key. It cannot assess the plaintext, authorship, wall clock or completeness of logging. `verify` also decrypts and reconstructs the local history. A matching older checkpoint authenticates only the prefix through `signedThrough`. Never accept a checkpoint just because it arrived with the backup.
+- `sync` initializes a new directory or advances a matching local range. It requires a signature over the entire incoming bundle, the decryption key, a valid reconstruction and an exact local prefix. Replays, divergent writers and range changes stop. Keep divergent histories in separate directories and review changes manually. Never distribute a key to someone who should only witness a checkpoint.
+- Each segment rotates at 64 entries or after reaching 256 KiB. Programs are limited to one million UTF-16 code units. A range allows 4,096 segments, 100,000 events and 128 MiB of decoded event JSON. A frame allows 8 MiB of decoded JSON. Archive early when using large programs or captures.
+- Set a review interval for storage usage. Export, sign, witness and test recovery to a separate directory before retirement. Retain the verified copy on separately administered storage with the required lifetime. For enforced immutability configure write-once storage there. Set deletion dates for backups and keys according to the sensitivity of the program.
+- `node cli.mjs ledger archive review.kledger --key dev.ledger-key` checks that the external file matches the entire current encrypted range byte for byte, commits a new full snapshot linked to its tip, then removes the retired local segments. This is an explicit, destructive retention decision. The command cannot ensure long-term durability of an external backup. Paired signatures and independent copies are an operator responsibility.
+- After retirement, compare the new `previous` to the prior signed `tip` and confirm the same `id` and contiguous sequence. Sign the new range and bootstrap new replicas in fresh directories. Query old details in a recovered replica. A new range alone cannot reconstruct retired events. Old files may remain in backups, pending files and filesystem snapshots. There is no secure erase guarantee.

@@ -1,7 +1,7 @@
-import {createLedger,readLedgerKey,writeLedgerKey,writeBundle} from './ledger.mjs'
+import {createLedger,readLedgerKey,readBundle,readSigningKey,writeSigningKey,verifyBundle,writeLedgerKey,writeBundle} from './ledger.mjs'
 
 const spec={
-  keygen:[1], init:[1,'budget'], enable:[1,'budget'], verify:[0],
+  keygen:[1], init:[1,'budget'], enable:[1,'budget'], verify:[0,'checkpoint','public'], 'sign-key':[1], checkpoint:[2], witness:[3], sync:[3], archive:[1],
   log:[0,'node','actor','kind','after','limit'], inspect:[1], diff:[2], program:[0,1],
   record:[1], test:[0], preview:[1], patch:[1], snapshot:[0], restore:[1],
   approve:[1], deploy:[1], export:[1],
@@ -10,7 +10,7 @@ const writes=['record','test','preview','patch','snapshot','restore','approve','
 export async function ledgerCommand([action,...args],{readJSON,usage}){
   if(!Object.hasOwn(spec,action))usage('Unknown ledger command.')
   const allowed=[...spec[action]]
-  if(action!=='keygen')allowed.push('dir','key')
+  if(!['keygen','sign-key','witness'].includes(action))allowed.push('dir','key')
   if(writes.includes(action))allowed.push('actor','ref','expected')
   const pos=[],opts={}
   for(let i=0;i<args.length;i++){
@@ -23,16 +23,17 @@ export async function ledgerCommand([action,...args],{readJSON,usage}){
     opts[name]=value
   }
   if(!allowed.includes(pos.length)||pos.filter(x=>x==='-').length>1)usage('Incorrect ledger arguments.')
-  const [a,b]=pos
+  const [a,b,c]=pos
   const integer=value=>{
     if(!/^(0|[1-9]\d*)$/.test(value)||!Number.isSafeInteger(Number(value)))usage('Expected an unsigned integer.')
     return Number(value)
   }
-  if(action==='keygen'){
+  if(action==='keygen'||action==='sign-key'){
     if(a==='-')usage('Choose a new private key file.')
-    await writeLedgerKey(a)
+    await (action==='keygen'?writeLedgerKey:writeSigningKey)(a)
     return {created:true}
   }
+  if(action==='witness')return verifyBundle(await readBundle(a),await readBundle(b),await readSigningKey(c))
   if(!opts.key)usage('Supply --key FILE. Never pass a key as text.')
   const key=await readLedgerKey(opts.key)
   const dir=opts.dir??'.kern-ledger'
@@ -42,7 +43,17 @@ export async function ledgerCommand([action,...args],{readJSON,usage}){
   switch(action){
     case 'init':
     case 'enable':return book.init(readJSON(a))
-    case 'verify':return book.verify()
+    case 'verify':
+      if(!!opts.checkpoint!==!!opts.public)usage('Supply both --checkpoint and --public.')
+      return opts.checkpoint?book.verify(await readBundle(opts.checkpoint),await readSigningKey(opts.public)):book.verify()
+    case 'archive':return book.archive(a)
+    case 'checkpoint':{
+      if(b==='-')usage('Choose a new checkpoint file.')
+      const point=await book.checkpoint(await readSigningKey(a))
+      await writeBundle(b,point)
+      return point
+    }
+    case 'sync':return book.sync(await readBundle(a),await readBundle(b),await readSigningKey(c))
     case 'log':return book.log({actor:opts.actor,node:opts.node,kind:opts.kind,
       after:opts.after?integer(opts.after):0,limit:opts.limit?integer(opts.limit):50})
     case 'inspect':return book.inspect(integer(a))
