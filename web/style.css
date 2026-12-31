@@ -97,3 +97,17 @@ header{background:#090e0f}
 .lessonList{display:flex;flex-wrap:wrap;gap:8px}
 .lessonList button{padding:8px 12px;border:1px solid var(--line);white-space:normal;height:auto}
 #dialogBody .workspaceHelp{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+
+#workspace #ledger.active{color:var(--mint)}
+#workspace #ledger.paused{color:#ff987e}
+#ledgerFeed{display:grid;gap:6px;max-height:34vh;overflow:auto;margin-top:12px}
+#ledgerFeed button{justify-content:flex-start;text-align:left;white-space:normal;overflow-wrap:anywhere;line-height:1.55;height:auto}
+#ledgerFeed button[aria-current=true]{border-color:var(--mint);color:var(--mint)}
+.ledgerTools{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.ledgerTools input,.ledgerTools select,.ledgerFile{max-width:100%;min-width:0;background:#101819;border:1px solid var(--line);border-radius:6px;color:inherit;padding:8px;font:inherit}
+.ledgerFile{display:block;width:100%;margin:5px 0 12px}
+#ledgerDetail{overflow-wrap:anywhere}
+#ledgerDetail pre{white-space:pre-wrap;overflow-wrap:anywhere}
+#ledgerDetail ins{color:var(--mint);text-decoration:none}
+#ledgerDetail del{color:#ffae99}
+@media(max-width:850px){#ledger span{display:none}}

@@ -284,6 +284,12 @@ export function createLedger(path,{key,budget=defaultBudget}={}){
       ensure(privateKey.asymmetricKeyType==='ed25519','SIGNATURE')
       return {...body,signature:sign(null,signed(body),privateKey).toString('base64url')}
     },
+    // For the owner's own editor export only. Never replaces or merges an existing history.
+    async importLocal(bundle){
+      const parts=unpack(structuredClone(bundle))
+      await scan(await core.key(key),parts,budget)
+      return start(parts)
+    },
     async sync(bundle,checkpoint,trusted){
       const parts=unpack(structuredClone(bundle))
       verifyBundle(pack(parts),checkpoint,trusted)

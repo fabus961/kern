@@ -144,6 +144,7 @@ function choose(id,input,patch){
   loadProgram(ex.p,input??ex.input,id,[patch??patches[id]],contextFor(ex.p,ex));
 }
 function discard(keys){
+  if(!keys&&!ledgerDiscard(currentDoc))return false;
   const pending=changed(keys);
   return !pending.length||confirm(tr('Ungespeicherte Änderungen in ')+pending.map(key=>tr(sections[key])).join(', ')+tr(' verwerfen?'));
 }
@@ -215,6 +216,7 @@ $('patchBtn').onclick=()=>{
   try{
     const source=texts.program,edits=texts.patch;
     const p=Kern.parse(source),changes=Kern.parse(edits);
+    trackLedger(p,{kind:'preview',changes});
     const impact=Kern.previewPatch(p,changes);
     const area=show(impact.tests.failed?tr('Patch abgewiesen'):tr('Patch prüfen'));
     for(const [label,items] of [[tr('Ausgaben'),impact.outputs],[tr('Funktionen'),impact.functions],[tr('Folgezustände'),impact.next]]){
@@ -225,6 +227,7 @@ $('patchBtn').onclick=()=>{
       impact.tests.passed+tr(' Tests bestanden · ')+impact.tests.failed+tr(' fehlgeschlagen')));
     if(!impact.tests.failed)area.append(button(tr('Patch anwenden'),()=>{
       if(source!==texts.program||edits!==texts.patch)return notify(tr('Bitte den Patch erneut prüfen.'));
+      trackLedger(p,{kind:'patch',changes});
       texts.program=format(Kern.patch(p,changes));
       $('modal').close();selectTab('program');execute();notify(tr('Patch übernommen'));
     },'primary'));
@@ -404,6 +407,7 @@ function execute(advance=false){
     const p=Kern.parse(texts.program),shape=Kern.check(p);
     stage=tr('Eingaben');const input=Kern.parse(texts.input);
     stage=tr('Laufzeit');const ctx=readContext();
+    if(advance)trackLedger(p,{kind:'run',input,...ctx});
     stage=tr('Ausführung');const result=Kern.run(p,input,{trace:true,...ctx}),checks=Kern.test(p);
     if(result.state){
       const commit=advance&&!checks.failed;

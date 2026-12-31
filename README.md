@@ -40,6 +40,10 @@ In the [upload planner](https://kern-artificial.dev/en/?example=upload#playgroun
 
 [Download the standalone editor](https://github.com/fabus961/kern/releases/latest/download/Kern.html) and open it locally. Try the upload example, inspect the graph and export the workspace to keep all your tabs and drafts. The [editor guide](docs/users/editor.md) explains offline storage and recovery.
 
+## Kern Ledger
+
+Which patch changed the upload decision at 50 MB? [Kern Ledger](docs/users/ledger.md) connects checked revisions, test counts and rejected proposals in an opt-in encrypted history. Try **Ledger** in the [editor](https://kern-artificial.dev/editor.html?lang=en&example=upload) or use `kern ledger` and `kern-graph/ledger`. Compare revisions and restore one as a new event. For team review keep a signed checkpoint separately. Local files alone cannot prove that the entire history was never replaced.
+
 ## Run the source demo
 
 ```sh

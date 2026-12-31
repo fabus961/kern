@@ -1,7 +1,7 @@
 import {createLedger,readLedgerKey,readBundle,readSigningKey,writeSigningKey,verifyBundle,writeLedgerKey,writeBundle} from './ledger.mjs'
 
 const spec={
-  keygen:[1], init:[1,'budget'], enable:[1,'budget'], verify:[0,'checkpoint','public'], 'sign-key':[1], checkpoint:[2], witness:[3], sync:[3], archive:[1],
+  keygen:[1], init:[1,'budget'], enable:[1,'budget'], verify:[0,'checkpoint','public'], 'sign-key':[1], checkpoint:[2], witness:[3], sync:[3], 'import-local':[1,'budget'], archive:[1],
   log:[0,'node','actor','kind','ref','after','limit'],why:[1,'limit','after','ref'],run:[1,'state','mock','capture'],replay:[1], inspect:[1], diff:[2], program:[0,1],
   record:[1], test:[0], preview:[1], patch:[1], snapshot:[0], restore:[1],
   approve:[1], deploy:[1], export:[1],
@@ -54,6 +54,7 @@ export async function ledgerCommand([action,...args],{readJSON,usage}){
       await writeBundle(b,point)
       return point
     }
+    case 'import-local':return book.importLocal(await readBundle(a))
     case 'sync':return book.sync(await readBundle(a),await readBundle(b),await readSigningKey(c))
     case 'log':return book.log({actor:opts.actor,node:opts.node,kind:opts.kind,ref:opts.ref,
       after:opts.after?integer(opts.after):0,limit:opts.limit?integer(opts.limit):50})

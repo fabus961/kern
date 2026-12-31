@@ -81,6 +81,7 @@ jobs:
       - run: npm ci --prefix tools/browser --ignore-scripts --no-audit --no-fund
       - run: tools/browser/node_modules/.bin/playwright install --with-deps --only-shell chromium firefox
       - run: node tools/browser/verify.mjs
+      - run: node tools/browser/ledger.mjs
       - run: node tools/browser/review.mjs
       - run: git diff --exit-code
 

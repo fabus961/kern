@@ -1,5 +1,5 @@
 // A document owns its source, inputs, runtime and draft as one undoable unit.
-// Only the current revision can be persisted. Never store history or trace output.
+// Only the current revision can be persisted. Autosave excludes history and traces. Ledger has a separate export.
 const documents=[],storageKey='kern.workspace.1',maxDocuments=12;
 let currentDoc,autosave=false,stored=null,persistTimer,lastWriteOK=false;
 const keys=Object.keys(sections);
@@ -36,6 +36,7 @@ function refreshBar(){
   $('newDoc').disabled=documents.length>=maxDocuments;
 }
 function remember(typing=false){
+  ledgerIndicator();
   const doc=currentDoc;
   const time=Date.now();
   if(!same(revision(doc),texts)){
@@ -78,6 +79,7 @@ function newDocument(id='empty'){
   return true;
 }
 function closeDocument(doc){
+  if(!ledgerDiscard(doc))return;
   if(unsaved(doc)&&!confirm(tr('Ungespeicherte Änderungen verwerfen?')))return;
   const index=documents.indexOf(doc);
   documents.splice(index,1);
@@ -212,7 +214,7 @@ window.addEventListener('pagehide',persist);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)persist()});
 window.addEventListener('beforeunload',e=>{
   if(autosave)persist();
-  if(!(autosave&&lastWriteOK)&&documents.some(unsaved)){e.preventDefault();e.returnValue=''}
+  if(documents.some(ledgerDirty)||(!(autosave&&lastWriteOK)&&documents.some(unsaved))){e.preventDefault();e.returnValue=''}
 });
 function fullscreenStatus(){
   $('expand').setAttribute('aria-pressed',String(!!document.fullscreenElement));

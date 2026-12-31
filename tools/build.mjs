@@ -30,6 +30,7 @@ export function renderEditor(prompt = read('AI.md')) {
     .replace('/* REFERENCE */', () => read('web/reference.js'))
     .replace('/* APP */', () => read('web/app.js'))
     .replace('/* WORKSPACE */', () => read('web/workspace.js'))
+    .replace('/* LEDGER */', () => read('src/ledger-core.mjs').replace('export function ledgerEngine','function ledgerEngine')+'\n'+read('web/ledger.js'))
     .replace('/* LAUNCH */', () => read('web/launch.js'));
 }
 

@@ -115,6 +115,15 @@ Upon reopening at the same address, the editor loads the last secured status. Wh
 
 **Program** saves only the source text. **Session** additionally saves inputs and runtime. Sessions exclude the trace and patch draft. With **Patch · Text**, you can also save an incomplete draft. Copy its content back into **Patch** later. Especially check test and session data before sharing.
 
+### Kern Ledger
+
+The **Ledger** button opens a separate history for the current document. Select **Start and save key** and make sure your browser saved the new `.ledger-key` file. Store it separately. The key is never written to browser storage. The current program, tests and initial values are part of the encrypted history. Use synthetic data. Autosave, ordinary workspace files and downloaded program JSON still contain plaintext.
+
+- Use **Run** after an edit or **Check revision** to record a checked program. Changing text, switching tabs, undoing or previewing a graph alone creates no entry. Patch review and application create separate events. Failed tests can record a rejection while preserving the previous revision. An invalid draft can remain in the editor even when Ledger cannot adopt it.
+- Select a role for new entries. Filter by actor, event type, node or reference. Select a row to compare its accepted program to the latest recorded revision. **Restore this revision** replaces the program after confirmation, keeps the current inputs and state, and appends an event. Review the inputs before running.
+- **Export** downloads an encrypted `.kledger` file. Check the download before closing, replacing the workspace or selecting **Stop**. In-memory history is per tab. There is no background upload or persistent history in browser storage. Keep the matching key. Reopen an archive with both files in **Ledger → Verify and open**. This checks internal integrity only. Only open trusted programs. An imported program can enter the normal plaintext Autosave if enabled.
+- Browser limits are 8 MiB per archive, 32 MiB decoded and 5,000 events. If recording pauses, export immediately. Further actions might be missing. Move larger histories to the [Node workflow](ledger.md) for signing, independent verification, retention and recovery.
+
 ### Restore a workspace
 
 **Save → Workspace · JSON** creates `Kern.workspace.json` with the identifier `kernWorkspace: 1`. It saves text and selected views for every tab and can contain sensitive test and runtime data. Keep it private. The file excludes history, traces and autosave settings. The limit is 32 MiB. For larger workspaces, save individual programs first, verify the files, then close their tabs.
