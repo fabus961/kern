@@ -73,6 +73,15 @@ export function build(buildDir){
     cli(['ledger','keygen','local.ledger-key'])
     cli(['ledger','init','-','--key','local.ledger-key'],cli(['ops','round']))
     assert.equal(JSON.parse(cli(['ledger','verify','--key','local.ledger-key'])).count,1)
+    cli(['ledger','sign-key','sign'])
+    cli(['ledger','export','range','--key','local.ledger-key'])
+    cli(['ledger','checkpoint','sign','point','--key','local.ledger-key'])
+    writeFileSync(join(consumer,'policy'),JSON.stringify({
+      bucket:'example-kern-archive',owner:'123456789012',region:'us-east-1',prefix:'ledger',
+      retainUntil:new Date(Date.now()+7*86400000).toISOString().slice(0,10),storageClass:'STANDARD',
+      maxBytes:1048576,maxUsd:'1',rates:{gibMonth:'1',write1000:'1',read1000:'1',retrievalGib:'0',transferGib:'0'}
+    }))
+    assert.equal(JSON.parse(cli(['ledger','vault','plan','range','point','sign.pub','policy','plan'])).cost.withinBudget,true)
     writeFileSync(join(consumer,'check.mjs'),`
       import assert from 'node:assert/strict'
       import {run,compile,load} from 'kern-graph'

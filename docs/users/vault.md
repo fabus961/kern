@@ -42,3 +42,25 @@ Use the current [regional prices](https://aws.amazon.com/s3/pricing/) and your o
 - The estimate rounds each component up to a microdollar. It uses 30-day months and one extra day, four write/list-class and four read-class requests plus retrieval and transfer for two downloads. The model covers one normal deposit with readback and one later recovery. Additional checks, retries and later storage are extra.
 - `maxBytes` applies to billable bytes. `maxUsd` applies to this estimate per object. A plan above either cap returns status 1 and cannot authorize a lock. The cap does not control the provider's final invoice, taxes, replication, cost of extra versions or account-wide spending. Configure a separate billing alert and retention lifecycle.
 - Consolidate small events into signed ranges. Compare both classes. Once verified, retire that exact range before starting another. Avoid repeatedly uploading the entire growing history. Keep prior receipts in a second location with their trusted public keys and keep decryption keys separately available for the full lifetime.
+
+## Deposit one approved range
+
+Use a private general-purpose S3 bucket in a dedicated account with versioning and [Object Lock](https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html) enabled. Block public access. Restrict writes to this identity and prefix, require TLS, conditional creation and compliance retention, and set permitted minimum and maximum retention in bucket policy. Keep delete, lifecycle and policy administration separate. Use an AWS CLI v2 release with [conditional PUT support](https://docs.aws.amazon.com/cli/latest/reference/s3api/put-object.html), on a trusted PATH. Use short-lived credentials through your normal AWS profile. Never put credentials in the plan or shell arguments. Kern ignores configured custom endpoint URLs.
+
+Grant only the required bucket operations (`s3:GetBucketVersioning`, `s3:GetBucketObjectLockConfiguration` and prefix-limited `s3:ListBucketVersions`) and object operations (`s3:PutObject`, `s3:PutObjectRetention`, `s3:GetObjectVersion` and `s3:GetObjectRetention`). Grant `s3:GetObjectLegalHold` for hold visibility. Additional KMS permissions and durable key custody apply if using a customer-managed encryption key. Configure and test your own policies separately. Standard AWS account numbers are twelve digits. Use simple lowercase bucket names, a single alphanumeric prefix with optional hyphens or underscores, and the bucket's region.
+
+Review the destination, signer, digest, first and last sequence, **UTC deadline**, storage class and estimated cost in the private plan. Only proceed for data that may be retained this long. A successful write can incur charges and cannot normally be undone before the deadline, even when the CLI fails to return a receipt. The approval hash confirms your reviewed plan. It is not a permission or external signature. Supply that exact hash manually, on the same UTC day.
+
+```sh
+npx kern ledger vault lock review.kplan review.kledger review.kledger.checkpoint review.ledger-sign.pub review.kreceipt --approve REVIEWED_HASH
+```
+
+Kern checks versioning, Object Lock and existing versions. It uses a single conditional PUT with a SHA-256 checksum, COMPLIANCE and the requested expiry, then reads the exact version back and checks size, class, retention, payload and signature. It stages only encrypted data and signed metadata in a private temporary directory. Ensure sufficient temporary disk space. Keep the receipt and matching plan offline with independent integrity protection. The public signature authenticates the range. It does not authenticate storage metadata, account ownership or billing.
+
+If a write is interrupted, keep the backup and **reconcile before retrying**. This command never writes to the bucket and can use a prior day's plan.
+
+```sh
+npx kern ledger vault reconcile review.kplan review.ledger-sign.pub recovered.kreceipt
+```
+
+Only a single unambiguous current version with matching content and retention qualifies. A conflicting version, delete marker or ambiguous listing requires operator review. Do not change the prefix to force another write. The stable name deduplicates the same start sequence within one prefix. It does not detect overlaps between different prefixes, starts or accounts. Keep a range inventory and budget for additional reads.

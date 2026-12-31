@@ -1,4 +1,9 @@
 // Optional external storage. Planning and decoding require no network or private keys.
+import { execFile } from 'node:child_process'
+import { promisify } from 'node:util'
+import { mkdtemp, writeFile, readFile, lstat, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { createHash } from 'node:crypto'
 import { verifyBundle } from './ledger.mjs'
 
@@ -189,4 +194,164 @@ export function planVault(bundle, checkpoint, trusted, policy) {
 
 export function encodeVault(bundle, checkpoint, trusted) {
   return encode(bundle, checkpoint, trusted).body
+}
+
+// AWS CLI v2 owns authentication, TLS and request signing. Never print its
+// environment, raw errors or responses. No shell, endpoint or flags from a plan.
+const execute = promisify(execFile)
+async function request(plan, operation, args = [], body) {
+  const { bucket, region, owner } = plan.policy
+  const flags = [
+    's3api',
+    operation,
+    '--bucket',
+    bucket,
+    '--region',
+    region,
+    '--expected-bucket-owner',
+    owner,
+    '--output',
+    'json',
+    '--no-cli-pager',
+    '--no-paginate',
+    ...args,
+  ]
+  const download = operation === 'get-object'
+  const dir = body || download ? await mkdtemp(join(tmpdir(), 'kern-vault-')) : undefined
+  try {
+    const file = dir && join(dir, 'payload')
+    if (body) {
+      await writeFile(file, body, { mode: 0o600, flag: 'wx' })
+      flags.push('--body', file)
+    }
+    if (download) flags.push(file)
+    let data
+    try {
+      const { stdout } = await execute('aws', flags, {
+        timeout: 120000,
+        maxBuffer: 65536,
+        windowsHide: true,
+        env: {
+          ...process.env,
+          AWS_IGNORE_CONFIGURED_ENDPOINT_URLS: 'true',
+          AWS_MAX_ATTEMPTS: '1',
+          AWS_CLI_AUTO_PROMPT: 'off',
+          AWS_PAGER: '',
+        },
+      })
+      data = JSON.parse(stdout)
+    } catch (error) {
+      requireValue(false, error.code === 'ENOENT' ? 'CLI' : 'AWS')
+    }
+    requireValue(data && typeof data === 'object', 'AWS')
+    if (!download) return data
+    const stat = await lstat(file)
+    requireValue(stat.isFile() && stat.size === plan.object.bytes, 'CONTENT')
+    return { data, raw: await readFile(file) }
+  } finally {
+    if (dir) await rm(dir, { recursive: true, force: true })
+  }
+}
+function reviewed(plan) {
+  const p = structuredClone(plan)
+  requireValue(p && json(p) === json(describe(p.policy, p.created, p.object)), 'PLAN')
+  return p
+}
+function pin(id) {
+  requireValue(matches(/^[\w.~+/=-]{1,1024}$/, id) && id !== 'null', 'VERSION')
+  return id
+}
+async function current(plan) {
+  const { key } = plan
+  const list = await request(plan, 'list-object-versions', ['--prefix', key, '--max-keys', '2'])
+  const versions = list.Versions ?? []
+  requireValue(
+    list.IsTruncated === false &&
+      (list.DeleteMarkers ?? []).length === 0 &&
+      Array.isArray(versions) &&
+      versions.length <= 1,
+    'CONFLICT',
+  )
+  if (versions.length === 0) return
+  requireValue(versions[0].Key === key && versions[0].IsLatest === true, 'CONFLICT')
+  return pin(versions[0].VersionId)
+}
+async function readPinned(plan, id, trusted, allowExpired = false) {
+  const args = ['--key', plan.key, '--version-id=' + pin(id)]
+  const meta = await request(plan, 'head-object', args)
+  const until = utc(plan.policy.retainUntil)
+  requireValue(meta.VersionId === id && meta.ContentLength === plan.object.bytes, 'CONTENT')
+  const metadataOk =
+    meta.ObjectLockMode === 'COMPLIANCE' &&
+    Date.parse(meta.ObjectLockRetainUntilDate) === until &&
+    (meta.StorageClass ?? 'STANDARD') === plan.policy.storageClass &&
+    meta.ObjectLockLegalHoldStatus !== 'ON'
+  if (!allowExpired) requireValue(metadataOk && until > Date.now(), 'RETENTION')
+  const { data, raw } = await request(plan, 'get-object', [
+    ...args,
+    '--range',
+    'bytes=0-' + (plan.object.bytes - 1),
+  ])
+  requireValue(data.VersionId === id && hash(raw) === plan.object.sha256, 'CONTENT')
+  const decoded = decodeVault(raw, trusted)
+  const { id: ledger, tip, first, last, portableBytes } = plan.object
+  requireValue(
+    ledger === decoded.info.id &&
+      first === decoded.info.first &&
+      last === decoded.info.last &&
+      tip === decoded.info.tip &&
+      portableBytes === decoded.info.bytes,
+    'CONTENT',
+  )
+  const protectedNow = metadataOk && until > Date.now()
+  requireValue(allowExpired || protectedNow, 'RETENTION')
+  return { ...decoded, protected: protectedNow }
+}
+async function attest(plan, id, trusted) {
+  await readPinned(plan, id, trusted)
+  return { version: 1, plan, versionId: id }
+}
+export async function reconcileVault(plan, trusted) {
+  const p = reviewed(plan)
+  return attest(p, pin(await current(p)), trusted)
+}
+export async function lockVault(plan, bundle, checkpoint, trusted, approval) {
+  const p = reviewed(plan)
+  requireValue(matches(/^[a-f0-9]{64}$/, approval) && approval === p.approval, 'APPROVAL')
+  requireValue(p.cost.withinBudget, 'BUDGET')
+  const prepared = prepare(bundle, checkpoint, trusted, p.policy, p.created)
+  requireValue(json(prepared.plan) === json(p), 'PLAN')
+  const fresh = () => requireValue(p.created === new Date().toISOString().slice(0, 10), 'STALE')
+  fresh()
+  const versioning = await request(p, 'get-bucket-versioning')
+  requireValue(versioning.Status === 'Enabled', 'BUCKET')
+  const config = await request(p, 'get-object-lock-configuration')
+  requireValue(config.ObjectLockConfiguration?.ObjectLockEnabled === 'Enabled', 'BUCKET')
+  let id = await current(p)
+  if (!id) {
+    fresh()
+    const result = await request(
+      p,
+      'put-object',
+      [
+        '--key',
+        p.key,
+        '--if-none-match',
+        '*',
+        '--storage-class',
+        p.policy.storageClass,
+        '--object-lock-mode',
+        'COMPLIANCE',
+        '--object-lock-retain-until-date',
+        p.policy.retainUntil + 'T00:00:00Z',
+        '--checksum-algorithm',
+        'SHA256',
+        '--checksum-sha256',
+        Buffer.from(p.object.sha256, 'hex').toString('base64'),
+      ],
+      prepared.body,
+    )
+    id = pin(result.VersionId)
+  }
+  return attest(p, id, trusted)
 }

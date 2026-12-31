@@ -1,6 +1,6 @@
 import { open } from 'node:fs/promises'
 import { readBundle, readSigningKey, writeBundle } from './ledger.mjs'
-import { planVault } from './vault.mjs'
+import { planVault, lockVault, reconcileVault } from './vault.mjs'
 
 async function readPolicy(file) {
   const fd = await open(file, 'r')
@@ -23,6 +23,17 @@ async function source(bundle, checkpoint, publicKey) {
   ]
 }
 
+async function unused(name) {
+  const { lstat } = await import('node:fs/promises')
+  try {
+    await lstat(name)
+  } catch (error) {
+    if (error.code === 'ENOENT') return
+    throw error
+  }
+  throw Object.assign(Error(), { code: 'EEXIST' })
+}
+const metadata = (file) => readBundle(file, { checkpoint: true })
 export async function vaultCommand([action, ...args], usage) {
   if (args.some((name) => !name || name === '-')) usage('Use explicit vault file paths.')
   if (action === 'plan' && args.length === 5) {
@@ -31,6 +42,24 @@ export async function vaultCommand([action, ...args], usage) {
     await writeBundle(file, plan)
     if (!plan.cost.withinBudget) process.exitCode = 1
     return plan
+  }
+  if (action === 'lock' && args.length === 7 && args[5] === '--approve') {
+    const [file, bundle, checkpoint, publicKey, out, , approval] = args
+    await unused(out)
+    const receipt = await lockVault(
+      await metadata(file),
+      ...(await source(bundle, checkpoint, publicKey)),
+      approval,
+    )
+    await writeBundle(out, receipt)
+    return receipt
+  }
+  if (action === 'reconcile' && args.length === 3) {
+    const [file, publicKey, out] = args
+    await unused(out)
+    const receipt = await reconcileVault(await metadata(file), await readSigningKey(publicKey))
+    await writeBundle(out, receipt)
+    return receipt
   }
   usage('Incorrect vault arguments.')
 }

@@ -208,7 +208,9 @@
     "vault": [
       "decodeVault",
       "encodeVault",
-      "planVault"
+      "lockVault",
+      "planVault",
+      "reconcileVault"
     ],
     "ledger": [
       "createLedger",
@@ -287,6 +289,8 @@
     "  node cli.mjs ledger witness BUNDLE CHECKPOINT PUBLIC_KEY | sync BUNDLE CHECKPOINT PUBLIC_KEY",
     "  node cli.mjs ledger import-local OWN_BUNDLE | archive VERIFIED_BACKUP [--checkpoint FILE --public FILE]",
     "  node cli.mjs ledger vault plan BUNDLE CHECKPOINT PUBLIC_KEY POLICY NEW_PLAN",
+    "  node cli.mjs ledger vault lock PLAN BUNDLE CHECKPOINT PUBLIC_KEY NEW_RECEIPT --approve HASH",
+    "  node cli.mjs ledger vault reconcile PLAN PUBLIC_KEY NEW_RECEIPT",
     "Vault planning is local and uses no private key. Use a private path for each new plan.",
     "Use --key FILE and optional --dir DIR (default .kern-ledger) except for keygen, sign-key, witness and vault.",
     "Use --expected TIP when recording, exporting, signing or archiving a reviewed revision.",
@@ -392,8 +396,8 @@
     "roles": "docs/roles/README.md"
   },
   "sources": {
-    "src/vault.mjs": "7eb0b661ff620b3ea004a87fb6ce5ee4dc8e9f7a837a13a584c8eee68713cb60",
-    "src/vault-cli.mjs": "22c7c0cefd6abe48faa2bdc50b44e164b73eb4694da9689807f33b53dea6cdd5",
+    "src/vault.mjs": "e1c22b128853926151953e8d1e82ba51d9ed693ede36da2b3dcba634523de012",
+    "src/vault-cli.mjs": "79223be72f9be13802d407ef796936f180867efaa24d69c48c9b98d92cc341c6",
     "src/ledger.mjs": "088fa2447b6c46624c37557d5bdd0af64264a799eeb425dc45b920c2ebd0a4c4",
     "src/ledger-core.mjs": "c0829cddb72f8693bc7e7a2d1941977039a2620ede518c7286eda03b40435fbb",
     "src/ledger-cli.mjs": "93670940518c0391d95c43084bb56696ec5d5f472066cba4653970d8ebc7bf9a",
@@ -406,7 +410,7 @@
     "examples/batch.bundle.json": "166a55737d876675c2df5e133fd92f6cee72e2191543f7d85dadedea9997d288",
     "examples/batch.module.json": "dfff131335e2a1cea582d2bd68a8ad685b3e019e9c01360ed11f5776312a575d",
     "kern.schema.json": "6758d711f7f4f1f1bc5711bc59113cb1b0cd8bff0ea358a57b6eb71e12621938",
-    "cli.mjs": "849390f82402e31d6abf03bb7794f59ade123a10de59bd0538602c4455137102",
+    "cli.mjs": "a84a4fee7fb221d0938fdc997347de591fb98835356a854745c462c899a4df31",
     "web/app.js": "6ae136d2bc8ef5f9102c19b4ff936a059221c272e8502617354ffc145344d64a",
     "web/ledger.js": "aecb327ae98a9fbe0956ca9aefdb695b8e85cdc50e9ac027dd3541d8e550fa49",
     "web/workspace.js": "7488822a49acb1f197572b5a5567ad4c6ef780f30bacd294c5c9a03f01b060dc",

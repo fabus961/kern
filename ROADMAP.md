@@ -8,6 +8,8 @@
 
 [L-13 through L-17](docs/decisions/ADR-009-vault.md) define optional immutable, version-specific retention with local cost review and recovery. No provider or retention period is selected for users.
 
+L-13 through L-15 include the [offline plan, binary format, conditional deposit and reconciliation](docs/users/vault.md).
+
 ## Kern Ledger · 1.4.0
 
 [L-01 through L-12](docs/decisions/ADR-008-ledger.md) cover optional local history, verified recovery and signed transfer. The [Node adapter and CLI](docs/users/ledger.md), [offline editor](docs/users/editor.md#kern-ledger) and [synthetic acceptance checks](docs/decisions/ADR-008-ledger.md#l-12--acceptance-evidence) implement L-01 through L-12. Runtime and Security maintain the format and trust boundary. Frontend and QA maintain the editor scenarios and retention tests. Release verifies the npm archive and both site languages. The [1.4.1 review](docs/decisions/ledger-assurance.md) records the verified controls and remaining operating assumptions. User benefit remains a research question.

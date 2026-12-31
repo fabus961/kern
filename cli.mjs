@@ -38,6 +38,8 @@ const help = `Kern ${version} · Programs, bytecode and runtime
   node cli.mjs ledger witness BUNDLE CHECKPOINT PUBLIC_KEY | sync BUNDLE CHECKPOINT PUBLIC_KEY
   node cli.mjs ledger import-local OWN_BUNDLE | archive VERIFIED_BACKUP [--checkpoint FILE --public FILE]
   node cli.mjs ledger vault plan BUNDLE CHECKPOINT PUBLIC_KEY POLICY NEW_PLAN
+  node cli.mjs ledger vault lock PLAN BUNDLE CHECKPOINT PUBLIC_KEY NEW_RECEIPT --approve HASH
+  node cli.mjs ledger vault reconcile PLAN PUBLIC_KEY NEW_RECEIPT
 Vault planning is local and uses no private key. Use a private path for each new plan.
 Use --key FILE and optional --dir DIR (default .kern-ledger) except for keygen, sign-key, witness and vault.
 Use --expected TIP when recording, exporting, signing or archiving a reviewed revision.
@@ -187,6 +189,17 @@ catch(error){
   if(process.argv[2]==='ledger'&&!error.usage){
     const code=typeof error.code==='string'&&/^[A-Z][A-Z_0-9]{0,63}$/.test(error.code)?error.code:'LEDGER_ERROR'
     const message=({
+      VAULT_APPROVAL:'Review the plan and supply its exact approval hash.',
+      VAULT_BUDGET:'The plan exceeds its cost or byte limit.',
+      VAULT_STALE:'Prepare and review a new plan for today (UTC).',
+      VAULT_PLAN:'The plan does not match the reviewed input.',
+      VAULT_CLI:'Install AWS CLI v2 to use remote storage.',
+      VAULT_AWS:'Storage request failed. Check access and reconcile the plan before retrying.',
+      VAULT_VERSION:'No single, pinned version was confirmed.',
+      VAULT_BUCKET:'Enable bucket versioning and Object Lock first.',
+      VAULT_CONFLICT:'Resolve conflicting versions or delete markers independently.',
+      VAULT_RETENTION:'The requested compliance lock could not be confirmed.',
+      VAULT_CONTENT:'The pinned archive does not match the plan.',
       LEDGER_BUSY:'Another writer holds the lock.',
       LEDGER_BUDGET:'Archive the verified history before writing more events.',
       LEDGER_STALE:'Read the latest revision and review it again.',

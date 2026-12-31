@@ -1,11 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { generateKeyPairSync } from 'node:crypto'
-import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { createLedger, generateLedgerKey } from '../src/ledger.mjs'
-import { encodeVault, decodeVault, planVault } from '../src/vault.mjs'
+import { encodeVault, decodeVault, planVault, lockVault, reconcileVault } from '../src/vault.mjs'
 const program = JSON.parse(await readFile(new URL('../examples/upload.kern.json', import.meta.url)))
 const policy = {
   bucket: 'example-kern-archive',
@@ -87,3 +87,113 @@ test('L-14 · planning enforces both caps, UTC dates and instant retrieval minim
   ])
     assert.throws(() => cost(input))
 })
+
+// Execute a private stand-in through the real argument and temporary-file path.
+// An isolated search path prevents accidental use of the developer's AWS CLI.
+async function service(t, f) {
+  const { root, plan } = f
+  const old = process.env.PATH
+  t.after(() => {
+    process.env.PATH = old
+  })
+  const source = `#!${process.execPath}
+ const fs=require('node:fs'), assert=require('node:assert/strict')
+ const p=${JSON.stringify(plan)}
+ const [,,api,op,...args]=process.argv
+ const arg=name=>args[args.indexOf('--'+name)+1]
+ const file=__dirname+'/remote'
+ fs.appendFileSync(__dirname+'/calls',op+'\\n')
+ assert.equal(api,'s3api')
+ for(const k of ['bucket','region'])assert.equal(arg(k),p.policy[k])
+ assert.equal(arg('expected-bucket-owner'),p.policy.owner)
+ assert.equal(process.env.AWS_IGNORE_CONFIGURED_ENDPOINT_URLS,'true')
+ assert.equal(process.env.AWS_MAX_ATTEMPTS,'1')
+ const mode=fs.existsSync(__dirname+'/mode')?fs.readFileSync(__dirname+'/mode','utf8'):''
+ const v={VersionId:'pinned+1'}
+ let data
+ switch(op){
+ case 'get-bucket-versioning':data={Status:mode==='disabled'?'Suspended':'Enabled'};break
+ case 'get-object-lock-configuration':data={ObjectLockConfiguration:{ObjectLockEnabled:'Enabled'}};break
+ case 'list-object-versions':
+ assert.equal(arg('prefix'),p.key)
+ data={IsTruncated:mode==='truncated',Versions:fs.existsSync(file)?[{...v,Key:p.key,IsLatest:true}]:[],DeleteMarkers:mode==='deleted'?[v]:[]};break
+ case 'put-object':
+ assert.equal(arg('if-none-match'),'*')
+ assert.equal(arg('key'),p.key)
+ assert.equal(arg('object-lock-mode'),'COMPLIANCE')
+ assert.equal(arg('object-lock-retain-until-date'),p.policy.retainUntil+'T00:00:00Z')
+ assert.equal(arg('checksum-sha256'),Buffer.from(p.object.sha256,'hex').toString('base64'))
+ assert.equal(fs.statSync(arg('body')).mode&63,0)
+ fs.copyFileSync(arg('body'),file,fs.constants.COPYFILE_EXCL)
+ if(mode==='timeout'){console.error('sensitive diagnostic');process.exit(1)}
+ data=v;break
+ case 'head-object':
+ assert(args.includes('--version-id=pinned+1'))
+ data={...v,ContentLength:p.object.bytes,ObjectLockMode:mode==='governed'?'GOVERNANCE':'COMPLIANCE',
+ ObjectLockRetainUntilDate:mode==='expired'?'2001-01-01T00:00:00Z':p.policy.retainUntil+'T00:00:00Z'}
+ break
+ case 'get-object':
+ assert(args.includes('--version-id=pinned+1'))
+ assert.equal(arg('range'),'bytes=0-'+(p.object.bytes-1))
+ const raw=fs.readFileSync(file)
+ if(mode==='damaged')raw[0]^=1
+ fs.writeFileSync(args.at(-1),raw)
+ data=v;break
+ default:process.exit(1)
+ }
+ console.log(JSON.stringify(data))
+ `
+  await writeFile(join(root, 'aws'), source, { mode: 0o700 })
+  process.env.PATH = root
+  return {
+    mode: (value) => writeFile(join(root, 'mode'), value),
+    calls: () => readFile(join(root, 'calls'), 'utf8'),
+  }
+}
+const remote = { skip: process.platform === 'win32' }
+test('L-15 · policy, approval and budget fail before any storage request', remote, async (t) => {
+  const f = await fixture(t)
+  const { bundle, point, publicKey, plan } = f
+  const { calls, mode } = await service(t, f)
+  const lock = (p, hash = p.approval) => lockVault(p, bundle, point, publicKey, hash)
+  await assert.rejects(lock(plan, 'wrong'), { code: 'VAULT_APPROVAL' })
+  await assert.rejects(lock({ ...plan, key: 'other' }), { code: 'VAULT_PLAN' })
+  await assert.rejects(lock(planVault(bundle, point, publicKey, { ...policy, maxBytes: 1 })), {
+    code: 'VAULT_BUDGET',
+  })
+  await assert.rejects(calls(), { code: 'ENOENT' })
+  await mode('disabled')
+  await assert.rejects(lock(plan), { code: 'VAULT_BUCKET' })
+  assert.equal(await calls(), 'get-bucket-versioning\n')
+})
+test(
+  'L-15 · lost response reconciles once, no duplicate writes or false receipts',
+  remote,
+  async (t) => {
+    const f = await fixture(t)
+    const { bundle, point, publicKey, plan } = f
+    const { calls, mode } = await service(t, f)
+    const lock = () => lockVault(plan, bundle, point, publicKey, plan.approval)
+    const reconcile = () => reconcileVault(plan, publicKey)
+    await mode('timeout')
+    await assert.rejects(
+      lock(),
+      (error) => error.code === 'VAULT_AWS' && !String(error).includes('sensitive'),
+    )
+    await mode('')
+    const receipt = await reconcile()
+    assert.deepEqual(receipt, { version: 1, plan, versionId: 'pinned+1' })
+    assert.deepEqual(await lock(), receipt)
+    for (const [name, code] of [
+      ['truncated', 'CONFLICT'],
+      ['deleted', 'CONFLICT'],
+      ['governed', 'RETENTION'],
+      ['expired', 'RETENTION'],
+      ['damaged', 'CONTENT'],
+    ]) {
+      await mode(name)
+      await assert.rejects(reconcile(), { code: 'VAULT_' + code })
+    }
+    assert.equal((await calls()).split('put-object').length, 2)
+  },
+)
