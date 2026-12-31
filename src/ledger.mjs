@@ -1,8 +1,9 @@
 // Local, single-writer storage. Only HEAD is mutable. Sealed segments use their content digest.
 import { open, lstat, mkdir, rename, unlink, link, realpath } from 'node:fs/promises'
 import { constants } from 'node:fs'
-import { resolve, join, dirname, sep } from 'node:path'
+import { resolve, join, dirname, sep, basename } from 'node:path'
 import {
+  KeyObject,
   createHash,
   randomUUID,
   createPrivateKey,
@@ -43,9 +44,18 @@ async function readFile(file, max = fileLimit) {
     const f = await h.stat()
     permissions(f)
     ensure(s.ino === f.ino && s.dev === f.dev && f.size === s.size, 'FILE')
-    const data = await h.readFile('utf8')
-    ensure(Buffer.byteLength(data) === f.size, 'FILE')
-    return data
+    // Read exactly the approved size. Never follow a growing file to EOF.
+    const raw = Buffer.alloc(f.size)
+    let offset = 0
+    while (offset < raw.length) {
+      const { bytesRead } = await h.read(raw, offset, raw.length - offset, offset)
+      ensure(bytesRead > 0, 'FILE')
+      offset += bytesRead
+    }
+    const after = await h.stat()
+    permissions(after)
+    ensure(after.size === f.size && after.mtimeMs === f.mtimeMs && after.ctimeMs === f.ctimeMs, 'FILE')
+    return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(raw)
   } finally {
     await h.close()
   }
@@ -150,7 +160,7 @@ async function scan(k, parts, budget, seq) {
   for (const part of parts) {
     tail = await core.read(k, part, seq, quota)
     if (tail.selected) selected = tail.selected
-    core.extend(events,tail)
+    core.extend(events, tail)
   }
   if (seq !== undefined) ensure(selected, 'SEQUENCE')
   return { info, events, tail, selected, left: quota.left }
@@ -163,6 +173,7 @@ function unpack(data) {
   return data.parts
 }
 async function readHead(dir) {
+  await checkDirectory(dir)
   const head = checkedJSON(await readFile(join(dir, 'HEAD')))
   ensure(
     head?.version === 1 &&
@@ -175,7 +186,7 @@ async function readHead(dir) {
   const parts = []
   for (const name of head.sealed) {
     ensure(typeof name === 'string' && /^[a-f0-9]{64}$/.test(name))
-    const text = await readFile(join(dir, name + '.segment'))
+    const text = await readFile(join(dir, name + '.segment'), Math.min(fileLimit, head.budget - size))
     size += Buffer.byteLength(text)
     ensure(size <= head.budget && hash(text) === name)
     parts.push(checkedJSON(text))
@@ -225,30 +236,52 @@ async function locked(dir, task) {
   }
 }
 
+async function exists(path) {
+  try {
+    await lstat(path)
+    return true
+  } catch (error) {
+    if (error.code === 'ENOENT') return false
+    throw error
+  }
+}
+async function independentKey(path) {
+  // Resolve the containing directory once and keep generated secrets out of the history.
+  const owner = await realpath(dirname(resolve(path)))
+  let cursor = owner
+  while (dirname(cursor) !== cursor) {
+    ensure(basename(cursor) !== '.kern-ledger' && !(await exists(join(cursor, 'HEAD'))), 'KEY_LOCATION')
+    cursor = dirname(cursor)
+  }
+  return join(owner, basename(path))
+}
+async function newFile(path, text) {
+  const destination = resolve(path)
+  await publish(dirname(destination), basename(destination), text)
+}
 export async function readLedgerKey(path) {
   const secret = (await readFile(path, 256)).trim()
   await core.key(secret)
   return secret
 }
 export async function writeLedgerKey(path) {
-  await writeNew(path, generateLedgerKey() + '\n')
-  await syncDirectory(dirname(resolve(path)))
+  await newFile(await independentKey(path), generateLedgerKey() + '\n')
 }
-export async function readBundle(path) {
-  return checkedJSON(await readFile(path, maximum))
+export async function readBundle(path, { checkpoint = false } = {}) {
+  return checkedJSON(await readFile(path, checkpoint ? 4096 : maximum))
 }
 export async function writeBundle(path, data) {
   const raw = json(data)
   ensure(Buffer.byteLength(raw) <= maximum, 'SIZE')
-  await writeNew(path, raw)
-  await syncDirectory(dirname(resolve(path)))
+  await newFile(path, raw)
 }
 
 export async function writeSigningKey(path) {
+  path = await independentKey(path)
+  ensure(!(await exists(path)) && !(await exists(path + '.pub')), 'KEY_EXISTS')
   const pair = generateKeyPairSync('ed25519')
-  await writeNew(path, pair.privateKey.export({ format: 'pem', type: 'pkcs8' }))
-  await writeNew(path + '.pub', pair.publicKey.export({ format: 'pem', type: 'spki' }))
-  await syncDirectory(dirname(resolve(path)))
+  await newFile(path, pair.privateKey.export({ format: 'pem', type: 'pkcs8' }))
+  await newFile(path + '.pub', pair.publicKey.export({ format: 'pem', type: 'spki' }))
 }
 export async function readSigningKey(path) {
   return readFile(path, 4096)
@@ -296,7 +329,18 @@ function checkPoint(info, ids, checkpoint, trusted, exact) {
       json(checkpoint) === json({ ...expected, signature }),
     'CHECKPOINT',
   )
-  const pub = createPublicKey(trusted)
+  // Verification accepts an explicit public key only.
+  const material = Buffer.isBuffer(trusted) ? trusted.toString('utf8') : trusted
+  const isPublicObject = trusted instanceof KeyObject && trusted.type === 'public'
+  ensure(
+    isPublicObject ||
+      (typeof material === 'string' &&
+        /^-----BEGIN PUBLIC KEY-----[\r\n]+[a-zA-Z0-9+/=\r\n]+-----END PUBLIC KEY-----\s*$/.test(
+          material,
+        )),
+    'PUBLIC_KEY',
+  )
+  const pub = isPublicObject ? trusted : createPublicKey(trusted)
   const bytes = Buffer.from(signature, 'base64url')
   ensure(
     pub.asymmetricKeyType === 'ed25519' &&

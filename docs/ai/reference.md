@@ -137,7 +137,8 @@ ops lists operations. ops NAME prints a runnable example with tests.
   node cli.mjs ops round | node cli.mjs test -
   node cli.mjs run examples/monitor.kern.json examples/monitor.input.json --mock examples/monitor.mock.json --state monitor.state.json
 
-Errors include a code, path and, when available, source line and column.
+Ledger diagnostics omit file paths and source excerpts. Use files or stdin for private JSON.
+Other errors include a code, path and, when available, source line and column.
 Exit codes  0 success · 1 error or failed tests · 2 invalid command
 ```
 

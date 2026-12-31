@@ -17,6 +17,8 @@ import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
 import {
   writeSigningKey,
+  writeLedgerKey,
+  readBundle,
   readSigningKey,
   writeBundle,
   verifyBundle,
@@ -269,4 +271,54 @@ test('L-12 · reject a damaged import before creation and refuse local archive r
   await assert.rejects(createLedger(copy, { key }).importLocal(bundle))
   await assert.rejects(stat(copy), /ENOENT/)
   await assert.rejects(book.importLocal(await book.export()), /EEXIST/)
+})
+
+test('L-12 · protect key files, sidecars and the directory on reads as well as writes', async (t) => {
+  const { root, dir, book } = await setup(t)
+  const target = join(root, 'new.ledger-sign')
+  await writeFile(target + '.pub', 'existing')
+  await assert.rejects(writeSigningKey(target), /KEY_EXISTS/)
+  await assert.rejects(stat(target), /ENOENT/)
+  await assert.rejects(writeLedgerKey(join(dir, 'new.ledger-key')), /KEY_LOCATION/)
+  const [secret, pub] = await keys(root)
+  const point = await book.checkpoint(secret)
+  assert.equal((await book.verify(point, pub)).signedThrough, 1)
+  await assert.rejects(book.verify(point, secret), /PUBLIC_KEY/)
+  if (process.platform !== 'win32') {
+    await chmod(dir, 0o755)
+    await assert.rejects(book.log(), /PERMISSIONS/)
+    await chmod(dir, 0o700)
+    const alias = join(root, 'alias')
+    await symlink(dir, alias)
+    await assert.rejects(createLedger(alias, { key: generateLedgerKey() }).verify(), /FILE/)
+  }
+  assert.equal((await readdir(root)).filter((name) => name.startsWith('.pending-')).length, 0)
+})
+test('L-05 · Ledger diagnostics omit filenames, input text and local paths', async (t) => {
+  const { root } = await setup(t)
+  const run = (args) =>
+    spawnSync(
+      process.execPath,
+      [fileURLToPath(new URL('../cli.mjs', import.meta.url)), 'ledger', ...args],
+      { cwd: root, encoding: 'utf8' },
+    )
+  const marker = 'synthetic_private_marker'
+  const flags = ['--key', 'dev.ledger-key']
+  assert.equal(run(['keygen', flags[1]]).status, 0)
+  const large = join(root, marker)
+  await writeFile(large, Buffer.alloc(3000001), { mode: 0o600 })
+  await assert.rejects(readBundle(large, { checkpoint: true }), /SIZE/)
+  for (const [args, code] of [
+    [['verify', '--key', marker + '-missing'], 'ENOENT'],
+    [['init', large, ...flags], 'LEDGER_SIZE'],
+    [['init', '{"' + marker + '":1}', ...flags], null],
+  ]) {
+    const r = run(args)
+    assert.equal(r.status, 1)
+    assert.equal(r.stdout, '')
+    assert.ok(!r.stderr.includes(marker) && !r.stderr.includes(root))
+    const { error } = JSON.parse(r.stderr)
+    assert.equal(error.path, '')
+    if (code) assert.equal(error.code, code)
+  }
 })

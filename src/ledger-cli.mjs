@@ -1,3 +1,5 @@
+import { constants, closeSync, openSync, readSync, fstatSync } from 'node:fs'
+import { parse } from './kern.mjs'
 import {
   createLedger,
   readLedgerKey,
@@ -38,7 +40,33 @@ const spec = {
   export: [1],
 }
 const writes = ['run', 'record', 'test', 'preview', 'patch', 'snapshot', 'restore', 'approve', 'deploy']
-export async function ledgerCommand([action, ...args], { readJSON, usage }) {
+// Bound bytes before allocating a program, fixture or proposal string. Kern.parse
+// also enforces its UTF-16 limit and duplicate-key rule for inline JSON.
+function readJSON(source) {
+  if (/^\s*[\[{]/u.test(source)) return parse(source)
+  const max = 3_000_000
+  const fd = source === '-' ? 0 : openSync(source, constants.O_RDONLY | (constants.O_NONBLOCK || 0))
+  try {
+    const stat = fstatSync(fd)
+    if (fd !== 0 && (!stat.isFile() || stat.size > max))
+      throw Object.assign(Error(), { code: 'LEDGER_SIZE' })
+    const raw = Buffer.alloc(max + 1)
+    let size = 0
+    while (size <= max) {
+      const read = readSync(fd, raw, size, Math.min(65536, max + 1 - size), null)
+      if (!read) break
+      size += read
+    }
+    if (size > max) throw Object.assign(Error(), { code: 'LEDGER_SIZE' })
+    return parse(
+      new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(raw.subarray(0, size)),
+    )
+  } finally {
+    if (fd !== 0) closeSync(fd)
+  }
+}
+
+export async function ledgerCommand([action, ...args], { usage }) {
   if (!Object.hasOwn(spec, action)) usage('Unknown ledger command.')
   const allowed = [...spec[action]]
   if (!['keygen', 'sign-key', 'witness'].includes(action)) allowed.push('dir', 'key')
@@ -75,7 +103,11 @@ export async function ledgerCommand([action, ...args], { readJSON, usage }) {
     return { created: true }
   }
   if (action === 'witness')
-    return verifyBundle(await readBundle(a), await readBundle(b), await readSigningKey(c))
+    return verifyBundle(
+      await readBundle(a),
+      await readBundle(b, { checkpoint: true }),
+      await readSigningKey(c),
+    )
   if (!opts.key) usage('Supply --key FILE. Never pass a key as text.')
   const key = await readLedgerKey(opts.key)
   const dir = opts.dir ?? '.kern-ledger'
@@ -89,7 +121,10 @@ export async function ledgerCommand([action, ...args], { readJSON, usage }) {
     case 'verify':
       if (!!opts.checkpoint !== !!opts.public) usage('Supply both --checkpoint and --public.')
       return opts.checkpoint
-        ? book.verify(await readBundle(opts.checkpoint), await readSigningKey(opts.public))
+        ? book.verify(
+            await readBundle(opts.checkpoint, { checkpoint: true }),
+            await readSigningKey(opts.public),
+          )
         : book.verify()
     case 'archive':
       return book.archive(a)
@@ -102,7 +137,11 @@ export async function ledgerCommand([action, ...args], { readJSON, usage }) {
     case 'import-local':
       return book.importLocal(await readBundle(a))
     case 'sync':
-      return book.sync(await readBundle(a), await readBundle(b), await readSigningKey(c))
+      return book.sync(
+        await readBundle(a),
+        await readBundle(b, { checkpoint: true }),
+        await readSigningKey(c),
+      )
     case 'log':
       return book.log({
         actor: opts.actor,

@@ -54,7 +54,8 @@ ops lists operations. ops NAME prints a runnable example with tests.
   node cli.mjs ops round | node cli.mjs test -
   node cli.mjs run examples/monitor.kern.json examples/monitor.input.json --mock examples/monitor.mock.json --state monitor.state.json
 
-Errors include a code, path and, when available, source line and column.
+Ledger diagnostics omit file paths and source excerpts. Use files or stdin for private JSON.
+Other errors include a code, path and, when available, source line and column.
 Exit codes  0 success · 1 error or failed tests · 2 invalid command
 `;
 
@@ -103,7 +104,7 @@ async function main([command,...args]) {
   if(command==='--version'){process.stdout.write(version+'\n');return}
   if(command==='ledger'){
     const {ledgerCommand}=await import('./src/ledger-cli.mjs');
-    const result=await ledgerCommand(args,{readJSON,usage});
+    const result=await ledgerCommand(args,{usage});
     process.stdout.write(JSON.stringify(result,null,2)+'\n');
     return;
   }
@@ -180,7 +181,24 @@ async function main([command,...args]) {
 }
 try { await main(process.argv.slice(2)) }
 catch(error){
-  const {code='E_CLI',path='',message}=error;
-  process.stderr.write(JSON.stringify({error:{code,path,message,node:error.node,location:error.location}})+'\n');
-  process.exitCode=error.usage?2:1;
+  if(process.argv[2]==='ledger'&&!error.usage){
+    const code=typeof error.code==='string'&&/^[A-Z][A-Z_0-9]{0,63}$/.test(error.code)?error.code:'LEDGER_ERROR'
+    const message=({
+      LEDGER_BUSY:'Another writer holds the lock.',
+      LEDGER_BUDGET:'Archive the verified history before writing more events.',
+      LEDGER_STALE:'Read the latest revision and review it again.',
+      LEDGER_PERMISSIONS:'Use owner-only files and directories.',
+      LEDGER_KEY_LOCATION:'Choose a key location outside the history.',
+      LEDGER_PUBLIC_KEY:'Select the trusted public key.',
+      EEXIST:'Choose an unused file or directory.',
+      ENOENT:'Check the file and directory names.',
+      LEDGER_SIZE:'Input exceeds the size limit.'
+    })[code]??'Ledger operation failed. Check the command, permissions, keys and input.'
+    process.stderr.write(JSON.stringify({error:{code,path:'',message}})+'\n')
+    process.exitCode=1
+  }else{
+    const {code='E_CLI',path='',message}=error;
+    process.stderr.write(JSON.stringify({error:{code,path,message,node:error.node,location:error.location}})+'\n');
+    process.exitCode=error.usage?2:1;
+  }
 }

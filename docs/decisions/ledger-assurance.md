@@ -13,6 +13,8 @@ The [OWASP logging guidance](https://cheatsheetseries.owasp.org/cheatsheets/Logg
 | Event fields | Validate the recorded action, counts, affected outputs, replay status and revision links. The program and replay fixture stay separate from the summary. [Shared engine checks](../../test/ledger-core.test.mjs) |
 | Range reconstruction | Both readers enforce sequence, snapshot, previous revision and restore target rules across segment boundaries. Decompression consumes the remaining range budget. |
 | Agent output | Page by event count and compact JSON bytes. Reject empty filters. No implicit source, fixture or raw error text. |
+| Local I/O | Require a private directory on reads and writes, check the open file identity and size, bound input before parsing and publish complete files with exclusive creation. Use a public verification key and keep generated secrets separate. [Node controls](../../test/ledger.test.mjs) |
+| Diagnostics | CLI errors retain machine-readable codes and omit local paths, private labels and raw input. The embedding application still owns its error and output handling. |
 
 Keep controls and tests together. Run `node --test test/ledger*.test.mjs`, `npm run bench:ledger` and `node tools/browser/ledger.mjs`. Compare the packed CLI and module with the same revision. Keep operational reports private under [the reporting policy](../../SECURITY.md).
 
