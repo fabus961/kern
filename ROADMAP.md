@@ -8,7 +8,7 @@
 
 [L-13 through L-17](docs/decisions/ADR-009-vault.md) define optional immutable, version-specific retention with local cost review and recovery. No provider or retention period is selected for users.
 
-L-13 through L-15 include the [offline plan, binary format, conditional deposit and reconciliation](docs/users/vault.md). L-16 adds version-pinned recovery and optional receipt checks before local retirement.
+L-13 through L-15 include the [offline plan, binary format, conditional deposit and reconciliation](docs/users/vault.md). L-16 adds version-pinned recovery and optional receipt checks before local retirement. L-17 records [the isolated Object Lock drill and limits](docs/decisions/ADR-009-vault.md#l-17--acceptance-evidence).
 
 ## Kern Ledger · 1.4.0
 

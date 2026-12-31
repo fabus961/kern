@@ -32,6 +32,7 @@
     "verify": "node tools/verify.mjs",
     "verify:research": "node --test test/needs.test.mjs test/upload.test.mjs test/study.test.mjs test/study-s2.test.mjs test/alternatives.test.mjs test/reviews.test.mjs test/arms.test.mjs test/scenarios.test.mjs test/feasibility.test.mjs test/adoption.test.mjs test/precision.test.mjs && node tools/study/verify.mjs && node tools/study/queue-verify.mjs",
     "verify:site": "node tools/browser/site.mjs",
+    "verify:vault": "node tools/vault-integration.mjs",
     "bench:ledger": "node tools/ledger-bench.mjs",
     "demo": "node tools/demo.mjs",
     "release:check": "node tools/release.mjs",

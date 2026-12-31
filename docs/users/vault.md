@@ -4,6 +4,8 @@
 
 Vault prepares a single encrypted Ledger range and its signed checkpoint for time-limited, write-once storage. Keep the public key independently pinned. Never send a decryption key, a signing key or credentials with an archive. The browser does not upload data. Export its history and use the [local import workflow](ledger.md#move-a-local-editor-export-to-node) if you work in the editor.
 
+For a disposable rehearsal, see the [isolated storage test and observed sizes](../decisions/ADR-009-vault.md#l-17--acceptance-evidence).
+
 ## Price an archive offline
 
 First follow the Ledger guide to export `review.kledger`, sign its exact tip and verify the backup. Set the Unix file permissions to 600. Create `policy.json` with your own destination, date and prices. The following **invented rates** illustrate the units only. This example does not provision a bucket.
