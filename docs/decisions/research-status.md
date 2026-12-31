@@ -6,6 +6,8 @@
 
 **Empfehlung** · Die lokale Version weiter pflegen und die Prüfung von Regeländerungen am konkreten Beispiel anbieten. Eine Migration wegen erwarteter KI-Einsparungen lässt sich weiterhin nicht begründen. Es gibt keine Entscheidung zur Einführung, zum Modellbudget oder zur Veröffentlichung einer neuen Version.
 
+Der [Plan für den Forschungsbereich](research-service.md) beschreibt, welche Daten für welche Frage infrage kommen. Die Erhebung ist geschlossen.
+
 ## Was belegt ist
 
 | Gegenstand | Beobachtung | Grenze |

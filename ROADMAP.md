@@ -12,6 +12,8 @@
 
 **Aktueller Stand** · Die Kontrollen für R-05 und R-06 bestehen. Die technischen Arbeiten für R-07 bis R-09 sind mit öffentlichen Übungen abgeschlossen. Die offenen Kästchen betreffen die praktische Auswahl und unabhängige Prüfung. Für R-04 ist die Erhebung vorbereitet. [Technische Proben und offene Entscheidungen](docs/decisions/research-status.md) sind getrennt dokumentiert. Für die Auswahl eines Einsatzfalls fehlen fünf freiwillige Gespräche. Die [Aufträge je Rolle](docs/roles/README.md#aufträge-nach-120) und die [Prüfblätter](docs/decisions/research-plan.md) legen Ergebnis und Übergabe fest.
 
+**R-14 bis R-24** · Der [Arbeitsplan für die Erhebung](docs/decisions/research-service.md) trennt öffentliche Vorschau, synthetische Sitzungen und die gesondert freizugebende Datenerhebung. Die technischen Schritte ändern keine Schwelle aus R-04 bis R-13.
+
 Jede offene Zeile steht für einen eigenen Beitrag mit Prüfnachweis. **Priorität A** klärt Bedarf und Messbarkeit. **B** prüft eine mögliche Lösung. **C** setzt eine begründete Folgeentscheidung voraus.
 
 ### Woche 1 bis 2
