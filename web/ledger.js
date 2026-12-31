@@ -100,8 +100,7 @@ async function ledgerOpen(archive, keyfile) {
         part.id === s.tail.part.id && part.first === s.tail.last + 1 && part.parent === s.tail.part.tip,
       )
     const tail = await engine.read(s.key, part, undefined, s)
-    engine.require(s.tail || part.first === 1 || tail.events[0].kind === 'archive')
-    s.events.push(...tail.events)
+    engine.extend(s.events,tail)
     s.parts.push(part)
     engine.require(s.events.length <= 5000)
     s.tail = tail

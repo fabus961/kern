@@ -43,7 +43,7 @@ At most 64 events fit in one segment. Each frame has an 8 MiB decompression limi
 
 ## L-12 · Acceptance evidence
 
-[CLI and storage tests](../../test/ledger.test.mjs) · [Editor scenarios](../../tools/browser/ledger.mjs) · [Rehearsal](../../tools/ledger-bench.mjs) · [Operations](../users/ledger.md)
+[Maintenance review](ledger-assurance.md) · [CLI and storage tests](../../test/ledger.test.mjs) · [Editor scenarios](../../tools/browser/ledger.mjs) · [Rehearsal](../../tools/ledger-bench.mjs) · [Operations](../users/ledger.md)
 
 Run `npm run bench:ledger` on a local disk. The exercise writes an initial upload planner, a rejected inclusive boundary, an equivalent rewrite and 253 test events. It reopens the history, verifies all four segments, locates both proposals with a two-event query and restores the original revision. The CI gate checks the grounded result and requires the portable bundle to stay below both 256 KiB and the byte count of repeating the compact source at every step. Timing is descriptive.
 

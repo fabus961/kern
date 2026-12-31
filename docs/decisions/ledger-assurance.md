@@ -1,0 +1,21 @@
+# L-12 · Ledger maintenance review
+
+[Design](ADR-008-ledger.md) · [Operating guide](../users/ledger.md) · [Security policy](../../SECURITY.md)
+
+This is a first-party defensive implementation review of the Ledger 1.4.0 baseline and its maintenance changes. Tests use synthetic programs and temporary keys. The review covers the shared reader and writer, Node filesystem adapter, CLI and package, offline editor and the embedded distribution. The research service and real user records are out of scope. An independent assessment and an operator's backup policy remain separate responsibilities.
+
+## Review criteria
+
+The [OWASP logging guidance](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html) informs data minimization. The [input validation guidance](https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html) informs field and size checks. The [Node filesystem reference](https://nodejs.org/docs/latest-v24.x/api/fs.html) and [browser storage reference](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage) describe platform operations. These references do not certify Kern.
+
+| Control | Implementation and evidence |
+| --- | --- |
+| Event fields | Validate the recorded action, counts, affected outputs, replay status and revision links. The program and replay fixture stay separate from the summary. [Shared engine checks](../../test/ledger-core.test.mjs) |
+| Range reconstruction | Both readers enforce sequence, snapshot, previous revision and restore target rules across segment boundaries. Decompression consumes the remaining range budget. |
+| Agent output | Page by event count and compact JSON bytes. Reject empty filters. No implicit source, fixture or raw error text. |
+
+Keep controls and tests together. Run `node --test test/ledger*.test.mjs`, `npm run bench:ledger` and `node tools/browser/ledger.mjs`. Compare the packed CLI and module with the same revision. Keep operational reports private under [the reporting policy](../../SECURITY.md).
+
+## Scope limits
+
+A verified prefix covers only the signed range. Actor names, completeness, the local clock, exclusive control of the device, the legitimacy of the supplied public key and backup durability require external controls. No claims are made about the security of cryptographic primitives. The review does not cover hostile operating systems, browser extensions, compromised accounts, network filesystems or safe execution of untrusted programs.

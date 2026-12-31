@@ -67,3 +67,38 @@ test('L-04 · unchanged events use references and explicit snapshots stand alone
   assert.equal(shot.part.parent, run.part.tip)
   assert.equal((await engine.read(key, shot.part)).source, run.source)
 })
+
+test('L-12 · reports follow the runtime schema before storage and across segments', async () => {
+  const base = await init()
+  const restricted = ledgerEngine({
+    ...Kern,
+    previewPatch(...args) {
+      const report = Kern.previewPatch(...args)
+      return { ...report, tests: { ...report.tests, notes: 'synthetic' } }
+    },
+  })
+  await assert.rejects(restricted.append(key, base, { kind: 'preview', changes }), /INTEGRITY/)
+  const testView = await engine.append(key, engine.fresh(base), { kind: 'test' })
+  const complete = []
+  engine.extend(complete, base)
+  engine.extend(complete, testView)
+  assert.equal(complete.length, 2)
+  const inconsistent = { events: [{ ...testView.event, revision: '0'.repeat(64) }] }
+  assert.throws(() => engine.extend([base.event], inconsistent), /INTEGRITY/)
+  const restore = await engine.append(key, testView, { kind: 'restore', program, target: 1 })
+  engine.extend(complete, { events: [restore.event] })
+  assert.equal(complete[2].revision, complete[0].revision)
+})
+test('L-09 · query pages obey both the requested count and compact byte budget', async () => {
+  const start = await init()
+  const event = { ...start.event, nodes: Array(1200).fill('/let/' + 'x'.repeat(60)) }
+  const history = Array.from({ length: 50 }, (_, i) => ({ ...event, seq: i + 1 }))
+  const page = engine.select(history)
+  assert.ok(page.length > 0 && page.length < 50)
+  assert.ok(Buffer.byteLength(JSON.stringify(page)) <= 2 * 1024 * 1024)
+  assert.equal(engine.select(history, { after: page.at(-1).seq })[0].seq, page.length + 1)
+  for (const filter of [{ ref: '' }, { node: '' }, { node: 42 }, { ref: 'synthetic label' }])
+    assert.throws(() => engine.select(history, filter), /QUERY/)
+  await assert.rejects(engine.read(key, start.part, undefined, { left: 1 }))
+  assert.equal((await engine.read(key, start.part, undefined, { left: start.size })).last, 1)
+})

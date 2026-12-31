@@ -150,9 +150,8 @@ async function scan(k, parts, budget, seq) {
   for (const part of parts) {
     tail = await core.read(k, part, seq, quota)
     if (tail.selected) selected = tail.selected
-    events.push(...tail.events)
+    core.extend(events,tail)
   }
-  if (info.first > 1) ensure(events[0].kind === 'archive')
   if (seq !== undefined) ensure(selected, 'SEQUENCE')
   return { info, events, tail, selected, left: quota.left }
 }

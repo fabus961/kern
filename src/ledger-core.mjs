@@ -23,7 +23,14 @@ export function ledgerEngine(Kern) {
     if (!ok) throw Object.assign(Error('Ledger ' + code), { code: 'LEDGER_' + code })
   }
   function exact(o, keys) {
-    require(o && typeof o === 'object' && !Array.isArray(o) && Object.keys(o).sort().join(' ') === keys)
+    const names = keys.split(' ')
+    require(
+      o &&
+        typeof o === 'object' &&
+        !Array.isArray(o) &&
+        Object.keys(o).length === names.length &&
+        names.every((name) => Object.hasOwn(o, name)),
+    )
   }
   const bytes = (s) => new TextEncoder().encode(s)
   function encode(a) {
@@ -50,7 +57,7 @@ export function ledgerEngine(Kern) {
     const value = await crypto.subtle.digest('SHA-256', bytes(s))
     return Array.from(new Uint8Array(value), (x) => x.toString(16).padStart(2, '0')).join('')
   }
-  async function zip(data, expand) {
+  async function zip(data, expand, remaining = limit) {
     const stream = expand ? new DecompressionStream('gzip') : new CompressionStream('gzip')
     const reader = new Blob([data]).stream().pipeThrough(stream).getReader()
     const chunks = []
@@ -59,7 +66,7 @@ export function ledgerEngine(Kern) {
       const { done, value } = await reader.read()
       if (done) break
       size += value.length
-      if (size > limit) {
+      if (size > Math.min(limit, remaining)) {
         await reader.cancel()
         require(false, 'SIZE')
       }
@@ -85,7 +92,7 @@ export function ledgerEngine(Kern) {
     )
     return encode(iv) + '.' + encode(new Uint8Array(cipher))
   }
-  async function unseal(k, context, s) {
+  async function unseal(k, context, s, quota) {
     try {
       require(typeof s === 'string' && s.length < 2 * limit)
       const parts = s.split('.')
@@ -95,7 +102,8 @@ export function ledgerEngine(Kern) {
         k,
         decode(parts[1]),
       )
-      const raw = await zip(payload, true)
+      const raw = await zip(payload, true, quota.left)
+      quota.left -= raw.length
       const text = new TextDecoder('utf-8', { fatal: true }).decode(raw)
       const obj = JSON.parse(text)
       require(json(obj) === text)
@@ -176,65 +184,117 @@ export function ledgerEngine(Kern) {
       .filter(Boolean)
   }
   const count = ({ passed, failed }) => ({ passed, failed })
+  const fields = [
+    'seq',
+    'kind',
+    'action',
+    'actor',
+    'ref',
+    'time',
+    'revision',
+    'nodes',
+    'tests',
+    'impact',
+    'restored',
+    'proposal',
+    'error',
+    'result',
+    'steps',
+    'storage',
+    'replayable',
+  ]
   function summary(event) {
-    const fields = [
-      'seq',
-      'kind',
-      'action',
-      'actor',
-      'ref',
-      'time',
-      'revision',
-      'nodes',
-      'tests',
-      'impact',
-      'restored',
-      'proposal',
-      'error',
-      'result',
-      'steps',
-      'storage',
-      'replayable',
-    ]
     return Object.fromEntries(
       fields.filter((key) => event[key] !== undefined).map((key) => [key, event[key]]),
     )
+  }
+  const privateFields = ['data', 'capture']
+  const identifier = (name) => typeof name === 'string' && /^[a-zA-Z]\w{0,63}$/.test(name)
+  const label = (ref) => typeof ref === 'string' && /^[a-zA-Z0-9._-]{1,64}$/.test(ref)
+  const natural = (n) => Number.isSafeInteger(n) && n >= 0
+  function counts(tests) {
+    exact(tests, 'failed passed')
+    require(natural(tests.passed) && natural(tests.failed) && tests.passed + tests.failed <= 128)
   }
   function validate(e, seq) {
     require(
       Number.isSafeInteger(seq) &&
         seq < Number.MAX_SAFE_INTEGER &&
         e &&
+        Object.keys(e).every((field) => fields.includes(field) || privateFields.includes(field)) &&
         e.seq === seq &&
         kinds.includes(e.kind) &&
         actors.includes(e.actor) &&
         typeof e.time === 'string' &&
+        Number.isFinite(Date.parse(e.time)) &&
         new Date(e.time).toISOString() === e.time &&
         validHash(e.revision) &&
         Array.isArray(e.nodes) &&
         e.nodes.length <= 20000 &&
         e.nodes.every((n) => typeof n === 'string' && n.length <= 512),
     )
-    require(e.ref === undefined || (typeof e.ref === 'string' && /^[a-zA-Z0-9._-]{1,64}$/.test(e.ref)))
+    require(e.ref === undefined || label(e.ref))
     require(
       kinds.includes(e.action) &&
         e.action !== 'rejected' &&
         (e.kind === e.action || e.kind === 'rejected'),
     )
     require(e.storage === (typeof e.data === 'string' ? 'snapshot' : e.data ? 'delta' : 'reference'))
-    require(e.replayable === !!e.capture && (!e.capture || e.kind === 'run'))
-    require(e.error === undefined || (typeof e.error === 'string' && e.error.length <= 128))
-    require(e.proposal === undefined || validHash(e.proposal))
-    require(e.result === undefined || validHash(e.result))
+    counts(e.tests)
+    const rejected = e.kind === 'rejected'
+    const patch = e.action === 'patch' || e.action === 'preview'
     require(
-      !e.impact ||
-        ['outputs', 'next', 'functions'].every(
-          (key) => Array.isArray(e.impact[key]) && e.impact[key].every((n) => typeof n === 'string'),
-        ),
+      rejected
+        ? typeof e.error === 'string' && /^[A-Z][A-Z_0-9]{0,63}$/.test(e.error)
+        : e.error === undefined,
     )
-    require(
-      e.tests && ['passed', 'failed'].every((n) => Number.isSafeInteger(e.tests[n]) && e.tests[n] >= 0),
-    )
+    require(patch ? validHash(e.proposal) : e.proposal === undefined && e.impact === undefined)
+    if (e.impact !== undefined) {
+      exact(e.impact, 'functions next outputs tests warning')
+      counts(e.impact.tests)
+      require(e.tests.passed === e.impact.tests.passed && e.tests.failed === e.impact.tests.failed)
+      require(e.impact.warning === (e.tests.passed + e.tests.failed === 0 ? 'NO_TESTS' : null))
+      for (const field of ['outputs', 'next', 'functions']) {
+        const values = e.impact[field]
+        require(Array.isArray(values) && values.length <= 2048 && values.every(identifier))
+      }
+    }
+    if (e.kind === 'run') require(validHash(e.result) && natural(e.steps))
+    else require(e.result === undefined && e.steps === undefined)
+    require(e.replayable === (e.capture !== undefined))
+    if (e.replayable) {
+      require(
+        e.kind === 'run' &&
+          e.capture &&
+          Object.hasOwn(e.capture, 'input') &&
+          Object.keys(e.capture).every((field) => ['input', 'mock', 'state'].includes(field)),
+      )
+      Kern.parse(json(e.capture))
+    }
+    if (e.action === 'restore') require(natural(e.restored) && e.restored > 0 && e.restored < seq)
+    else require(e.restored === undefined)
+    if (e.action === 'approve' || e.action === 'deploy') require(label(e.ref))
+    if (!rejected && ['edit', 'patch', 'restore', 'approve', 'deploy', 'preview'].includes(e.kind))
+      require(e.tests.failed === 0)
+    if (['snapshot', 'archive', 'init', 'restore'].includes(e.action)) require(e.storage === 'snapshot')
+  }
+
+  // Validate continuity across segment boundaries in both full-range readers.
+  function extend(events, tail) {
+    const start = events[0]?.seq ?? tail.events[0].seq
+    for (const entry of tail.events) {
+      const last = events.at(-1)
+      if (!last) require(entry.kind === (start === 1 ? 'init' : 'archive'))
+      else {
+        require(entry.seq === last.seq + 1 && entry.action !== 'archive' && entry.action !== 'init')
+        if (!['edit', 'patch', 'restore'].includes(entry.kind)) require(entry.revision === last.revision)
+      }
+      if (entry.action === 'restore') {
+        const target = events[entry.restored - start]
+        require(target && (entry.kind === 'rejected' || entry.revision === target.revision))
+      }
+      events.push(entry)
+    }
   }
   function header(part) {
     exact(part, 'first id parent rows tip version')
@@ -262,16 +322,12 @@ export function ledgerEngine(Kern) {
     for (const row of part.rows) {
       const seq = part.first + events.length,
         ctx = context(part, seq, parent)
-      const e = await unseal(k, ctx, row)
+      const e = await unseal(k, ctx, row, quota)
       validate(e, seq)
-      quota.left -= bytes(json(e)).length
-      require(quota.left >= 0, 'SIZE')
       require((seq === 1) === (e.kind === 'init'))
       require(events.length || e.storage === 'snapshot')
       if (events.length && !['edit', 'patch', 'restore'].includes(e.kind))
         require(revision === e.revision)
-      if (e.kind === 'restore')
-        require(Number.isSafeInteger(e.restored) && e.restored > 0 && e.restored < seq)
       const next = expand(source, e.data)
       if (next !== source) {
         require(typeof next === 'string' && next.length <= 1000000)
@@ -316,7 +372,7 @@ export function ledgerEngine(Kern) {
       if (kind === 'restore') record.restored = request.target
     }
     if (['patch', 'preview'].includes(kind)) {
-      const edits = request.changes
+      const edits = Kern.parse(json(request.changes))
       require(Array.isArray(edits) && edits.length <= 2048, 'CHANGES')
       nodes = edits.flatMap((c) =>
         typeof c?.id === 'string' &&
@@ -406,26 +462,41 @@ export function ledgerEngine(Kern) {
     }
   }
   const select = (events, { node, actor, kind, ref, after = 0, limit = 50 } = {}) => {
-    require(Number.isSafeInteger(limit) &&
+    require((node === undefined ||
+      (typeof node === 'string' && node.length > 0 && node.length <= 512)) &&
+      (ref === undefined || label(ref)) &&
+      Number.isSafeInteger(limit) &&
       limit > 0 &&
       limit <= 500 &&
       Number.isSafeInteger(after) &&
       after >= 0 &&
       (actor === undefined || actors.includes(actor)) &&
       (kind === undefined || kinds.includes(kind)), 'QUERY')
-    return events
-      .filter(
-        (e) =>
-          e.seq > after &&
-          (!ref || e.ref === ref) &&
-          (!actor || e.actor === actor) &&
-          (!kind || e.kind === kind) &&
-          (!node || e.nodes.some((n) => n === node || n.endsWith('/' + node))),
+    const results = []
+    let remaining = 2 * 1024 * 1024 - 2
+    for (const e of events) {
+      if (
+        e.seq <= after ||
+        (ref && e.ref !== ref) ||
+        (actor && e.actor !== actor) ||
+        (kind && e.kind !== kind) ||
+        (node && !e.nodes.some((n) => n === node || n.endsWith('/' + node)))
       )
-      .slice(0, limit)
+        continue
+      const length = bytes(json(e)).length + (results.length ? 1 : 0)
+      if (length > remaining) {
+        require(results.length > 0, 'SIZE')
+        break
+      }
+      remaining -= length
+      results.push(e)
+      if (results.length === limit) break
+    }
+    return results
   }
   return {
     header,
+    extend,
     context,
     generateKey,
     key,
@@ -437,7 +508,5 @@ export function ledgerEngine(Kern) {
     select,
     require,
     width,
-    seal,
-    unseal,
   }
 }
