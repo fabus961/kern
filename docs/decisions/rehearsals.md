@@ -51,6 +51,23 @@ Der erste Befehl erzeugt die Arbeitsblätter für den Zufallsstart 1931. Der zwe
 
 **Auswertung R08-2** · `position` bezeichnet den Platz von 1 bis 4 im Block. Eine vertauschte Zuordnung wird abgewiesen. `rates` gibt Anteile von 0 bis 1 und mittlere Zeiten in Sekunden an. `difference` ist jeweils Kern minus bisherige Methode. Für `saving` bedeutet ein positiver Wert hingegen weniger Zeit mit Kern. Vergleiche je Platz die Rohzahlen, danach `byOrder`, `byBlock` und die Fallzahlen in `byTask`. Eine Fehlfreigabe unter 16 Fehlern ergibt beispielsweise 6,25 %, ein Abbruch unter 32 Vorlagen 3,125 %. `critical` nennt für die Ursachenklärung den fiktiven Platz, die Aufgabe und ihre Position. Ein Signal aus diesem Probelauf führt nie zu einer Feldfreigabe.
 
+### Prüfübung im Browser
+
+Öffne die [Prüfübung](https://kern-artificial.dev/review.html) auf Deutsch oder [Englisch](https://kern-artificial.dev/review.html?lang=en) oder erzeuge dieselbe Datei aus dem gewünschten Git-Stand. Der [Generator](../../tools/study/review-page.mjs) berechnet die Vorschau aus dem jeweiligen Vergleichsausdruck. JavaScript ist auf zwei feste Operatoren beschränkt. Für Kern läuft der Ausdruck durch die Kern-Laufzeit. Die Oberfläche zeigt zwei vorab berechnete Tests und drei wählbare Werte einschließlich Gleichstand. Sie vergleicht zwei Darstellungen einer Regel in einer gemeinsamen Prüfansicht. Sie ist kein Test zweier vollständiger Entwicklungsumgebungen.
+
+```sh
+node tools/study/review-page.mjs > ../review.html
+node tools/browser/review.mjs
+node tools/study/reviews.mjs check ../R08-{1,2,3,4,5,6,7,8}.json
+```
+
+Der [Browsertest](../../tools/browser/review.mjs) nutzt die [lokalen Browserpakete](../users/editor.md#bedienprüfung) und simuliert alle Plätze einschließlich Ablauf der Zeit. Der letzte Befehl für Bash oder Zsh setzt acht getrennte, lokal gespeicherte Übungsdateien voraus. Eine fehlende Datei, eine doppelte Platznummer oder eine falsche Reihenfolge verhindert die vollständige Auswertung. Nur für diese Proben ist der Startwert 1931 fest. Für echte Sitzungen wären frische Aufgaben, eine neue verdeckte Zuteilung und ein eigenes Datenschutzkonzept nötig.
+
+1. Wähle einen Übungsplatz. Beide Blöcke beginnen mit derselben Einführung und einer Aufgabe ohne Zeitdruck. Die Vorerfahrung wird in drei Stufen angegeben. `training` führt die Einarbeitungszeit getrennt je Darstellung auf.
+2. Starte den Block. Prüfe mit der Tabulatortaste den Eingabewert, das Zurücksetzen, die Ausgabe einschließlich Zähler und das Testergebnis. Gib bei technischen Problemen die erhaltene Hilfe an. Die Moderation verrät keine Lösung. Bei Ablauf stoppt nur die aktuelle Aufgabe. Der nächste Timer wartet auf die Anzeige.
+3. Wähle eine Begründung und entscheide oder brich die Aufgabe ab. Die Prüfung der Begründung erfolgt über feste Antwortkategorien. Die Sollentscheidungen bleiben im lokalen Auswerter. Das ersetzt keine fachliche Beurteilung einer frei formulierten Begründung.
+4. Nach beiden Blöcken kannst du die acht Beobachtungen als JSON speichern. Der Tab sendet keine Antworten und speichert sie nicht dauerhaft. Lösche die Übungsdateien nach der Probe. Bewahre sie außerhalb der Repositories auf.
+
 Die Ausgabe bleibt ausdrücklich synthetisch. Für R-08 fehlen die praktische Auswahl aus R-04 und R-07, acht freiwillige Personen, die Einschätzung der Aufgabenschwierigkeit und tatsächliche Beobachtungen nach dem [Moderationsplan](research-plan.md#prüfung-durch-menschen). Dieses Werkzeug nimmt keine persönlichen Angaben oder Begründungstexte über die Website entgegen.
 
 ## R-09 · Sechs Varianten durchspielen

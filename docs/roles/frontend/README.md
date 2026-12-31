@@ -8,7 +8,7 @@ Du verbindest Editor, Graph, Protokoll und Laufzeit. Bearbeite die Quellen in `w
 
 **[R-08](../../../ROADMAP.md#arbeitsplan-nach-120) · Reproduzierbarer Prüfablauf**
 
-Stelle eine feste Editorversion mit denselben Aufgaben online und offline bereit. Prüfe, ob betroffene Ausgaben, Folgezustand, Testergebnis und Zurücksetzen per Tastatur und Screenreader erreichbar sind. Entferne Hinweise auf versteckte Fehler aus den Aufgaben.
+Prüfe die [isolierte Prüfübung](../../decisions/rehearsals.md#prüfübung-im-browser) mit `node tools/browser/review.mjs` offline und mit der Website-URL als Argument online. Stelle eine feste Editorversion mit denselben Aufgaben online und offline bereit. Prüfe, ob betroffene Ausgaben, Folgezustand, Testergebnis und Zurücksetzen per Tastatur und Screenreader erreichbar sind. Entferne Hinweise auf versteckte Fehler aus den Aufgaben.
 
 **Übergabe** · Gib Design Version, Bedienfolge und bekannte Hürden. Protokolliere keine Programme oder Nutzungsdaten im Hintergrund. Bei abweichenden Inhalten, verlorener Eingabe oder fehlendem Fokus korrigiere zuerst den Ablauf und kennzeichne betroffene Sitzungen.
 

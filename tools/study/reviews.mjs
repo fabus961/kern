@@ -1,4 +1,5 @@
 // R-08 exercise. Keep the answer key separate from the task sheets.
+import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {isDeepStrictEqual as same} from 'node:util';
 
@@ -11,6 +12,7 @@ const orders=[
 const key={X1:'accept',X2:'boundary',X3:'counter',X4:'accept',
   Y1:'counter',Y2:'accept',Y3:'accept',Y4:'boundary'};
 const problems={
+  practice:[30,'gt',30],
   X1:[60,'gt',60],X2:[40,'ge',40],X3:[200,'ge','ge'],X4:[150,'ge','gt'],
   Y1:[250,'ge','ge'],Y2:[80,'gt',80],Y3:[300,'ge','gt'],Y4:[70,'ge',70]
 };
@@ -111,6 +113,32 @@ export function assess(seed,observations){
     critical,saving,signal,fieldApproved:false};
 }
 
+export function fromSessions(seed,sessions){
+  const plan=schedule(seed);
+  const rows=[],training=[],seen=new Set();
+  for(const session of sessions){
+    const {person,blocks,answers}=session;
+    if(session.protocol!==protocol||session.kind!=='synthetic'||session.seed!==seed||
+        !Number.isInteger(person)||person<1||person>8||seen.has(person))throw Error('Session');
+    seen.add(person);
+    const order=plan.filter(p=>p.person===person);
+    if(!Array.isArray(blocks)||blocks.length!==2||!Array.isArray(answers)||answers.length!==8)
+      throw Error('Incomplete session');
+    for(const [i,{method,experience,seconds}] of blocks.entries()){
+      if(method!==order[i*4].method||!['new','some','regular'].includes(experience)||
+          !Number.isFinite(seconds)||seconds<0)throw Error('Training');
+      training.push({person,method,experience,seconds});
+    }
+    for(const [i,{id,choice,reason,seconds,helped}] of answers.entries()){
+      if(id!==order[i].id||!(choice==='abort'?reason===null:
+        ['match','split','display','count','other'].includes(reason)))throw Error('Decision');
+      const justified=reason===({accept:'match',boundary:'split',counter:'count'})[key[id]];
+      rows.push({...order[i],choice,justified,seconds,helped});
+    }
+  }
+  return {...assess(seed,rows),training};
+}
+
 export function simulate(seed){
   return schedule(seed).map(row=>({...row,choice:key[row.id]==='accept'?'accept':'reject',
     helped:false,justified:true,seconds:row.method==='current'?100:80}));
@@ -119,5 +147,10 @@ export function simulate(seed){
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   const seed=1931;
   if(process.argv[2]==='sheets')console.log(JSON.stringify(schedule(seed).map(r=>({...r,...sheet(r)})),null,2));
+  else if(process.argv[2]==='check'){
+    const report=fromSessions(seed,process.argv.slice(3).map(file=>JSON.parse(readFileSync(file,'utf8'))));
+    console.log(JSON.stringify(report,null,2));
+    if(!report.complete)process.exitCode=1;
+  }
   else console.log(JSON.stringify(assess(seed,simulate(seed)),null,2));
 }

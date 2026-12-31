@@ -1,4 +1,6 @@
 // Run only on a disposable Linux CI desktop with a private PulseAudio sink.
+import {renderReview} from '../study/review-page.mjs';
+import {pathToFileURL} from 'node:url';
 import {chromium} from 'playwright';
 import {readFile,writeFile} from 'node:fs/promises';
 import {spawn} from 'node:child_process';
@@ -82,6 +84,16 @@ try{
     await speech('jump',()=>page.keyboard.press('Tab'),/Zur Fehlerstelle/i);
     await page.keyboard.press('Enter');
     assert.equal(await page.evaluate(()=>document.activeElement.id),'codeText');
+    const practice=process.env.RUNNER_TEMP+'/review.html';
+    await writeFile(practice,renderReview());
+    await page.goto(pathToFileURL(practice).href);
+    await page.click('#next');
+    await page.selectOption('#experience','new');
+    await page.click('#next');
+    await page.focus('#probe');
+    await speech('reviewReset',()=>page.keyboard.press('Tab'),/Wert zurücksetzen/i);
+    await speech('reviewResults',()=>page.focus('#results'),/Aufteilen|Warnung/i);
+    await speech('reviewTests',()=>page.focus('#tests'),/Tests bestanden/i);
   }finally{await stopChild(capture)}
 }finally{
   try{await stopChild(reader)}finally{await browser.close()}

@@ -75,3 +75,44 @@ test('R-08 · no timing benefit for unsupported decisions, critical stops outwei
   rows.find(r=>r.method==='kern'&&r.id==='Y1').choice='accept';
   assert.equal(assess(1,rows).signal,false);
 });
+
+import {preview,renderReview} from '../tools/study/review-page.mjs';
+import {fromSessions,protocol} from '../tools/study/reviews.mjs';
+test('R-08 · visible outcomes match across methods and hidden decisions never ship',()=>{
+  const html=renderReview();
+  assert.ok(html.includes("connect-src 'none'"));
+  assert.doesNotMatch(html,/localStorage|fetch\(|sendBeacon|acceptedFaults|critical|"boundary"|"counter"/);
+  for(const id of ['practice','X1','X2','X3','X4','Y1','Y2','Y3','Y4']){
+    const js=preview({id,method:'current'}),kern=preview({id,method:'kern'});
+    assert.deepEqual(js.probes,kern.probes);
+    assert.equal(js.tests,2);
+    assert.equal(kern.tests,2);
+  }
+  assert.equal(preview({id:'X3',method:'kern'}).probes[1].increment,true);
+  assert.equal(preview({id:'X4',method:'current'}).probes[1].increment,false);
+});
+test('R-08 · session import binds order, methods and reasons without echoing extra data',()=>{
+  const seed=1931;
+  const sessions=Array.from({length:8},(_,i)=>{
+    const rows=simulate(seed).filter(r=>r.person===i+1);
+    return {protocol,kind:'synthetic',person:i+1,seed,
+      blocks:[0,4].map(n=>({method:rows[n].method,experience:'new',seconds:22})),
+      answers:rows.map(({id,seconds,choice,helped})=>({id,seconds,choice,helped,
+        reason:choice==='accept'?'match':['X2','Y4'].includes(id)?'split':'count',other:'HIDDEN_EXAMPLE'}))};
+  });
+  const result=fromSessions(seed,sessions);
+  assert.equal(result.totals.kern.justified,32);
+  assert.equal(result.saving,0.2);
+  assert.equal(result.training.length,16);
+  assert.ok(!JSON.stringify(result).includes('HIDDEN'));
+  assert.equal(fromSessions(seed,sessions.slice(1)).missing,8);
+  assert.throws(()=>fromSessions(seed,[...sessions,sessions[0]]),/Session/);
+  const a=sessions[0];
+  a.answers.reverse();
+  assert.throws(()=>fromSessions(seed,[a]),/Decision/);
+  a.answers.reverse();
+  a.blocks.reverse();
+  assert.throws(()=>fromSessions(seed,[a]),/Training/);
+  a.blocks.pop();
+  assert.throws(()=>fromSessions(seed,[a]),/Incomplete/);
+});
