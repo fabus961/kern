@@ -63,6 +63,8 @@ Der [Ablauf S1](study.md) trennt Prüfblatt, Generierung und Auswertung. Die 28 
 | Die [Auswertung](../../tools/study/analysis.mjs) bildet Paare aus vorhandenen linken Varianten. Ein isolierter Datensatz nur mit `js` liefert keine Vergleiche. | Ein unvollständiger Import kann fehlen, ohne aufzufallen. Der reguläre [Lauf](../../tools/study/cohort.mjs) iteriert bereits über den Plan und zählt abgebrochene Anfragen mit Startmarke als Fehler. | Prüfe vor jedem Bericht alle erwarteten IDs gegen den Plan, einschließlich optionaler Ausschnitte. Teste fehlende linke und rechte Zeilen, ganze verlorene Gruppen, Dopplungen und leere Daten. |
 | `sliceApproved` kennzeichnet eine vorgeprüfte Auswahl. S1 sieht weder eine suchende Variante noch einen JavaScript-Patch vor. | Ein Unterschied kann von Hilfstext, Kontext, Antwortformat oder der vorweggenommenen Suche stammen. | Erhalte S1 als dokumentierten Versuch. Versioniere die zusätzlichen Vergleiche, Budgets und Auswertungsregeln vor dem nächsten Experiment. |
 
+**Nachtrag R-06** · Die [S2-Kontrollen](study-s2.md) prüfen die Zieländerung, Zustandsfolgen, die deklarierte API, tatsächliche Lesezugriffe an simulierten Diensten und die Vollständigkeit des Plans. S1 bleibt unverändert. Die vorgegebene Auswahl durch eine automatische Suche zu ergänzen, bleibt Aufgabe von R-09.
+
 Eine zweite Kennung und ein vollständiges Prüfblatt ersetzen die unabhängige fachliche Berechnung nicht. Die öffentlichen Fälle aus P1, S1 und diesem Review bleiben Übungsmaterial. Die tatsächliche unabhängige Referenzprüfung steht aus.
 
 ## Wogegen Kern bestehen muss

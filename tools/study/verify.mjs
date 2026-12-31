@@ -45,3 +45,7 @@ assert.equal(analyze(sample).comparisons[0].difference,-0.45);
 assert.equal(analyze(sample).comparisons[0].tokenSavingInterval,null);
 assert.throws(()=>analyze({results:sample.results.slice(1)}),/Unpaired/);
 console.log('OK · Paare, Gruppengewichtung, fehlende Kosten und Wiederholbarkeit');
+
+import {verifyS2} from './s2-verify.mjs';
+const s2=await verifyS2();
+console.log('OK · S2 · '+s2.positive+' positive controls · negative controls · no model requests');

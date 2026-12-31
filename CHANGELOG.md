@@ -6,6 +6,7 @@ Die Einträge beschreiben den Quellstand des Projekts. Paketversionen, Git-Tags 
 
 - [R-04](docs/decisions/needs.md) bereitet die lokale Bedarfserhebung vor. Die Proben verwenden synthetische Daten.
 - R-05 ergänzt den Upload-Planer und die Lernlektion um 50,25 MB. Der [Beispielpatch](docs/users/editor.md#einzelne-knoten-mit-einer-ki-ändern) mit einer auf 50,5 MB verschobenen Grenze scheitert jetzt an diesem Test. Ältere lokale Kopien und eigene Programme behalten ihre bisherigen Tests.
+- [R-06](docs/decisions/study-s2.md) ergänzt eine getrennte, synthetische Prüfung für Änderungen. Sie kontrolliert geplante Versuche und vergleicht unter anderem die tatsächlich gelesenen simulierten Dienste mit den vereinbarten Rechten.
 
 ## 1.2.0 · Integrierter Editor
 

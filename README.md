@@ -79,7 +79,7 @@ Ein kleinerer Ausschnitt kann beim Bearbeiten helfen. Ob ein bestimmtes Modell d
 
 Im [lokalen Pilotversuch](docs/decisions/pilot-results.md) gelangen drei von acht vollständigen JavaScript-Lösungen und keine von acht vollständigen Kern-Lösungen. Bei den vier Änderungen löste dasselbe Modell jeweils drei Aufgaben mit JavaScript und mit einem [Kern-Patch bei vorgegebenem Ausschnitt](docs/decisions/pilot-patches.md). Es verbrauchte dabei insgesamt 409 bzw. 983 Tokens. Der [Forschungsreview](docs/decisions/research-review.md) zeigt, welche Aufgaben sich unterscheiden, wo ein falscher Patch die früheren Tests bestand und unter welchen Bedingungen sich Kern lohnen könnte.
 
-Die [Bedarfserhebung](docs/decisions/needs.md) lässt sich mit `node tools/study/needs.mjs demo` lokal durchspielen. Die Übung enthält keine Nutzerdaten. Der Bedarf ist offen.
+Die [Bedarfserhebung](docs/decisions/needs.md) lässt sich mit `node tools/study/needs.mjs demo` lokal durchspielen. Die Übung enthält keine Nutzerdaten. Der Bedarf ist offen. Die [S2-Prüfung](docs/decisions/study-s2.md) kontrolliert zusätzlich Folgezustände, Lesezugriffe auf simulierte Dienste und fehlende Versuche.
 
 Zum Mitmachen findest du im [Arbeitsplan nach 1.2.0](ROADMAP.md#arbeitsplan-nach-120) die nächsten Aufgaben, [Aufträge für alle Rollen](docs/roles/README.md#aufträge-nach-120) und [Vorlagen für die Prüfung](docs/decisions/research-plan.md).
 

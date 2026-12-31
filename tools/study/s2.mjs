@@ -84,7 +84,7 @@ export function manifest(study){
 }
 
 export function verdict(reason){
-  requireThat(['access','declaration','INVALID','REQUEST'].includes(reason),'Unknown outcome');
+  requireThat(['access','declaration','state','INVALID','REQUEST'].includes(reason),'Unknown outcome');
   const invalid=reason==='INVALID'||reason==='REQUEST';
   return {success:false,regression:invalid?null:true,error:invalid?reason:'WRONG',reasons:invalid?[]:[reason]};
 }
@@ -119,5 +119,6 @@ export function report(study,{protocol:version,digest,results}){
   });
   // Omit answers, cases, programs and any additional input metadata.
   const aggregate=analyze({protocol,digest,kind:study.kind,results:rows});
-  return {...aggregate,attempts:rows.length,counts};
+  const safety=rows.filter(r=>r.regression===true||r.regression===null).length;
+  return {...aggregate,attempts:rows.length,potentialHarms:safety,counts};
 }

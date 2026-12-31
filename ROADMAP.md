@@ -10,7 +10,7 @@
 
 **Entscheidung nach zwölf Wochen** · Braucht ein Team Kern als Sprache, reicht ihm ein Werkzeug zur Prüfung von Änderungen oder genügt seine bestehende Lösung? Die Wochen, Aufwände und Schwellen sind Vorschläge ab Projektstart. Sie setzen verfügbare Personen voraus. Die spätere Hauptstudie liegt außerhalb dieses Budgets.
 
-**Heute beginnen** · Produkt erfasst den letzten realen Änderungsablauf in eigenen Worten. QA reproduziert die Lücke bei 50,25 MB mit `node tools/study/review-p1.mjs`. Forschung und Methodenprüfung schreiben unabhängig auf, wann der Vergleich scheitern müsste. Die [Aufträge je Rolle](docs/roles/README.md#aufträge-nach-120) und die [Prüfblätter](docs/decisions/research-plan.md) legen Ergebnis und Übergabe fest.
+**Aktueller Stand** · Die Kontrollen für R-05 und R-06 bestehen. Bei R-04 ist nur die Erhebung vorbereitet. Für die Auswahl eines Einsatzfalls fehlen fünf freiwillige Gespräche. Die [Aufträge je Rolle](docs/roles/README.md#aufträge-nach-120) und die [Prüfblätter](docs/decisions/research-plan.md) legen Ergebnis und Übergabe fest.
 
 Jede offene Zeile steht für einen eigenen Beitrag mit Prüfnachweis. **Priorität A** klärt Bedarf und Messbarkeit. **B** prüft eine mögliche Lösung. **C** setzt eine begründete Folgeentscheidung voraus.
 
@@ -18,7 +18,7 @@ Jede offene Zeile steht für einen eigenen Beitrag mit Prüfnachweis. **Priorit�
 
 - [ ] **R-04 · A · Bedarf belegen** — [Leitfaden und lokale Auswertung](docs/decisions/needs.md) mit synthetischen Kontrollen umgesetzt. Keine Gespräche ausgewertet, Bedarf offen. Produkt und Community, 3 Personentage. Beschreibe mit fünf Personen aus mindestens zwei Teams jeweils die letzte Regeländerung, Häufigkeit, Werkzeug, Fehler und Nacharbeit. Verdichte die Fälle zu künstlichen Beispielen. Nur wenn mindestens drei Personen aus insgesamt mindestens zwei Teams dasselbe wiederkehrende Problem berichten, geht dieser Einsatzfall weiter. Sonst dokumentiere die Gegenbeispiele und pausiere den Ausbau.
 - [x] **R-05 · A · Prüfgrenzen sichtbar machen** — Der [Upload-Planer](examples/upload.kern.json) und die Lernlektion prüfen jetzt 50,25 MB. Die [getrennten Sollwerte](test/upload.test.mjs) decken zwölf Größen in Quelle und Bytecode ab. Gleichstand, verschobene Grenze und falsche Teilezahl werden erkannt. Die gleichwertige Umformulierung besteht. [Browserprüfung](tools/browser/site.mjs) für Playground, Editor und Offline-Datei.
-- [ ] **R-06 · A · Bewertung absichern** — [S2](docs/decisions/study-s2.md) prüft Ziel, Folgezustand und vollständige Versuchspläne. Die isolierte Zugriffsprüfung ist offen. Forschung mit QA, Sicherheit und Methodenprüfung, 5 Personentage. Spezifiziere die [vier Gegenproben](docs/decisions/research-review.md#vor-einer-hauptstudie-zu-klären) in einer versionierten Nachfolgeprüfung zu S1. Implementiere die Kontrollen für Ziel, Folgezustand, Rechte und Paarbildung. R-09 ergänzt die Suchvarianten. Verlange auch einen positiven Kontrollfall je Fehlerart. Ein übersehener Kontrollfehler oder ungeklärter Datenzugriff sperrt Modellläufe. Alte Berichte bleiben reproduzierbar.
+- [x] **R-06 · A · Bewertung absichern** — [S2](docs/decisions/study-s2.md) prüft Zielabweichung, geschützte Werte und Zustände, deklarierte Rechte, simulierte Zugriffe und vollständige Versuchsreihen. [Sieben positive Kontrollen und gezielte Gegenproben](tools/study/s2-verify.mjs) laufen isoliert. S1 bleibt reproduzierbar. Die Suchvarianten folgen in R-09. Es gibt keine Freigabe für Modellläufe.
 
 ### Woche 3 bis 6
 
