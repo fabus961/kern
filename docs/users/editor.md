@@ -14,14 +14,14 @@ Only the embedded editor receives your inputs directly in the browser. If you op
 
 ## Investigate a Rule
 
-Select **NAS-Sync** at the top. The task was started in the model, the NAS is online and has internet access. PC and browser are off. Therefore `canContinue` is true and `canView` is false.
+Select **NAS sync** at the top. The example simulates a running task on a NAS with internet access. PC and browser are off. Therefore `canContinue` is true and `canView` is false.
 
-1. Click `pcOn` in the **Data Flow**, then click `browserOpen`. The switches change the respective input value immediately. Now both outputs are true.
+1. Click `pcOn` in the **Graph**, then click `browserOpen`. The switches change the respective input value immediately. Now both outputs are true.
 2. Turn off `internet`. Only `canContinue` becomes false. The local view remains reachable in this example.
-3. Click the node `canContinue` to find its definition in the program. Under **Protocol**, you see the order of executed main nodes, their arguments, and results. Skipped nodes are listed at the end.
+3. Click the node `canContinue` to find its definition in the program. Under **Trace**, you see the order of executed main nodes, their arguments, and results. Skipped nodes are listed at the end.
 4. Open **Tests** and click **Load** for a case. This switches you to the inputs and runtime data of that case.
 
-With normal input, a click toggles a boolean value or opens a field for a JSON value. Enter a number as `51`, a text as `"Berlin"`, and a list as `[2,4,8]`. A click on a state or API source opens **Runtime**. If there are more than 150 inputs, sources, and main nodes combined, opening **Search in List** displays the text view. Search by ID or operation across all pages. Each page contains at most 50 elements. **Subprogram** refers to the selected output of the whole program.
+With normal input, a click toggles a boolean value or opens a field for a JSON value. Enter a number as `51`, a text as `"Berlin"`, and a list as `[2,4,8]`. A click on a state or API source opens **Runtime**. If there are more than 150 inputs, sources, and main nodes combined, opening **Search the list** displays the text view. Search by ID or operation across all pages. Each page contains at most 50 elements. **Slice** refers to the selected output of the whole program.
 
 ## Execute a Draft
 
@@ -32,13 +32,13 @@ With normal input, a click toggles a boolean value or opens a field for a JSON v
 | **Runtime** | An object with optional `state` and `mock` for the current run |
 | **Patch** | A list of targeted changes to existing nodes |
 
-**New Program** starts with a doubling of `x` and a test case. Replace the entire source text if needed. Under **Inputs → Load Test Values**, the editor takes over the first test case including its runtime data. For programs without tests, you enter the values yourself.
+**New program** starts with a doubling of `x` and a test case. Replace the entire source text if needed. Under **Inputs → Load test data**, the editor takes over the first test case including its runtime data. For programs without tests, you enter the values yourself.
 
 In case of program errors, the editor displays the [line and column](troubleshooting.md#source-positions) if possible. While typing, the result of the last run remains visible. Press **Run**; on Windows and Linux use **Ctrl+Enter** or on Mac **⌘+Enter**. Embedded tests are also evaluated during this process. The copy icon in the text area copies the active tab. The icon next to **Outputs** copies only the result fields.
 
 ## Preview and Saved State
 
-Select **API Monitor**. The example response contains `[180,240,300]`, and the input `thresholdMs` is set to `200`. The status line in the outputs indicates whether the next state was only calculated or already adopted.
+Select **API monitor**. The example response contains `[180,240,300]`, and the input `thresholdMs` is set to `200`. The status line in the outputs indicates whether the next state was only calculated or already adopted.
 
 | Action | Display | State under **Runtime** |
 | --- | --- | --- |
@@ -46,9 +46,9 @@ Select **API Monitor**. The example response contains `[180,240,300]`, and the i
 | **Run** | Adopted | `runs = 1`, `alerts = 1` |
 | Change `thresholdMs` to `250` in the Graph | Preview for Run 2 without Alarm | `runs = 1`, `alerts = 1` |
 | **Run** | Adopted | `runs = 2`, `alerts = 1` |
-| **Runtime → Initial Values** | Preview from the beginning | `runs = 0`, `alerts = 0` |
+| **Runtime → Reset state** | Preview from the beginning | `runs = 0`, `alerts = 0` |
 
-**Run** adopts the following state only after successful calculation and without failed tests. A program without tests can also adopt a state. **Initial Values** loads the declared initial values and, if present, the simulated response of the first test. Current inputs remain unchanged. To reset even the inputs, select **Inputs → Load Test Values**.
+**Run** adopts the following state only after successful calculation and without failed tests. A program without tests can also adopt a state. **Reset state** loads the declared initial values and, if present, the simulated response of the first test. Current inputs remain unchanged. To reset even the inputs, select **Inputs → Load test data**.
 
 With this complete content for **Runtime**, you can simulate the case without measurement values starting from the second run.
 
@@ -63,12 +63,12 @@ After **Run**, you see `sampleCount = 0`, `averageMs = 0` and `alert = false`. T
 
 ## Change Individual Nodes with an AI
 
-1. Select **Upload planner** and click **Subprogram** in the outputs. Choose `mode`. The dialog shows the necessary nodes, inputs, and tests for this purpose.
-2. Via **Copy AI Prompt**, you receive a task description with the excerpt. Supplement your specific change in a language model of your choice. The editor does not contain a language model. **Copy JSON** and **Save** deliver only the excerpt.
+1. Select **Upload planner** and click **Slice** in the outputs. Choose `mode`. The dialog shows the necessary nodes, inputs, and tests for this purpose.
+2. Via **Copy AI prompt**, you receive a task description with the excerpt. Supplement your specific change in a language model of your choice. The editor does not contain a language model. **Copy JSON** and **Save** deliver only the excerpt.
 3. Check the returned change list and insert it under **Patch** of the complete program. The pre-loaded example patch reverses the comparison while keeping the rule intact.
-4. Click **Check Patch**. Compare the listed outputs, functions, and following states of the complete program. If tests are missing, the editor warns. Confirm with **Apply Patch**. If the old values match `was` and pass the checks, the new version appears under **Program**. In case of an error, the original remains.
+4. Click **Review patch**. Compare the listed outputs, functions, and following states of the complete program. If tests are missing, the editor warns. Confirm with **Apply patch**. If the old values match `was` and pass the checks, the new version appears under **Program**. In case of an error, the original remains.
 
-The preview includes by default also full raw responses of required test APIs. Select **Omit Tests and Their Raw Responses** to remove them from copy, AI prompt, and download of the subprogram. The original retains the tests. Check [all export paths](exports.md) before proceeding.
+By default, the preview includes the full mock responses of required test APIs. Select **Omit tests and their raw responses** to remove them from copy, AI prompt, and download of the subprogram. The original retains the tests. Check [all export paths](exports.md) before proceeding.
 
 Subsequently, deliberately test an error in the freshly loaded Upload planner. This patch would also split exactly 50 MB.
 
@@ -86,9 +86,9 @@ To start from scratch, open the language reference and select **Copy AI instruct
 
 Switch between operation and diagnostic hints using **EN** and **DE** without closing open programs. IDs, text within the program, and results remain unchanged. The [English View](https://kern-artificial.dev/editor.html?lang=en) uses the same local runtime. The language switch is also available in the offline file.
 
-Under **Language & AI**, you can filter all 30 operations by name or type. For example, search for `fold` and open the example in a separate tab. Check inputs, modify the list, and select **Run**. Under **Log**, you find the calculated nodes. The language model instructions are collapsible. Only you decide whether to copy something and pass it on.
+Under **Reference & AI**, you can filter all 30 operations by name or type. For example, search for `fold` and open the example in a separate tab. Check inputs, modify the list, and select **Run**. Under **Trace**, you find the calculated nodes. The language model instructions are collapsible. Only you decide whether to copy something and pass it on.
 
-Under **Examples from Instructions**, you can find six additional programs. The [Upload Lesson](https://kern-artificial.dev/en/learn/) starts with 51 MB and four nodes. The complete [Upload planner](https://kern-artificial.dev/editor.html?lang=en&example=upload) additionally checks the validity of the file size and provides the transfer mode. The other examples deal with block sizes, time budgets, state, and the example rule from the AI instructions.
+Under **Examples from the guides**, you can find six additional programs. The [Upload Lesson](https://kern-artificial.dev/en/learn/) starts with 51 MB and four nodes. The complete [Upload planner](https://kern-artificial.dev/editor.html?lang=en&example=upload) additionally checks the validity of the file size and provides the transfer mode. The other examples deal with block sizes, time budgets, state, and the example rule from the AI instructions.
 
 ## Programs in Workspace
 
@@ -109,25 +109,25 @@ Upon reopening at the same address, the editor loads the last secured status. Wh
 | **Save → Workspace · JSON** | All open tabs including inputs, state, simulated responses, and patch drafts | Secure invalid texts, device changes, or backup in case of browser space shortage |
 | **Save → Program · JSON** | Source code with embedded tests including the test data contained therein | Continued development and version control |
 | **Save → Session · JSON** | Program, current inputs, and runtime data with state and simulated responses | Continue working at the same location later |
-| **Bytecode → Save Bytecode** | Executable `.kbc` files with initial values and API paths, without tests or session data | Repeated execution with the Kern runtime |
+| **Bytecode → Save bytecode** | Executable `.kbc` files with initial values and API paths, without tests or session data | Repeated execution with the Kern runtime |
 
 **Save a session before closing or switching** if you want to retain modified values. Enable [Autosave](#automatically-save-locally) for automatic restoration. The editor asks before replacing unsaved areas. This also applies to state changes caused by **Run**. When closing, the browser decides whether to display a warning. After starting a download, the exported area counts as saved. Therefore, check if the browser has actually saved the file.
 
-**Program** saves only the source text. **Session** additionally saves inputs and runtime. The protocol and patch draft remain outside the session. With **Patch · Text**, you can also save an incomplete draft. Copy its content back into **Patch** later. Especially check test and session data before sharing.
+**Program** saves only the source text. **Session** additionally saves inputs and runtime. Sessions exclude the trace and patch draft. With **Patch · Text**, you can also save an incomplete draft. Copy its content back into **Patch** later. Especially check test and session data before sharing.
 
 ### Restore a workspace
 
-| **Save → Workspace · JSON** | Creates `Kern.workspace.json` with the identifier `kernWorkspace: 1`. The file contains the texts and selected views of all tabs. It may contain sensitive test and runtime data. Keep it private. History, execution logs, and autosave settings do not belong to the file. The limit is 32 MiB. For larger workspaces, save individual programs first and close their tabs after checking the files.
+**Save → Workspace · JSON** creates `Kern.workspace.json` with the identifier `kernWorkspace: 1`. It saves text and selected views for every tab and can contain sensitive test and runtime data. Keep it private. The file excludes history, traces and autosave settings. The limit is 32 MiB. For larger workspaces, save individual programs first, verify the files, then close their tabs.
 
 Select the file via **Open**. The editor checks all tabs before the prompt. Only after confirmation does it replace all open programs along with history. If Autosave is active, it also replaces the local backup. On abort or a defective file structure, the open tabs remain. Incomplete program text reappears and can be corrected. The API monitor shows a preview on opening without an additional counting step.
 
-| **Open** | Also loads a program file, session, or bytecode. For a program file, the editor initially uses the input of the first test or type-dependent default values. The state begins at the declared initial values. To take over the state of a specific test case, select under **Tests** the button **Load**. When opening a `.kbc`, the test data is missing. Supplement for the API monitor under **Runtime** the `mock` object and enter `thresholdMs` under **Inputs**.
+**Open** also loads programs, sessions and bytecode. A program starts with the first test’s inputs or type-specific defaults and the declared initial state. Choose **Load** under **Tests** to use a specific test’s state. Bytecode files omit test data. For the API monitor, supply `mock` under **Runtime** and `thresholdMs` under **Inputs**.
 
 In the **Bytecode** dialog, `r` stands for a register and `#` for a constant. The export assumes that all existing tests pass. The [Bytecode Specification](../../BYTECODE.md) describes the format.
 
 ## Keyboard and Text View
 
-With Tab and Shift+Tab you also switch out of the source text. With Enter you activate the selected button. Escape closes dialogs and returns focus. On a program error, **Run** jumps to the message. With **Go to Error**, you reach the detected position.
+With Tab and Shift+Tab you also switch out of the source text. With Enter you activate the selected button. Escape closes dialogs and returns focus. On a program error, **Run** jumps to the message. With **Go to error**, you reach the detected position.
 
 Open **List** for the text view. It lists inputs, sources, operations, values, and direct dependencies. Select a node ID to mark its definition. After a change, run again first.
 
@@ -151,7 +151,7 @@ The [Integration Test](../../tools/browser/site.mjs) requires a running copy of 
 
 ### Native screen readers
 
-The [Test Run with Orca](../../tools/browser/orca.mjs) opens the local example in Chromium on a fresh Linux system with its own window manager. On a syntax error, the focused hint provides the full diagnosis as an accessible name. On **Run**, the diagnosis receives focus. The status line shows the position then without additional live announcement. On an error in the preview, focus remains in the input area and the status line announces the position. Orca starts after loading the local file. Thus, the announced file path upon opening remains outside the audio samples. The first Tabulator step moves from **Save** to **Run**. It compares announcements for **Run**, **List**, **running**, a JSON error, and **Go to Error Location** with expected text. Only the virtual audio output of this test system is recorded. Recording and the specially started screenreader have five seconds each before the test script forcibly terminates the respective process. The [CI](../../.github/workflows/verify.yml) provides short audio samples as `orca-offline` for three days. Check if labels are understandable and if a new announcement interrupts the previous one. Automatic level checking alone does not answer these questions.
+The [Test Run with Orca](../../tools/browser/orca.mjs) opens the local example in Chromium on a fresh Linux system with its own window manager. On a syntax error, the focused hint provides the full diagnosis as an accessible name. On **Run**, the diagnosis receives focus. The status line shows the position then without additional live announcement. On an error in the preview, focus remains in the input area and the status line announces the position. Orca starts after loading the local file. Thus, the announced file path upon opening remains outside the audio samples. The first Tabulator step moves from **Save** to **Run**. It compares announcements for **Run**, **List**, **running**, a JSON error, and **Go to error** with expected text. Only the virtual audio output of this test system is recorded. Recording and the specially started screenreader have five seconds each before the test script forcibly terminates the respective process. The [CI](../../.github/workflows/verify.yml) provides short audio samples as `orca-offline` for three days. Check if labels are understandable and if a new announcement interrupts the previous one. Automatic level checking alone does not answer these questions.
 
 In the earlier [screen reader test with Orca 46.1](https://github.com/fabus961/kern/actions/runs/52809459530) on Ubuntu 24.04 with Chromium 161, all five stations were audible. The node announcement stated dependencies of `running`. At source line `{`, "Line one, column two" and an invalid JSON message were heard. The test environment spoke several roles in English and repeated parts of the diagnosis. The first trial also included the previously focused **Saving**. These observations apply to the combination tested at that time. The current CI test installs the German language package and requires exactly one error position announcement in Orca's protocol.
 

@@ -9,7 +9,7 @@ Check the visible preview and use synthetic data in examples. A result may conta
 | CLI `check`, `disasm`, `decompile` | Structure, paths, start values, and depending on command constants and instructions | Do not embed secrets in the program |
 | CLI `test`, Editor **Tests** | On errors also expected, actual, and possibly state comparison, in the editor additionally test inputs | Shorten logs before sharing |
 | CLI `patch`, Editor **Program** | Complete source text including tests, states, and unshortened test responses | Verify mock data including unused fields |
-| CLI `slice`, Editor **Subprogram**, **Copy AI Prompt** | Reduced graph with start values and tests. Every required test API retains its full raw response. The prompt supplements instructions and signatures. | Optionally deselect editor tests. The preview shows the remaining graph. |
+| CLI `slice`, Editor **Slice**, **Copy AI prompt** | Reduced graph with start values and tests. Every required test API retains its full raw response. The prompt supplements instructions and signatures. | Optionally deselect editor tests. The preview shows the remaining graph. |
 | **Copy AI Instructions** | Static instructions from AI.md | Verify own additions |
 | Copy icon in Editor | Text of selected tab or current outputs | Runtime also includes complete mock responses |
 | **Patch · Text** | Unverified draft in the Patch tab, including old and new literals | Check for confidential values |

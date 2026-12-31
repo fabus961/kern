@@ -33,7 +33,7 @@ For incorrect input to `run`, the location refers to the input object. For missi
 | Observation | Next Step |
 | --- | --- |
 | The Editor shows old output. | Run changes with **Ctrl+Enter** or **⌘+Enter**. For a program with state, this also takes over the next successful state. |
-| After inserting a program, inputs are missing. | Select **Inputs → Load Test Values**. Without tests, you must manually enter all fields from `in`. Check under **Runtime** if old values remain. |
+| After inserting a program, inputs are missing. | Select **Inputs → Load test data**. Without tests, you must manually enter all fields from `in`. Check under **Runtime** if old values remain. |
 | The display stays on **Preview**. | Click **Run** and check **Tests**. A failed test prevents state takeover. |
 | Clicking a source opens **Runtime**. | The value comes from `state` or `mock`. Change it there. For `mock`, the complete response is required. |
 | After opening a `.kbc`, test data is missing. | Bytecode contains no tests and no running session values. Load the source program or a saved session. |

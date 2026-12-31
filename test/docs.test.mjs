@@ -8,6 +8,7 @@ import {fileURLToPath} from 'node:url';
 import {checkText,checkSchema} from '../tools/docs.mjs';
 import {read} from '../tools/build.mjs';
 import {catalog} from '../src/kern.mjs';
+import {assess,simulate} from '../tools/study/reviews.mjs';
 
 test('Docs · Fehler bei nicht vorhandenem Link, defektem JSON und falschem Testergebnis',()=>{
   const text='[Verweis](../README.md)';
@@ -90,4 +91,21 @@ test('The AI contract and role directory expose the real package and all operati
   for(const name of ['release','accessibility','privacy','operations'])assert.ok(links.includes(name));
   const procedure=read('docs/maintainers/README.md');
   for(const term of ['feat:', 'fix:', 'BREAKING CHANGE:', 'OIDC','kern-graph'])assert.ok(procedure.includes(term),term);
+});
+
+test('The review guide uses the denominators and rates of the synthetic exercise',()=>{
+  const {totals}=assess(1931,simulate(1931));
+  const guide=read('docs/decisions/rehearsals.md');
+  for(const {decisions,faults} of [totals.current,totals.kern]){
+    assert.ok(guide.includes('One false approval out of '+faults+' is '+100/faults+'%'));
+    assert.ok(guide.includes('One interruption out of '+decisions+' is '+100/decisions+'%'));
+  }
+});
+
+test('Key controls in the user manual match the English editor',()=>{
+  const labels=JSON.parse(read('web/en.json'));
+  const guide=read('docs/users/editor.md');
+  for(const key of ['Datenfluss','Protokoll','Teilprogramm','KI-Prompt kopieren','Sprache & KI','Upload-Planer']){
+    assert.ok(labels[key] && guide.includes('**'+labels[key]+'**'),key);
+  }
 });

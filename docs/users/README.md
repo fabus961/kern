@@ -8,8 +8,8 @@ With Kern, you can write a rule as JSON, test it with examples, and execute it a
 
 1. Open the [Editor in the Browser](https://kern-artificial.dev/editor.html?lang=en&example=upload) or download [Kern.html](../../Kern.html) and open the file locally. The examples and the runtime are embedded. You do not need an account or a server.
 2. Select **Upload planner**. At `127` MB you receive `mode = "chunked"` and `partCount = 13`.
-3. Click on `sizeMB` in the **Data Flow**, replace the value with `50`, and select **Apply**. The output switches to `"direct"` and one part.
-4. Now use `51`. You see six parts. Under **Log** you can check how the rule rounds the number `5.1` to `6`.
+3. Click on `sizeMB` in the **Graph**, replace the value with `50`, and select **Apply**. The output switches to `"direct"` and one part.
+4. Now use `51`. You see six parts. Under **Trace** you can check how the rule rounds the number `5.1` to `6`.
 
 Try also `50.25`. Just a quarter MB over the threshold leads to six parts. The planner simulates an example rule. Positive sizes up to and including 50 MB pass directly, larger files are split into blocks of 10 MB. No files are transferred.
 

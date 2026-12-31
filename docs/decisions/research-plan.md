@@ -76,16 +76,16 @@ For the previously proposed savings, the lower interval bounds must **together**
 
 ## Decision
 
-**R-11** · The [local computer](rehearsals.md#r-10-and-r-11--capacity-and-operating-cost) contains an explicitly hypothetical sensitivity analysis. Use exclusively a parallel exercise with artificial cases for two weeks. Log, besides the first setup, the next independently completed change, follow-up questions, corrections, and restoration. Calculate the [amortization](research-review.md#when-adoption-pays-off) at half, typical, and double observed frequency. Agree beforehand on the maximum tolerable duration. Record hypothesized savings and observed times separately.
+**R-11** · The [local calculator](rehearsals.md#r-10-and-r-11--capacity-and-operating-cost) uses hypothetical assumptions. Run a two-week parallel exercise with synthetic cases only. Record setup time, the next unaided change, questions, corrections and recovery. Estimate the [payback period](research-review.md#when-adoption-pays-off) at half, typical and double the observed frequency. Agree on a maximum acceptable duration beforehand. Separate projected savings from observed times.
 
-**R-12** · Project responsibility decides based on this order. A technical approval or publication still requires the respective own procedure.
+**R-12** · The project owner considers the following evidence in order. Review technical release and publication independently.
 
 | Observation | Recommendation | What triggers a re-review |
 | --- | --- | --- |
-| Unclear critical consequence, missing reference, or erroneous evaluation | Stop affected trial or deployment. Document errors and missing proof. | Corrected control case and new independent review |
-| No recurring problem or simpler solution suffices | Maintain local status. Do not recommend further migration for this case. | New documented need in multiple teams |
-| The review succeeds better, but model advantages remain absent or unclear | Preview and counterexamples on the same existing rule without introducing a new language | Measurable additional benefit compared to the existing editor |
-| The model saves tokens, humans take longer, or the introduction is not worthwhile | Report research results with narrow scope. No recommendation for introduction. | Proven change in effort or frequency |
-| Need, human review, and net benefits are present; risks are controlled | Test limited reversible use. R-13 only for independent research question and budget. | Independent replication before broader assertion |
+| Unclear critical consequence, missing reference or unreliable scoring | Stop the affected trial or deployment. Record errors and missing evidence. | Corrected control case and independent review |
+| No recurring problem or a simpler solution suffices | Maintain the local tools and recommend no further migration for this case. | A newly documented need across teams |
+| Review improves while model benefits remain uncertain or absent | Try the preview and counterexamples on the existing rule with the current language. | Measurable benefit over the existing editor |
+| The model saves tokens but people take longer or adoption costs outweigh savings | Report the limited finding and withhold an adoption recommendation. | Demonstrated change in cost or frequency |
+| Need, improved review and positive net benefit are demonstrated and risks are controlled | Try limited, reversible use. R-13 needs a separate research question and budget. | Independent replication before a broader claim |
 
-| **Copy template for the decision** · Date and commit · R-ID and target audience · Baseline solution · Predefined limit · Actually reviewed cases and groups · Measurements including denominators and uncertainty · Deviations and counterexamples · Follow-up costs · Decision with justification · Responsible party and next review occasion · References to test, handbook, and both website languages |
+**Decision template** · Record the date, commit, task ID, audience, baseline, predefined threshold, observed cases and groups, measurements with denominators and uncertainty, deviations, counterexamples, ongoing costs, decision, rationale, owner and next review trigger. Link the tests, manual and website in both languages.
