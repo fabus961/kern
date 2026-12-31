@@ -4,6 +4,8 @@
 
 [Projektstart](README.md) · [Anwendung](docs/users/README.md) · [KI-Dokumentation](docs/ai/README.md) · [Rollen](docs/roles/README.md) · [Entscheidungen](docs/decisions/README.md)
 
+**Aktuelle Bewertung** · Im [Forschungsreview zu 1.2.0](docs/decisions/research-review.md) stehen der tatsächliche Aufwand im Pilotversuch, ein unerkannter Grenzfehler und Alternativen zur Einführung einer eigenen Sprache. Vorrang hat die Prüfung, ob Menschen bei wiederkehrenden Änderungen mit Kern weniger Fehler übersehen.
+
 ## Editor für Kern 1.2.0
 
 - **K-17** · [Arbeitsbereich](docs/users/editor.md#programme-im-arbeitsbereich) mit getrennten Programm-Tabs, Verlauf, optionaler lokaler Sicherung und Vollbild umgesetzt.

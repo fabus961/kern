@@ -2,6 +2,8 @@
 
 **Stand** · Der Ablauf ist mit synthetischen Kontrollen geprüft. Es gibt keine neuen Ergebnisse einer unabhängigen Modellstudie. [P1](pilot.md) und die öffentlichen [S1-Testdaten](../../tools/study/fixtures.mjs) sind als verdeckte Aufgaben ausgeschlossen.
 
+Vor einer Hauptstudie sind die [offenen Prüfaufträge aus dem Forschungsreview](research-review.md#vor-einer-hauptstudie-zu-klären) zu klären. S1 erfasst bei der Regression nur geschützte Ausgaben. Abweichungen im Folgezustand beeinflussen den Erfolg. Zugriffsfolgen wertet S1 bisher nicht aus.
+
 ## Rollen und Daten
 
 Eine Person entwirft die Anforderungen, eine zweite prüft die fachlichen Sollwerte ohne Kern und ohne Kenntnis der Lösungen. Die unabhängige Prüfung und die vollständige Abdeckung aller Familien sind vor der Freigabe des Datensatzes zu dokumentieren. Verschiedene Kennungen im Manifest sind ein technischer Plausibilitätstest und belegen keine Identität.

@@ -4,6 +4,8 @@ Die Einträge erklären, welche Regeln die aktuelle Implementierung trägt und w
 
 [Projekt](../../README.md) · [Roadmap](../../ROADMAP.md) · [Rollen](../roles/README.md) · [Anwendung](../users/README.md) · [KI](../ai/README.md)
 
+Der [Forschungsreview zu 1.2.0](research-review.md) prüft den praktischen Nutzen, die Vergleichsverfahren und die Grenzen der bisherigen Messungen. Er enthält Empfehlungen für die nächsten Entscheidungen.
+
 | ID | Frage | Status | Bezug zur Roadmap |
 | --- | --- | --- | --- |
 | [ADR-001](ADR-001-graph.md) | Warum flache, typisierte Graphen mit benannten Knoten? | In Kern 1 umgesetzt | K-01, K-03, K-12, K-14 |
