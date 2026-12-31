@@ -227,7 +227,13 @@ export function summarize(batch){
     modelRequests:0,independentReplication:false,tokenSaving:null};
 }
 
-export async function rehearse({resume,stopAfter=Infinity,interruptAt,maxInput=limits.inputBytes,maxOutput=limits.outputBytes}={}){
+export function snapshot(results,manifest=plan()){
+  const complete=results.length===manifest.rows.length&&results.every(r=>typeof r.success==='boolean');
+  return {kind:'synthetic',version,digest:manifest.digest,complete,modelRequests:0,results,checkpoint:hash(results),
+    passed:complete&&results.every(r=>r.success===true&&r.error===null)};
+}
+
+export async function rehearse({resume,onEvent=()=>{},stopAfter=Infinity,interruptAt,maxInput=limits.inputBytes,maxOutput=limits.outputBytes}={}){
   const study=exercises();
   const manifest=plan(),{digest}=manifest,rows=ordered(manifest);
   if(rows.length>limits.attempts)throw Error('Attempt budget');
@@ -237,17 +243,21 @@ export async function rehearse({resume,stopAfter=Infinity,interruptAt,maxInput=l
     !Array.isArray(resume.results)||hash(resume.results)!==resume.checkpoint))throw Error('Wrong plan');
   const results=structuredClone(resume?.results??[]);
   validateResults(rows,results,true);
-  for(const row of results)if(row.success===undefined)
+  for(const row of results)if(row.success===undefined){
     Object.assign(row,verdict('REQUEST'),{outputBytes:null,judgeMs:null});
+    onEvent('finish',structuredClone(row));
+  }
   for(const {prompt} of rows){
     if(prompt.lookups>limits.lookups||prompt.reloads>limits.reloads||prompt.inputBytes>maxInput)throw Error('Input budget');
   }
+  if(results.length===rows.length)return snapshot(results,manifest);
   await inspect(study);
   for(const item of rows.slice(results.length)){
     const {task,arm}=item;
     if(results.length===stopAfter)break;
     const t=study.tasks.find(item=>item.id===task);
     const row=startedRow(item);
+    onEvent('start',structuredClone(row));
     results.push(row);
     if(results.length===interruptAt)break;
     const raw=response(t,arm);
@@ -256,10 +266,9 @@ export async function rehearse({resume,stopAfter=Infinity,interruptAt,maxInput=l
     const start=performance.now();
     const result=await grade(t,arm,raw);
     Object.assign(row,result,{judgeMs:performance.now()-start});
+    onEvent('finish',structuredClone(row));
   }
-  const complete=results.length===rows.length&&results.every(r=>typeof r.success==='boolean');
-  return {kind:'synthetic',version,digest,complete,modelRequests:0,results,checkpoint:hash(results),
-    passed:complete&&results.every(r=>r.success===true&&r.error===null)};
+  return snapshot(results,manifest);
 }
 
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){

@@ -84,7 +84,7 @@ node --test test/arms.test.mjs
 node tools/study/verify.mjs
 ```
 
-Der erste Befehl erzeugt die Anweisungen. Der zweite unterbricht die Probe nach fünf Ergebnissen und setzt sie aus dem Prüfstand im Speicher fort. Der letzte Befehl prüft auch einen Abbruch **nach** dem Start eines Einzelversuchs. In diesem Fall gibt es keine zweite Abgabe. Die fehlende Antwort zählt als `REQUEST`. Ein veränderter Zwischenstand wird abgelehnt. Die Prüfsumme erkennt versehentliche Änderungen. Die Probe simuliert die Übergabe eines Zwischenstands. Eine dauerhaft gespeicherte Auftragsliste für reale Läufe ist davon getrennt.
+Der erste Befehl erzeugt die Anweisungen. Der zweite unterbricht die Probe nach fünf Ergebnissen und setzt sie aus dem Prüfstand im Speicher fort. Der letzte Befehl prüft auch einen Abbruch **nach** dem Start eines Einzelversuchs. In diesem Fall gibt es keine zweite Abgabe. Die fehlende Antwort zählt als `REQUEST`. Ein veränderter Zwischenstand wird abgelehnt. Die Prüfsumme erkennt versehentliche Änderungen. Der [Prozesswechsel](#wiederaufnahme-nach-prozessende) prüft den getrennten lokalen Lauf mit gespeicherten Startmarken.
 
 | Arm | Was tatsächlich durchlaufen wird |
 | --- | --- |
@@ -115,6 +115,24 @@ Die Probe begrenzt Eingabe und Antwort jeweils auf 4.096 UTF-8-Bytes. Der Berich
 Alle Werte sind Summen in Bytes über die zwei öffentlichen Aufgaben. Der Quelltext ist in der Eingabe bereits enthalten. Beide Suchwege finden beide vorbereiteten Stellen beim ersten Versuch. F benötigt in der Eingabe 49 Bytes mehr als B. Mit den festen Antworten zusammen sind es 1.023 gegenüber 993 Bytes. Für diese beiden Beispiele gibt es damit keine Ersparnis gegenüber B. Die Namen der Beispiele begünstigen die Wortsuche. Die separat hinterlegte Liste der zu treffenden Stellen stammt aus der Übung und hat keine unabhängige Freigabe. Es gibt keine Messung realer Modellkosten, Qualität oder Signifikanz.
 
 `report` prüft alle zwölf Zeilen, Paare, Gruppenzuordnungen und Antwortformate vor der Aggregation. Für jede Variante und Familie stehen richtige Antworten, fehlende Antworten, ungültige Formate, Ziel-, Ausgabe-, Zustands-, Deklarations- und Zugriffsfehler getrennt bereit. Mehrere Gründe je Fehler sind möglich. `runnable` ist der Nenner für Regressionen, `potentialHarms` umfasst auch unbekannte Folgen. Für die Suche stehen Treffer, Fehlwahlen, Nachladen und Zeiten separat zur Verfügung. Beim Rückfall wird der gesamte Text einmal gezählt. `searchMs` misst die Auswahl, `judgeMs` die isolierte Bewertung. Tokenzahlen, Kosten sowie Modell- und Bedienzeit bleiben offen. Die [Kontrollen](../../test/arms.test.mjs) prüfen auch ein falsches Symbol, gleichwertige Suchtreffer, veraltete Änderungen und das Entfernen aller Referenzwerte aus dem Prompt.
+
+### Wiederaufnahme nach Prozessende
+
+Das [lokale Protokoll](../../tools/study/queue.mjs) ist auf die beiden öffentlichen Aufgaben begrenzt. Verwende einen Git-Klon mit den installierten [Isolationspaketen](study-s2.md#plankontrolle-vor-dem-bericht) und ein neues Verzeichnis auf einem lokalen Dateisystem mit harten Links. Der Probelauf startet keine Modelle.
+
+```sh
+node tools/study/queue.mjs init ../probe-r09
+node tools/study/queue.mjs pause ../probe-r09 5
+node tools/study/queue.mjs run ../probe-r09
+node tools/study/queue.mjs report ../probe-r09
+node tools/study/queue-verify.mjs
+```
+
+- `init` hält Commit, Quellprüfsumme, Node, Plattform, Prozessor, QuickJS, Startwert 42, zwölf Versuchskennungen, Prompt-Prüfsummen und Grenzen fest. Modell, Modell-Digest, Tokenizer und Modellparameter sind leer. Das Modellbudget ist null. Pro isolierter Ausführung gelten 16 MiB Gast-Speicher, 800 ms interne Frist und 2.000 ms für den Worker. Nach einer Stunde einschließlich Pausen beginnt kein weiterer Versuch.
+- `pause` beendet den Prozess nach der angegebenen Gesamtzahl abgeschlossener Versuche. `run` prüft die gespeicherte Folge vor der Wiederaufnahme. Ein bereits fertiger Lauf bleibt unverändert. Ein geänderter Stand verlangt ein neues Verzeichnis.
+- Für die Abbruchprobe füge nach der Pause `node tools/study/queue.mjs interrupt ../probe-r09 6` ein. Die sechste Startmarke bleibt ohne Abschluss. Der nächste Prozess wertet sie einmal als fehlende Antwort und setzt bei Nummer sieben fort. Bei dieser Gegenprobe endet `run` mit Status 1. Der Bericht weist elf bestandene Prüfungen und einen Ausfall aus. Die Ausgabekosten des betroffenen Arms bleiben unbekannt.
+- Die [Prozessprüfung](../../tools/study/queue-verify.mjs) deckt zwei konkurrierende Starts, eine noch lebende Prozesskennung, veränderte Einträge, eine fehlende Zeile, die Zeitgrenze und den Versionswechsel ab. Eine neue Zeile wird erst nach dem Schreiben exklusiv sichtbar. Der Betrieb ist auf einen Rechner begrenzt. Bei wiederverwendeter Prozesskennung kann eine Wiederaufnahme vorsorglich blockieren. Prüfsummen schützen vor versehentlichen Änderungen. Bei gelöschten Enden, manipulierten Dateien oder Schäden am Datenträger ist kein verlässliches Fortsetzen zugesichert.
+- Das Verzeichnis enthält die technische Umgebung, lokale Prozesskennungen, Prüfsummen und Bewertungsergebnisse. Es enthält keine Antworttexte oder Referenzfälle. Veröffentliche nur geprüfte Summen und entferne den lokalen Probelauf nach der Kontrolle. Die automatischen Prüfungen entfernen ihre temporären Daten selbst.
 
 **Vor einer echten Messung** · R-04 und R-07 müssen die Wahl des Anwendungsfalls tragen. Suche, Vorlagen und Budget sind für die gewählte Umgebung neu festzulegen. Es fehlen eine unabhängige Prüfung, neue Aufgaben und eine gesonderte Entscheidung über den Modellbetrieb.
 

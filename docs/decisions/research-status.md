@@ -2,6 +2,8 @@
 
 **R-12 · Entscheidungsvorlage** · [Technischer Stand 32e5b96](https://github.com/fabus961/kern/tree/32e5b96e752a0f420e7b9bfbf3cc1d348da1bb1a) · [Roadmap](../../ROADMAP.md#arbeitsplan-nach-120) · [Prüfplan](research-plan.md#entscheidung)
 
+**Ergänzung R-07 bis R-09** · [Rahmen und Wiederholungsweg](rehearsals.md). Auf den zwei künstlichen Arbeitsabläufen reichen getrennte Einstellungen aus. Die Prüfübung läuft offline und online. Die [Prozessprobe](rehearsals.md#wiederaufnahme-nach-prozessende) zählt einen nach Start unterbrochenen Versuch als Fehler und verhindert einen zweiten Start. Der technische Stand oben bezeichnet den ursprünglichen Zwischenbericht.
+
 **Empfehlung** · Die lokale Version weiter pflegen und die Prüfung von Regeländerungen am konkreten Beispiel anbieten. Eine Migration wegen erwarteter KI-Einsparungen lässt sich weiterhin nicht begründen. Es gibt keine Entscheidung zur Einführung, zum Modellbudget oder zur Veröffentlichung einer neuen Version.
 
 ## Was belegt ist

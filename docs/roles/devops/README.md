@@ -8,7 +8,7 @@ Du hältst die lokal erzeugte Offline-Datei und die Prüfungen im Projekt reprod
 
 **[R-09, R-10](../../../ROADMAP.md#arbeitsplan-nach-120) · Wiederholbarer Lauf mit Abbruchtest**
 
-Halte Commit, Laufzeit, Modell-Digest, Parameter, Zufallsstart, Werkzeugstände und Budget fest. Simuliere lokal Abbruch vor und nach einer Startmarke. Prüfe, dass keine Anfrage doppelt läuft und jeder geplante Versuch im Ergebnis auftaucht.
+Prüfe mit `node tools/study/queue-verify.mjs` das [lokale Protokoll](../../decisions/rehearsals.md#wiederaufnahme-nach-prozessende) einschließlich konkurrierender Prozesse. Halte Commit, Laufzeit, Modell-Digest, Parameter, Zufallsstart, Werkzeugstände und Budget fest. Simuliere lokal Abbruch vor und nach einer Startmarke. Prüfe, dass keine Anfrage doppelt läuft und jeder geplante Versuch im Ergebnis auftaucht.
 
 **Übergabe** · Übergib der Methodenprüfung ein bereinigtes Manifest und den lokalen Wiederholungsweg. Unbekannte Versionen oder fehlende Versuchszeilen blockieren die Auswertung. Keine Modelltexte, Teilnehmerdaten oder geheimen Referenzen in CI-Artefakten.
 

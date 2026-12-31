@@ -81,6 +81,8 @@ Im [lokalen Pilotversuch](docs/decisions/pilot-results.md) gelangen drei von ach
 
 Die [Bedarfserhebung](docs/decisions/needs.md) lässt sich mit `node tools/study/needs.mjs demo` lokal durchspielen. Die Übung enthält keine Nutzerdaten. Der Bedarf ist offen. Die [S2-Prüfung](docs/decisions/study-s2.md) kontrolliert zusätzlich Folgezustände, Lesezugriffe auf simulierte Dienste und fehlende Versuche.
 
+In der [Prüfübung](https://kern-artificial.dev/review.html) kannst du acht Änderungen mit JavaScript und Kern prüfen. Für die beiden [Aufgaben zur automatischen Suche](docs/decisions/rehearsals.md#suchkosten-und-gegenproben) benötigte Kern 870 Eingabebytes und JavaScript 821. Die zwölf Antworten waren vorgegeben. Die [Abbruchprobe](docs/decisions/rehearsals.md#wiederaufnahme-nach-prozessende) läuft ohne Modell.
+
 Der [Zwischenstand zur Nutzenprüfung](docs/decisions/research-status.md) enthält den Vergleich mit einer einfachen Konfiguration, die synthetischen Versuche und den Prüfweg über `npm run verify:research`. Für Zeitgewinn oder geringere Kosten in einem Team fehlen Beobachtungen.
 
 Zum Mitmachen findest du im [Arbeitsplan nach 1.2.0](ROADMAP.md#arbeitsplan-nach-120) die nächsten Aufgaben, [Aufträge für alle Rollen](docs/roles/README.md#aufträge-nach-120) und [Vorlagen für die Prüfung](docs/decisions/research-plan.md).
