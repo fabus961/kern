@@ -1,10 +1,10 @@
-# Fehler finden und beheben
+# Finding and Fixing Errors
 
-[Handbuch](README.md) · [Editor](editor.md) · [CLI](cli.md) · [Dienste und Zustand](services.md)
+[Manual](README.md) · [Editor](editor.md) · [CLI](cli.md) · [Services and State](services.md)
 
-## Die erste fehlerhafte Stelle eingrenzen
+## Narrowing Down the First Error
 
-Führe zunächst eine statische Prüfung, dann die Tests und zuletzt einen einzelnen Lauf mit Protokoll aus. Verwende bei einem API-Programm zuerst eine bekannte lokale Antwort. Lasse die Zustandsdatei für diesen Versuch weg, damit der gespeicherte Stand unverändert bleibt.
+First perform a static check, then run the tests, and finally execute a single run with logging. For an API program, start with a known local response. Omit the state file for this attempt to keep the saved state unchanged.
 
 ```sh
 node cli.mjs check examples/monitor.kern.json
@@ -12,73 +12,73 @@ node cli.mjs test examples/monitor.kern.json
 node cli.mjs run examples/monitor.kern.json examples/monitor.input.json --mock examples/monitor.mock.json --trace
 ```
 
-Mit den mitgelieferten Werten bestehen vier Tests. Im Trace steht `count = 3`, `total = 720` und `averageMs = 240`. Wenn diese Werte stimmen und nur der echte Aufruf scheitert, prüfe die Dienstkonfiguration und die tatsächliche Antwortstruktur.
+The four tests pass with the provided values. In the trace, `count = 3`, `total = 720`, and `averageMs = 240`. If these values match and only the real call fails, check the service configuration and the actual response structure.
 
-Ein typischer CLI-Fehler sieht so aus.
+When handling errors programmatically, use the code and path. Here are the relevant fields from a typical CLI error.
 
 ```json
-{"error":{"code":"TYPE","path":"/in/sizeMB","message":"num erwartet (Wert oder Größe ungültig)"}}
+{"error":{"code":"TYPE","path":"/in/sizeMB"}}
 ```
 
-Hier erwartet der Upload-Planer eine Zahl. `{"sizeMB":"51"}` enthält einen Text. Verwende `{"sizeMB":51}`. Ein Pfad wie `/let/ratio/2` bezeichnet das dritte Element der Liste von `ratio`. Bei `["div","$mb",10]` ist das der Divisor. `/tests/2` bezeichnet den dritten Test.
+The Upload planner expects a number here. `{"sizeMB":"51"}` contains text; use `{"sizeMB":51}` instead. A path like `/let/ratio/2` refers to the third element of the `ratio` list. At `["div","$mb",10]`, that is the divisor. `/tests/2` refers to the third test.
 
-## Quellpositionen
+## Source Positions
 
-Bei `check` und der Programmprüfung liefert `error` zusätzlich zum stabilen Code und Pfad nach Möglichkeit eine Knoten-ID `node` und eine `location`. Zeile `line` und Spalte `column` beginnen bei 1. `offset` und `byteOffset` beginnen bei 0. Die Spalte und `offset` zählen UTF-16-Codeeinheiten, `byteOffset` zählt UTF-8-Bytes. Alle Positionen beziehen sich auf den unveränderten Text einschließlich BOM. CRLF zählt als ein Zeilenwechsel. Bei doppelten Schlüsseln zeigt die Position auf das zweite öffnende Anführungszeichen. Ein Editor kann Zeilenenden beim Einfügen normalisieren.
+For `check` and program validation, `error` provides a `node` ID and a `location` in addition to the stable code and path when possible. Line `line` and column `column` start at 1. `offset` and `byteOffset` start at 0. Column and `offset` count UTF-16 code units, while `byteOffset` counts UTF-8 bytes. All positions refer to the unmodified text including BOM. CRLF counts as a single line break. For duplicate keys, the position points to the second opening quote. An editor can normalize line endings during insertion.
 
-Bei einer falschen Eingabe für `run` bezieht sich die Stelle auf das Eingabeobjekt. Für fehlende Werte, Bytecode und Syntaxfehler ohne bekannte Position kann das Feld entfallen. Node-Clients erhalten die gleiche Zuordnung mit `diagnose(text, error)` aus der Laufzeit nach einem fehlgeschlagenen `check(parse(text))`.
+For incorrect input to `run`, the location refers to the input object. For missing values, bytecode, and syntax errors without a known position, this field may be omitted. Node-Clients receive the same mapping via `diagnose(text, error)` from the runtime after a failed `check(parse(text))`.
 
-## Browser und Dateien
+## Browsers and Files
 
-| Beobachtung | Nächster Schritt |
+| Observation | Next Step |
 | --- | --- |
-| Der Editor zeigt die alte Ausgabe. | Führe die Änderungen mit **Strg+Enter** oder **⌘+Enter** aus. Bei einem Programm mit Zustand übernimmt das auch den nächsten erfolgreichen Stand. |
-| Nach dem Einfügen eines Programms fehlen Eingaben. | Wähle **Eingaben → Testwerte laden**. Ohne Tests musst du alle Felder aus `in` selbst eintragen. Prüfe unter **Laufzeit**, ob alte Werte übrig sind. |
-| Die Anzeige bleibt auf **Vorschau**. | Klicke **Ausführen** und prüfe **Tests**. Ein fehlgeschlagener Test verhindert die Zustandsübernahme. |
-| Ein Klick auf eine Quelle öffnet **Laufzeit**. | Der Wert stammt aus `state` oder `mock`. Ändere ihn dort. Bei `mock` ist die vollständige Antwort erforderlich. |
-| Nach dem Öffnen einer `.kbc` fehlen Testdaten. | Bytecode enthält keine Tests und keine laufenden Sitzungswerte. Lade das Quellprogramm oder eine gespeicherte Sitzung. |
-| Eine Sitzung lässt sich in der CLI nicht starten. | Öffne sie im Editor und exportiere **Programm · JSON**. Übergib die Eingaben und gegebenenfalls die Mock-Daten getrennt. |
-| Die Graphansicht ist leer oder verweist auf die Liste. | Konstante Ausgaben brauchen keine Knoten. Bei mehr als 150 Eingaben, Quellen und Hauptknoten zusammen verwende **Liste**. Suche nach ID oder Operation und wähle den Knoten für einen Sprung zum Quelltext. |
+| The Editor shows old output. | Run changes with **Ctrl+Enter** or **⌘+Enter**. For a program with state, this also takes over the next successful state. |
+| After inserting a program, inputs are missing. | Select **Inputs → Load Test Values**. Without tests, you must manually enter all fields from `in`. Check under **Runtime** if old values remain. |
+| The display stays on **Preview**. | Click **Run** and check **Tests**. A failed test prevents state takeover. |
+| Clicking a source opens **Runtime**. | The value comes from `state` or `mock`. Change it there. For `mock`, the complete response is required. |
+| After opening a `.kbc`, test data is missing. | Bytecode contains no tests and no running session values. Load the source program or a saved session. |
+| A session cannot start in the CLI. | Open it in the Editor and export **Program · JSON**. Pass inputs and optionally mock data separately. |
+| The Graph view is empty or refers to the list. | Constant outputs do not need nodes. For more than 150 inputs, sources, and main nodes combined, use **List**. Search by ID or operation and select a node for a jump to the source text. |
 
-## Quelltext und Berechnung
+## Source Text and Calculation
 
-| Code | Prüfen und korrigieren |
+| Code | Check and Correct |
 | --- | --- |
-| `JSON`, `NUMBER`, `DUPLICATE` | Verwende gültiges JSON, endliche Zahlen und eindeutige Schlüssel. Prüfe zusätzlich, ob eine ID bereits in `in`, `state`, `api` oder `let` vorkommt. |
-| `VERSION`, `SHAPE`, `MISSING`, `FIELD` | Prüfe `kern` auf den Zahlenwert 1. Vergleiche Pflichtfelder und unerwartete Schlüssel mit der [Sprachreferenz](language.md). |
-| `ID`, `REF`, `FUNCTION` | Prüfe Schreibweise und Gültigkeitsbereich. Werte brauchen ein führendes `$`, Funktionsnamen in `call`, `map`, `filter` und `fold` stehen ohne `$`. |
-| `OP`, `ARITY`, `OPERAND`, `TYPE` | Rufe `node cli.mjs ops` auf. Prüfe die Zahl und Typen der Argumente. Lagere verschachtelte Ausdrücke in eigene Knoten aus. |
-| `CYCLE` | Verfolge die Abhängigkeiten zurück zur ersten wiederholten ID. Für Werte aus einem früheren Lauf nutze `state`. Rekursive Funktionen sind unzulässig. |
-| `ZERO` | Prüfe vor `div` oder `mod` den Divisor. Wähle bei 0 über `if` einen Ersatzwert. Keine weitere Ausgabe oder Zustandsänderung darf dann den ungültigen Ausdruck anfordern. |
-| `INDEX`, `RANGE` | Ein Index beginnt bei 0 und muss kleiner als die Listenlänge sein. `range` akzeptiert ganze Zahlen von 0 bis 8192. |
-| `VALUE`, `LIMIT` | Prüfe Überläufe, Text- und Listenlängen sowie das gemeinsame [Laufzeitbudget](language.md) aller Tests. Große Listen in verschachtelten Aufrufen können es früh ausschöpfen. |
+| `JSON`, `NUMBER`, `DUPLICATE` | Use valid JSON, finite numbers and unique keys. Check whether a name already exists in `in`, `state`, `api` or `let`. |
+| `VERSION`, `SHAPE`, `MISSING`, `FIELD` | Check `kern` for the numeric value 1. Compare required fields and unexpected keys with the [Language Reference](language.md). |
+| `ID`, `REF`, `FUNCTION` | Check spelling and validity range. Values need a leading `$`, function names in `call`, `map`, `filter`, and `fold` do not have `$`. |
+| `OP`, `ARITY`, `OPERAND`, `TYPE` | Run `node cli.mjs ops`. Check the number and types of arguments. Move nested expressions into their own nodes. |
+| `CYCLE` | Trace dependencies back to the first repeated ID. For values from a previous run, use `state`. Recursive functions are not allowed. |
+| `ZERO` | Check the divisor before `div` or `mod`. Choose an alternative value via `if` when 0 is encountered. No further output or state change should then request the invalid expression. |
+| `INDEX`, `RANGE` | An index starts at 0 and must be less than the list length. `range` accepts integers from 0 to 8192. |
+| `VALUE`, `LIMIT` | Check overflows, text and list lengths, as well as the shared [Runtime Budget](language.md) of all tests. Large lists in nested calls can exhaust it early. |
 
-## Tests, Änderungen und Bytecode
+## Tests, Changes and Bytecode
 
-| Code oder Meldung | Nächster Schritt |
+| Code or Message | Next Step |
 | --- | --- |
-| `failed` ist größer als 0. | Lies `results` auf stdout. Vergleiche `expected` mit `actual` und gegebenenfalls `expectedState` mit `actualState`. Bei einem Ausführungsfehler enthält der Fall `error`. |
-| `OUTPUT` | Verwende bei `slice` einen Namen aus `out`. Der Knotenname in `let` kann davon abweichen. |
-| `STALE` | Lies den aktuellen Knoten erneut. Prüfe, ob die beabsichtigte Änderung noch passt, und erstelle den Patch auf diesem Stand neu. |
-| `PATCH`, `TEST` | Nutze eine nicht leere Liste mit genau einer Änderung pro Ziel. Prüfe den ersten fehlgeschlagenen Fall, bevor du den Patch erneut anwendest oder kompilierst. |
-| `BYTECODE` | Prüfe die Herkunft und Vollständigkeit der Binärdatei. Erzeuge sie erneut aus dem geprüften Quellprogramm. |
-| `E_USAGE`, `ENOENT`, `EEXIST` | Prüfe `node cli.mjs --help`, Arbeitsverzeichnis und Pfad. `compile` benötigt einen freien Dateinamen mit der Endung `.kbc`. |
+| `failed` is greater than 0. | Read `results` from stdout. Compare `expected` with `actual` and optionally `expectedState` with `actualState`. If an execution error occurs, the case contains `error`. |
+| `OUTPUT` | Use a name from `slice` for `out`. The node name in `let` may differ. |
+| `STALE` | Read the current node again. Check if the intended change still applies and create the patch on this state anew. |
+| `PATCH`, `TEST` | Use a non-empty list with exactly one change per target. Check the first failed case before applying the patch again or compiling. |
+| `BYTECODE` | Check the origin and completeness of the binary file. Regenerate it from the checked source program. |
+| `E_USAGE`, `ENOENT`, `EEXIST` | Check `node cli.mjs --help`, working directory, and path. `compile` requires a free filename with the extension `.kbc`. |
 
-## HTTP und gespeicherter Zustand
+## HTTP and Stored State
 
-| Code | Nächster Schritt |
+| Code | Next Step |
 | --- | --- |
-| `SERVICE` | Prüfe, ob alle API-IDs in einer einzigen Quelle vorhanden sind. Verwende `--mock` oder `--services`. In Node kann auch eine eigene Dienstfunktion fehlgeschlagen sein. |
-| `PATH`, `TYPE` beim API-Wert | Vergleiche den Pfad mit der vollständigen Antwort. Verwende Zahlen für Listenindizes und Texte für Objektschlüssel. Prüfe den Typ des ausgewählten Werts. |
-| `SERVICE_CONFIG`, `SERVICE_INPUT` | Prüfe URL, Methode, erlaubte Konfigurationsfelder und `fields`. Nach `slice` kann ein zuvor freigegebenes Eingabefeld fehlen. |
-| `SERVICE_AUTH` | Prüfe, ob die in `tokenEnv` genannte Variable im Node-Prozess verfügbar ist und ein gültiges Token ohne Leerzeichen enthält. Gib den Wert nicht im Protokoll aus. |
-| `SERVICE_NETWORK`, `SERVICE_HTTP` | Prüfe Erreichbarkeit, Port und HTTP-Status. Starte für die lokale Demo `node tools/demo-server.mjs`. Weiterleitungen werden nicht verfolgt. |
-| `SERVICE_JSON`, `SERVICE_LIMIT` | Der Dienst muss gültiges UTF-8-JSON mit höchstens 1.000.000 Bytes liefern. Auch ein leerer Body oder doppelte Schlüssel führen zu Fehlern. |
-| `SERVICE_TIMEOUT`, `TIMEOUT` | Prüfe das Einzellimit `timeoutMs` und das gemeinsame Limit `--timeout`. Die kürzere verbleibende Zeit ist maßgeblich. |
-| `SERVICE_ABORT`, `ABORT` | Prüfe das Abbruchsignal. Kläre vor einer Wiederholung, ob ein POST beim Empfänger bereits verarbeitet wurde. |
-| `STATE_LOCKED` | Warte auf den laufenden Schreibvorgang. Entferne eine zurückgebliebene `.lock` nur, wenn sicher kein Prozess mehr an diesem Pfad arbeitet. |
-| `STATE_FORMAT`, `STATE_LIMIT` | Prüfe eine reguläre Datei mit `kernState = 1` und dem Objekt `value`. Die vollständige Datei darf höchstens 1.000.000 Bytes belegen. |
-| `STATE_CHANGED` | Ein anderer Vorgang hat die Datei während der Berechnung verändert. Prüfe den aktuellen Stand vor einem weiteren Lauf. |
-| `STATE_CONFIG`, `STATE_IO`, `STATE_OPERATION` | Prüfe Dateipfad, Verzeichnis, Zugriffsrechte und die an `withState` übergebene Funktion. Verwende für einen sauberen Neustart einen freien Pfad. |
+| `SERVICE` | Check if all API IDs exist in a single source. Use `--mock` or `--services`. In Node, a custom service function may also fail. |
+| `PATH`, `TYPE` for API Value | Compare the path with the full response. Use numbers for list indices and text for object keys. Check the type of the selected value. |
+| `SERVICE_CONFIG`, `SERVICE_INPUT` | Check URL, method, allowed config fields, and `fields`. After `slice`, a previously released input field may be missing. |
+| `SERVICE_AUTH` | Check if the variable named in `tokenEnv` is available in the Node process and contains a valid token without spaces. Do not output the value in the protocol. |
+| `SERVICE_NETWORK`, `SERVICE_HTTP` | Check reachability, port, and HTTP status. Start the local demo with `node tools/demo-server.mjs`. Redirects are not followed. |
+| `SERVICE_JSON`, `SERVICE_LIMIT` | The service must provide valid UTF-8 JSON with at most 1,000,000 bytes. An empty body or duplicate keys also lead to errors. |
+| `SERVICE_TIMEOUT`, `TIMEOUT` | Check the single limit `timeoutMs` and the shared limit `--timeout`. The shorter remaining time is decisive. |
+| `SERVICE_ABORT`, `ABORT` | Check the abort signal. Before retrying, verify whether a POST has already been processed by the receiver. |
+| `STATE_LOCKED` | Wait for the ongoing write operation. Remove a lingering `.lock` only if no process is confirmed to be working on that path. |
+| `STATE_FORMAT`, `STATE_LIMIT` | Check a regular file with `kernState = 1` and the object `value`. The complete file must occupy at most 1,000,000 bytes. |
+| `STATE_CHANGED` | Another process has modified the file during computation. Check the current status before another run. |
+| `STATE_CONFIG`, `STATE_IO`, `STATE_OPERATION` | Check file path, directory, permissions, and the function passed to `withState`. Use a free path for a clean restart. |
 
-Wenn du einen Fehler weitergibst, genügen oft der Code, der Pfad und ein kleines Beispiel mit erfundenen Testdaten. Protokolle, Sitzungen und Mock-Antworten können private Werte enthalten.
+If you forward an error, often the code, path, and a small example with fabricated test data suffice. Logs, sessions, and mock responses may contain private values.

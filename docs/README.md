@@ -1,25 +1,23 @@
-# Dokumentation
+# Kern documentation
 
-[Projektstart](../README.md) · [Versionsgeschichte](../CHANGELOG.md) · [Unterstützung](../SUPPORT.md)
+[Project](../README.md) · [Changelog](../CHANGELOG.md) · [Help](../SUPPORT.md)
 
-## Ich will Kern benutzen
+## Run a program
 
-Beginne mit dem [ersten Lauf](users/README.md). Der [Editor](users/editor.md) ist für die interaktive Arbeit gedacht. Die [CLI](users/cli.md) liefert JSON für Skripte und Tests. Wenn du eine Regel entwirfst, findest du in der [Sprachbeschreibung](users/language.md) die Typen und Operationen. Die Anleitung für [Dienste und Zustand](users/services.md) behandelt die Grenzen des Hosts. Für Fehler gibt es eine [Diagnosehilfe](users/troubleshooting.md).
+Begin with the [first run](users/README.md). Use the [editor](users/editor.md) for interactive work and the [CLI](users/cli.md) for scripts. The [language guide](users/language.md) covers types and operations. Read [services and state](users/services.md) before granting host access. See [troubleshooting](users/troubleshooting.md) for diagnostics.
 
-## Ich will ein Modell mit Kern arbeiten lassen
+## Work with a model
 
-Das [KI-Handbuch](ai/README.md) trennt einen Generierungsauftrag von einer Änderung an einem bestehenden Programm. Ein Modell kann den [Prompt](../AI.md) direkt verwenden. Für Werkzeuge stehen [Kontextdaten](ai/context.json), [Schema](../kern.schema.json) und [Referenz](ai/reference.md) bereit.
+The [AI guide](ai/README.md) separates generation from changes to existing programs. Use the [copyable prompt](../AI.md), [context](ai/context.json), [schema](../kern.schema.json) and [reference](ai/reference.md). The [generator](../tools/docs.mjs) derives these outputs from the prompt template, runtime and examples.
 
-## Ich will an Kern mitarbeiten
+## Maintain Kern
 
-Die [Rollenübersicht](roles/README.md) führt zu konkreten Aufgaben, Prüfungen und Übergaben. Die [Roadmap](../ROADMAP.md) beschreibt den nächsten überprüfbaren Schritt pro Vorhaben. In den [Entscheidungen](decisions/README.md) stehen Gründe und Alternativen. Für eine erste Änderung lies [CONTRIBUTING](../CONTRIBUTING.md). Maintainer finden den [Prüf- und Freigabeablauf](maintainers/README.md) separat.
+The [role directory](roles/README.md) connects tasks, tests and handoffs. Check the [roadmap](../ROADMAP.md) for open work and [decisions](decisions/README.md) for alternatives. Start with [contributing](../CONTRIBUTING.md), then read [release and recovery](maintainers/README.md). For dependencies see the [automation policy](../.github/DEPENDENCIES.md).
 
-## Was wird gepflegt?
-
-| Information | Maßgebliche Quelle |
+| Behavior | Source of truth |
 | --- | --- |
-| Ausführbares Verhalten | [Laufzeit](../src/kern.mjs) und [Tests der VM](../test/vm.test.mjs) |
-| Binärformat | [Spezifikation](../BYTECODE.md) und [Codec](../src/codec.mjs) |
-| HTTP und Speicherung | [Host](../src/host.mjs) und [Integrationstests](../test/integration.test.mjs) |
-| Anleitungen für Modelle | [Prompt-Vorlage](ai/prompt.md) und [Generator](../tools/docs.mjs) |
-| Status und offene Fragen | [Änderungen](../CHANGELOG.md) und [Roadmap](../ROADMAP.md) |
+| Execution | [Runtime](../src/kern.mjs) and [VM tests](../test/vm.test.mjs) |
+| Binary format | [Specification](../BYTECODE.md) and [codec](../src/codec.mjs) |
+| HTTP and persistence | [Host](../src/host.mjs) and [integration tests](../test/integration.test.mjs) |
+| Model instructions | [Prompt template](ai/prompt.md) and [generator](../tools/docs.mjs) |
+| Evidence and remaining work | [Research status](decisions/research-status.md) and [roadmap](../ROADMAP.md) |

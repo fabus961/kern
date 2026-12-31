@@ -59,9 +59,16 @@ export function build(buildDir){
     const installed=join(consumer,'node_modules',pkg.name)
     for(const path of files) assert.deepEqual(readFileSync(join(installed,path)),readFileSync(join(stage,path)),path)
     const bin=join(consumer,'node_modules','.bin',process.platform==='win32'?'kern.cmd':'kern')
-    const cli=(args,input)=>run(bin,args,consumer,{input,shell:process.platform==='win32'})
+    const cli=(args,input)=>run(bin,args,consumer,{input,stdio:'pipe',shell:process.platform==='win32'})
     assert.equal(cli(['--version']).trim(),pkg.version)
-    assert.match(cli(['--help']),/kern ops round/)
+    const help=cli(['--help'])
+    assert.match(help,/kern ops round/)
+    assert.doesNotMatch(help,/node cli\.mjs/)
+    assert.match(help,/Exit codes/)
+    assert.throws(()=>cli(['ops','missing']),err=>{
+      const message=JSON.parse(err.stderr).error.message
+      return err.status===2 && message.includes('kern ops.') && !message.includes('cli.mjs')
+    })
     assert.equal(JSON.parse(cli(['test','-'],cli(['ops','round']))).passed,3)
     writeFileSync(join(consumer,'check.mjs'),`
       import assert from 'node:assert/strict'

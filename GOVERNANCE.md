@@ -1,23 +1,23 @@
-# Wie Kern Entscheidungen trifft
+# How Kern makes decisions
 
-Die Projektverantwortung liegt bei [@fabus961](https://github.com/fabus961). Beiträge und begründete Einwände sind willkommen. Die [Rollenübersicht](docs/roles/README.md) hilft bei der fachlichen Arbeit. Eine Rolle allein verleiht keine Schreib- oder Freigaberechte.
+[@fabus961](https://github.com/fabus961) owns project decisions. Contributions and reasoned objections are welcome. [Roles](docs/roles/README.md) define responsibilities. A role grants no account, write access or approval rights.
 
-## Von der Idee zur Entscheidung
+## Proposing a change
 
-| Gegenstand | Sinnvoller Weg | Grundlage für die Entscheidung |
+| Change | Route | Evidence |
 | --- | --- | --- |
-| Schreibfehler, Beispiel oder klar begrenzte Korrektur | Pull Request | nachvollziehbarer Unterschied und passende Prüfung |
-| Fehler im Verhalten | reproduzierbarer Fall und Korrektur | unabhängiger Sollwert und Regressionstest |
-| Neue Funktion | Vorschlag mit Anwendungsfall | Nutzen, Umfang, Alternativen und überprüfbare Abnahme |
-| Sprache, Binärformat oder Hostrechte | dokumentierte Architekturentscheidung | Kompatibilität, Datenflüsse, Risiken und möglicher Umstieg |
-| Sicherheitsproblem | [vertraulicher Meldeweg](SECURITY.md) | Auswirkung und sichere Überprüfung |
+| Typo, example or narrow correction | Pull request | Inspectable diff and focused check |
+| Behavior bug | Reproduction and fix | Independent expectation and regression test |
+| Feature | Use case and proposal | Value, scope, alternatives and verifiable acceptance criteria |
+| Language, bytecode or host permission | [Decision record](docs/decisions/README.md) | Compatibility, data flow, risks and migration |
+| Security concern | [Private report](SECURITY.md) | Impact and a safe reproduction |
 
-Diskutiere Optionen anhand derselben Kriterien. Wenn Einwände bleiben, halte den offenen Unterschied und seine Folgen fest. Die Projektverantwortung entscheidet über Aufnahme, Zurückstellung, Zusammenführung und Veröffentlichung. Neue Erkenntnisse können eine frühere Entscheidung ändern. Verweise dafür auf die bisherige Begründung und dokumentiere die Änderung in den [Architekturentscheidungen](docs/decisions/README.md).
+Use consistent criteria for alternatives. Record unresolved objections and their consequences. The owner decides whether to accept, defer, merge or release a change. Revisit decisions when new evidence arrives. Preserve the earlier reasoning and document the new evidence.
 
-## Review und Veröffentlichung
+## Review and publication
 
-Die [CODEOWNERS-Datei](.github/CODEOWNERS) ordnet den gesamten Quellbaum der Projektverantwortung zu. Daraus folgt keine Aussage über aktivierte Branch-Regeln. Auch ein erfolgreicher Prüflauf ist für sich genommen keine Freigabe. Die [Beitragshinweise](CONTRIBUTING.md) nennen die lokalen Schritte für eine nachvollziehbare Prüfung.
+[CODEOWNERS](.github/CODEOWNERS) lists the project owner. Check branch rules separately. Follow [CONTRIBUTING](CONTRIBUTING.md) and review the exact source, tests, known limitations and compatibility impact. Track package version, language version, binary format and persisted state independently. The [roadmap](ROADMAP.md) sets priorities without promising dates.
 
-Vor einer Veröffentlichung sollten Quellstand, Prüfergebnisse, bekannte Grenzen und Auswirkungen auf vorhandene Programme dokumentiert sein. Paketversion, Sprachversion, Binärformat und Zustand besitzen eigene Kennungen. Prüfe jede betroffene Kennung separat. Die [Roadmap](ROADMAP.md) beschreibt Prioritäten und offene Fragen. Aus ihr ergeben sich keine Liefertermine.
+Merging or pushing a release-eligible change to `main` authorizes the [automated release procedure](docs/maintainers/README.md). Only narrowly scoped [tool updates](.github/DEPENDENCIES.md) may merge under the documented policy. Neither action authorizes a study, a new use of participant data, a public execution service or a public research claim. Study approval and publication of findings require separate decisions and independent reviews.
 
-Für die Zusammenarbeit gelten der [Verhaltenskodex](CODE_OF_CONDUCT.md) und die [MIT-Lizenz](LICENSE).
+The [code of conduct](CODE_OF_CONDUCT.md) and [MIT license](LICENSE) apply to contributions.

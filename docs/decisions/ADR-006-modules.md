@@ -1,17 +1,17 @@
-# ADR-006 · Lokale Funktionsmodule
+# ADR-006 · Local Function Modules
 
-**Entscheidung für den Prototyp** · Der Batch-Planer berechnet Blockzahlen mit `partCount`. Ein anderes Programm könnte dieselbe Funktion auf einen Einzelwert anwenden. Ein Ausschnitt ist an die ursprünglichen Eingaben und Ausgaben gebunden. Kopierte Funktionen können bei späteren Patches auseinanderlaufen. Für diesen Fall testen wir einen expliziten Schritt vor dem Kompilieren.
+**Decision for the Prototype** · The batch planner calculates block numbers using `partCount`. Another program could apply the same function to a single value. An excerpt is bound to the original inputs and outputs. Copied functions may diverge in later patches. For this case, we test an explicit step before compiling.
 
-## Vertrag
+## Contract
 
-`link(program, modules, imports)` erhält bereits eingelesene JSON-Daten. `modules` ordnet einem Namen genau einen Datensatz mit `version` und `fn` zu. Ein Eintrag in `imports` nennt `module`, `version` und `as`. Die Version hat drei dezimale Komponenten ohne führende Nullen. Sie muss exakt übereinstimmen. Eine Versionsangabe garantiert keine Herkunft. Wer externe Inhalte einliest, prüft sie vor der Übergabe.
+`link(program, modules, imports)` receives already read JSON data. `modules` maps a name to exactly one record with `version` and `fn`. An entry in `imports` names `module`, `version`, and `as`. The version has three decimal components without leading zeros. It must match exactly. A version statement guarantees no origin. Anyone reading external content verifies it before passing it on.
 
-- Modulname und Alias beginnen mit einem Buchstaben und enthalten bis zu 64 ASCII-Buchstaben, Ziffern oder Unterstriche. Jeder Alias kommt einmal vor. Aus Alias `blocks` und Funktion `partCount` wird `blocks_partCount`. Alle Funktionen werden eingebunden. Kollisionen und zu lange Namen brechen den Vorgang ab.
-- Module sind geschlossen. Nur die bereits für `fn` erlaubten lokalen Berechnungen sind zulässig. Gegenseitige Modulimporte sind ausgeschlossen. Die Typprüfung erkennt rekursive Aufrufe innerhalb eines Moduls. Interne Aufrufe von `call`, `map`, `filter` und `fold` erhalten denselben Präfix. Parameter und Literale bleiben unverändert.
-- Es gibt keine Auflösung aus Dateipfaden, Paketquellen oder Netzwerk. Das Hauptprogramm behält seine eigenen Rechte und enthält die qualifizierten Aufrufe. Die Prüfung umfasst erst jedes Modul und anschließend das vollständige Programm. Das Ergebnis ist eine neue Kern-1-Quelle für `test`, `previewPatch` und `compile`. Patches wirken nur auf diese Kopie.
+- Module name and alias start with a letter and contain up to 64 ASCII letters, digits, or underscores. Each alias appears once. From alias `blocks` and function `partCount`, we get `blocks_partCount`. All functions are bound. Collisions and names that are too long break the process.
+- Modules are closed. Only local computations already allowed for `fn` are permitted. Mutual module imports are excluded. The type checker detects recursive calls within a module. Internal calls from `call`, `map`, `filter`, and `fold` receive the same prefix. Parameters and literals remain unchanged.
+- There is no resolution from file paths, package sources, or networks. The main program retains its own rights and contains the qualified calls. The check covers each module first and then the complete program. The result is a new Kern-1 source for `test`, `previewPatch`, and `compile`. Patches only affect this copy.
 
-[Implementierung](../../src/modules.mjs) und [Batch-Vergleich](../../test/modules.test.mjs) sind ein lokaler Versuch. Ein Paketregister oder ein neues Sprachfeld würde eine eigene Entscheidung erfordern.
+[Implementation](../../src/modules.mjs) and [Batch Comparison](../../test/modules.test.mjs) are a local attempt. A package registry or a new language field would require its own decision.
 
-## Geprüfte Paketgrenze
+## Verified Package Boundary
 
-Für die [Kommandozeile](../users/cli.md#lokale-module-einbinden) ist `linkBundle(text)` der Einstieg. Dieses Format bindet den geprüften Inhalt an die Freigabe und verlangt Tests. `link` bleibt für bereits geprüfte Daten im Speicher kompatibel. Sind dort Prüfsummen angegeben, werden sie ebenfalls kontrolliert. Beide Wege begrenzen die expandierte Quelle vor der Weitergabe. Das Bytecode- und das Quellformat bleiben unverändert.
+For the [Command Line](../users/cli.md#link-local-modules), `linkBundle(text)` is the entry point. This format binds the checked content to the release and demands tests. `link` remains compatible with already checked data in memory. If checksums are provided there, they are also controlled. Both paths limit the expanded source before passing it on. The bytecode and source formats remain unchanged.

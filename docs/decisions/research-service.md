@@ -1,58 +1,58 @@
-# Die Erhebung vorbereiten
+# Prepare the survey
 
-[Roadmap](../../ROADMAP.md) · [Bisherige Befunde](research-status.md) · [Gesprächsleitfaden](needs.md) · [Prüfübung](rehearsals.md)
+[Roadmap](../../ROADMAP.md) · [Previous findings](research-status.md) · [Interview guide](needs.md) · [Practice](rehearsals.md)
 
-**R-14 · Abgrenzung**. Kern 1.2.0, Editor und lokale Prüfübung bleiben ohne Erhebung. Die öffentliche Vorschau verarbeitet Beispiele im Tab. Der separate Dienst dient ausschließlich der synthetischen Generalprobe. Auch ein vollständiger Durchlauf zählt für keine Entscheidung über den Nutzen.
+**R-14 · Scope**. Kern 1.2.0, Editor and local practice remain without a survey. The public preview processes examples in the tab. The separate service serves exclusively for synthetic trial runs. Even a complete run counts for no decision on utility.
 
-## Aufgaben und Abnahme
+## Tasks and Acceptance
 
-| Schritt | Verantwortung | Nachweis |
+| Step | Responsibility | Evidence |
 | --- | --- | --- |
-| R-14 | Produkt, Methoden, Datenschutz | Zwecke, Risiken und Sperren vorab beschreiben |
-| R-15 | Betrieb | Getrennte Datenbank, versionierte Migrationen, gesperrter Start |
-| R-16 | Sicherheit und Community | Einwilligung, befristete Einladung, Widerruf, Mehrfachsendung und Abbruch prüfen |
-| R-17 | Website und Barrierefreiheit | Deutsche und englische Wege einschließlich Datenschutz auf schmalen Bildschirmen mit Tastatur prüfen |
-| R-18 | Methoden | Acht synthetische Plätze, ausbalancierte Zuteilung, getrennte Übung, Zeitablauf und erneuter Aufruf |
-| R-19 | Betrieb | Studienleitung darf Einladungen und Pausen verwalten. Analyse erhält nur Auswertungen. Beide brauchen zwei Faktoren. |
-| R-20 | Methoden | Versionierten Bericht aus abgeschlossenen Fällen reproduzieren. Fehlende Fälle, Gegenbeispiele und Widerrufe berücksichtigen. |
-| R-21 | Betrieb und Datenschutz | Fristen, verschlüsselte Sicherung und Wiederherstellung mit erneuter Löschung prüfen |
-| R-22 | Sicherheit und Qualität | Negative API-Tests und vollständige Browserprobe auf einer leeren Testinstallation |
-| R-23 | Projektverantwortung | Freigaben separat dokumentieren. Unvollständige Prüfung sperrt die Erhebung. |
-| R-24 | Redaktion, unabhängige Prüfung | Grenzen der bisherigen Messungen auf der Website zeigen. Keine automatische Veröffentlichung. |
-| R-25 | Betrieb | Getrennten Einstieg ausliefern und MySQL-Migration ohne Altdaten prüfen. |
-| R-26 | Betrieb und Sicherheit | Serverprozess, Datenbank, Zwei-Faktor-Anmeldung, Abmeldung und gesperrten Start am Ziel prüfen. |
+| R-14 | Product, Methods, Data Privacy | Describe purposes, risks, and locks in advance |
+| R-15 | Operations | Separate database, versioned migrations, locked start |
+| R-16 | Security and Community | Check consent, limited invitation, revocation, multiple sending, and termination |
+| R-17 | Website and Accessibility | Check German and English paths including data privacy on narrow screens with keyboard |
+| R-18 | Methods | Eight synthetic slots, balanced allocation, separate practice, timeline, and re-call |
+| R-19 | Operations | Study leader may manage invitations and breaks. Analysis receives only outputs. Both need two factors. |
+| R-20 | Methods | Reproduce versioned report from completed cases. Account for missing cases, counterexamples, and revocations. |
+| R-21 | Operations and Data Privacy | Check deadlines, encrypted backup, and restoration with re-deletion |
+| R-22 | Security and Quality | Negative API tests and full browser test on an empty test installation |
+| R-23 | Project owner | Document approvals separately. Incomplete check locks the survey. |
+| R-24 | Editorial, Independent Review | Show limits of previous measurements on the website. No automatic publication. |
+| R-25 | Operations | Deliver separate entry and check MySQL migration without old data. |
+| R-26 | Operations and Security | Check server process, database, two-factor login, logout, and locked start at target |
 
-## Welche Frage gehört wohin?
+## Which question belongs where?
 
-- **Bedarf**. Nach der letzten Regeländerung und den vier Wochen davor fragen, ohne Kern vorzuführen. Nur feste Kategorien und begrenzte ganze Zahlen. Freie Selbstauskünfte bleiben explorativ. Für R-04 zählen ausschließlich fünf moderierte Gespräche über mindestens zwei Teams gemäß Leitfaden. Eine Einladung allein belegt kein Gespräch.
-- **Feedback**. Bereich, Verständlichkeit und Hindernis getrennt vom Bedarf erfragen. Keine Rückschlüsse auf Fehlfreigaben, keine Verknüpfung über Sitzungen hinweg.
-- **Prüfen**. Nur mit Einladung. Zwei Verfahren, beide Reihenfolgen, zwei Aufgabensätze. Zeiten, Hilfe, Übung, Begründung und Abbruch getrennt ausweisen. Die öffentlichen Aufgaben sind verbraucht. Vor R-08 braucht es einen bestätigten Einsatzfall, neue verdeckte Aufgaben und unabhängig berechnete Sollwerte.
+- **Need**. Ask after the last rule change and four weeks prior, without presenting Kern. Only fixed categories and limited integers. Free self-disclosures remain exploratory. For R-04 count exclusively five moderated conversations over at least two teams according to guide. An invitation alone does not prove a conversation.
+- **Feedback**. Ask area, understandability, and obstacle separately from need. No inferences on false approvals, no linking across sessions.
+- **Check**. Only with invitation. Two methods, both orders, two task sets. Times, help, practice, justification, and termination must be distinguished. Public tasks are consumed. Before R-08 requires a confirmed use case, new hidden tasks, and independently calculated expected values.
 
-## Bedrohungen und Grenzen
+## Threats and Limits
 
-1. **Rückschluss auf Personen**. Keine Namen, Kontakte, Originalprogramme, Freitexte, Dateien oder Browserkennungen. Einladungsverteilung getrennt halten. Auch Kategorien, Uhrzeiten und Teamkürzel können identifizieren. Pseudonyme bleiben schutzbedürftig. Die Redaktion prüft Zusammenfassungen auf kleine Gruppen und Differenzen zu früheren Veröffentlichungen.
-2. **Fremde Eingaben und Wiederholung**. Exakte Feldlisten, begrenzte Größen und Raten, gleiche Herkunft, keine Zugangscodes in URLs. Einmalcodes nur als Prüfsummen speichern. Sitzung und Studienfortschritt auf dem Server prüfen. Keine Antwort darf die Zuteilung oder Messzeit bestimmen.
-3. **Zugriff und Verlust**. Keine Antwortprotokolle, auch am Proxy. Verschlüsselter Transport und verschlüsselte Datenträger vor externem Betrieb. Getrennte Rollen, kurzlebige Sitzungen, Schlüssel außerhalb von Git. Bei Verdacht pausieren, Zugänge sperren, betroffene Daten und Meldebedarf durch Verantwortliche prüfen. Widerruf weiterhin ermöglichen.
-4. **Aufbewahrung**. Zielwerte für die Probe sind 24 Stunden für Abbrüche, höchstens 90 Tage nach Ende für abgeschlossene Daten und sieben Tage für Sicherheitsereignisse. Löschungen vor Wiederanlauf aus Sicherungen erneut anwenden. Exporte in die Fristen einbeziehen.
-5. **Start**. Vor echten Daten Verantwortliche, Zweck, Rechtsgrundlage, Einwilligungstext, Kontakt und Rechte, Empfänger, Hosting, Löschfristen, Auftragsverarbeitung und Risiken prüfen. Dazu dokumentierte Wiederherstellung, Sicherheitsprüfung, fachliche Freigabe und ausdrückliche Startentscheidung für genau eine Protokollversion. Die technische Probe erteilt keine dieser Freigaben.
+1. **Inference of persons**. No names, contacts, original programs, free text, files, or browser identifiers. Keep invitation distribution separate. Even categories, times, and team abbreviations can identify. Pseudonyms remain vulnerable. Editorial reviews summaries for small groups and differences from previous publications.
+2. **External input and repetition**. Exact field lists, limited sizes and rates, same origin, no access codes in URLs. Store one-time codes only as checksums. Check session and study progress on server. No response may determine allocation or measurement time.
+3. **Access and Loss**. No response protocols, even at the proxy. Encrypted transport and encrypted drives before external operation. Separate roles, short-lived sessions, keys outside of Git. In case of suspicion, pause, lock access, verify affected data and reporting requirements with responsible parties. Continue to allow revocation.
+4. **Retention**. Target values for samples are 24 hours for interruptions, up to 90 days after end for completed data, and seven days for security events. Apply deletions before restart from backups again. Include exports in the deadlines.
+5. **Start**. Before real data, responsible parties check purpose, legal basis, consent text, contact and rights, recipient, hosting, deletion deadlines, processing under contract, and risks. This includes documented restoration, security review, expert approval, and explicit start decision for exactly one protocol version. The technical sample grants none of these approvals.
 
-## R-25 · Hosting und MySQL
+## R-25 · Hosting and MySQL
 
-Der [Studieneinstieg](https://research.kern-artificial.dev/) ist in [zwei Sprachen](https://research.kern-artificial.dev/en/) für die Vorschau vorgesehen. Er verweist auf die Übungen, Befunde und Hinweise zum Datenschutz. Die statische Seite speichert keine Antworten. Verantwortlich ist dieselbe Stelle wie im [Impressum](https://kern-graph.fabus961.chatgpt.site/impressum/). Datenschutzanfragen gehen an [research@kern-artificial.dev](mailto:research@kern-artificial.dev). Bitte keine Antworten, Zugangsdaten oder Löschcodes per E-Mail senden.
+The [Study Entry](https://research.kern-artificial.dev/) is planned in [two languages](https://research.kern-artificial.dev/en/) for the preview. It refers to exercises, findings, and privacy tips. The static page stores no answers. Responsibility lies with the same entity as in the [Imprint](https://kern-graph.fabus961.chatgpt.site/impressum/). Privacy requests go to [research@kern-artificial.dev](mailto:research@kern-artificial.dev). Please do not send answers, access credentials, or deletion codes via email.
 
-Die lokale Generalprobe verwendet MySQL 8.4 und InnoDB. Die Umstellung übernimmt keine Altdaten. Im Test bleiben wiederholte Migrationen ohne Einfluss auf den Studienstatus. Die Probe prüft parallele Anmeldungen, Einmalcodes, Fristen und die Wiederherstellung nach Widerruf. Die Freigabe am Zielsystem ist ein eigener Schritt. Zugangsdaten bleiben außerhalb von Git und öffentlich ausgelieferten Ordnern.
+The local general run uses MySQL 8.4 and InnoDB. The migration does not take over old data. In the test, repeated migrations have no impact on the study status. The sample checks parallel logins, one-time codes, deadlines, and restoration after revocation. Approval at the target system is a separate step. Access credentials remain outside of Git and publicly delivered folders.
 
-## R-26 · Getrennter Node.js-Dienst
+## R-26 · Separate Node.js Service
 
-Der [Status des Dienstes](https://research.kern-artificial.dev/healthz) zeigt die technische Bereitschaft und die Sperre für echte Daten. Die Einrichtung auf der Subdomain wurde mit Node.js 24 und einem eigenen MySQL-Schema geprüft. Alle drei Studien waren pausiert. Beide Rollen konnten sich mit Schlüssel und Einmalcode anmelden. Die Sitzungscookies waren auf HTTPS beschränkt und nach der Abmeldung ungültig. Es wurden keine Studienantworten am Ziel eingegeben.
+The [Service Status](https://research.kern-artificial.dev/healthz) shows technical readiness and the lock for real data. The setup on the subdomain was tested with Node.js 24 and its own MySQL schema. All three studies were paused. Both roles could log in with keys and one-time codes. Session cookies were restricted to HTTPS and invalid after logout. No study answers were entered at the target.
 
-Die Konfiguration liegt in der Node.js-Umgebung des Hosters. Passwort und Schlüsselmaterial werden als getrennte Secrets verwaltet. Der Webserver liefert nur den öffentlichen Unterordner und die vorgesehenen Anwendungsrouten aus. Der Modus `closed` sperrt neue Starts und Abgaben. Der [Löschcode](https://research.kern-artificial.dev/forschung/datenschutz/) bleibt nutzbar. Tests mit vollständigen Durchläufen erfolgen auf einer isolierten Datenbank. Die Wiederherstellung am Ziel und die unabhängigen Prüfungen aus R-23 bleiben offen.
+The configuration lies in the Node.js environment of the hoster. Passwords and key material are managed as separate secrets. The web server delivers only the public subfolder and the intended application routes. The `closed` mode blocks new starts and submissions. The [Deletion Code](https://research.kern-artificial.dev/forschung/datenschutz/) remains usable. Tests with full runs take place on an isolated database. Restoration at the target and independent checks from R-23 remain open.
 
-## Stand der Umsetzung
+## Status of Implementation
 
-Die [deutsche Vorschau](https://kern-artificial.dev/forschung/) und [englische Vorschau](https://kern-artificial.dev/en/research/) laufen auf beiden Website-Domains. Die acht Unterseiten für Übung und Datenschutz stehen außerhalb der Sitemap. Die Formulare schicken keine Antworten. Die [Quellen](https://github.com/fabus961/kern-website/blob/main/tools/research.mjs) und die [Browserprüfung](https://github.com/fabus961/kern-website/blob/main/tools/research-browser.mjs) sind von der lokalen Studie getrennt.
+The [German Preview](https://kern-artificial.dev/forschung/) and [English Preview](https://kern-artificial.dev/en/research/) run on both website domains. The eight subpages for exercise and privacy stand outside the sitemap. Forms do not send answers. The [Sources](https://github.com/fabus961/kern-website/blob/main/tools/research.mjs) and [Browser Check](https://github.com/fabus961/kern-website/blob/main/tools/research-browser.mjs) are separated from the local study.
 
-**R-15 bis R-20** · Der lokale Docker-Test im Projekt `kern-research` benötigt als Nachbarn `kern-website`. In einem leeren Testsystem mit Node ab 24.12 und Docker Compose startet die Generalprobe mit den folgenden Befehlen. Keine echten Zugangsdaten oder Eingaben verwenden.
+**R-15 to R-20** · The local Docker test in the `kern-research` project requires `kern-website` as a neighbor. In an empty test system with Node.js 24.12+ and Docker Compose, start the general test using the following commands. Do not use real credentials or inputs.
 
 ```sh
 cd kern-research
@@ -68,8 +68,8 @@ npm run e2e
 npm run e2e:hosted
 ```
 
-Beide Browsertests laufen auf Loopback. Der zweite prüft die eigenständige Node.js-Anwendung über einen lokalen HTTPS-Proxy. Die API schreibt nach Zustimmung zu `demo-1` in MySQL. Die Studien beginnen pausiert. Das Dashboard unterscheidet Leitung und Analyse mit getrennten Schlüsseln und Einmalcodes. Das öffentliche Aufgabenmaterial von R08-2 ist im Dienst eingebettet. `kern-report-1` ist ein interner JSON-Bericht ohne Einzeldatensätze. Die technische Probe misst ab der Anforderung des Blatts, einschließlich Übertragungszeit. Für einen Feldvergleich muss die Abweichung vom Zeitpunkt der Anzeige vorab beurteilt werden.
+Both browser tests run on loopback. The second verifies the standalone Node.js application via a local HTTPS proxy. The API writes to MySQL upon consent for `demo-1`. Studies begin paused. The dashboard distinguishes between management and analysis with separate keys and one-time codes. The public task material from R08-2 is embedded in the service. `kern-report-1` is an internal JSON report without individual data records. The technical test measures from the leaf request, including transfer time. For a field comparison, the deviation from the display timestamp must be assessed beforehand.
 
-**R-21 und R-22** · Die lokale Wiederherstellung aus dem verschlüsselten Archiv behielt genau eine von drei synthetischen Teilnahmen mit ihrer Antwort. Ein Widerruf und eine abgelaufene Sitzung blieben ausgeschlossen. Der Browsertest in Chromium und Firefox durchlief Bedarfsbogen, Feedback, acht Plätze, 16 Übungen und 64 Entscheidungen. Durchgängiges Freigeben ergibt acht kritische Fehlfreigaben mit Kern. Das erwartete negative Signal wurde erkannt. Nach dem ersten Widerruf fehlten acht Entscheidungen, nach allen Widerrufen waren beide Fachtabellen leer.
+**R-21 and R-22** · The local restoration from the encrypted archive retained exactly one of three synthetic participations with their response. A withdrawal and an expired session were excluded. The browser test in Chromium and Firefox went through demand forms, feedback, eight places, 16 exercises, and 64 decisions. Continuous approval results in eight critical false approvals with Kern. The expected negative signal was detected. After the first withdrawal, eight decisions were missing; after all withdrawals, both subject tables were empty.
 
-**R-23 und R-24** · Die technische Startsperre verweigert echte Daten. Die menschliche Freigabe, Prüfung am Zielsystem und unabhängige Replikation stehen aus. Die [öffentliche Auswertung](https://kern-artificial.dev/forschung/#results) beruht auf dem dokumentierten Pilotversuch und gekennzeichneten synthetischen Kontrollen. Es gibt keine automatische Veröffentlichung von Dashboard-Daten.
+**R-23 and R-24** · The technical start ban rejects real data. Human approval, testing on the target system, and independent replication are pending. The [public evaluation](https://kern-artificial.dev/forschung/#results) is based on the documented pilot trial and marked synthetic controls. There is no automatic publication of dashboard data.

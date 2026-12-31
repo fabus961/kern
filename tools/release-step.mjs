@@ -38,7 +38,7 @@ export function update(pkg,log,kind,title,detail,date){
   assert.ok(log.includes('## '+pkg.version+' · ')&&!log.includes('## '+version+' · '))
   const index=log.indexOf('\n## ')
   assert.ok(index>=0)
-  const block='\n## '+version+' · '+title+'\n\n'+date+' · [npm-Paket](https://www.npmjs.com/package/kern-graph/v/'+version+')\n\n- '+detail+'\n'
+  const block='\n## '+version+' · '+title+'\n\n'+date+' · [npm package](https://www.npmjs.com/package/kern-graph/v/'+version+')\n\n- '+detail+'\n'
   const changelog=log.slice(0,index)+block+log.slice(index)
   notes(changelog,version)
   return {pkg:{...pkg,version},changelog}
@@ -85,12 +85,12 @@ function main(){
     const proposed=change(message)
     assert.ok(proposed)
     kind=proposed.kind
-    summary={major:'Inkompatible Änderung',minor:'Neue Funktion',patch:'Korrektur'}[kind]
+    summary={major:'Breaking change',minor:'New feature',patch:'Fix'}[kind]
     detail=proposed.title
     if(kind==='major'){
       const migration=message.match(/^BREAKING[ -]CHANGE: (.+)$/m)
       assert.ok(migration,'Include BREAKING CHANGE: with migration instructions')
-      detail+=' · Umstieg — '+migration[1]
+      detail+=' · Migration — '+migration[1]
     }
   }
   const next=update(pkg,log,kind,summary,detail,new Date().toISOString().slice(0,10))

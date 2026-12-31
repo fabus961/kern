@@ -1,10 +1,10 @@
-# Programme im Terminal ausführen
+# Run programs in the terminal
 
-[Handbuch](README.md) · [Dienste und Zustand](services.md) · [Fehlersuche](troubleshooting.md)
+[Manual](README.md) · [Services and State](services.md) · [Debugging](troubleshooting.md)
 
-Nach `npm install kern-graph` kannst du `node cli.mjs` durch `npx kern` ersetzen. Die hier verwendeten Beispieldateien liegen im [Projekt](../../examples/upload.kern.json). Die Befehle laufen mit Node.js ab Version 20. Die Beispiele mit Dateinamen funktionieren auch in PowerShell. Für direktes JSON und Umleitungen verwenden die Beispiele die Syntax von Bash und Zsh.
+After `npm install kern-graph`, you can replace `node cli.mjs` with `npx kern`. The example files used here are located in the [Project](../../examples/upload.kern.json). Commands run on Node.js version 20 or later. Examples with filenames also work in PowerShell. For direct JSON and redirections, examples use Bash and Zsh syntax.
 
-## Prüfen, testen, ausführen
+## Check, test, run
 
 ```sh
 node cli.mjs check examples/latency.kern.json
@@ -12,45 +12,45 @@ node cli.mjs test examples/latency.kern.json
 node cli.mjs run examples/latency.kern.json examples/latency.input.json --trace
 ```
 
-`check` prüft Namen, Typen, Abhängigkeiten und die Form der Tests. `test` vergleicht jeden eingebetteten Fall mit seinen Sollwerten. `run` führt die angeforderten Eingaben aus. Ein Aufruf von `run` kann erfolgreich sein, obwohl ein anderer Fall in `test` fehlschlägt. Prüfe deshalb Änderungen vor der Verwendung mit `test`.
+`check` validates names, types, bindings, and test structure. `test` compares each embedded case against its expected values. `run` executes the requested inputs. A `run` call may succeed even if another case fails in `test`; therefore, check changes with `test` before using them.
 
-Die Latenzprüfung entfernt `-1` aus den fünf Messwerten und vergleicht den Mittelwert von 43,5 ms mit einem Budget von 40 ms. Im Ergebnis steht `"out":{"count":4,"average":43.5,"over":true}`. Das Protokoll enthält die ausgewerteten Hauptknoten. `steps` zählt auch Funktionsaufrufe und lokale Berechnungen.
+Latency checks remove `-1` from the five measurements and compare the average of 43.5 ms against a budget of 40 ms. The result is `"out":{"count":4,"average":43.5,"over":true}`. The log contains the evaluated main nodes. `steps` also counts function calls and local computations.
 
-## Befehlsübersicht
+## Command overview
 
-| Aufruf nach `node cli.mjs` | Ergebnis |
+| Call via `node cli.mjs` | Result |
 | --- | --- |
-| `--help`, `-h` oder kein Argument | Hilfe als Text |
-| `--version` | Versionsnummer |
-| `ops` | Typen, Signaturen aller Operationen und Grenzen als JSON |
-| `ops NAME` | Ausführbares Beispielprogramm mit eingebetteten Tests für eine Operation |
-| `module-digest MODUL` | SHA-256 des geprüften Moduls |
-| `link PAKET` | Eigenständige Quelle nach Prüfung aller Importe und Tests |
-| `plan PROGRAMM --services KONFIG` | [Dienstvorschau](services.md#dienstvorschau) ohne Anfrage für JSON oder Bytecode |
-| `check PROGRAMM` | Struktur, abgeleitete Typen, Abhängigkeiten und Anzahl der Tests |
-| `test QUELLE` | Bericht mit `passed`, `failed` und `results`. Bei null Tests sind beide Zähler 0. |
-| `state-check PROGRAMM DATEI --instance ID` | [Trockenlauf](services.md#instanz-und-zustand-prüfen) ohne Schreibzugriff |
-| `state-migrate PROGRAMM DATEI NEU --instance ID` | Zustand als neue gebundene Datei speichern |
-| `run PROGRAMM [EINGABEN]` | Aktuelles Ergebnis, Schrittzahl und gegebenenfalls Folgezustand |
-| `slice QUELLE AUSGABE` | Eigenständig ausführbares JSON für eine benannte Ausgabe |
-| `preview QUELLE ÄNDERUNGEN` | Statische Auswirkungen und Testzahlen, ohne Übernahme |
-| `patch QUELLE ÄNDERUNGEN` | Vollständiges geändertes Programm nach erfolgreicher Prüfung |
-| `compile QUELLE NEU.kbc` | Neue Binärdatei und ein Bericht mit Dateiname, Bytezahl und Zahl bestandener Tests |
-| `disasm DATEI.kbc` | Konstanten, Register, Funktionen, Anweisungen und Ausgabeadressen als JSON |
-| `decompile DATEI.kbc` | Rekonstruierter Quelltext ohne eingebettete Tests |
+| `--help`, `-h`, or no argument | Help as text |
+| `--version` | Version number |
+| `ops` | Types, signatures of all operations and limits as JSON |
+| `ops NAME` | Executable example program with embedded tests for an operation |
+| `module-digest MODULE` | SHA-256 hash of the checked module |
+| `link BUNDLE` | Independent source after checking all imports and tests |
+| `plan PROGRAM --services CONFIG` | [Service preview](services.md#service-preview) without JSON or bytecode request |
+| `check PROGRAM` | Structure, derived types, bindings, and test count |
+| `test SOURCE` | Report with `passed`, `failed`, and `results`. Both counters are 0 if there are no tests. |
+| `state-check PROGRAM FILE --instance ID` | [Dry run](services.md#check-instance-and-state) without write access |
+| `state-migrate PROGRAM FILE NEW --instance ID` | Save state as a new bound file |
+| `run PROGRAM [INPUTS]` | Current result, step count, and optionally the next state |
+| `slice SOURCE OUTPUT` | Standalone executable JSON for a named output |
+| `preview SOURCE CHANGES` | Affected outputs and test counts before applying the patch |
+| `patch SOURCE CHANGES` | Complete changed program after successful check |
+| `compile SOURCE NEW.kbc` | New binary file and report with filename, byte size, and passed test count |
+| `disasm FILE.kbc` | Constants, registers, functions, instructions, and output addresses as JSON |
+| `decompile FILE.kbc` | Reconstructed source text without embedded tests |
 
-`QUELLE` bezeichnet ein Kern-Programm als JSON. `PROGRAMM` akzeptiert zusätzlich eine Datei mit der Endung `.kbc`. Für JSON-Argumente kannst du einen Dateipfad, ein direktes Objekt oder Array oder einmal pro Aufruf `-` für die Standardeingabe einsetzen. Ohne `EINGABEN` verwendet Kern `{}`. Eine Editorsitzung musst du im [Editor](editor.md) öffnen und als Programm speichern, bevor du sie der CLI übergibst.
+`SOURCE` refers to a Kern program as JSON. `PROGRAM` additionally accepts a file with `.kbc` extension. For JSON arguments, you can use a file path, a direct object or array, or `-` once per call for standard input. Without `INPUTS`, Kern uses `{}`. Open an editor session in the [Editor](editor.md) and save it as a program before passing it to the CLI.
 
 ```sh
 node cli.mjs run examples/upload.kern.json '{"sizeMB":50}'
 printf '%s\n' '{"sizeMB":51}' | node cli.mjs run examples/upload.kern.json -
 ```
 
-Bei 50 MB erhältst du `direct` und einen Teil, bei 51 MB `chunked` und sechs Teile.
+At 50 MB you get `direct` and one part; at 51 MB you get `chunked` and six parts.
 
-## Eine Operation ausprobieren
+## Try an operation
 
-`ops` zeigt alle Namen und Signaturen. Mit einem Namen erhältst du das zugehörige [Beispiel](../../examples/operations.json) als Kern-Programm. Unter `in` stehen die erwarteten Felder und Typen, unter `tests` konkrete Eingaben und Sollwerte.
+`ops` shows all names and signatures. With a name, you receive the associated [Example](../../examples/operations.json) as a Kern program. Under `in` are the expected fields and types; under `tests` are concrete inputs and expected values.
 
 ```sh
 node cli.mjs ops round
@@ -59,30 +59,30 @@ node cli.mjs ops round | node cli.mjs run - '{"x":-1.5}'
 node cli.mjs ops fold | node cli.mjs run - '{"costs":[20,35],"budget":100}'
 ```
 
-Die drei Rundungstests bestehen. Genau zwischen zwei ganzen Zahlen wählt `round` die größere, hier −1. Das Beispiel für `fold` zieht zuerst 20 und dann 35 vom Budget ab. Es bleiben 45. Ersetze die Liste durch `[]`, dann bleibt das Budget bei 100.
+The three rounding tests pass. `round` chooses the larger integer between two, here −1. The example for `fold` first subtracts 20 and then 35 from the budget. A total of 45 remains. Replace the list with `[]`, then the budget stays at 100.
 
-Schreibe den Namen genau wie im Katalog. Bei einem unbekannten Namen liefert `ops` den Fehler `E_USAGE` mit Exitcode 2.
+Write the name exactly as in the catalog. For an unknown name, `ops` returns the error `E_USAGE` with exit code 2.
 
-## Optionen für run
+## Options for run
 
-| Option | Wirkung |
+| Option | Effect |
 | --- | --- |
-| `--trace` | Fügt `trace` mit Knoten-ID, Operation und Wert hinzu. Bei Zustand oder API enthält `sources` den vorherigen Zustand und die aus den Antworten ausgewählten Werte. |
-| `--mock ANTWORTEN` | Liefert pro API-ID die vollständige rohe JSON-Antwort aus einer Datei, direkt aus JSON oder über stdin. |
-| `--services KONFIG` | Bindet die deklarierten APIs über eine separate Hostkonfiguration an echte HTTP-Dienste. |
-| `--instance ID` | Bindet die Zustandsdatei an Instanz und Feldtypen. Erfordert `--state`. |
-| `--state DATEI` | Lädt und speichert den Zustand. Erfordert ein Programm mit Zustandsfeldern und einen Dateipfad. `-` ist hier unzulässig. |
-| `--timeout MS` | Setzt das gemeinsame Zeitlimit der Dienstaufrufe auf 1 bis 60.000 ms. Standard sind 60.000 ms. Es gilt zusätzlich das jeweilige Zeitlimit des Dienstes. |
+| `--trace` | Adds `trace` with node ID, operation, and value. In state or API, `sources` contains the previous state and values selected from responses. |
+| `--mock RESPONSES` | Provides per API-ID the complete raw JSON response from a file, directly from JSON, or via stdin. |
+| `--services CONFIG` | Binds declared APIs to real HTTP services via a separate host configuration. |
+| `--instance ID` | Binds the state file to instance and field types. Requires `--state`. |
+| `--state FILE` | Loads and saves the state. Requires a program with state fields and a file path. `-` is not allowed here. |
+| `--timeout MS` | Sets the common time limit for service calls to 1 to 60,000 ms. The default is 60,000 ms. Additionally, each service's specific time limit applies. |
 
-Gib jede Option höchstens einmal an. Werte stehen in einem eigenen Argument hinter der Option. Verwende entweder `--mock` oder `--services`. Die Wartezeit für Dienste ist unabhängig vom Schrittbudget der Berechnung. Ein Protokoll kann private Werte enthalten. Prüfe die Ausgabe vor der Weitergabe.
+Specify each option at most once. Values are in a separate argument after the option. Use either `--mock` or `--services`. Service wait time is independent of the step budget of the computation. A protocol may contain private values. Check the output before passing it on.
 
 ```sh
 node cli.mjs run examples/monitor.kern.json examples/monitor.input.json --mock examples/monitor.mock.json --trace
 ```
 
-Der Monitor meldet einen Alarm bei einem Mittelwert von 240 ms. Ohne `--state` startet der nächste Aufruf erneut mit den Startwerten. Für zwei aufeinanderfolgende Läufe und eine echte HTTP-Anfrage siehe [Dienste und Zustand](services.md).
+The monitor reports an alarm for an average of 240 ms. Without `--state`, the next call starts again with initial values. For two consecutive runs and a real HTTP request, see [Services and State](services.md).
 
-## Kompilieren und wiederverwenden
+## Compile and reuse
 
 ```sh
 node cli.mjs compile examples/upload.kern.json planer.kbc
@@ -92,9 +92,9 @@ node cli.mjs disasm planer.kbc
 node cli.mjs decompile planer.kbc
 ```
 
-`compile` führt die vorhandenen Tests aus und legt die Zieldatei nur neu an. Wähle bei einem weiteren Versuch einen freien Namen. `check planer.kbc` weist null Tests aus, weil die Tests im Quellprogramm bleiben. Die Kennungen und Startwerte sind im Bytecode erhalten. Wer die Datei bekommt, kann die Berechnungen mit `decompile` einsehen. Die [Formatspezifikation](../../BYTECODE.md) erklärt die Adressen.
+`compile` runs existing tests and only recreates the target file. Choose a free name on another attempt. `check planer.kbc` reports zero tests because tests remain in the source program. Keys and initial values are preserved in bytecode. Anyone with the file can inspect calculations with `decompile`. The [Format specification](../../BYTECODE.md) explains addresses.
 
-## Eine Ausgabe isolieren
+## Isolate an output
 
 ```sh
 node cli.mjs slice examples/sync.kern.json canContinue > weiter.kern.json
@@ -102,11 +102,11 @@ node cli.mjs test weiter.kern.json
 node cli.mjs run weiter.kern.json '{"jobStarted":true,"nasOnline":true,"internet":true}'
 ```
 
-Der Ausschnitt enthält zwei Hauptknoten und drei Eingaben. `pcOn` und `browserOpen` fallen weg. Deshalb würde die vollständige ursprüngliche Eingabedatei jetzt zusätzliche Felder enthalten. Gleiche Testfälle werden nach der Reduktion zusammengefasst. Hier bleiben vier Fälle.
+The excerpt contains two main nodes and three inputs. `pcOn` and `browserOpen` are removed. Therefore, the complete original input file would now contain additional fields. Equivalent test cases are summarized after reduction. Here, four cases remain.
 
-`slice` folgt den Abhängigkeiten durch beide Zweige von Bedingungen und durch Funktionen. Benötigte Zustandsfelder behalten ihren bisherigen Wert. Verwende für einen Ausschnitt mit APIs die reduzierten Testdaten. Eine bisherige HTTP-Konfiguration kann noch Felder verlangen, die im Ausschnitt fehlen.
+`slice` follows dependencies through both branches of conditions and functions. Required state fields retain their previous values. Use reduced test data for an excerpt with APIs. A previous HTTP configuration may still require fields missing in the excerpt.
 
-## Einen Patch prüfen und übernehmen
+## Review and apply a patch
 
 ```sh
 node cli.mjs preview examples/upload.kern.json examples/upload.patch.json
@@ -114,36 +114,36 @@ node cli.mjs patch examples/upload.kern.json examples/upload.patch.json > geaend
 node cli.mjs test geaendert.kern.json
 ```
 
-`preview` prüft beide Graphen. `outputs` und `next` nennen mögliche Auswirkungen auf Ausgaben und Folgezustände dieses Schritts. `functions` umfasst veränderte Funktionen und direkte Aufrufziele betroffener Knoten. Die Analyse berücksichtigt alle Zweige. Selbst ein gleichwertiger Tausch kann erscheinen. `tests.failed` meldet fehlgeschlagene Fälle im Bericht, `warning` ist bei fehlenden Tests `NO_TESTS`. Ein gültiger Bericht hat auch bei Testfehlern Exitcode 0. Für die Übernahme bleibt `patch` maßgeblich.
+`preview` checks both graphs. `outputs` and `next` name possible effects on outputs and next states of this step. `functions` includes changed functions and direct call targets of affected nodes. The analysis considers all branches. Even an equivalent swap may appear. `tests.failed` reports failed cases in the report, `warning` is for missing tests `NO_TESTS`. A valid report also has exit code 0 even with test failures. For application, `patch` is decisive.
 
-Die [Änderungsliste](../../examples/upload.patch.json) ersetzt genau einen Knoten.
+The [Change log](../../examples/upload.patch.json) replaces exactly one node.
 
 ```json
 [{"id":"chunked","was":["gt","$sizeMB",50],"set":["lt",50,"$sizeMB"]}]
 ```
 
-`was` muss der bisherigen Operation einschließlich der Argumentreihenfolge entsprechen. `set` liefert die neue Operation. Beide Vergleiche sind hier gleichwertig. Ein lokaler Funktionsknoten erhält zusätzlich den Funktionsnamen in `fn`. Pro Ziel ist in einer Liste genau eine Änderung erlaubt.
+`was` must match the previous operation including argument order. `set` provides the new operation. Both comparisons are equivalent here. A local function node additionally receives the function name in `fn`. Exactly one change is allowed per target in a list.
 
-Kern prüft alle Änderungen gemeinsam am vollständigen Programm und führt dessen Tests aus. Bei einem Fehler erhältst du kein Ersatzprogramm. Der Vergleich mit `was` schützt nur die adressierten Knoten. Für neue Knoten, neue Eingaben oder geänderte fachliche Anforderungen bearbeite das vollständige Programm und seine Tests.
+Kern checks all changes together on the complete program and runs its tests. On an error, you receive no replacement program. The comparison with `was` only protects addressed nodes. For new nodes, new inputs, or changed domain requirements, process the complete program and its tests.
 
-**Verwende für `>` immer einen neuen Dateinamen.** Die Shell kann eine vorhandene Datei bereits vor dem Start von Kern leeren. Wähle UTF-8 für die Ausgabe und prüfe den Exitcode, bevor du das Ergebnis weiterverwendest.
+**Always use a new filename for `>`**. The shell can already empty an existing file before Kern starts. Choose UTF-8 for output and check the exit code before reusing the result.
 
-Bei einer Ablehnung mit `TEST` nennt die Diagnose die Anzahl und den ersten betroffenen Testpfad. Die [Übersicht der Exportwege](exports.md) zeigt, wo Nutzdaten erscheinen können.
+On rejection with `TEST`, the diagnosis names the count and the first affected test path. The [Export Routes Overview](exports.md) shows where user data can appear.
 
-## Automatisierung und Exitcodes
+## Automation and Exit Codes
 
-| Code | Bedeutung | Ausgabe |
+| Code | Meaning | Output |
 | --- | --- | --- |
-| `0` | Erfolg | Ergebnisse als JSON auf stdout, Hilfe und Version als Text |
-| `1` | Programm-, Datei- oder Laufzeitfehler | Fehlerobjekt auf stderr |
-| `1` bei fehlgeschlagenen Testfällen von `test` | Mindestens ein Sollwert wurde verfehlt oder ein Fall konnte nicht ausgeführt werden | Testbericht auf stdout |
-| `2` | Ungültiger CLI-Aufruf | Fehler mit `E_USAGE` auf stderr |
+| `0` | Success | Results as JSON on stdout, help and version as text |
+| `1` | Program, file, or runtime error | Error object on stderr |
+| `1` on failed test cases from `test` | At least one expected value was missed or a case could not be executed | Test report on stdout |
+| `2` | Invalid CLI call | Error with `E_USAGE` on stderr |
 
-Fehler können zusätzlich [Quellposition und Knoten-ID](troubleshooting.md#quellpositionen) enthalten. Die Ergebnisindizes in `results` beginnen bei 0. Ein Bericht mit `passed = 0` und `failed = 0` ist möglich. Wenn dein Build mindestens einen Test erfordert, überprüfe zusätzlich den Zähler. Die [Fehlersuche](troubleshooting.md) ordnet Fehlercodes konkreten Korrekturen zu.
+Errors may additionally contain [source position and node ID](troubleshooting.md#source-positions). Result indices in `results` start at 0. A report with `passed = 0` and `failed = 0` is possible. If your build requires at least one test, additionally check the counter. The [Error Search](troubleshooting.md) maps error codes to specific corrections.
 
-## Lokale Module einbinden
+## Link local modules
 
-Das [Batch-Paket](../../examples/batch.bundle.json) enthält die Quelle, eine versionierte Kopie des [Blockmoduls](../../examples/batch.module.json) und die Importe. `link` liest ausschließlich dieses eine JSON-Dokument. Die Standardausgabe ist wieder ein normales Kern-Programm. Keiner der Befehle kontaktiert einen Dienst.
+The [Batch Package](../../examples/batch.bundle.json) contains the source, a versioned copy of the [Block Module](../../examples/batch.module.json), and imports. `link` reads exclusively this single JSON document. The standard output is again a normal Kern program. None of the commands contact a service.
 
 ```sh
 node cli.mjs module-digest examples/batch.module.json
@@ -151,6 +151,6 @@ node cli.mjs link examples/batch.bundle.json | node cli.mjs test -
 node cli.mjs link examples/batch.bundle.json | node cli.mjs run - examples/batch.input.json
 ```
 
-Prüfe die Herkunft eines Moduls vor der Übernahme. Vergleiche den berechneten Wert mit dem separat freigegebenen `sha256`. Ein Paket, in dem Inhalt und Prüfsumme gemeinsam ausgetauscht werden, bietet keinen Herkunftsnachweis. Lasse jede Version und ihre Prüfsumme zusammen mit der Änderung prüfen.
+Check the origin of a module before adoption. Compare the calculated value with the separately released `sha256`. A package where content and checksum are exchanged together offers no origin proof. Let every version and its checksum be checked together with the change.
 
-Format 1 erwartet `program`, `modules` und eine nichtleere Liste `imports`. Jeder Import nennt `module`, `version`, `as` und `sha256`. Die Prüfsumme bezieht sich auf das kompakte UTF-8-JSON von `[version, fn]` in unveränderter Schlüsselreihenfolge. Unbenutzte Module, zusätzliche Felder, falsche Prüfsummen, fehlende Tests und jeder Testfehler stoppen die Ausgabe. Die [Modulregeln](../decisions/ADR-006-modules.md) gelten auch für `linkBundle(text)` aus `kern-graph/modules`.
+Format 1 expects `program`, `modules`, and a non-empty list `imports`. Each import names `module`, `version`, `as`, and `sha256`. The checksum refers to the compact UTF-8-JSON of `[version, fn]` in unchanged key order. Unused modules, extra fields, incorrect checksums, missing tests, and every test error stop the output. The [Module Rules](../decisions/ADR-006-modules.md) also apply to `linkBundle(text)` from `kern-graph/modules`.

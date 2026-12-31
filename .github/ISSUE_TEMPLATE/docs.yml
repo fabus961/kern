@@ -1,28 +1,29 @@
-name: Dokumentation verbessern
-description: Eine unklare Stelle, ein fehlerhaftes Beispiel oder einen fehlenden Schritt melden.
-title: "[Doku] "
+name: Documentation
+description: Report an unclear passage, incorrect example or missing step.
+title: "[Documentation] "
 body:
   - type: markdown
     attributes:
       value: |
-        Auch eine kurze Rückmeldung aus der ersten Nutzung hilft. Bitte veröffentliche keine privaten Daten. Bei einer möglichen Schwachstelle gilt der [vertrauliche Meldeweg](https://github.com/fabus961/kern/blob/main/SECURITY.md).
+        This issue is public. Write in English and use synthetic examples. Leave out personal data, credentials and sessions. Use [private reporting](https://github.com/fabus961/kern/blob/main/SECURITY.md) for security concerns.
   - type: input
     id: location
     attributes:
-      label: Seite und Abschnitt
-      description: Verlinke die Seite oder nenne Dateipfad und Überschrift.
-      placeholder: docs/users/editor.md – Vorschau und gespeicherter Zustand
+      label: Page and section
+      description: Link the page or give the file path and heading.
     validations:
       required: true
   - type: textarea
     id: problem
     attributes:
-      label: An welcher Stelle kommst du nicht weiter?
-      description: Beschreibe dein Ziel, den unklaren Schritt und gegebenenfalls das abweichende Ergebnis.
+      label: Where did you get stuck?
+      description: Explain your goal and what happened.
     validations:
       required: true
   - type: textarea
     id: suggestion
     attributes:
-      label: Was hätte dir geholfen?
-      description: Ein Formulierungsvorschlag, ein Beispiel oder eine offene Frage genügt.
+      label: What would have helped?
+      description: Suggest wording or an example.
+    validations:
+      required: false

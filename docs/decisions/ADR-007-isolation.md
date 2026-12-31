@@ -1,21 +1,21 @@
-# ADR-007 · Isolierter lokaler Ausführungsversuch
+# ADR-007 · Isolated Local Execution Attempt
 
-**Betriebsmodell vor dem Versuch** · Ein vertrauenswürdiger lokaler Prozess richtet genau eine Programminstanz pro Mandant ein. Er gibt dem Aufrufer nur den zugehörigen Handle. Ein Auftrag übergibt JSON-Text, keine Pfade, Schlüssel, URLs oder JavaScript-Funktionen. Anstelle eines Netzwerkdienstes testen wir die Ausführungsgrenze im Prozess. Jeder Aufruf erhält eine frische QuickJS-Instanz in WebAssembly in einem eigenen Node-Worker. Das normale Paket, der Editor und die CLI bleiben unabhängig davon.
+**Pre-Attempt Operational Model** · A trusted local process sets up exactly one program instance per tenant. It provides the caller only with the associated handle. An order passes JSON text, not paths, keys, URLs, or JavaScript functions. Instead of a network service, we test the execution boundary within the process. Each call receives a fresh QuickJS instance in WebAssembly within its own Node worker. The normal package, editor, and CLI remain independent of this.
 
-**Bedrohungen und Grenzen**
+**Threats and Limits**
 
-- Fremde Programme und Eingaben können ungültig sein, viel Rechenzeit verbrauchen oder viele Daten erzeugen. Größenlimits vor Übergabe, ein externes Zeitlimit, Worker-Abbruch und Grenzen für Interpreter-Heap, Stack und Node-Heap wirken zusätzlich zu den Kern-Grenzen. Sie sind keine Obergrenze für den gesamten Speicherverbrauch des Betriebssystems.
-- Der Gast bekommt keine Hostfunktionen für Netzwerk, Prozesse, Umgebungsvariablen oder Dateien. Kern erhält nur den bei Einrichtung kopierten Mock. Programmdaten gelangen als String in den Interpreter. Ein separater interner Prüfhelfer für Experimente darf auch JavaScript im Gast ausführen. Er ist kein Teil der Mandantenschnittstelle.
-- Ein Mandant kann weder den Schlüssel zum Zustand noch einen fremden Handle als JSON übergeben. Ein Handle erlaubt nur einen laufenden Auftrag. Der Host übernimmt den Folgezustand erst nach erfolgreicher Rückgabe und dem Ende des Workers. Abbruch verwirft den temporären Speicher. Es entstehen keine Arbeitsdateien.
-- Host, Node, WebAssembly-Laufzeit, QuickJS und ihre Lieferkette gehören zur Vertrauensbasis. Für einen öffentlichen Betrieb fehlen unabhängige Prüfung, Betriebssystem-Isolation, Identitätsprüfung und globale Lastbegrenzung. Keine echten Geheimnisse oder Dienste in diesem Versuch.
+- External programs and inputs may be invalid, consume significant CPU time, or generate large amounts of data. Size limits before transfer, an external time limit, worker termination, and limits for interpreter heap, batch, and Node heap act in addition to Kern limits. They are not upper bounds for the entire operating system memory consumption.
+- The guest receives no host functions for network, processes, environment variables, or files. Kern receives only the copied mock set up during initialization. Program data arrives as a string in the interpreter. A separate internal helper for experiments may also execute JavaScript in the guest. It is not part of the tenant interface.
+- A tenant cannot pass either the state key or a foreign handle as JSON. A handle allows only one running order. The host takes over the next state only after successful return and worker end. Termination discards temporary storage. No working files are created.
+- Host, Node, WebAssembly runtime, QuickJS, and their supply chain belong to the trust base. For public operation, independent review, operating system isolation, identity verification, and global load limiting are missing. No real secrets or services exist in this attempt.
 
-## Nachvollziehen
+## Traceability
 
-Im Projektordner `npm ci --prefix tools/isolation --ignore-scripts` und `node tools/isolation/verify.mjs` ausführen. Nur die Installation braucht den Paketbezug. [Prüfung](../../tools/isolation/verify.mjs) und [Dienst](../../tools/isolation/service.mjs) laufen danach offline.
+Run `npm ci --prefix tools/isolation --ignore-scripts` in the project folder and `node tools/isolation/verify.mjs`. Only the installation needs the package reference. [Review](../../tools/isolation/verify.mjs) and [Service](../../tools/isolation/service.mjs) run offline afterwards.
 
-## Lebenszyklus und Lastgrenzen
+## Lifecycle and Load Limits
 
-`createPool()` in [service.mjs](../../tools/isolation/service.mjs) erzeugt die Betriebsgrenze für einen vertrauenswürdigen Host. Pro Pool gelten standardmäßig 16 offene Mandanten und zwei parallele Aufträge. Pro Mandant darf ein Auftrag laufen. Es gibt keine Warteschlange. Weitere Anfragen erhalten `CAPACITY` oder `BUSY`. Alle Pools im selben Modul gemeinsam können höchstens 16 Worker starten. Pro Mandant sind 10.000 gestartete Aufträge erlaubt. Fehlversuche verbrauchen ebenfalls Kontingent. `QUOTA` erfordert eine neue bewusste Zuteilung.
+`createPool()` in [service.mjs](../../tools/isolation/service.mjs) creates the operational boundary for a trusted host. By default, 16 open tenants and two parallel orders apply per pool. One order may run per tenant. There is no queue. Further requests receive `CAPACITY` or `BUSY`. All pools in the same module together can start at most 16 workers. Per tenant, 10,000 started orders are allowed. Failed attempts also consume quota. `QUOTA` requires a new conscious allocation.
 
 ```js
 import {createPool} from './tools/isolation/service.mjs';
@@ -31,13 +31,13 @@ try {
 }
 ```
 
-Ein `AbortSignal` kann über `run(input, {signal})` abbrechen. `close()` blockiert neue Aufträge sofort, verwirft den anstehenden Zustand und wartet auf die Worker. Wiederholtes Schließen ist zulässig. `stats()` gibt eine unveränderliche Momentaufnahme der Anzahl offener Mandanten, aktiver, erfolgreicher, abgebrochener, fehlgeschlagener und abgewiesener Aufträge und der summierten Laufzeit in Millisekunden. Eingaben, Ergebnisse und Mandantenkennungen fehlen darin.
+An `AbortSignal` can abort via `run(input, {signal})`. `close()` blocks new orders immediately, discards the pending state, and waits for workers. Repeated closing is allowed. `stats()` provides an immutable snapshot of the number of open tenants, active, successful, failed, and rejected orders, and the summed runtime in milliseconds. Inputs, results, and tenant identifiers are missing from it.
 
-Programme, Mocks und Eingaben sind auf 300.000, 64.000 und 64.000 UTF-16-Codeeinheiten begrenzt. Für das Ergebnis gelten 256.000 und für den Zustand 128.000 Einheiten. Die äußere Frist umfasst Worker-Start und Beendigung. Nach Zeitüberschreitung wird kein Zustand übernommen. Pro Worker sind 16 MiB QuickJS-Heap und 512 KiB Interpreter-Stack vorgesehen. Der Pool speichert keine dauerhaften Daten. Ein Neustart beginnt am Anfangszustand.
+Programs, mocks, and inputs are limited to 300,000, 64,000, and 64,000 UTF-16 code units respectively. For the result, 256,000, and for the state, 128,000 units apply. The outer deadline includes worker start and end. After timeout, no state is taken over. Per worker, 16 MiB QuickJS heap and 512 KiB interpreter batch are provided. The pool stores no persistent data. A restart begins at the initial state.
 
-## Container für eine einzelne Sitzung
+## Single-session container
 
-Der [Adapter](../../tools/isolation/runner.mjs) liest UTF-8-Zeilen von stdin. Ein vertrauenswürdiger Host startet pro Mandant einen eigenen Prozess und hält dessen Eingabekanal privat. Keine Ports, keine externen Dienste, keine Zugangsdaten. Die folgenden Befehle bauen das [Image](../../tools/isolation/Dockerfile) und prüfen die Betriebsparameter in [Integrationstests](../../tools/isolation/transport.mjs).
+The [Adapter](../../tools/isolation/runner.mjs) reads UTF-8 lines from stdin. A trusted host starts a separate process per tenant and keeps its input channel private. No ports, no external services, no credentials. The following commands build the [Image](../../tools/isolation/Dockerfile) and verify operational parameters in [Integration tests](../../tools/isolation/transport.mjs).
 
 ```sh
 docker build --file tools/isolation/Dockerfile --tag kern-isolation:check .
@@ -45,25 +45,25 @@ node tools/isolation/transport.mjs --docker
 docker run --rm -i --network=none --read-only --cap-drop=ALL --security-opt=no-new-privileges --memory=256m --memory-swap=256m --pids-limit=64 --cpus=1 --user=10001:10001 kern-isolation:check
 ```
 
-Sende als erste Zeile ein JSON-Objekt mit `source` als Kern-Quelltext und optional `mock` als JSON-Text. `ready` bestätigt die Einrichtung des Handles. Die Kern-Prüfung erfolgt bei der ersten Ausführung. Jede Folgezeile enthält ausschließlich `input` als JSON-Text. `result` enthält Ausgabe und gegebenenfalls Folgezustand. Bei `error` bleibt der bisherige Zustand erhalten. Fehler enthalten keine Quelltexte. Die erste Zeile ist auf eine Million Byte begrenzt, danach gelten 256.000 Byte. Fehlender Zeilenabschluss, ungültige UTF-8-Daten und zu große Zeilen beenden die Sitzung mit `FRAME` und Status 1. EOF schließt die Instanz. SIGTERM bricht offene Arbeit ab.
+Send as the first line a JSON object with `source` as Kern source text and optional `mock` as JSON text. `ready` confirms handle setup. Kern verification occurs on the first execution. Each subsequent line contains exclusively `input` as JSON text. `result` includes output and optionally the following state. At `error`, the previous state is retained. Errors contain no source text. The first line is limited to one million bytes; thereafter, 256,000 bytes apply. Missing line endings, invalid UTF-8 data, and lines exceeding the limit terminate the session with `FRAME` and status 1. EOF closes the instance. SIGTERM aborts pending work.
 
-### Betriebsgrenzen der Sitzung
+### Session Operational Limits
 
-Der Runner beendet verwaiste Prozesse selbst. Standard und Obergrenze stimmen überein. Der vertrauenswürdige Host kann die Werte über Umgebungsvariablen als positive Dezimalzahlen verkleinern. Ungültige Einstellungen führen vor der ersten Anfrage zu `CONFIG` und Status 1.
+The Runner terminates orphaned processes itself. Standard and upper limits align. The trusted host can reduce these values via environment variables as positive decimals. Invalid settings result in `CONFIG` and status 1 before the first request.
 
-| Variable | Höchstwert | Wirkung |
+| Variable | Max Value | Effect |
 | --- | ---: | --- |
-| `KERN_IDLE_MS` | 60000 | Frist ab Start und ab letzter abgeschlossener Antwort. Teilzeilen verlängern sie nicht. |
-| `KERN_SESSION_MS` | 900000 | Gesamtdauer einschließlich laufender Aufträge und blockierter Ausgabe |
-| `KERN_MAX_FRAMES` | 10001 | Alle Zeilen einschließlich Einrichtung und ungültiger Anfragen. Die erste zusätzliche Zeile erhält `QUOTA`. |
+| `KERN_IDLE_MS` | 60000 | Timeout from start and after the last completed response. Partial lines do not extend them. |
+| `KERN_SESSION_MS` | 900000 | Total duration including pending orders and blocked output |
+| `KERN_MAX_FRAMES` | 10001 | All lines including setup and invalid requests. The first additional line receives `QUOTA`. |
 
-Status 2 signalisiert eine abgelaufene Frist oder ein ausgeschöpftes Zeilenkontingent. Bei Zeitablauf gibt es keine garantierte letzte Antwort. Der Host verwirft den Handle. Er darf aus einer ausgebliebenen Antwort keinen bestätigten Zustand ableiten. Zähle Sitzungen, Laufzeiten, Abbrüche und Exitcodes getrennt von Inhalten. Protokolliere keine Programme, Eingaben oder Antworten.
+Status 2 signals an expired timeout or exhausted line quota. On timeout, no guaranteed final response exists. The host discards the handle. It must not derive a confirmed state from a missing response. Count sessions, durations, aborts, and exit codes separately from content. Log no programs, inputs, or outputs.
 
-Das Basisimage ist per Digest festgelegt. Bei Aktualisierungen den Digest samt Lockdatei prüfen und das Image erneut testen. Die [CI](../../.github/workflows/verify.yml) führt dieselben Aufträge direkt und im Container aus. Die Installation benötigt Netzwerkzugriff. Für den Betrieb begrenzt der aufrufende Host zusätzlich die Gesamtzahl und die Ressourcen aller Container zusammen. Ein öffentlicher Mehrbenutzerdienst würde darüber hinaus Identität, Autorisierung, Überwachung und eine unabhängige Sicherheitsprüfung benötigen.
+The base image is fixed by digest. On updates, verify the digest and lock file, then retest the image. The [CI](../../.github/workflows/verify.yml) runs the same orders directly and in the container. Installation requires network access. For operation, the invoking host additionally limits the total count and resources of all containers combined. A public multi-user service would further require identity, authorization, monitoring, and an independent security review.
 
-## Private Stapel im Container
+## Private batches in a container
 
-Der [Host für Stapel](../../tools/isolation/batch.mjs) ist für einen vertrauenswürdigen lokalen Prozess mit Docker vorgesehen. Der Betreiber baut und prüft das Image. Starte aus dem Projektordner nach dem Build oben und setze die lokale Image-ID mit `export KERN_IMAGE=$(docker image inspect --format '{{.Id}}' kern-isolation:check)`. Die ID wählt das Image aus. Sie belegt keine unabhängige Prüfung seiner Herkunft.
+The [batch host](../../tools/isolation/batch.mjs) is intended for a trusted local process with Docker. The operator builds and tests the image. Start from the project directory after the build above and set the local image ID with `export KERN_IMAGE=$(docker image inspect --format '{{.Id}}' kern-isolation:check)`. The ID selects the image. It does not claim independent verification of its origin.
 
 ```js
 import {createContainerHost} from './tools/isolation/batch.mjs';
@@ -80,13 +80,13 @@ try {
 }
 ```
 
-Die Ausgabe lautet `[1, 2]`. Der Host gibt nach eigener Berechtigungsprüfung genau den zugehörigen Handle weiter. Das Programm erhält weder Handle noch Docker-Zugriff. Jede Berechtigung gilt für einen Stapel, optional für 1 bis 100 Stapel. Fehlversuche nach dem Start zählen mit. Es läuft höchstens ein Stapel je Berechtigung. `revoke()` sperrt neue Starts und bricht laufende Arbeit ab. `close()` widerruft alle Berechtigungen. Der nächste Stapel beginnt mit einem frischen Container.
+The output is `[1, 2]`. The host passes exactly the associated handle after its own permission check. The program receives neither handle nor Docker access. Each permission applies to a batch, optionally for 1 to 100 batches. Failed attempts after start count towards the limit. At most one batch runs per permission. `revoke()` blocks new starts and aborts pending work. `close()` revokes all permissions. The next batch begins with a fresh container.
 
-- Ein Host verwaltet bis zu 64 Berechtigungen. Standardmäßig laufen zwei Stapel gleichzeitig, höchstens acht über alle Instanzen desselben geladenen Moduls. Es gibt keine Warteschlange. Weitere Prozesse und Maschinen benötigen eigene übergeordnete Ressourcenlimits.
-- Ein Stapel enthält 1 bis 32 Eingaben. Für die gesamte Anfrage gelten 2.000.000 Byte, für alle Antworten zusammen 4.000.000 Byte. Die Grenzen der Einzelsitzung gelten zusätzlich. Nach einem Fehler wird kein Teilergebnis ausgegeben. Ein fehlender Docker-Dienst bricht den Aufruf ab. `createTestHost` startet nur die ausdrücklich gewählte lokale Testumgebung.
-- Die Sitzung hat 30 Sekunden Gesamtzeit und 10 Sekunden Leerlauf. Der Host wartet einschließlich Docker-Start höchstens 45 Sekunden bis zum Abbruchsignal. Nach weiteren drei Sekunden beendet er bei Bedarf den lokalen Docker-Client. Der Betreiber kontrolliert verwaiste Container separat. Ein abgebrochener Client belegt keinen erfolgreichen Containerabbau.
-- `stats()` nennt Anzahl und Dauer ohne Inhalte. Die CI erstellt nach den Prüfungen das Artefakt `private-runner` mit Commit, lokaler Image-ID, Startoptionen, Prüfbereichen und Zählern. Die Angaben sind sieben Tage abrufbar.
+- A Host manages up to 64 permissions. By default, two batches run simultaneously, with at most eight loaded across all instances of the same module. There is no queue. Additional processes and machines require their own parent resource limits.
+- A batch contains 1 to 32 inputs. For the entire request, 2,000,000 bytes apply; for all responses combined, 4,000,000 bytes. Session limits apply additionally. After an error, no partial result is output. A missing Docker service breaks the call. `createTestHost` starts only the explicitly chosen local test environment.
+- The session has a total time of 30 seconds and 10 seconds idle time. The Host waits, including Docker start, up to 45 seconds before the abort signal. After another three seconds, it terminates the local Docker client if necessary. The operator controls orphaned containers separately. An aborted client does not occupy a successful container teardown.
+- `stats()` reports count and duration without content. CI creates the artifact `private-runner` after tests, including commit, local image ID, start options, test scopes, and counters. Entries are accessible for seven days.
 
-## Übergabe zur unabhängigen Prüfung
+## Handover to Independent Review
 
-Prüfe am angegebenen Commit Build, Startparameter und tatsächlichen Prozessabbau auf dem Zielsystem. Vergleiche die Grenzen der Hostprozesse mit den Betreiberkontingenten. Dokumentiere außerdem, wer Berechtigungen erteilen und widerrufen kann, wie die Identität geprüft wird, welche Daten in Protokollen verbleiben und wie der Betreiber einen Vorfall beendet. Halte Prüfperson, Datum, Geltungsbereich, offene Befunde und Freigabeentscheidung getrennt vom automatischen Prüflauf fest. Für einen öffentlichen Dienst fehlen diese externe Beurteilung und eine betriebliche Identitätsverwaltung. Die Website führt weiterhin nur lokale Beispiele im Browser aus.
+Verify the build at the specified commit, start parameters, and actual process teardown on the target system. Compare host process limits with operator quotas. Document who grants and revokes permissions, how identity is verified, what data remains in logs, and how the operator ends an incident. Keep reviewer, date, scope, open findings, and approval decision separate from the automated test run. For a public service, this external assessment and operational identity management are missing. The website continues to execute only local examples in the browser.

@@ -1,29 +1,33 @@
-# Methodenprüfung und Replikation
+# Methods and replication
 
-[Alle Rollen](../README.md) · [Forschungsreview](../../decisions/research-review.md) · [S1](../../decisions/study.md)
+[All Roles](../README.md) · [Research Review](../../decisions/research-review.md) · [S1](../../decisions/study.md)
 
-Du prüfst, ob die Erhebung und die Auswertung die vorgeschlagene Aussage tragen. Die unabhängige Replikation übernimmt eine Person, die die ursprüngliche Auswertung nicht erstellt hat. Dokumentiere Überschneidungen und mögliche Interessenkonflikte.
+You verify whether the data collection and analysis support the proposed claim. An independent replication is performed by a person who did not create the original analysis. Document overlaps and potential conflicts of interest.
 
-## Auftrag nach 1.2.0
+## Assignment after 1.2.0
 
-**[R-06, R-09, R-10, R-13](../../../ROADMAP.md#arbeitsplan-nach-120) · Unabhängige Auswertung und Befund**
+**[R-06, R-09, R-10, R-13](../../../ROADMAP.md#work-plan-after-120) · Independent Analysis and Findings**
 
-Prüfe vor Einsicht in Ergebnisse den Vergleich, die statistische Einheit, Fallzahl, Fehlergrenzen, Abbrüche und Gesamtkosten. Rechne danach aus den Versuchszeilen ohne Aufruf der ursprünglichen Auswertungsfunktion selbst nach.
+Before viewing results, check the comparison, statistical unit, sample size, error margins, interruptions, and total costs. Then calculate from the test rows without calling the original analysis function itself.
 
-**Übergabe** · Gib die Abweichungsliste und eine begrenzte Schlussfolgerung an Forschung und Maintainer. Verweigere eine bestätigende Aussage bei offenen Paaren, nicht schätzbaren Kosten oder nachträglich gewähltem Hauptvergleich.
+**Handover** · Provide the deviation list and a limited conclusion to research and maintainers. Refuse a confirming statement for open pairs, unestimable costs, or post-hoc selected primary comparisons.
 
-[Prüfblätter und Entscheidungsregeln](../../decisions/research-plan.md) · [Weitere Aufträge](../README.md#aufträge-nach-120)
+[Checklists and Decision Rules](../../decisions/research-plan.md) · [Further Assignments](../README.md#responsibilities-and-handoffs)
 
-## Prüfung vor der Erhebung
+## Pre-Collection Review
 
-- Fordere die ausgefüllte [Vorabfestlegung](../../decisions/research-plan.md#vorab-festhalten) an. Trenne Nutzen für die Person, Qualität der Lösung und Tokenkosten. Bestimme das Ereignis, das zum Abbruch führt.
-- Gleiche für jede geplante Aufgabe Gruppe, Modell, Variante und Wiederholung ab. Im Entwurf R-10 ergeben sich 288 Anfragen und zwölf unabhängige Aufgabengruppen. Prüfe, ob Varianten einer Vorlage wirklich in derselben Gruppe bleiben. Bei R-08 stammen mehrere Entscheidungen von derselben Person.
-- Rechne an künstlichen Daten eine fehlende linke und rechte Variante, ein Duplikat, eine Gruppe ohne Erfolge, einen fehlenden Kostenwert und Gruppen verschiedener Größe durch. Der Bericht muss Fehler erkennen und unbekannte Kosten offenlassen.
+- Demand the completed [Pre-definition](../../decisions/research-plan.md#hold-beforehand). Separate utility for the person, solution quality, and token costs. Determine the event leading to interruption.
+- Verify group, model, variant, and repetition for every planned task. In draft R-10, there are 288 requests and twelve independent task groups. Check if variants of a template truly remain in the same group. For R-08, multiple decisions come from the same person.
+- Calculate on artificial data for a missing left and right variant, a duplicate, a group without successes, a missing cost value, and groups of different sizes. The report must detect errors and leave unknown costs open.
 
-## Replikation
+## Replication
 
-Prüfe am privaten, eingefrorenen Stand unabhängig die Zuordnung aller Versuchs-IDs. Zähle für jedes Modell und jede Familie im ersten Schritt die gemeinsamen Treffer, einseitigen Treffer und gemeinsamen Fehlschläge. Berechne die Differenz der Erfolgsraten innerhalb jeder Gruppe und danach das Mittel über Gruppen. Prüfe die Kosten einschließlich Fehlversuchen und ziehe für beide Seiten jeweils dieselben ganzen Gruppen. Rechne auch die Intervallgrenzen und die daraus folgende Entscheidung nach. Dokumentiere numerische Toleranzen vor dem Vergleich.
+Independently check the assignment of all test IDs at a private, frozen state. For each model and family in the first step, count common hits, one-sided hits, and common misses. Calculate the difference of success rates within each group and then the mean across groups. Check costs including failed attempts and draw the same whole groups for both sides. Also calculate interval bounds and the resulting decision. Document numerical tolerances before comparison.
 
-**Öffentliche Probe** · Aus [P1 vollständig](../../decisions/pilot-full.json) und [P1 Patches](../../decisions/pilot-patches.json) müssen für JavaScript und Kern mit Ausschnitt zwei gemeinsame Treffer, ein Treffer je Seite allein und kein gemeinsamer Fehlschlag bei vier Änderungen folgen. Die Tokensummen sind 409 und 983. Vergleiche erst danach mit `node tools/study/review-p1.mjs`. Die Probe belegt weder unabhängige Referenzen noch eine neue Erhebung.
+**Public Trial** · From [P1 complete](../../decisions/pilot-full.json) and [P1 Patches](../../decisions/pilot-patches.json), two common hits, one hit per side alone, and no common miss must follow for JavaScript and Kern with excerpt under four changes. The token sums are 409 and 983. Compare only after that with `node tools/study/review-p1.mjs`. This trial does not prove independent references nor a new collection.
 
-**Abgabe** · Version der Daten und der eigenen Berechnung, Abweichung je Kennzahl, Ursache oder offene Frage, Entscheidung mit vertretbarer Aussage und Prüfanlass. Eine erneute Berechnung derselben Daten und eine Wiederholung mit neuen Aufgaben sind getrennte Nachweise.
+**Submission** · Version of data and own calculation, deviation per metric, cause or open question, decision with defensible statement, and review reason. A recalculation of the same data and a repetition with new tasks are separate proofs.
+
+## Current responsibilities
+
+**R-06, R-09, R-10, R-13, R-14, R-18, R-20** · Verify randomization, missing attempts and precision. Reproduce analysis independently. Give the owner a discrepancy report and an appropriately bounded conclusion. A primary analyst cannot certify replication.

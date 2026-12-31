@@ -1,30 +1,34 @@
-# Maintainer
+# Maintainers and project owner
 
-[Alle Rollen](../README.md) · [Projektorganisation](../../../GOVERNANCE.md) · [Beiträge](../../../CONTRIBUTING.md)
+[All Roles](../README.md) · [Project Organization](../../../GOVERNANCE.md) · [Contributions](../../../CONTRIBUTING.md)
 
-Du beurteilst, ob ein Beitrag zum vereinbarten Verhalten passt und welche Folgen er für bestehende Programme hat. Halte im Review fest, welche Schnittstellen sich ändern, wie du geprüft hast und welche Fragen offenbleiben. Die [Roadmap](../../../ROADMAP.md) hilft bei der Einordnung des Umfangs. Prüfe bei neuen Dateien auch Herkunft und Vereinbarkeit mit der [MIT-Lizenz](../../../LICENSE).
+You evaluate whether a contribution fits the agreed behavior and its implications for existing programs. Document in the review which interfaces change, how you verified it, and what questions remain open. The [Roadmap](../../../ROADMAP.md) helps contextualize the scope. For new files, also check origin and compatibility with the [MIT License](../../../LICENSE).
 
-## Auftrag nach 1.2.0
+## Assignment after 1.2.0
 
-**[R-12, R-13](../../../ROADMAP.md#arbeitsplan-nach-120) · Beschluss mit Gegenargument und Prüfanlass**
+**[R-12, R-13](../../../ROADMAP.md#work-plan-after-120) · Decision with Counterargument and Review Trigger**
 
-Prüfe zuerst fehlende oder widersprechende Nachweise. Halte pro Zielgruppe fest, welche günstigere Lösung verglichen wurde, wer unabhängig geprüft hat und welcher Befund die Empfehlung ändern würde. Dokumentiere auch einen Abbruch.
+First check for missing or contradictory proofs. Document per target group which cheaper solution was compared, who performed independent verification, and what finding would change the recommendation. Also document an abort.
 
-**Übergabe** · Lege der Projektverantwortung den Beschluss mit Aufwand, Risiken und offenen Fragen vor. Führe für eine Hauptstudie eine eigene Budget- und Datenentscheidung herbei. Trenne diese Entscheidung von Codefreigabe und Veröffentlichung.
+**Handover** · Present the decision regarding project responsibility including effort, risks, and open questions to the project lead. Initiate a separate budget and data decision for a major study. Separate this decision from code release and publication.
 
-[Prüfblätter und Entscheidungsregeln](../../decisions/research-plan.md) · [Weitere Aufträge](../README.md#aufträge-nach-120)
+[Checklists and Decision Rules](../../decisions/research-plan.md) · [Further Assignments](../README.md#responsibilities-and-handoffs)
 
-## Beispiel für ein Review
+## Example of a Review
 
-Ein Beitrag soll die Meldung bei einem veralteten Patch verständlicher machen. Prüfe in [patch](../../../src/kern.mjs) und der [CLI](../../../cli.mjs), ob die Änderung nur den Text betrifft. Für automatisierte Aufrufer zählen auch Fehlercode, Pfad, Ausgabekanal und Exitcode.
+A contribution should make the message for an outdated patch more understandable. Check in [patch](../../../src/kern.mjs) and the [CLI](../../../cli.mjs) whether the change only affects the text. For automated callers, error codes, path, output channel, and exit code also count.
 
-1. Vergleiche einen gültigen Patch mit einem Patch, dessen `was`-Eintrag vom aktuellen Knoten abweicht.
-2. Prüfe, dass der zweite Fall `STALE` meldet und kein geändertes Programm auf stdout erscheint.
-3. Führe die gezielten Prüfungen und anschließend die Gesamtprüfung aus.
+1. Compare a valid patch with a patch whose `was` entry deviates from the current node.
+2. Verify that the second case reports `STALE` and no modified program appears on stdout.
+3. Execute the targeted checks followed by the full check.
 
 ```sh
 node --test test/cli.test.mjs test/properties.test.mjs
 npm run verify
 ```
 
-Ändern sich maschinenlesbare Fehler, dokumentiere betroffene Aufrufer und Umstellung mit [Architektur](../architecture/README.md). Bei neuer Bedienung oder geänderten Beispielen gehört die [Dokumentation](../documentation/README.md) zum Review. Prüfe bei Änderungen an eingebetteten Quellen auch die neu erzeugte Offline-Datei.
+If machine-readable errors change, document affected callers and migration with [Architecture](../architecture/README.md). For new operation or changed examples, the [Documentation](../documentation/README.md) belongs to the review. Also check the newly generated offline file for changes to embedded sources.
+
+## Current responsibilities
+
+**R-12, R-13, R-23, R-27, R-28** · Review scope, evidence, compatibility and disclosed conflicts. The owner makes approval decisions. Record accept, defer or stop with reasons and review triggers. Study launch and publication of findings are separate decisions.

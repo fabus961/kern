@@ -1,12 +1,12 @@
-# Kern 1 als Sprache und Node-Bibliothek
+# Kern 1 language and Node.js library
 
-[Handbuch](README.md) · [CLI](cli.md) · [Dienste und Zustand](services.md) · [JSON-Schema](../../kern.schema.json)
+[Manual](README.md) · [CLI](cli.md) · [Services and State](services.md) · [JSON Schema](../../kern.schema.json)
 
-Ein Kern-Programm beschreibt, wie aus benannten Werten Ergebnisse entstehen. Die Laufzeit beginnt bei den Ausgaben und Folgezuständen und berechnet die dafür nötigen Knoten. Die Reihenfolge der Einträge unter `let` legt keine Ausführungsreihenfolge fest.
+A Kern program describes how results are derived from named values. The runtime starts with outputs and next states, calculating the necessary nodes. The order of entries under `let` does not define execution order.
 
-## Ein erstes eigenes Programm
+## Your First Program
 
-Wie viele Blöcke von 10 MB braucht eine Datei? In diesem Beispiel zählen leere Dateien und negative Größen als null Blöcke. Speichere den folgenden Text im Projektordner als `bloecke.kern.json` oder [öffne das Beispiel mit 127 MB im Editor](https://kern-artificial.dev/editor.html?example=blocks).
+How many 10 MB blocks does a file need? In this example, empty files and negative sizes count as zero blocks. Save the following text in the project folder as `bloecke.kern.json` or [open the example with 127 MB in the editor](https://kern-artificial.dev/editor.html?lang=en&example=blocks).
 
 ```kern
 {
@@ -32,83 +32,83 @@ node cli.mjs test bloecke.kern.json
 node cli.mjs run bloecke.kern.json '{"mb":127}' --trace
 ```
 
-Die drei Knoten liefern der Reihe nach `127`, `12.7` und `13`. `out` gibt den letzten Wert unter dem Namen `count` aus. Um dieselbe Berechnung auf eine Liste anzuwenden, zeigt das Beispiel [Dateistapel](../../examples/batch.kern.json) die Definition als Funktion.
+The three nodes yield `127`, `12.7`, and `13` respectively. `out` outputs the last value under the name `count`. To apply the same calculation to a list, the example [Batch processing](../../examples/batch.kern.json) shows the definition as a function.
 
-## Aufbau und Namen
+## Structure and Names
 
-| Feld | Inhalt |
+| Field | Content |
 | --- | --- |
-| `kern` | Die Zahl `1` kennzeichnet die Sprachversion. |
-| `in` | Objekt mit Eingabe-IDs und ihren Typen. Ohne Eingaben gilt `{}`. |
-| `let` | Pro Knoten eine flache Liste aus Operation und Operanden. Bei einer direkten Ausgabe ist `{}` erlaubt. |
-| `out` | Mindestens eine benannte Ausgabe. Der Typ wird aus dem Wert abgeleitet. |
-| `fn` | Optionales Objekt mit lokalen Funktionen |
-| `state` | Optionale Zustandsfelder mit `type`, `init` und `next` |
-| `api` | Optionale externe Quellen mit `type` und `path` |
-| `tests` | Optionale Liste unabhängiger Testfälle |
+| `kern` | The number `1` indicates the language version. |
+| `in` | Object with input IDs and their types. Use `{}` if there are no inputs. |
+| `let` | A flat list of operations and operands per node. `{}` is allowed for direct output. |
+| `out` | At least one named output. The type is derived from the value. |
+| `fn` | Optional object with local functions |
+| `state` | Optional state fields with `type`, `init`, and `next` |
+| `api` | Optional external sources with `type` and `path` |
+| `tests` | Optional list of independent test cases |
 
-Verwende gültiges JSON mit doppelten Anführungszeichen. Kommentare, zusätzliche Felder und doppelte Schlüssel sind Fehler. Das [Schema](../../kern.schema.json) prüft die Struktur. `check` prüft zusätzlich unter anderem Referenzen, Typen und Zyklen.
+Use valid JSON with double quotes. Comments, extra fields, and duplicate keys are errors. The [Schema](../../kern.schema.json) checks the structure. `check` additionally validates references, types, and cycles.
 
-Eine ID beginnt mit einem ASCII-Buchstaben. Danach folgen bis zu 63 ASCII-Buchstaben, Ziffern oder Unterstriche. Groß- und Kleinschreibung sind relevant. `constructor` und `prototype` sind reserviert. Jede ID unter `in`, `state`, `api` und `let` muss im Hauptprogramm eindeutig sein. Ein Ausgabename darf denselben Namen wie ein Knoten tragen.
+An ID starts with an ASCII letter. It is followed by up to 63 ASCII letters, digits, or underscores. Case sensitivity matters. `constructor` and `prototype` are reserved. Every ID under `in`, `state`, `api`, and `let` must be unique in the main program. An output name may share a name with a node.
 
-| Schreibweise im Graphen | Bedeutung |
+| Graph Notation | Meaning |
 | --- | --- |
-| `"$size"` | Referenz auf den Wert mit der ID `size` |
-| `"size"` | Der Text `size` |
-| `"$$size"` | Der Text `$size` |
-| `10`, `false` | Zahl oder boolescher Wert |
-| `["add","$a",1]` | Definition eines Knotens unter `let` |
+| `"$size"` | Reference to the value with ID `size` |
+| `"size"` | The text `size` |
+| `"$$size"` | The text `$size` |
+| `10`, `false` | Number or boolean value |
+| `["add","$a",1]` | Definition of a node under `let` |
 
-Als Operanden und für `out`, `return` und `next` sind skalare Literale oder Referenzen zulässig. Verwende für jede Teilberechnung einen eigenen Knoten. In Eingabedaten, Testwerten und `init` sind Zeichenketten direkte Werte. Dort braucht ein führendes Dollarzeichen keine Verdopplung.
+Scalars and literals are allowed as operands, for `out`, `return`, and `next`. Use a separate node for each sub-calculation. In input data, test values, and `init`, strings are direct values; a leading dollar sign does not require doubling there.
 
-## Typen und Testfälle
+## Types and Test Cases
 
-| Typ | Gültige Daten | Besonderheit |
+| Type | Valid Data | Note |
 | --- | --- | --- |
-| `num` | `42`, `-2.5`, `1e3` | Endliche JavaScript-Zahl in doppelter Genauigkeit |
-| `bool` | `true`, `false` | `"false"` ist ein Text |
-| `str` | `"Text"`, `""` | Unicode-Text |
-| `num[]` | `[0,2.5]` | Liste von Zahlen |
-| `bool[]` | `[true,false]` | Liste boolescher Werte |
-| `str[]` | `["a","b"]` | Liste von Texten |
+| `num` | `42`, `-2.5`, `1e3` | Finite JavaScript number in double precision |
+| `bool` | `true`, `false` | `"false"` is a string |
+| `str` | `"Text"`, `""` | Unicode text |
+| `num[]` | `[0,2.5]` | List of numbers |
+| `bool[]` | `[true,false]` | List of boolean values |
+| `str[]` | `["a","b"]` | List of strings |
 
-Jeder Listentyp akzeptiert `[]`. Als Rechenwerte gibt es keine gemischten oder verschachtelten Listen, Objekte oder `null`. Eine API-Antwort darf komplexer sein, wenn der gewählte Pfad einen gültigen Wert liefert.
+Every list type accepts `[]`. There are no mixed or nested lists, objects, or `null` as computed values. An API response may be more complex if the chosen path yields a valid value.
 
-Alle deklarierten Eingaben sind erforderlich, zusätzliche Felder sind unzulässig. Testfälle enthalten unter `in` und `out` die vollständigen erwarteten Objekte. Für Programme mit APIs ergänzt du pro Fall `mock`. Mit `state` und `next` kannst du Ausgangs- und Folgezustand prüfen. Siehe [Dienste und Zustand](services.md).
+All declared inputs are required; additional fields are invalid. Test cases contain the complete expected objects under `in` and `out`. For programs with APIs, you add `mock` per case. You can check initial and next states using `state` and `next`. See [Services and State](services.md).
 
-Kern vergleicht Zahlen exakt. Bei binären Gleitkommazahlen kann `0.1 + 0.2` vom Wert `0.3` abweichen. Für Beträge mit fester Nachkommastellenzahl kannst du in ganzzahligen Untereinheiten rechnen. Halte auch Zwischenwerte innerhalb des sicheren Ganzzahlbereichs von ±9.007.199.254.740.991.
+Kern compares numbers exactly. For binary floating-point numbers, `0.1 + 0.2` may deviate from the value `0.3`. For magnitudes with a fixed number of decimal places, you can compute in integer sub-units. Keep intermediate values within the safe integer range of ±9.007.199.254.740.991.
 
-## Alle 30 Operationen
+## All 30 Operations
 
-Öffne die [interaktive Referenz](https://kern-artificial.dev/operationen/) und wähle eine Operation. Ändere die Werte und übernimm das vollständige Programm mit **Im Editor weiterarbeiten**. Als Einstieg eignet sich [`fold` mit einem Zeitbudget](https://kern-artificial.dev/editor.html?operation=fold).
+Open the [interactive reference](https://kern-artificial.dev/en/operations/) and select an operation. Change the values and take over the complete program with **Continue working in the editor**. As a starting point, [`fold` with a time budget](https://kern-artificial.dev/editor.html?operation=fold) is suitable.
 
-`T` bezeichnet einen passenden Typ. Mehrere `T` in einer Signatur stehen für denselben Typ. In `T[]` ist `T` ein skalarer Elementtyp. Die maschinenlesbare Liste erhältst du mit `node cli.mjs ops`.
+`T` denotes a matching type. Multiple `T`s in a signature refer to the same type. In `T[]`, `T` is a scalar element type. You obtain the machine-readable list with `node cli.mjs ops`.
 
-Hänge einen Namen an, um ein [Beispielprogramm mit Tests](cli.md#eine-operation-ausprobieren) abzurufen. Mit `node cli.mjs ops round | node cli.mjs test -` prüfst du unter anderem die Rundung von −1,5 auf −1 und 1,5 auf 2.
+Attach a name to invoke a [sample program with tests](cli.md#try-an-operation). With `node cli.mjs ops round | node cli.mjs test -` you check, among other things, the rounding of −1.5 to −1 and 1.5 to 2.
 
-| Operationen | Argumente → Ergebnis | Verhalten |
+| Operations | Arguments → Result | Behavior |
 | --- | --- | --- |
-| `add`, `sub`, `mul` | `num num → num` | Addition, Subtraktion, Multiplikation |
-| `div`, `mod` | `num num → num` | Quotient und Rest. Ein Divisor von 0 löst `ZERO` aus. Der Rest hat das Vorzeichen des Dividenden. |
-| `min`, `max` | `num num → num` | Kleinerer bzw. größerer Wert |
-| `abs` | `num → num` | Betrag |
-| `floor`, `ceil`, `round` | `num → num` | Abrunden, Aufrunden, Runden zum nächsten ganzen Wert. `round` rundet genau halbe Werte nach oben, etwa −1,5 auf −1. |
-| `gt`, `ge`, `lt`, `le` | `num num → bool` | Größer, größer oder gleich, kleiner, kleiner oder gleich |
-| `eq`, `ne` | `T T → bool` | Gleichheit und Ungleichheit. Listen werden nach Länge und Elementen in Reihenfolge verglichen. |
-| `and`, `or` | `bool bool → bool` | Beim ersten eindeutigen Ergebnis entfällt der zweite Operand. |
-| `not` | `bool → bool` | Verneinung |
-| `if` | `bool T T → T` | Bei `true` wird der zweite, sonst der dritte Operand ausgewählt. |
-| `concat` | `str str → str` | Zwei Texte verketten |
-| `len` | `T[] → num` | Anzahl der Listenelemente |
-| `at` | `T[] num → T` | Element an einem gültigen ganzzahligen Index ab 0 |
-| `sum` | `num[] → num` | Summe, bei leerer Liste 0 |
-| `range` | `num → num[]` | Ganze Zahlen ab 0 bis ausschließlich `n`. `n` muss ganzzahlig zwischen 0 und 8192 liegen. |
-| `call` | Funktion, Argumente → Rückgabetyp | Funktion einmal aufrufen |
-| `map` | Funktion `T → U`, `T[] → U[]` | Jedes Element transformieren. Der Rückgabewert je Element ist skalar. |
-| `filter` | Funktion `T → bool`, `T[] → T[]` | Elemente mit wahrem Ergebnis in Reihenfolge behalten |
-| `fold` | Funktion `(U,T) → U`, `T[]`, Startwert `U → U` | Von links nach rechts verarbeiten. Bei leerer Liste bleibt der Startwert. |
+| `add`, `sub`, `mul` | `num num → num` | Addition, Subtraction, Multiplication |
+| `div`, `mod` | `num num → num` | Quotient and Remainder. A divisor of 0 triggers `ZERO`. The remainder has the sign of the dividend. |
+| `min`, `max` | `num num → num` | Smaller or larger value |
+| `abs` | `num → num` | Magnitude |
+| `floor`, `ceil`, `round` | `num → num` | Round down, round up, round to the nearest integer. `round` rounds exactly half values upwards, e.g., −1.5 to −1. |
+| `gt`, `ge`, `lt`, `le` | `num num → bool` | Greater, greater or equal, smaller, smaller or equal |
+| `eq`, `ne` | `T T → bool` | Equality and inequality. Lists are compared by length and elements in order. |
+| `and`, `or` | `bool bool → bool` | The second operand is discarded at the first unique result. |
+| `not` | `bool → bool` | Negation |
+| `if` | `bool T T → T` | If `true`, the second operand is selected; otherwise, the third. |
+| `concat` | `str str → str` | Concatenate two texts |
+| `len` | `T[] → num` | Number of list elements |
+| `at` | `T[] num → T` | Element at a valid integer index starting from 0 |
+| `sum` | `num[] → num` | Sum, 0 for an empty list |
+| `range` | `num → num[]` | Integers from 0 up to but not including `n`. `n` must be an integer between 0 and 8192. |
+| `call` | Function, Arguments → Return type | Call a function once |
+| `map` | Function `T → U`, `T[] → U[]` | Transform each element. The return value per element is scalar. |
+| `filter` | Function `T → bool`, `T[] → T[]` | Keep elements with a true result in order |
+| `fold` | Function `(U,T) → U`, `T[]`, Start value `U → U` | Process from left to right. For an empty list, the start value remains. |
 
-Beide Zweige von `if` werden statisch geprüft. Zur Laufzeit wird nur der ausgewählte Zweig ausgewertet. Das folgende Fragment schützt die Division bei leerer Liste. Wenn du zusätzlich `$quotient` direkt ausgibst, fordert diese Ausgabe die Division wieder an.
+Both branches of `if` are statically checked. At runtime, only the selected branch is evaluated. The following fragment protects division by an empty list. If you additionally output `$quotient` directly, this output requests the division again.
 
 ```json
 {
@@ -122,11 +122,11 @@ Beide Zweige von `if` werden statisch geprüft. Zur Laufzeit wird nur der ausgew
 }
 ```
 
-## Funktionen und Reihenfolge
+## Functions and Order
 
-Eine Funktion besitzt geordnete Paare aus Parametername und Typ in `params`, eigene Knoten in `let` und einen Rückgabewert in `return`. Auf Eingaben oder Zustandswerte des Hauptprogramms greift sie über explizit übergebene Argumente zu. Funktionsnamen stehen bei Aufrufen ohne Dollarzeichen an zweiter Stelle. Rekursion und zyklische Abhängigkeiten sind unzulässig.
+A function has ordered pairs of parameter name and type in `params`, its own nodes in `let`, and a return value in `return`. It accesses inputs or state values of the main program via explicitly passed arguments. Function names appear at the second position without a dollar sign when called. Recursion and cyclic dependencies are not allowed.
 
-Diese Beispielregel zieht Bearbeitungszeiten von einem Zeitbudget ab. Der Akkumulator ist der erste Parameter. Die Reihenfolge ist bei `sub` entscheidend. [Probiere das Zeitbudget im Editor aus](https://kern-artificial.dev/editor.html?example=budget).
+This example rule deducts processing times from a time budget. The accumulator is the first parameter. Order matters for `sub`. [Try out the time budget in the editor](https://kern-artificial.dev/editor.html?lang=en&example=budget).
 
 ```kern
 {
@@ -149,11 +149,11 @@ Diese Beispielregel zieht Bearbeitungszeiten von einem Zeitbudget ab. Der Akkumu
 }
 ```
 
-Der Knoten `["call","spend",100,20]` liefert den Wert `80`. Die Beispiele [Dateistapel](../../examples/batch.kern.json) und [Latenzprüfung](../../examples/latency.kern.json) zeigen `map` und `filter`.
+The node `["call","spend",100,20]` yields the value `80`. The examples [Batch processing](../../examples/batch.kern.json) and [Latency Check](../../examples/latency.kern.json) demonstrate `map` and `filter`.
 
-## Als Node-Bibliothek einsetzen
+## Use Kern as a Node.js library
 
-Speichere den Block im Projektordner als `pruefung.mjs` und starte `node pruefung.mjs`. Das Modul lädt den kompilierten Graphen einmal und verwendet ihn mit zwei verschiedenen Eingaben.
+Save the block in the project folder as `pruefung.mjs` and run `node pruefung.mjs`. The module loads the compiled graph once and uses it with two different inputs.
 
 ```js
 import { readFileSync } from 'node:fs'
@@ -161,7 +161,7 @@ import { parse, test, compile, load } from './src/kern.mjs'
 
 const p = parse(readFileSync('examples/upload.kern.json', 'utf8'))
 const report = test(p)
-if (report.failed || !report.passed) throw new Error('Tests prüfen')
+if (report.failed || !report.passed) throw new Error('Check tests')
 const vm = load(compile(p))
 for (const sizeMB of [50, 51]) {
   const { out, steps } = vm.run({ sizeMB })
@@ -169,34 +169,34 @@ for (const sizeMB of [50, 51]) {
 }
 ```
 
-| Export aus `src/kern.mjs` | Aufgabe |
+| Export from `src/kern.mjs` | Task |
 | --- | --- |
-| `parse(text)` | JSON lesen und doppelte Schlüssel erkennen, solange der Originaltext vorliegt |
-| `check(p)`, `catalog()` | Programm statisch prüfen bzw. Typen, Operationen und Grenzen abfragen |
-| `test(p)` | Eingebettete Fälle auswerten. Prüfe `failed` und bei Bedarf `passed`. |
-| `run(p, input, options)` | Synchron ausführen. Optionen sind `trace`, `state` und `mock`. |
-| `runAsync(p, input, options)` | Asynchron ausführen. Alternativ zu `mock` sind `services` sowie `signal` und `timeoutMs` verfügbar. |
-| `slice(p, output)`, `patch(p, changes)` | Ein Teilprogramm erzeugen oder bestehende Knoten mit Testprüfung ersetzen |
-| `compile(p)` | Validierten Bytecode als `Uint8Array` erzeugen. Führe in der Bibliothek `test(p)` separat aus. |
-| `load(bytes)` | Geprüfte VM mit `check()`, `run(input, options)` und `runAsync(input, options)` erzeugen |
-| `decompile(bytes)`, `disassemble(bytes)` | Ausführbare Graphstruktur bzw. Register und Operationen zurückgeben |
+| `parse(text)` | Read JSON and detect duplicate keys while the original text is available |
+| `check(p)`, `catalog()` | Programmatically check the program statically or query types, operations, and limits |
+| `test(p)` | Evaluate embedded cases. Check `failed` and optionally `passed`. |
+| `run(p, input, options)` | Synchronous execution. Options are `trace`, `state`, and `mock`. |
+| `runAsync(p, input, options)` | Asynchronous execution. In addition to `mock`, `services` as well as `signal` and `timeoutMs` are available. |
+| `slice(p, output)`, `patch(p, changes)` | Generate a subprogram or replace existing nodes with test checks |
+| `compile(p)` | Generate validated bytecode as `Uint8Array`. Execute separately in the library using `test(p)`. |
+| `load(bytes)` | Create a verified VM with `check()`, `run(input, options)`, and `runAsync(input, options)` |
+| `decompile(bytes)`, `disassemble(bytes)` | Return executable graph structure or registers and operations |
 
-Für einen Lauf ohne Eingaben kannst du `{}` übergeben. Jedes Ergebnis enthält `out` und `steps`. Eine geladene VM speichert den Zustand zwischen Aufrufen nicht automatisch. Übergib das letzte `result.state` als `options.state` des nächsten Laufs. [Dienste und Zustand](services.md) zeigt `createServices` und `withState` aus `src/host.mjs`.
+For a run without inputs you can pass `{}`. Each result contains `out` and `steps`. A loaded VM does not automatically save state between calls. Pass the last `result.state` as `options.state` for the next run. [Services and State](services.md) shows `createServices` and `withState` from `src/host.mjs`.
 
-## Grenzen
+## Limits
 
-| Bereich | Obergrenze |
+| Scope | Upper Limit |
 | --- | ---: |
-| Eingelesener JSON-Text | 1.000.000 UTF-16-Codeeinheiten |
-| Textwert | 32.768 UTF-16-Codeeinheiten |
-| Listenelemente | 8.192 je Liste |
-| Eingaben einschließlich Zustand und API | 128 insgesamt |
-| Ausgaben und Funktionsparameter | 128 Ausgaben, 128 Parameter je Funktion |
-| Knoten in Hauptprogramm und Funktionen | 2.048 insgesamt |
-| Funktionen, APIs und Tests | 64 Funktionen, 16 APIs, 128 Tests |
-| Verschachtelung bzw. Aufruftiefe | 160 |
-| Laufzeitbudget | 100.000 Schritte und 2.000.000 interne Dateneinheiten |
-| Binärprogramm | 4 MiB |
-| HTTP-Antwort und gespeicherter Zustand | Je 1.000.000 Bytes |
+| Read JSON Text | 1,000,000 UTF-16 code units |
+| Text Value | 32,768 UTF-16 code units |
+| List Elements | 8,192 per list |
+| Inputs including State and API | 128 total |
+| Outputs and Function Parameters | 128 outputs, 128 parameters per function |
+| Nodes in Main Program and Functions | 2,048 total |
+| Functions, APIs, and Tests | 64 functions, 16 APIs, 128 tests |
+| Nesting or Call Depth | 160 |
+| Runtime Budget | 100,000 steps and 2,000,000 internal data units |
+| Binary Program | 4 MiB |
+| HTTP Response and Stored State | Each 1,000,000 bytes |
 
-Ein Knoten wird pro Aufruf höchstens einmal berechnet. Funktionsaufrufe und ihre lokalen Knoten zählen als Schritte. Das Datenbudget berücksichtigt unter anderem berechnete Texte, Listen und Ausgaben. Alle Fälle eines Aufrufs von `test` teilen sich ein Budget. Diese Grenzen ersetzen bei fremden Programmen auf einem Server keine getrennte Ausführung mit eigenen Speicher- und Zeitlimits.
+A node is calculated at most once per call. Function calls and their local nodes count as steps. The data budget includes calculated texts, lists, and outputs among other things. All cases of a `test` call share a budget. These limits do not replace separate execution with its own memory and time limits for foreign programs on a server.

@@ -1,34 +1,38 @@
-# Design
+# Design and brand
 
-[Alle Rollen](../README.md) · [Oberfläche](../../../web/index.html) · [Gestaltung](../../../web/style.css) · [Frontend](../frontend/README.md)
+[All Roles](../README.md) · [Interface](../../../web/index.html) · [Design](../../../web/style.css) · [Frontend](../frontend/README.md)
 
-Du sorgst dafür, dass sich Datenfluss, Ausgaben, Fehlermeldungen und gespeicherter Zustand bereits beim ersten Versuch unterscheiden lassen. Beschreibe eine Änderung am konkreten Bedienweg und mit den betroffenen Daten.
+Ensure that data flow, outputs, error messages, and saved state are distinguishable from the first attempt. Describe a change to a specific workflow and the affected data.
 
-## Auftrag nach 1.2.0
+## Assignment after 1.2.0
 
-**[R-08](../../../ROADMAP.md#arbeitsplan-nach-120) · Beobachtungsbogen zur Fehlfreigabe**
+**[R-08](../../../ROADMAP.md#work-plan-after-120) · Observation Form for False Release**
 
-Probiere die [Zuteilung und Zeitwertung](../../decisions/rehearsals.md#r-08--prüfsitzungen-simulieren) mit Übungsdaten aus. Erstelle zwei gleich schwere Pakete mit passenden korrekten und fehlerhaften Änderungen. Lose die vier Reihenfolgen gleichmäßig zu. Erkläre beide Werkzeuge gleich lang. Vermeide Hinweise zur Lösung und halte Hilfe oder Abbruch fest.
+Try [Allocation and Time Valuation](../../decisions/rehearsals.md#r-08--simulate-review-sessions) with exercise data. Create two equally heavy packages with matching correct and incorrect changes. Distribute the four sequences evenly. Explain both tools of equal length. Avoid hints to the solution and record help or abort status.
 
-**Übergabe** · Gib der Methodenprüfung die Entscheidungen pro Person und Reihenfolge. Unterscheide Fehlfreigabe, falsche Ablehnung und fehlende Entscheidung. Übergib Frontend die erste beobachtete Hürde mit einem nachstellbaren künstlichen Fall.
+**Handover** · Provide the method check with decisions per person and sequence. Distinguish false approval, false rejection, and missing decision. Hand over the frontend the first observed hurdle with a backtraceable artificial case.
 
-[Prüfblätter und Entscheidungsregeln](../../decisions/research-plan.md) · [Weitere Aufträge](../README.md#aufträge-nach-120)
+[Check Sheets and Decision Rules](../../decisions/research-plan.md) · [Further Assignments](../README.md#responsibilities-and-handoffs)
 
-## Kern in Medien und auf GitHub
+## Kern in Media and on GitHub
 
-Die gemeinsamen Vorgaben und Vektordateien findest du im [Markenhandbuch](https://github.com/fabus961/kern-website/tree/main/docs/brand) und auf der [Markenseite](https://kern-artificial.dev/marke/). Bearbeite den Bannerentwurf im Website-Repository. Übernimm danach die exportierte Datei `dist/assets/brand/repository.jpg` unverändert als [README-Banner](../../assets/kern-banner.jpg). Die [Demo-Grafik](../../assets/kern.svg) enthält den Datenfluss aus der Terminal-Demo. Prüfe Zahlen und Beschriftungen mit `npm run demo`, wenn du die Demo änderst.
+Find common guidelines and vector files in the [Brand Book](https://github.com/fabus961/kern-website/tree/main/docs/brand) and on the [Brand Page](https://kern-artificial.dev/marke/). Edit the banner draft in the Website repository. Then take over the exported file `dist/assets/brand/repository.jpg` unchanged as the [README Banner](../../assets/kern-banner.jpg). The [Demo Graphic](../../assets/kern.svg) contains the data flow from the terminal demo. Check numbers and labels with `npm run demo` if you change the demo.
 
-## Beispiel für eine Abnahme auf schmalen Bildschirmen
+## Example for an Acceptance on Narrow Screens
 
-Prüfe den API-Monitor im gebauten [Editor](../../../Kern.html) bei 390 und 1280 Pixeln Fensterbreite. Nutze anschließend die Tastatur und vergrößere die Browseransicht auf 200 Prozent.
+Check the API monitor in the built [Editor](../../../Kern.html) at 390 and 1280 pixel window width. Then use the keyboard and enlarge the browser view to 200 percent.
 
-| Handlung | Beobachtbares Ziel |
+| Action | Observable Goal |
 | --- | --- |
-| Programm wechseln | Die Auswahl bleibt lesbar und der Fokus sichtbar. |
-| **Laufzeit** öffnen und ausführen | Vorschau und übernommener Wert lassen sich auch ohne Farbwahrnehmung unterscheiden. |
-| JSON unvollständig machen und **Ausführen** wählen | Die Meldung benennt den fehlerhaften Bereich und lässt sich vollständig lesen. |
-| JSON korrigieren, Dialog **Bytecode** öffnen und schließen | Die Aktionen sind mit der Tastatur erreichbar. Der Fokus kehrt zur Oberfläche zurück. |
+| Switch Program | The selection remains readable and focus is visible. |
+| **Runtime** open and execute | Preview and assumed value can be distinguished even without color perception. |
+| Make JSON incomplete and choose **Execute** | The message names the error area and can be read completely. |
+| Correct JSON, open and close dialog **Bytecode** | Actions are accessible via keyboard. Focus returns to the interface. |
 
-Erzeuge nach Änderungen an den Vorlagen mit `npm run build` eine aktuelle Datei. Halte Browser, Fensterbreite, Zoom und betroffenen Schritt fest. Verwende in Bildschirmaufnahmen nur Beispieldaten.
+Generate a current file after changes to templates with `npm run build`. Record browser, window width, zoom, and affected step. Use only sample data in screenshots.
 
-Übergib Abweichungen mit diesen Angaben an [Frontend](../frontend/README.md). Neue Beschriftungen oder veränderte Bedienwege gehören auch in die [Nutzeranleitung](../../users/README.md) und in die manuelle Abnahme der [Qualitätssicherung](../qa/README.md).
+Hand over deviations with these details to [Frontend](../frontend/README.md). New labels or changed workflows also belong in the [User Manual](../../users/README.md) and in the manual acceptance of the [Quality Assurance](../qa/README.md).
+
+## Current responsibilities
+
+**R-08, R-17** · Show input, decision and effect together. Test the wording and visual hierarchy. Give Frontend annotated cases, localization notes and observed mistakes. Escalate barriers to Accessibility.

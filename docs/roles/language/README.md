@@ -1,28 +1,32 @@
-# Sprachentwicklung
+# Language design
 
-[Alle Rollen](../README.md) · [KI-Referenz](../../ai/README.md) · [Strukturschema](../../../kern.schema.json)
+[All Roles](../README.md) · [AI Reference](../../ai/README.md) · [Structure Schema](../../../kern.schema.json)
 
-Du definierst die Bedeutung von Ausdrücken und die Diagnose ungültiger Programme. Vergleiche das JSON-Schema mit `parse`, `analyze` und `signature` im [Sprachkern](../../../src/kern.mjs). Das Schema prüft die Struktur. Ob eine Referenz existiert und welche Typen ein Aufruf verbindet, entscheidet der Sprachkern.
+You define the meaning of expressions and diagnose invalid programs. Compare the JSON schema with `parse`, `analyze` and `signature` in the [Language Core](../../../src/kern.mjs). The schema checks the structure. Whether a reference exists and which types a call connects is decided by the Language Core.
 
-## Auftrag nach 1.2.0
+## Assignment after 1.2.0
 
-**[R-05](../../../ROADMAP.md#arbeitsplan-nach-120) · Fachliche Grenztabelle**
+**[R-05](../../../ROADMAP.md#work-plan-after-120) · Technical Boundary Table**
 
-Leite aus der Regel und dem deklarierten Zahlentyp die zulässigen Bruchteile ab. Halte für 0, 50, 50,25 und 51 MB Modus und Teilezahl ohne Interpreter fest. Unterscheide eine gleichwertige Umformulierung von einer geänderten Schwelle.
+Derive the allowable fractions from the rule and the declared number type. Fix for 0, 50, 50.25 and 51 MB mode and fraction count without interpreter. Distinguish an equivalent reformulation from a changed threshold.
 
-**Übergabe** · Vergleiche die Tabelle mit QA und der Laufzeit. Weichen Sollwerte voneinander ab, kläre die Fachregel mit Produkt. Schlage einen Operator erst vor, wenn ein konkreter Fall mit bestehenden Mitteln unzureichend lösbar ist.
+**Handover** · Compare the table with QA and the runtime. If target values differ, clarify the technical rule with the product. Propose an operator only when a specific case is insufficiently solvable with existing means.
 
-[Prüfblätter und Entscheidungsregeln](../../decisions/research-plan.md) · [Weitere Aufträge](../README.md#aufträge-nach-120)
+[Checklists and Decision Rules](../../decisions/research-plan.md) · [Further Tasks](../README.md#responsibilities-and-handoffs)
 
-## Beispiel für eine Sprachregel
+## Example for a Language Rule
 
-Prüfe `if` mit einem Zweig, der durch null teilt. Ein gültiger, unbenutzter Zweig wird zur Laufzeit übersprungen. Ein Zweig mit falschem Typ muss bereits bei der statischen Prüfung scheitern, auch wenn ihn die gewählte Eingabe nie erreicht. Ergänze einen Fall, der die Division tatsächlich anfordert und `ZERO` am betroffenen Knoten erwartet.
+Check `if` with a branch that divides by zero. A valid, unused branch is skipped at runtime. A branch with an incorrect type must fail during static inspection, even if the chosen input never reaches it. Add a case that actually requests division and expects `ZERO` at the affected node.
 
 ```sh
 node cli.mjs ops
 node --test test/runtime.test.mjs test/vm.test.mjs
 ```
 
-Kontrolliere bei neuen Operationen Signatur, Anzahl der Operanden, zulässige Werte und Fehlerpfade. Die Reihenfolge der Operationen bestimmt die Bytecode-Nummern. Stimme Änderungen daran mit der [Laufzeit](../runtime/README.md) ab.
+Verify signature, operand count, allowed values and error paths for new operations. The order of operations determines the bytecode numbers. Confirm changes with the [Runtime](../runtime/README.md).
 
-Passe bei geänderter Syntax das Schema an. Bei geänderter Semantik aktualisiere [Vorlage der Modellanleitung](../../ai/prompt.md), Sprachbeispiele und [Binärreferenz](../../../BYTECODE.md), wenn die Codierung betroffen ist. Übergib einen ausführbaren Grenzfall an die [Qualitätssicherung](../qa/README.md).
+Adapt the schema when syntax changes. When semantics change, update [Template of Instruction Manual](../../ai/prompt.md), language examples and [Binary Reference](../../../BYTECODE.md) if encoding is affected. Submit an executable boundary case to [Quality Assurance](../qa/README.md).
+
+## Current responsibilities
+
+**R-05** · Define semantics, types and boundary cases before editing the catalog. Give Runtime and QA independent expected results and error cases. Preserve opcode order.

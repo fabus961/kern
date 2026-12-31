@@ -1,39 +1,39 @@
-# Integrationen
+# Integrations
 
-[Alle Rollen](../README.md) · [Node-Host](../../../src/host.mjs) · [Beispielkonfiguration](../../../examples/monitor.services.json)
+[All Roles](../README.md) · [Node-Host](../../../src/host.mjs) · [Example Configuration](../../../examples/monitor.services.json)
 
-Du verbindest typisierte Programme mit HTTP-Diensten und dem lokalen Zustand. Prüfe getrennt, welchen Wert das Programm braucht und welche Daten der Host dafür senden darf. Die [CLI](../../../cli.mjs) verwendet mit `--mock` eine vollständige simulierte Antwort. Mit `--services` bindet sie freigegebene Ziele ein.
+You connect typed programs with HTTP services and local state. Verify separately what value the program requires and what data the host is allowed to send. The [CLI](../../../cli.mjs) uses `--mock` for a complete simulated response. With `--services`, it binds exposed targets.
 
-## Auftrag nach 1.2.0
+## Assignment after 1.2.0
 
-**[R-07, R-11](../../../ROADMAP.md#arbeitsplan-nach-120) · Vergleichbarer Host und Rückweg**
+**[R-07, R-11](../../../ROADMAP.md#work-plan-after-120) · Comparable Host and Return Path**
 
-Prüfe mit `node tools/study/compare.mjs --trace` die Ausgangsregel, die Änderung und den Rückweg. Trenne technische Ladezeit von personellem Einrichtungsaufwand. Verdrahte die Vergleichslösungen mit identischen künstlichen Eingaben, lokalen Antworten und Anfangszuständen. Protokolliere Zugriffsfolge und Folgezustand. Simuliere einen Abbruch und stelle die Ausgangskopie wieder her.
+Check the initial rule, change, and return path using `node tools/study/compare.mjs --trace`. Separate technical load time from personnel setup effort. Wire the comparison solutions with identical artificial inputs, local responses, and initial states. Log access sequence and final state. Simulate an abort and restore the initial copy.
 
-**Übergabe** · Gib QA die Abweichungen und Produkt die gemessene Einrichtungszeit. Nur bei gleicher erlaubter Wirkung und erfolgreichem Rückweg ist ein Zeitvergleich sinnvoll. Nutze keine echten Dienste oder Schreibziele.
+**Handover** · Give QA the deviations and Product the measured setup time. A time comparison is only sensible if the allowed effect is identical and the return path succeeds. Do not use real services or write targets.
 
-[Prüfblätter und Entscheidungsregeln](../../decisions/research-plan.md) · [Weitere Aufträge](../README.md#aufträge-nach-120)
+[Checklists and Decision Rules](../../decisions/research-plan.md) · [Further Assignments](../README.md#responsibilities-and-handoffs)
 
-## Einen Messdienst anbinden
+## Connecting a Measurement Service
 
-1. Vergleiche `api.samples.path` im [Monitor](../../../examples/monitor.kern.json) mit der [Antwort](../../../examples/monitor.mock.json). Der Pfad `["data","values"]` muss eine Zahlenliste liefern.
-2. Prüfe Ziel, Methode, Zeitlimit und die freigegebenen `fields`. Der mitgelieferte HTTP-Adapter sendet ohne Feldliste keine Programmeingaben. Eigene Dienstfunktionen erhalten eine Kopie aller Eingaben.
-3. Verifiziere das Verhalten bei Abbruch und HTTP-Fehler. Ein ausgeführter POST kann bereits externe Folgen haben, selbst wenn der lokale Zustand unverändert bleibt.
+1. Compare `api.samples.path` in the [Monitor](../../../examples/monitor.kern.json) with the [Response](../../../examples/monitor.mock.json). The path `["data","values"]` must deliver a list of numbers.
+2. Check target, method, time limit, and exposed `fields`. The included HTTP adapter sends no program inputs without a field list. Custom service functions receive a copy of all inputs.
+3. Verify behavior on abort and HTTP errors. An executed POST may already have external consequences, even if the local state remains unchanged.
 
 ```sh
 npm run demo
 node --test test/host.test.mjs test/integration.test.mjs
 ```
 
-Die Demo endet nach zwei Läufen mit einem Alarm. Der Integrationstest prüft zusätzlich, dass HTTP 404 die vorhandene Zustandsdatei bytegenau erhält.
+The demo ends after two runs with an alarm. The integration test additionally verifies that an HTTP 404 leaves the existing state file byte-for-byte unchanged.
 
-Dokumentiere neue Konfigurationsfelder, Freigaben und Fehler im [Nutzerleitfaden](../../users/README.md). Stimme neue Zugriffsarten mit [Sicherheit](../security/README.md) ab und übergib lokale Testdaten an [QA](../qa/README.md).
+Document new configuration fields, exposures, and errors in the [User Guide](../../users/README.md). Agree on new access types with [Security](../security/README.md) and hand over local test data to [QA](../qa/README.md).
 
-## TypeScript-Client
+## TypeScript Client
 
-Zwei Arbeitsabläufe teilen sich die schmale [Schnittstelle](../../../src/client.d.ts). Beim Tippen zeigt ein Editor die Signaturen aus `catalog().ops` an und markiert Fehler aus `checkText` mit `location.offset` in UTF-16. Eine lokale Vorschau führt denselben Text über `evaluate` mit Eingaben und optionalem Zustand oder Mock aus. Dadurch braucht die Vorschau keine Zugriffsrechte auf Dienste. Alle drei Aufrufe sind synchron. Nutze für große Dokumente einen Worker.
+Two workflows share the narrow [Interface](../../../src/client.d.ts). While typing, an editor shows signatures from `catalog().ops` and marks errors from `checkText` with `location.offset` in UTF-16. A local preview runs the same text over `evaluate` with inputs and optional state or mock. Consequently, the preview needs no access rights to services. All three calls are synchronous. Use a worker for large documents.
 
-Nach `npm install kern-graph` enthält `kern-graph/client` auch die TypeScript-Deklarationen. Du kannst [client.js](../../../src/client.js) und seine Nachbardateien auch relativ importieren.
+After `npm install kern-graph`, `kern-graph/client` also contains TypeScript declarations. You can [client.js](../../../src/client.js) and its neighbor files import relatively.
 
 ```ts
 import {checkText,evaluate} from 'kern-graph/client';
@@ -46,13 +46,17 @@ else {
 }
 ```
 
-Öffne den Inhalt des [Fehlerdokuments](../../../test/fixtures/diagnostic.json) unter **Programm** und drücke **Ausführen**. `node cli.mjs check test/fixtures/diagnostic.json` und `checkText` melden ebenfalls `TYPE` an `/let/x/1`, Zeile 2, Spalte 21. Die CLI endet dabei mit Code 1.
+Open the content of the [Error Document](../../../test/fixtures/diagnostic.json) under **Program** and press **Run**. `node cli.mjs check test/fixtures/diagnostic.json` and `checkText` also report `TYPE` at `/let/x/1`, line 2, column 21. The CLI ends with code 1 in this case.
 
-CI checks the public client with TypeScript on Node 24. The exact version is pinned in the [type checker manifest](../../../tools/typecheck/package.json). Install the compiler in its own directory to repeat this check.
+CI checks the interface with the pinned TypeScript compiler on Node 24. For local verification, install the compiler in a separate test directory.
 
 ```sh
 npm ci --prefix tools/typecheck --ignore-scripts
 tools/typecheck/node_modules/.bin/tsc --strict --module nodenext --target es2022 --noEmit tools/client-check.ts
 ```
 
-Der [Typcheck](../../../tools/client-check.ts) enthält auch absichtlich unzulässige Eingaben.
+The [Type Check](../../../tools/client-check.ts) also contains intentionally disallowed inputs.
+
+## Current responsibilities
+
+**R-07, R-11** · Constrain host access, storage and public API contracts. Give QA equivalent outputs and accesses. Give Product setup and recovery costs.

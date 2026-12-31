@@ -1,30 +1,34 @@
-# KI-Agenten
+# AI agents
 
-[Alle Rollen](../README.md) · [Arbeitsanweisungen](../../../AGENTS.md) · [KI-Dokumentation](../../ai/README.md) · [Programmvorlage](../../../AI.md)
+[All Roles](../README.md) · [Instructions](../../../AGENTS.md) · [Documentation](../../ai/README.md) · [Template](../../../AI.md)
 
-Für ein neues Kern-Programm brauchst du den Vertrag für Eingaben, Ausgaben und mögliche Zustandsübergänge. Formuliere unabhängige Beispiele einschließlich eines Grenzfalls. Bei Änderungen an vorhandenen Programmen identifiziere zuerst das Ziel und alle Ausgaben, die davon abhängen.
+For a new Kern program, you need the contract for inputs, outputs, and possible state transitions. Formulate independent examples including an edge case. When modifying existing programs, first identify the goal and all outputs that depend on it.
 
-## Auftrag nach 1.2.0
+## Assignment after 1.2.0
 
-**[R-09](../../../ROADMAP.md#arbeitsplan-nach-120) · Versionierte Anweisungen und Suchprotokolle**
+**[R-09](../../../ROADMAP.md#work-plan-after-120) · Versioned Instructions and Search Logs**
 
-Prüfe zuerst die [sechs Übungsvarianten](../../decisions/rehearsals.md#r-09--sechs-varianten-durchspielen) mit `node tools/study/arms.mjs prompts`. Erstelle für jeden Arm eine nachvollziehbare Vorlage mit demselben fachlichen Auftrag. Verwende nur offene Übungsfälle. Bei den Suchvarianten dürfen weder Ziel-ID noch Musterlösung einfließen. Zähle Hilfstext, Suchergebnis, Fehlwahl und Nachladen mit.
+First check the [six exercise variants](../../decisions/rehearsals.md#r-09--rehearse-six-variants) with `node tools/study/arms.mjs prompts`. Create a traceable template for each arm with the same technical task. Use only open exercise cases. For search variants, neither goal ID nor solution pattern may be included. Count help text, search results, wrong choice, and reloads.
 
-**Übergabe** · Gib Forschung ein künstliches Beispiel pro Arm und die vollständige Kostenaufstellung. Keine Reparatur im Erstversuch und keine Änderungen an den Prüffällen. Übernimm weder unabhängige Fachprüfung noch Teilnahme im Nutzertest.
+**Handover** · Submit research on an artificial example per arm and the complete cost breakdown. No repair on the first attempt and no changes to test cases. Do not take over independent technical review or participation in user testing.
 
-[Prüfblätter und Entscheidungsregeln](../../decisions/research-plan.md) · [Weitere Aufträge](../README.md#aufträge-nach-120)
+[Checklists and Decision Rules](../../decisions/research-plan.md) · [Further Assignments](../README.md#responsibilities-and-handoffs)
 
-## Beispiel für eine lokale Änderung
+## Example for a Local Change
 
-Formuliere den Vergleich im [Upload-Planer](../../../examples/upload.kern.json) um, ohne seine Bedeutung zu ändern. Der Ausschnitt zu `mode` enthält den Knoten `chunked`. Derselbe Knoten beeinflusst auch `partCount` im Gesamtprogramm.
+Formulate the comparison in the [Upload planner](../../../examples/upload.kern.json) without changing its meaning. The excerpt for `mode` contains the node `chunked`. This same node also influences `partCount` in the complete program.
 
 ```sh
 node cli.mjs slice examples/upload.kern.json mode
 node cli.mjs patch examples/upload.kern.json examples/upload.patch.json
 ```
 
-Der [Beispielpatch](../../../examples/upload.patch.json) ersetzt `gt` durch `lt` mit vertauschten Operanden. `patch` vergleicht den erwarteten Ausgangsknoten, prüft das vollständige Programm und führt dessen eingebettete Tests aus. Das Ergebnis steht auf stdout. Die Quelldatei bleibt unverändert.
+The [Example Patch](../../../examples/upload.patch.json) replaces `gt` with `lt` with swapped operands. `patch` compares the expected output node, checks the complete program, and runs its embedded tests. The result is on stdout. The source file remains unchanged.
 
-Kontrolliere bei 50 und 51 MB jeweils Modus und Teilezahl. Bei `STALE` lies den aktuellen Knoten erneut. Falls neue Knoten nötig sind, bearbeite das vollständige Programm. Prüfe vor dem Teilen eines Ausschnitts auch enthaltene Testdaten und API-Antworten.
+Check mode and part count for 50 and 51 MB respectively. For `STALE`, read the current node again. If new nodes are needed, work on the complete program. Before splitting an excerpt, also check contained test data and API responses.
 
-Beschreibe für [QA](../qa/README.md) den geänderten Knoten, betroffene Ausgaben und verbleibende Unsicherheiten. Bei Änderungen an Sprachregeln oder am Patchformat prüfe mit [Sprachentwicklung](../language/README.md) auch die Modellanleitung und die im [Editor](../../../web/app.js) erzeugte Aufgabenbeschreibung.
+Describe for [QA](../qa/README.md) the changed node, affected outputs, and remaining uncertainties. When changing language rules or patch format, review with [Language Development](../language/README.md) as well as the model instruction and the task description generated in the [Editor](../../../web/app.js).
+
+## Current responsibilities
+
+**R-09** · Maintain generation and patch instructions. Record selection costs and failed attempts. Give Research sanitized task identifiers and results. An agent cannot certify independent review.

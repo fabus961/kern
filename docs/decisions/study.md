@@ -1,54 +1,54 @@
-# S1 · Vorbereitung der unabhängigen Hauptstudie
+# S1 · Preparation of the Independent Main Study
 
-**Stand** · Der Ablauf ist mit synthetischen Kontrollen geprüft. Es gibt keine neuen Ergebnisse einer unabhängigen Modellstudie. [P1](pilot.md) und die öffentlichen [S1-Testdaten](../../tools/study/fixtures.mjs) sind als verdeckte Aufgaben ausgeschlossen.
+**Status** · The process has been tested with synthetic controls. There are no new results from an independent model study. [P1](pilot.md) and the public [S1 test data](../../tools/study/fixtures.mjs) are excluded as hidden tasks.
 
-[S2](study-s2.md) führt für Änderungen eine eigene Wertung und Plankontrolle ein. Vor einer Hauptstudie sind die [offenen Prüfaufträge aus dem Forschungsreview](research-review.md#vor-einer-hauptstudie-zu-klären) zu klären. S1 erfasst bei der Regression nur geschützte Ausgaben. Abweichungen im Folgezustand beeinflussen den Erfolg. Zugriffsfolgen wertet S1 bisher nicht aus. Für die [sechs Varianten eines künftigen Versuchs](research-plan.md#vergleich-der-werkzeuge) liegt eine [synthetische Probe](rehearsals.md#r-09--sechs-varianten-durchspielen) vor. Für S1 gelten weiterhin die folgenden Befehle und Vergleiche.
+[S2](study-s2.md) introduces its own scoring and plan control for changes. Before a main study, [open review tasks from the research review](research-review.md#to-clarify-before-a-main-study) must be clarified. S1 captures only protected outputs during regression; deviations in the final state affect success. Access sequences are not yet evaluated by S1. A [synthetic sample](research-plan.md#comparison-of-tools) exists for the [six variants of a future experiment](rehearsals.md#r-09--rehearse-six-variants). The following commands and comparisons continue to apply to S1.
 
-## Rollen und Daten
+## Roles and Data
 
-Eine Person entwirft die Anforderungen, eine zweite prüft die fachlichen Sollwerte ohne Kern und ohne Kenntnis der Lösungen. Die unabhängige Prüfung und die vollständige Abdeckung aller Familien sind vor der Freigabe des Datensatzes zu dokumentieren. Verschiedene Kennungen im Manifest sind ein technischer Plausibilitätstest und belegen keine Identität.
+One person designs the requirements, while another verifies technical specifications without Kern knowledge or awareness of the solutions. Independent verification and full coverage of all families must be documented before dataset release. Various identifiers in the manifest serve as a technical plausibility test and do not prove identity.
 
-Das Eingabedokument steht außerhalb des Git-Verzeichnisses. Übernimm die Struktur aus [synthetic.mjs](../../tools/study/synthetic.mjs) und verwende ausschließlich künstliche Daten. Die [Validierung](../../tools/study/protocol.mjs) prüft beim Einlesen die folgenden Felder.
+The input document resides outside the Git directory. Adopt the structure from [synthetic.mjs](../../tools/study/synthetic.mjs) and use exclusively artificial data. [Validation](../../tools/study/protocol.mjs) checks the following fields upon reading.
 
-| Feld | Inhalt |
+| Field | Content |
 | --- | --- |
-| `protocol`, `kind` | `S1` und `independent`. Die Testart `synthetic` kann keinen Modellaufruf starten. |
-| `author`, `reviewer` | Verschiedene pseudonyme Kennungen |
-| `model`, `digest` | Vorhandenes lokales Ollama-Modell und dessen 64-stelliger Digest |
-| `seed`, `repeats` | Nichtnegative Ganzzahl unter 2³¹ und 1 bis 20 Wiederholungen |
-| `tasks` | Aufgaben mit eindeutiger `id`, `family` und `group`. Variationen derselben Vorlage teilen eine Gruppe. |
-| `goal`, `inputs`, `initial` | Öffentlich sichtbarer Auftrag, Eingabetypen und Startzustand. Verwende leere Objekte bei fehlenden Werten. |
-| `cases` | Geordnete Folge aus mindestens zwei und maximal 128 Fällen mit `input`, `mock`, `out` und `next`. Das Ergebnis des vorherigen Laufs liefert den Zustand für den nächsten. |
-| `base`, `target` | Nur für Änderungen. `base.program` enthält Kern ohne Tests und `base.js` eine äquivalente Funktionszeichenkette. `target` benennt die zu ändernde Ausgabe. Andere Ausgaben zählen als geschützt. |
-| `sliceApproved` | Erst nach fachlicher Bestätigung einschalten, dass der vorab gewählte Ausschnitt alle benötigten Informationen enthält. |
+| `protocol`, `kind` | `S1` and `independent`. The test type `synthetic` cannot start a model call. |
+| `author`, `reviewer` | Various pseudonymous identifiers |
+| `model`, `digest` | Existing local Ollama model and its 64-character digest |
+| `seed`, `repeats` | Non-negative integer under 2³¹ and 1 to 20 repetitions |
+| `tasks` | Tasks with unique `id`, `family`, and `group`. Variants of the same template share a group. |
+| `goal`, `inputs`, `initial` | Publicly visible task, input types, and initial state. Use empty objects for missing values. |
+| `cases` | Ordered sequence of at least two and up to 128 cases with `input`, `mock`, `out`, and `next`. The result of the previous run provides the state for the next. |
+| `base`, `target` | For changes only. `base.program` contains Kern without tests, and `base.js` an equivalent function string. `target` names the output to be changed; other outputs count as protected. |
+| `sliceApproved` | Enable after technical confirmation that the pre-selected excerpt contains all required information. |
 
-Für jede Änderung führt der Prüfer beide Ausgangsprogramme isoliert aus. Die Ergebnisse müssen übereinstimmen, die Solländerung muss erkennbar sein und alle geschützten Ausgaben müssen zunächst stimmen. Die synthetische Probe deckt Zahlen, Listen, geteilte Funktionen, Zustandsfolgen und typisierte Antworten ab.
+For each change, the reviewer executes both starting programs in isolation. Results must match, the intended change must be discernible, and all protected outputs must initially agree. The synthetic sample covers numbers, lists, shared functions, state sequences, and typed responses.
 
-## Unabhängige Prüfung vorbereiten
+## Prepare Independent Verification
 
-Beschreibe in `goal` alle fachlichen Regeln einschließlich geschützter Ausgaben und Folgezustände so vollständig, dass jemand sie ohne vorhandenen Code auswerten kann. Erzeuge in einem privaten Verzeichnis außerhalb des Projekts ein leeres Prüfblatt.
+Describe all technical rules including protected outputs and final states in `goal` so completely that someone can evaluate them without existing code. Create an empty inspection sheet in a private directory outside the project.
 
 ```sh
 node tools/study/cohort.mjs packet ../studie.json ../pruefblatt.jsonl
 ```
 
-Gib nur das Prüfblatt an die zweite Person. Es enthält Auftrag, Eingaben, Startwerte und simulierte Antworten. Prüfe diese Freitexte und Daten vorab. Lösungen, Modell, Varianten und Sollwerte bleiben ausgeblendet. Die zweite Person berechnet für jeden Fall `out` und `next` in der vorgegebenen Reihenfolge und trägt die beiden Objekte anstelle von `null` ein. Leere Zustände sind `{}`. Sichere die Rückgabe als `geprueft.jsonl`. Bei Abweichungen klären beide Personen die fachliche Ursache vor Beginn der Messung.
+Provide only the inspection sheet to the second person. It contains the task, inputs, initial values, and simulated responses. Verify these free-text entries and data beforehand. Solutions, model, variants, and expected values remain hidden. The second person calculates `out` and `next` for each case in the specified order and enters both objects instead of `null`. Empty states are `{}`. Secure the return as `geprueft.jsonl`. In case of deviations, clarify the technical cause between both persons before starting measurement.
 
-Für größere Datensätze akzeptiert das Werkzeug auch die Studie als `.jsonl`. Die erste Zeile enthält die Kopfdaten ohne `tasks`, jede weitere Zeile eine vollständige Aufgabe. Die Grenze von einer Million Zeichen gilt pro Zeile. Jede Datei wird vollständig eingelesen. Plane Speicher für Datensatz, Anfragen und Auswertung ein.
+For larger datasets, the tool also accepts studies as `.jsonl`. The first line contains header data without `tasks`; every subsequent line is a complete task. The one-million-character limit applies per line. Each file is read entirely. Plan storage for dataset, requests, and evaluation.
 
-## Vorprüfung ohne Modellaufruf
+## Preflight without model call
 
-Installiere für die isolierten Ausgangsprogramme die [lokale Prüfumgebung](ADR-007-isolation.md). Prüfe nach der Rückgabe des Prüfblatts mit `node tools/study/cohort.mjs plan ../studie.json ../geprueft.jsonl`, ob der Stand zum Versuchsplan passt. `plan` schreibt keine Dateien und sendet weder Modellanfragen noch Daten an die Website. Es prüft die Eingaben mit der Kern-Laufzeit. Die Namen der Zustandsfelder müssen über alle Schritte hinweg erhalten bleiben, die der Ausgaben innerhalb jeder Aufgabe. Ein fehlendes Prüfblatt stoppt die Planung einer unabhängigen Studie.
+Install the [local testing environment](ADR-007-isolation.md) for isolated output programs. After receiving the test sheet, check with `node tools/study/cohort.mjs plan ../studie.json ../geprueft.jsonl` whether the status matches the experiment plan. `plan` writes no files and sends neither model requests nor data to the website. It validates inputs against the Kern runtime. State field names must remain consistent across all steps, and output values within each task must match. A missing test sheet stops planning an independent study.
 
-Der Plan nennt je Familie und Vergleich die Anzahl der Paare und Gruppen, die theoretische Halbbreite vor Begrenzung auf den Wertebereich und die für fünf Prozentpunkte noch fehlenden Gruppen. `count` zählt alle geplanten Modellanfragen. Wiederholungen erhöhen die Zahl der Anfragen, während die Zahl der Gruppen gleich bleibt. Vergleiche `digest` vor dem ersten Aufruf mit dem Wert aus `prepare`. Der Bericht enthält Familiennamen, aber weder Fallwerte noch Auftrags- oder Antworttexte.
+The plan specifies per family and comparison the number of pairs and groups, the theoretical half-width before truncation to the value range, and the number of groups still missing for five percent points. `count` totals all planned model requests. Repetitions increase the request count while the group count remains unchanged. Compare `digest` before the first call with the value from `prepare`. The report includes family names but neither case values nor order or response texts.
 
-Die Prüfung erkennt bereits veröffentlichte Aufträge anhand des gleichlautenden Texts oder der vollständigen geordneten Fallfolge aus P1 und den [S1-Kontrollen](../../tools/study/fixtures.mjs). Überarbeitete Varianten müssen weiterhin fachlich geprüft werden. Der Vergleich kann weder die Unabhängigkeit einer Person noch die Neuheit einer Aufgabe feststellen.
+Validation recognizes already published tasks based on identical text or complete ordered case sequences from P1 and [S1 controls](../../tools/study/fixtures.mjs). Revised variants must still undergo technical review. Comparisons cannot determine either person independence or task novelty.
 
-## Durchführung
+## Execution
 
-Installiere die [Isolation](ADR-007-isolation.md) und führe `node tools/study/verify.mjs` aus. Das ist der lokale Test ohne Modell. Er simuliert 28 Abgaben einschließlich falscher Ergebnisse, verlorener Folgezustände, ungültiger Antworten und einer unterbrochenen Übertragung. Die Messdaten werden verworfen. Ein Prüflauf darf keine versteckten Referenzwerte in Prompts oder Berichte übernehmen.
+Install [Isolation](ADR-007-isolation.md) and run `node tools/study/verify.mjs`. This is the local test without a model. It simulates 28 submissions including incorrect results, lost state sequences, invalid responses, and an interrupted transmission. Measurement data is discarded. A test run must not inherit hidden reference values from prompts or reports.
 
-Für echte Messungen übergib einen frischen, unabhängig geprüften Datensatz an den [Studienablauf](../../tools/study/cohort.mjs). Die folgenden Befehle verwenden ein privates Verzeichnis neben dem Projekt. Dokumentiere Commit, Modellversion, Ollama-Version, Hardware, Hilfstext, Zahl unabhängiger Gruppen und den von `prepare` ausgegebenen Fingerabdruck im Freigabeprotokoll. Setze `DIGEST` auf diesen freigegebenen Wert.
+For real measurements, submit a fresh, independently verified dataset to the [study workflow](../../tools/study/cohort.mjs). The following commands use a private directory next to the project. Document commit, model version, Ollama version, hardware, help text, number of independent groups, and the fingerprint output by `prepare` in the release protocol. Set `DIGEST` to this released value.
 
 ```sh
 node tools/study/cohort.mjs prepare ../studie.json ../lauf-s1 ../geprueft.jsonl
@@ -56,20 +56,20 @@ node tools/study/cohort.mjs generate ../lauf-s1 "$DIGEST"
 node tools/study/cohort.mjs evaluate ../lauf-s1 "$DIGEST"
 ```
 
-`prepare` verlangt bei unabhängigen Daten das vollständig übereinstimmende Prüfblatt. Dessen Fingerabdruck geht in die Planung ein. Vor Einführung des Prüfblatts erstellte Verzeichnisse haben einen anderen Fingerabdruck. Bewahre sie mit dem damaligen Code auf.
+`prepare` requires an identical test sheet for independent data; its fingerprint feeds into planning. Directories created before introducing the test sheet have a different fingerprint. Preserve them with the code from that time.
 
-`prepare` legt die festgelegten Anforderungen, Varianten, Modellparameter, Reihenfolge und Referenzfälle gemeinsam fest. Der Fingerabdruck schützt vor versehentlichen Abweichungen. Die Referenzen bleiben im privaten Prüfbereich. Der Generator sendet pro Variante einen neuen Chat nur an `127.0.0.1:11434`. Temperatur 0, 8192 Kontexttokens, maximal 1024 Ausgabetokens, 90 Sekunden, keine Werkzeuge und keine Reparaturen. Die Reihenfolge wechselt anhand des Seeds. Der Modell-Digest wird vor dem Start geprüft.
+`prepare` jointly establishes fixed requirements, variants, model parameters, order, and reference cases. The fingerprint protects against accidental deviations. References remain in the private testing area. The generator sends a new chat per variant only to `127.0.0.1:11434`. Temperature 0, 8192 context tokens, max 1024 output tokens, 90 seconds, no tools, and no repairs. Order switches based on the seed. The model digest is verified before start.
 
-Jeder Versuch erhält vor der Generierung eine neutrale ID und eine Startmarke. Nach Abbruch setzt ein erneuter Aufruf von `generate` nur noch nicht gestartete Aufträge fort. Eine fehlende Antwort mit Startmarke zählt als Fehlschlag. Führe immer nur einen Schritt pro Verzeichnis aus. `evaluate` verwendet den vollständigen Graphen für beide Patchvarianten. Jeder Fall startet für beide Sprachen in einer eigenen VM. Ausschließlich der zurückgegebene Zustand wird fortgeführt. Die Lösung erhält keinen Zugriff auf spätere Eingaben. Die gemessene Prüfzeit schließt diese Starts ein. Der fachliche Vergleich erhält nur Referenz und Ist-Ausgaben. Ein falscher Folgezustand zählt auch bei richtigen Ausgaben als Fehler. Bei einer technisch ungültigen Abgabe bleibt die Regression undefiniert. `metrics.json` wird einmalig erzeugt. Halte Antworten und Verzeichnisse privat und prüfe vor Weitergabe auch Kennungen und Metadaten.
+Each trial receives a neutral ID and a start marker before generation. After interruption, a new call to `generate` only continues unstarted tasks. A missing response with a start marker counts as a failure. Always execute only one step per directory. `evaluate` uses the full graph for both patch variants. Each case starts in its own VM for both languages. Only the returned state is continued. The solution has no access to later inputs. Measured test time includes these starts. Technical comparison receives only reference and actual outputs. An incorrect state sequence counts as an error even with correct outputs. For a technically invalid submission, regression remains undefined. `metrics.json` is generated once. Keep responses and directories private; verify identifiers and metadata before sharing.
 
-## Gepaarte Auswertung und Fallzahl
+## Paired evaluation and sample size
 
-`evaluate` schreibt zusätzlich `report.json`. Die [Auswertung](../../tools/study/analysis.mjs) stellt pro Aufgabenfamilie drei Fragen. Wie unterscheiden sich die vollständigen Programme in Kern und JavaScript? Was ändert sich durch den Patch bei vollständigem Kontext? Was ändert der vorab gewählte Ausschnitt bei identischer Patchvorgabe? Das letzte Paar enthält nur Aufgaben mit fachlich geprüftem Ausschnitt. Gruppierung, Zufallsstart und Intervallmethode gehen in den vorab ausgewiesenen Fingerabdruck ein.
+`evaluate` additionally writes `report.json`. The [Evaluation](../../tools/study/analysis.mjs) asks three questions per task family: How do complete programs in Kern and JavaScript differ? What changes occur with a full context patch? How does the pre-selected excerpt affect results with identical patch specifications? The last pair contains only tasks with professionally reviewed excerpts. Grouping, random start, and interval method are incorporated into the specified fingerprint.
 
-`difference` ist die Differenz der Ersttrefferanteile links minus rechts. Innerhalb einer Gruppe zählen alle zusammengehörigen Aufgaben und Wiederholungen. Jede unabhängige Gruppe erhält danach genau eine Stimme. Das zweiseitige Hoeffding-Intervall für 95 % verwendet die Halbbreite `sqrt(2 log(40) / Gruppen)` und bleibt auf den Bereich −1 bis +1 begrenzt. Die Intervalle gelten je Vergleich. Lege vor Beginn einen primären Vergleich fest. Für gleichzeitige Aussagen zu mehreren Vergleichen ist ein eigener Fehlerplan nötig.
+`difference` is the difference between left and right first-hit rates. Within a group, all related tasks and repetitions are counted together. Each independent group then receives exactly one vote. The two-sided 95% Hoeffding interval uses the half-width `sqrt(2 log(40) / Gruppen)` and remains bounded between -1 and +1. Intervals apply per comparison. Establish a primary comparison before beginning. Separate error plans are required for simultaneous statements regarding multiple comparisons.
 
-Für fünf Prozentpunkte Halbbreite bei 95 % erfordert diese konservative Planung mindestens 2.952 unabhängige Gruppen je primär betrachteter Familie. Wiederholungen ersetzen keine Gruppen. Für eine kleinere Studie dokumentiere vorab die erreichbare Breite. Die Mindestgröße ergibt keine Garantie für einen nachweisbaren Kostenunterschied.
+For 5 percentage point half-widths at 95%, this conservative planning requires a minimum of 2,952 independent groups per primarily considered family. Repetitions do not replace groups. For a smaller study, document the achievable width in advance. The minimum size does not guarantee a demonstrable cost difference.
 
-`tokenSaving` ist eins minus dem Verhältnis der Gesamttokens je Erfolg, einschließlich Fehlversuchen. Das Perzentilintervall zieht bei Seed 1931 in 5.000 Wiederholungen ganze Gruppen mit Zurücklegen. Beide Seiten nutzen immer dieselbe Ziehung. Bei fehlenden Tokenzahlen, weniger als zwei Gruppen oder einer Ziehung ohne Erfolg auf einer Seite bleibt das Kostenintervall undefiniert. `null` wird nicht als null Kosten oder Vorteil gewertet. `modelMs` und `judgeMs` summieren die separat erfassten Zeiten. Der Datensatz enthält keine separaten Angaben zu Cachetreffern.
+`tokenSaving` is one minus the ratio of total tokens per success, including failed attempts. The percentile interval draws with replacement entire groups 5,000 times for Seed 1931. Both sides always use the same draw. If token counts are missing, fewer than two groups exist, or a draw yields no success on one side, the cost interval remains undefined. `null` is not evaluated as zero cost or advantage. `modelMs` and `judgeMs` sum separately recorded times. The dataset contains no separate entries for cache hits.
 
-Die Prüfschwellen aus P1 sind höchstens fünf Prozentpunkte Qualitätsverlust und mindestens 20 % Einsparung. Vergleiche beide unteren Intervallgrenzen mit diesen Schwellen. Die Software erteilt keine automatische Freigabe und zieht keine Schlüsse aus synthetischen Kontrollen.
+The quality thresholds from P1 are at most 5 percentage points of quality loss and at least 20% savings. Compare both lower interval bounds against these thresholds. The software does not grant automatic approval and draws no conclusions from synthetic controls.

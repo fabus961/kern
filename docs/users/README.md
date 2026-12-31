@@ -1,23 +1,23 @@
-# Kern 1 anwenden
+# Getting started with Kern 1
 
-[Dokumentation](../README.md) · [Editor](editor.md) · [CLI](cli.md) · [Sprache](language.md) · [Dienste und Zustand](services.md) · [Fehlersuche](troubleshooting.md)
+[Documentation](../README.md) · [Editor](editor.md) · [CLI](cli.md) · [Language](language.md) · [Services and State](services.md) · [Debugging](troubleshooting.md)
 
-Mit Kern kannst du eine Regel als JSON aufschreiben, an Beispielen prüfen und als Programm ausführen. Jede Berechnung hat einen Namen. Dadurch kannst du gezielt nachsehen, wovon ein Ergebnis abhängt, und bei einer Änderung genau diese Stelle ansprechen.
+With Kern, you can write a rule as JSON, test it with examples, and execute it as a program. Each calculation has a name. This allows you to specifically investigate what an output depends on and address exactly that point when there is a change.
 
-## Erster Lauf im Browser
+## First Run in the Browser
 
-1. Öffne den [Editor im Browser](https://kern-artificial.dev/editor.html?example=upload) oder lade [Kern.html](../../Kern.html) herunter und öffne die Datei lokal. Die Beispiele und die Laufzeit sind eingebettet. Du brauchst weder ein Konto noch einen Server.
-2. Wähle **Upload-Planer**. Bei `127` MB erhältst du `mode = "chunked"` und `partCount = 13`.
-3. Klicke im **Datenfluss** auf `sizeMB`, ersetze den Wert durch `50` und wähle **Übernehmen**. Die Ausgabe wechselt zu `"direct"` und einem Teil.
-4. Verwende jetzt `51`. Du siehst sechs Teile. Unter **Protokoll** kannst du prüfen, wie die Regel die Zahl `5.1` auf `6` aufrundet.
+1. Open the [Editor in the Browser](https://kern-artificial.dev/editor.html?lang=en&example=upload) or download [Kern.html](../../Kern.html) and open the file locally. The examples and the runtime are embedded. You do not need an account or a server.
+2. Select **Upload planner**. At `127` MB you receive `mode = "chunked"` and `partCount = 13`.
+3. Click on `sizeMB` in the **Data Flow**, replace the value with `50`, and select **Apply**. The output switches to `"direct"` and one part.
+4. Now use `51`. You see six parts. Under **Log** you can check how the rule rounds the number `5.1` to `6`.
 
-Probiere auch `50.25`. Schon ein Viertel MB über der Schwelle führt zu sechs Teilen. Der Planer simuliert eine Beispielregel. Positive Größen bis einschließlich 50 MB gehen direkt durch, größere Dateien werden in Blöcke von 10 MB aufgeteilt. Es werden keine Dateien übertragen.
+Try also `50.25`. Just a quarter MB over the threshold leads to six parts. The planner simulates an example rule. Positive sizes up to and including 50 MB pass directly, larger files are split into blocks of 10 MB. No files are transferred.
 
-## Erster Lauf im Terminal
+## First Run in the Terminal
 
-Mit `npm install kern-graph` installierst du das [npm-Paket](https://www.npmjs.com/package/kern-graph). Prüfe es mit `npx kern --version` und `npx kern ops round | npx kern test -`. Das Rundungsbeispiel hat drei Tests.
+With `npm install kern-graph` you install the [npm package](https://www.npmjs.com/package/kern-graph). Check it with `npx kern --version` and `npx kern ops round | npx kern test -`. The rounding example has three tests.
 
-Für die folgenden Beispiele mit Dateipfaden wechsle in den Projektordner mit `cli.mjs` und `package.json`. Node.js ab Version 20 genügt. Die Werkzeuge verwenden die Standardbibliothek und benötigen kein `npm install`.
+For the following examples with file paths, switch to the project folder with `cli.mjs` and `package.json`. Node.js from version 20 is sufficient. The tools use the standard library and do not require `npm install`.
 
 ```sh
 node --version
@@ -25,7 +25,7 @@ node cli.mjs test examples/upload.kern.json
 node cli.mjs run examples/upload.kern.json examples/upload.input.json
 ```
 
-Der Testbericht enthält sechs bestandene Fälle. Der Aufruf mit `run` führt den Planer mit 127 MB aus.
+The test report contains six passed cases. The call with `run` executes the planner with 127 MB.
 
 ```json
 {
@@ -34,28 +34,28 @@ Der Testbericht enthält sechs bestandene Fälle. Der Aufruf mit `run` führt de
 }
 ```
 
-`out` enthält das fachliche Ergebnis. `steps` zählt die ausgeführten Rechenschritte. Der Planer hat acht Knoten. Für diese Eingabe benötigt Kern nur fünf davon.
+`out` contains the technical result. `steps` counts the executed calculation steps. The planner has eight nodes. For this input, Kern needs only five of them.
 
-## Was möchtest du ausprobieren?
+## What would you like to try?
 
-| Aufgabe | Beispiel | Nächster Schritt |
+| Task | Example | Next Step |
 | --- | --- | --- |
-| Die Wirkung eines Schalters verstehen | [NAS-Sync](../../examples/sync.kern.json) · [Öffnen](https://kern-artificial.dev/editor.html?example=sync) | Schalte `pcOn` und `browserOpen` ein. Beobachte, welche Ausgabe sich ändert. Das Modell greift auf keine NAS zu. |
-| Einen Grenzwert absichern | [Upload-Planer](../../examples/upload.kern.json) · [Öffnen](https://kern-artificial.dev/editor.html?example=upload) | Probiere den [Patch im Editor](editor.md) aus und prüfe den Grenzfall 50 MB. |
-| Eine Funktion auf mehrere Werte anwenden | [Dateistapel](../../examples/batch.kern.json) · [Öffnen](https://kern-artificial.dev/editor.html?example=batch) | `[15,30,101]` ergibt `[2,3,11]` Blöcke und insgesamt `16`. Hier gilt die Blockregel für jede positive Größe. |
-| Messwerte bereinigen | [Latenzprüfung](../../examples/latency.kern.json) · [Öffnen](https://kern-artificial.dev/editor.html?example=latency) | Negative Werte werden ausgefiltert. Für eine leere Restliste gilt der Mittelwert 0. |
-| Daten abrufen und über mehrere Läufe zählen | [API-Monitor](../../examples/monitor.kern.json) · [Öffnen](https://kern-artificial.dev/editor.html?example=monitor) | Folge der [Anleitung für Dienste und Zustand](services.md) oder starte die Demo unten. |
+| Understand the effect of a switch | [NAS-Sync](../../examples/sync.kern.json) · [Open](https://kern-artificial.dev/editor.html?lang=en&example=sync) | Enable `pcOn` and `browserOpen`. Observe which output changes. The model does not access any NAS. |
+| Secure a limit | [Upload planner](../../examples/upload.kern.json) · [Open](https://kern-artificial.dev/editor.html?lang=en&example=upload) | Try out the [patch in the Editor](editor.md) and check the boundary case of 50 MB. |
+| Apply a function to multiple values | [Batch processing](../../examples/batch.kern.json) · [Open](https://kern-artificial.dev/editor.html?lang=en&example=batch) | `[15,30,101]` results in `[2,3,11]` blocks and a total of `16`. The block rule applies here for every positive size. |
+| Clean measurement values | [Latency Check](../../examples/latency.kern.json) · [Open](https://kern-artificial.dev/editor.html?lang=en&example=latency) | Negative values are filtered out. For an empty remainder list, the mean is 0. |
+| Retrieve data and count across multiple runs | [API Monitor](../../examples/monitor.kern.json) · [Open](https://kern-artificial.dev/editor.html?lang=en&example=monitor) | Follow the [guide for Services and State](services.md) or start the demo below. |
 
 ```sh
 npm run demo
 ```
 
-Die Demo kompiliert den Monitor, startet einen lokalen HTTP-Dienst auf einem freien Port und liest zweimal dieselben drei Messwerte. Beim ersten Lauf liegt der Mittelwert von 240 ms über der Schwelle von 200 ms. Beim zweiten Lauf beträgt die Schwelle 250 ms. Am Ende stehen zwei Läufe und ein Alarm im Zustand. Die Demo beendet den Dienst und entfernt die temporären Daten.
+The demo compiles the monitor, starts a local HTTP service on a free port, and reads the same three measurement values twice. In the first run, the average of 240 ms exceeds the threshold of 200 ms. In the second run, the threshold is 250 ms. At the end, there are two runs and an alarm in the state. The demo terminates the service and removes the temporary data.
 
-## Ein eigenes Programm schreiben
+## Write your own program
 
-Beginne mit einer Eingabe, einem erwarteten Ergebnis und einem Grenzfall. Die [Sprachreferenz](language.md) enthält ein vollständiges Beispiel. Wenn ein Sprachmodell die erste Fassung erzeugen soll, kopiere [AI.md](../../AI.md) und ergänze deine Aufgabe. Prüfe mindestens einen selbst berechneten Fall zusätzlich zu den vom Modell gelieferten Tests.
+Start with an input, an expected result, and a boundary case. The [Language Reference](language.md) contains a complete example. If an AI model is to generate the first version, copy [AI.md](../../AI.md) and add your task. Check at least one self-calculated case in addition to the tests provided by the model.
 
-Für die Arbeit mit einem Agenten gibt es ein [eigenes Handbuch](../ai/README.md). Wie das ausführbare Programm in einer `.kbc`-Datei gespeichert wird, erklärt die [Bytecode-Spezifikation](../../BYTECODE.md).
+For working with an agent, there is a [separate handbook](../ai/README.md). How the executable program is stored in a `.kbc` file is explained by the [Bytecode Specification](../../BYTECODE.md).
 
-Sichere im [Editor](editor.md) die **Sitzung** für die Fortsetzung mit aktuellen Werten und den **Patch** als separate Textdatei. Prüfe die [Exportinhalte](exports.md) vor jeder Weitergabe.
+Secure the **session** for continuation with current values and the **patch** as a separate text file in the [Editor](editor.md). Check the [export contents](exports.md) before each transfer.

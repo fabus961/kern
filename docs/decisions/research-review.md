@@ -1,89 +1,89 @@
-# Was bringt Kern bei einer Regeländerung?
+# What does Kern bring to a rule change?
 
-**Forschungsreview zu Kern 1.2.0** · [Untersuchter Stand 6dba7d8](https://github.com/fabus961/kern/tree/6dba7d893ac8fd27017e83664b296cae910c5879) · [Roadmap](../../ROADMAP.md) · [Versuchsplan](ADR-004-evaluation.md)
+**Research review for Kern 1.2.0** · [Investigated status 6dba7d8](https://github.com/fabus961/kern/tree/6dba7d893ac8fd27017e83664b296cae910c5879) · [Roadmap](../../ROADMAP.md) · [Test plan](ADR-004-evaluation.md)
 
-**Empfehlung** · Erhalte den lokalen Kern und prüfe als Nächstes, ob Menschen fehlerhafte Regeländerungen damit schneller erkennen. Für Teams mit selten geänderten Schwellenwerten würde ich heute eine getestete Konfiguration im vorhandenen Projekt wählen. Eine Migration allein wegen erwarteter KI-Einsparungen lässt sich mit den vorliegenden Daten nicht rechtfertigen.
+**Recommendation** · Obtain the local Kern and check next whether humans can detect faulty rule changes faster with it. For teams with rarely changed thresholds, I would today choose a tested configuration in an existing project. A migration solely due to expected AI savings cannot be justified with the available data.
 
-Der plausibelste Einsatz ist die wiederkehrende Prüfung einer kleinen Änderung mit weitreichenden Folgen. Etwa wenn eine Gruppe denselben Grenzwert für eine Anzeige und einen Alarmzähler verwendet, aber nur die Anzeige ändern will. Wer die Änderung verantwortet, muss erkennen, welche weiteren Ergebnisse betroffen sind, und die richtige Version wiederherstellen können. Der Wert entsteht erst, wenn dieser Ablauf Fehler oder Aufwand gegenüber der heutigen Praxis verringert.
+The most plausible use case is the recurring inspection of a small change with far-reaching consequences. For example, when a group uses the same limit for a display and an alarm counter but only wants to change the display. Whoever is responsible for the change must recognize which further results are affected and be able to restore the correct version. The value is created only if this process reduces errors or effort compared to current practice.
 
-## Was heute funktioniert
+## What works today
 
-| Bereich | Beobachtbarer Nutzen | Preis und offene Frage |
+| Area | Observable Benefit | Cost and Open Question |
 | --- | --- | --- |
-| [Graph und Sprache](../users/language.md) | Namen, Typen und explizite Abhängigkeiten erlauben es, einer Ausgabe bis zur Eingabe zu folgen. | Neue Syntax, Umstellung, Referenztext im Prompt und Pflege von IDs. Wie viel davon leistet eine vorhandene typisierte Funktion mit Tests? |
-| [Ausschnitt und Änderung](../../src/kern.mjs) | Ein Patch benennt Knoten und bisherigen Ausdruck. Ein veralteter Ausdruck scheitert. Die Vorschau zeigt möglicherweise betroffene Ausgaben und Folgezustände. | `was` prüft die angegebene Stelle. Eine fachlich falsche Änderung oder ein anderer inzwischen geänderter Knoten kann durchkommen. Eine statische Abhängigkeit sagt noch nichts über den Wert im konkreten Lauf. |
-| [Editor](../users/editor.md), Lernseite und CLI | Lokal untersuchen, Beispiele verändern, Protokoll und Testresultate ansehen, ohne Modellzugang. | Bedienprüfungen zeigen Erreichbarkeit. Zeit bis zur richtigen Entscheidung, Fehlfreigaben, Wiederverwendung und Einarbeitung sind offen. |
-| [Compiler, Bytecode und Python](../../BYTECODE.md) | Wiederverwendbare Ausführung mit überprüfbarem Format, auch in einer zweiten Laufzeit. | Zwei Implementierungen und Kompatibilitätstests kosten Pflegezeit. Python erhält simulierte Antworten und speichert keinen Zustand. Kein belegter Bedarf an einer dritten VM. |
-| [Host](ADR-003-host.md), Module, Client und [Isolation](ADR-007-isolation.md) | Hostrechte, Datenübergaben und gespeicherter Zustand lassen sich getrennt prüfen. | Betrieb, Migration, Datenschutz und Fehlerbehandlung bleiben Aufgaben der Integration. Der Versuch mit Einzelsitzungen trägt keine Zusage für einen öffentlichen Mehrmandantendienst. |
-| [Website](https://kern-artificial.dev/) und [KI-Handbuch](../ai/README.md) | Ein Beispiel ist direkt ausprobierbar. Die Sprachregeln sind für Folgeversuche verfügbar. | „Code, den KI versteht“ ist ein Gestaltungsziel. Downloads, bestandene Tests und Anzahl der Operationen messen weder Verständnis noch eingesparte Arbeit. |
+| [Graph and Language](../users/language.md) | Names, types, and explicit dependencies allow following an output back to the input. | New syntax, migration, reference text in the prompt, and ID maintenance. How much does a pre-existing typed function with tests contribute? |
+| [Slices and patches](../../src/kern.mjs) | Each patch identifies the node and its previous expression. A stale expression fails. The preview lists potentially affected outputs and state transitions. | `was` checks the target only. An incorrect change or a concurrent edit elsewhere may still pass. Static dependencies cannot predict the value of a particular run. |
+| [Editor](../users/editor.md), Learning page, and CLI | Investigate locally, modify examples, view logs and test results without model access. | Usability checks show reachability. Time to correct decision, false approvals, reuse, and onboarding remain open. |
+| [Compiler, Bytecode, and Python](../../BYTECODE.md) | Reusable execution with verifiable format, even in a second runtime. | Two implementations and compatibility tests consume maintenance time. Python receives simulated answers and stores no state. There is no proven need for a third VM. |
+| [Host](ADR-003-host.md), Modules, Client, and [Isolation](ADR-007-isolation.md) | Host rights, data transfers, and stored state can be checked separately. | Operations, migration, privacy, and error handling remain integration tasks. The single-session trial does not guarantee public multi-tenant service. |
+| [Website](https://kern-artificial.dev/) and [AI Handbook](../ai/README.md) | A reviewple is directly tryable. Language rules are available for follow-up attempts. | "Code that AI understands" is a design goal. Downloads, passed tests, and operation counts measure neither understanding nor saved work. |
 
-Die [Lademessung R-03](load-cost.md) ergibt für drei Beispiele im warmen Node-Prozess eine rechnerische Amortisation nach sechs bis sieben Ausführungen gegenüber dem wiederholten Start vom Quellobjekt. Kalt war der Bytecode-Median bei allen drei Beispielen etwas höher. Das ist ein Befund über zwei Ausführungswege von Kern. Es fehlt ein Vergleich mit dem vorhandenen System des Teams einschließlich Einlesen, Host und Betrieb.
+The [Load measurement R-03](load-cost.md) yields a calculated amortization after six to seven executions against repeated startup from the source object for three examples in a warm node process. Cold was slightly higher for the bytecode median across all three examples. This is a finding about two execution paths of Kern. A comparison with the team's existing system including ingestion, host, and operation is missing.
 
-## Was die 24 Modellversuche zeigen
+## What the 24 Model Experiments Show
 
-[P1](pilot.md) umfasst acht Aufgaben und ein lokales Modell `qwen3.5:4b`. Pro Variante gab es einen ersten Versuch ohne Werkzeuge oder Reparatur. Die Referenzen wurden im Projekt erstellt. Von vier [Neuentwicklungen](pilot-results.md) gelang in beiden Sprachen je keine. In JavaScript verfehlten alle vier Antworten die geforderte Rückgabeform. In Kern waren drei ungültig und eine fachlich falsch. Ein Formatfehler allein erlaubt keine Diagnose über die Fähigkeit, die Regel zu verstehen.
+[P1](pilot.md) includes eight tasks and a local model `qwen3.5:4b`. For each variant, there was an initial attempt without tools or repair. The references were created in the project. None of the four [new developments](pilot-results.md) succeeded in both languages. In JavaScript, all four answers failed to meet the required output format. In Kern, three were invalid and one was factually incorrect. A format error alone does not allow diagnosis of the ability to understand the rule.
 
-Für die **vier Änderungen E bis H** ergibt die erneute Zuordnung der [Vollprogramme](pilot-full.json) und [Patches](pilot-patches.json) nach Aufgabe diese Bilanz. Die Kosten umfassen hier alle Versuche, einschließlich Fehlschlägen.
+For the **four changes E through H**, this balance results from reassigning the [full programs](pilot-full.json) and [patches](pilot-patches.json) by task. Costs here include all attempts, including failures.
 
-| Antwort und Kontext | Treffer | Ungültig | Verletzte geschützte Ausgabe / ausführbar | Eingabe + Antwort | Tokens je Treffer | Gesamtzeit |
+| Answer and Context | Hits | Invalid | Violated protected output / executable | Input + Answer | Tokens per Hit | Total Time |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| JavaScript vollständig | E, F, G | 0 | 1/4 | 339 + 70 = 409 | 136,3 | 1,779 s |
-| Kern vollständig | keine | 1 | 3/3 | 778 + 147 = 925 | undefiniert | 3,521 s |
-| Kern-Patch, ganzer Graph | keine | 4 | nicht prüfbar | 902 + 711 = 1.613 | undefiniert | 12,137 s |
-| Kern-Patch, Ausschnitt vorgegeben | E, F, H | 1 | 0/3 | 833 + 150 = 983 | 327,7 | 3,663 s |
+| JavaScript full | E, F, G | 0 | 1/4 | 339 + 70 = 409 | 136.3 | 1.779 s |
+| Kern full | none | 1 | 3/3 | 778 + 147 = 925 | undefined | 3.521 s |
+| Kern-Patch, whole graph | none | 4 | uncheckable | 902 + 711 = 1,613 | undefined | 12,137 s |
+| Kern-Patch, excerpt given | E, F, H | 1 | 0/3 | 833 + 150 = 983 | 327.7 | 3.663 s |
 
-- **Zwei gemeinsame und je ein eigener Treffer.** Bei G gelingt die Summe nur in JavaScript. Bei H gelingt die Länge mit geschützter zweiter Berechnung nur im Kern-Ausschnitt. Der Vergleich 3/4 gegen 3/4 belegt keine Gleichwertigkeit. 0/3 schließt die technisch ungültige Antwort aus.
-- **2,40-mal so viele Tokens pro Treffer** mit vorgegebenem Ausschnitt wie für vollständiges JavaScript. Die Auswahl der richtigen Stelle war kostenlos vorgegeben. Ein JavaScript-Diff fehlte. Das Verhältnis beschreibt genau diese beiden Arbeitsweisen in P1. Es ist kein Preisverhältnis und isoliert keinen Spracheffekt.
-- **Wo die Differenz entsteht.** Gegenüber dem Patch mit ganzem Graphen spart der Ausschnitt 69 von 902 Eingabetokens, rund 7,6 %. Bei den Antworten sind es 561 Tokens. Ein einziger Versuch am 512-Token-Limit beeinflusst den Vergleich stark. Das [95-%-Intervall](pilot-patches.md) für den Trefferunterschied von +75 Prozentpunkten reicht von −60,9 bis +100. Die Richtung ist offen.
-- **Die Aufgaben sind besonders klein.** Die [vier Aufträge](../../tools/study/tasks.mjs) ändern jeweils einen Ausdruck. Bei E und F genügt ein Operatorwechsel. G und H vertauschen eng verwandte Listenoperationen. Andere Namenskonventionen, geteilte Funktionen, mehrere Änderungen, echtes Suchen und Zustandsfolgen fehlen. Die nachträgliche Gegenüberstellung ist explorativ.
+- **Two common and one unique hit each.** For G, the sum succeeds only in JavaScript. For H, the length with protected second calculation succeeds only in the Kern excerpt. The comparison of 3/4 against 3/4 does not prove equivalence. 0/3 excludes the technically invalid answer.
+- **2.4 times as many tokens per hit** with a given excerpt as for full JavaScript. The selection of the correct location was freely given. A JavaScript diff was missing. This ratio precisely describes these two work methods in P1. It is not a price ratio and isolates no language effect.
+- **Where the difference arises.** Compared to the patch with the whole graph, the excerpt saves 69 of 902 input tokens, about 7.6%. For the answers, it is 561 tokens. A single attempt at the 512-token limit strongly influences the comparison. The [95%-interval](pilot-patches.md) for the hit difference of +75 percentage points ranges from −60.9 to +100. The direction remains open.
+- **The tasks are particularly small.** The [four orders](../../tools/study/tasks.mjs) each change one expression. For E and F, an operator swap suffices. G and H swap closely related list operations. Other naming conventions, shared functions, multiple changes, real search, and state sequences are missing. The subsequent comparison is exploratory.
 
-## Ein Gegenbeispiel zum Vertrauen in grüne Tests
+## A Counterexample to Trust in Green Tests
 
-Im [Upload-Planer](../../examples/upload.kern.json) gilt oberhalb von 50 MB die Aufteilung in Blöcke. Der Eingabetyp `num` erlaubt Bruchteile. Ersetze in einer Kopie die Schwelle 50 durch 50,5. Im untersuchten Stand nennt die Vorschau korrekt die beiden Ausgaben `mode` und `partCount`. Alle fünf eingebetteten Tests bestehen und der Patch wird angenommen. Bei **50,25 MB** wechselt die Ausgabe von sechs Blöcken zu einer direkten Übertragung mit einem Teil. Das verletzt die beschriebene Regel.
+In the [Upload planner](../../examples/upload.kern.json), above 50 MB, splitting into blocks applies. The input type `num` allows fractions. Replace the threshold 50 with 50.5 in a copy. In the examined state, the preview correctly names both outputs `mode` and `partCount`. All five embedded tests pass and the patch is accepted. At **50.25 MB**, the output switches from six blocks to a direct transfer with one part. This violates the described rule.
 
-**Nachtrag R-05** · Im aktuellen Programm erkennt der zusätzliche Test für 50,25 MB diese Verschiebung. Die [getrennten Kontrollfälle](../../test/upload.test.mjs) prüfen auch den nächstgrößeren darstellbaren Wert nach 50 und eine fehlerhafte Teilezahl. Die Beobachtung oben bezieht sich auf den verlinkten Ausgangsstand. Für andere Regeln bleibt die Abdeckung einzeln zu prüfen.
+**Addendum R-05** · In the current program, the additional test for 50.25 MB detects this shift. The [separate control cases](../../test/upload.test.mjs) also check the next larger representable value after 50 and an incorrect part count. The observation above refers to the linked starting state. For other rules, coverage must be checked individually.
 
-Der [Prüflauf](../../tools/study/review-p1.mjs) berechnet die Tabelle zu Treffern und Tokens aus den veröffentlichten Daten und probiert danach die Schwellenänderung im Speicher. Er gibt die tatsächliche Entscheidung des jeweiligen Checkouts aus. Der Fall gehört zu keiner Studie.
+The [test run](../../tools/study/review-p1.mjs) calculates the table of hits and tokens from the published data and then attempts the threshold change in memory. It outputs the actual decision of the respective checkout. This case does not belong to any study.
 
 ```sh
 node tools/study/review-p1.mjs
 node tools/study/report.mjs --patch
 ```
 
-Die Vorschau benennt die richtige Stelle für ein Review. Die Testauswahl entscheidet, ob die falsche Regel auffällt. Das ist ein Grund, die **Fehlfreigabe durch den Menschen** zu messen und unabhängige Gegenbeispiele einzusetzen. [EvalPlus](https://arxiv.org/abs/2305.01210) zeigt an einem anderen Codebenchmark, wie zusätzliche Tests die Bewertung verändern können. Die dortigen Effektgrößen lassen sich nicht auf Kern übertragen.
+The preview names the correct location for a review. The test selection decides whether the wrong rule becomes apparent. This is a reason to measure **false approval by humans** and use independent counterexamples. [EvalPlus](https://arxiv.org/abs/2305.01210) shows in another code benchmark how additional tests can change the evaluation. Those effect sizes cannot be transferred to Kern.
 
-## Vor einer Hauptstudie zu klären
+## To clarify before a main study
 
-Der [Ablauf S1](study.md) trennt Prüfblatt, Generierung und Auswertung. Die 28 synthetischen Kontrollen prüfen den Ablauf. Die folgenden Punkte stammen aus der Durchsicht des aktuellen Codes und lokalen Einzelproben. Sie betreffen die Planung künftiger Messungen.
+The [S1 run](study.md) separates test sheet, generation, and evaluation. The 28 synthetic controls check the run. The following points come from a review of the current code and local single samples. They concern the planning of future measurements.
 
-| Befund | Risiko | Erforderliche Gegenprobe |
+| Finding | Risk | Required Counterexample |
 | --- | --- | --- |
-| [`blindScore` und `controls`](../../tools/study/protocol.mjs) prüfen für den Erfolg das gesamte Ergebnis. Als Regression zählen nur andere benannte Ausgaben. | Bei korrekter Ausgabe und `n=1` statt `n=2` ergibt sich bei einer Änderung `success=false` und `regression=false`. Das genügt aktuell auch als Unterschied zum Soll für die Ausgangsversion. | Verlange einen Unterschied an der Zielausgabe. Lege fest, welche Zustände sich ändern dürfen. Prüfe Verlust, Typwechsel und einen erst später sichtbaren Fehler. |
-| Der Vergleich sieht `out` und `state`. Simulierte Dienste liefern Daten. | Zwei Lösungen können dasselbe Resultat liefern und unterschiedliche Zugriffe benötigen. Auch ein verlangter Lösungsweg wie die Nutzung einer Funktion ist aus Werten allein nicht erkennbar. | Vergleiche deklarierte Rechte und protokollierte Mock-Zugriffe separat. Werte unmessbare Strukturvorgaben als ungeprüft oder entferne sie aus der Aufgabe. |
-| Die [Auswertung](../../tools/study/analysis.mjs) bildet Paare aus vorhandenen linken Varianten. Ein isolierter Datensatz nur mit `js` liefert keine Vergleiche. | Ein unvollständiger Import kann fehlen, ohne aufzufallen. Der reguläre [Lauf](../../tools/study/cohort.mjs) iteriert bereits über den Plan und zählt abgebrochene Anfragen mit Startmarke als Fehler. | Prüfe vor jedem Bericht alle erwarteten IDs gegen den Plan, einschließlich optionaler Ausschnitte. Teste fehlende linke und rechte Zeilen, ganze verlorene Gruppen, Dopplungen und leere Daten. |
-| `sliceApproved` kennzeichnet eine vorgeprüfte Auswahl. S1 sieht weder eine suchende Variante noch einen JavaScript-Patch vor. | Ein Unterschied kann von Hilfstext, Kontext, Antwortformat oder der vorweggenommenen Suche stammen. | Erhalte S1 als dokumentierten Versuch. Versioniere die zusätzlichen Vergleiche, Budgets und Auswertungsregeln vor dem nächsten Experiment. |
+| [`blindScore` and `controls`](../../tools/study/protocol.mjs) check for success the entire result. As regression, only other named outputs count. | With correct output and `n=1` instead of `n=2`, a change results in `success=false` and `regression=false`. This currently suffices as difference from target for the baseline version. | Extend a difference at the target output. Define which states are allowed to change. Check loss, type change, and an error visible later. |
+| The comparison sees `out` and `state`. Simulated services provide data. | Two solutions can deliver the same result but require different accesses. Even a desired solution path like using a function is not recognizable from values alone. | Compare declared rights and logged mock accesses separately. Treat unmeasurable structure specifications as unchecked or remove them from the task. |
+| The [evaluation](../../tools/study/analysis.mjs) forms pairs of existing left variants. An isolated dataset only with `js` yields no comparisons. | An incomplete import may be missing without becoming apparent. The regular [run](../../tools/study/cohort.mjs) already iterates over the plan and counts aborted requests with start marker as error. | Check all expected IDs against the plan before every report, including optional excerpts. Test missing left and right lines, entire lost groups, duplicates, and empty data. |
+| `sliceApproved` marks a pre-checked selection. S1 sees neither a searching variant nor a JavaScript patch. | A difference can come from help text, context, answer format, or the anticipated search. | Obtain S1 as documented attempt. Version the additional comparisons, budgets, and evaluation rules before the next experiment. |
 
-**Nachtrag R-06** · Die [S2-Kontrollen](study-s2.md) prüfen die Zieländerung, Zustandsfolgen, die deklarierte API, tatsächliche Lesezugriffe an simulierten Diensten und die Vollständigkeit des Plans. S1 bleibt unverändert. Die vorgegebene Auswahl durch eine automatische Suche zu ergänzen, bleibt Aufgabe von R-09.
+**Addendum R-06** · The [S2 controls](study-s2.md) check the target change, state sequences, declared API, actual read accesses at simulated services, and plan completeness. S1 remains unchanged. Supplementing the given selection via automatic search remains task of R-09.
 
-Eine zweite Kennung und ein vollständiges Prüfblatt ersetzen die unabhängige fachliche Berechnung nicht. Die öffentlichen Fälle aus P1, S1 und diesem Review bleiben Übungsmaterial. Die tatsächliche unabhängige Referenzprüfung steht aus.
+A second identifier and a complete test sheet do not replace independent professional calculation. The public cases from P1, S1, and this review remain exercise material. The actual independent reference check is pending.
 
-## Wogegen Kern bestehen muss
+## Baselines for comparison
 
-| Alternative | Faire Aufgabe | Was einen eigenen Kern rechtfertigen könnte |
+| Alternative | Feasible Task | Justification for a Separate Kern |
 | --- | --- | --- |
-| Konfiguration oder Tabelle mit gewöhnlichen Tests, ohne Modell | Eine Zahl oder eine Wahl aus erlaubten Operatoren ändern. | Auch nach Abzug simpler Parameterwechsel gibt es häufig gekoppelte Änderungen, die sich dort nur schwer prüfen lassen. |
-| Bestehendes JavaScript oder TypeScript mit Tests, Suche und kleinem Diff | Dieselbe Änderung im vorhandenen Projekt mit gleicher Information, Zeit und Werkzeugrechten. [Aiders Repository Map](https://aider.chat/docs/repomap.html) illustriert kontextarme Navigation auch in gewöhnlichem Code. | Der Graph hilft, betroffene Stellen vollständiger zu finden und Folgeschäden zu erkennen. |
-| [CEL](https://cel.dev/overview/cel-overview) für eingebettete Ausdrücke | Reine Entscheidung gegen die gleichen Eingaben und Randfälle prüfen. Host und Zustand getrennt behandeln. | Explizite gemeinsame Abhängigkeiten oder Folgezustände erleichtern eine tatsächlich gebrauchte Prüfung. |
-| [JSON Patch nach RFC 6902](https://www.rfc-editor.org/rfc/rfc6902.html) mit `test` und `replace` | Dieselbe JSON-Regel auf einer Kopie mit Vorbedingung ändern. Gleiche Prüfungen vor Übernahme. | Einen Mehrwert müssten etwa Folgenabschätzung und fachliche Prüfung zeigen. Die Vorbedingung allein gibt es bereits. |
+| Configuration or table with ordinary tests, without model | Change a number or a choice of allowed operators. | Even after deducting simple parameter changes, there are often coupled changes that are hard to verify there. |
+| Existing JavaScript or TypeScript with tests, search, and small diff | Same change in the existing project with same information, time, and tool permissions. [Aiders Repository Map](https://aider.chat/docs/repomap.html) illustrates context-free navigation even in ordinary code. | The graph helps find affected places more completely and recognize follow-up damages. |
+| [CEL](https://cel.dev/overview/cel-overview) for embedded expressions | Pure decision against the same inputs and edge cases. Treat host and state separately. | Explicit common dependencies or follow-up states facilitate an actually used verification. |
+| [JSON Patch per RFC 6902](https://www.rfc-editor.org/rfc/rfc6902.html) with `test` and `replace` | Same JSON rule on a copy with precondition changed. Same checks before adoption. | A value-added feature must show estimated consequences and domain-specific review. The precondition alone already exists. |
 
-Diese Vergleiche sind Vorschläge. [SWE-agent](https://arxiv.org/abs/2405.15793) liefert einen Grund, die Schnittstelle zum Werkzeug als eigenen Einfluss zu prüfen. Aus den fremden Aufgaben folgt keine Rangfolge für Kern. Eine Behauptung über wissenschaftliche Neuheit würde zusätzlich eine systematische Suche nach verwandten Arbeiten erfordern.
+These comparisons are suggestions. [SWE-agent](https://arxiv.org/abs/2405.15793) provides a reason to check the tool interface as its own influence. Foreign tasks do not imply a ranking for Kern. A claim about scientific novelty would additionally require a systematic search for related works.
 
-## Wann sich die Einführung lohnt
+## When adoption pays off
 
-Erfasse pro Team einmalige Stunden für Übertragung, Referenzen, Schulung und Rückweg. Erfasse daneben pro Monat Pflege beider Formate, Integration, Laufzeitbetrieb und Unterstützung. Für jede Methode gehören Suche, Bearbeitung, Modell, menschliche Prüfung, verworfene Versuche und Nacharbeit zum Aufwand. Vergleiche nur bei vorab akzeptierter Fehlergrenze.
+Capture one-time hours per team for transfer, references, training, and return trip. Capture alongside monthly maintenance of both formats, integration, runtime operation, and support. Each method belongs to the effort: search, editing, model, human review, discarded attempts, and rework. Compare only with a pre-accepted error margin.
 
-**Monatlicher Nettovorteil** = Änderungen pro Monat × (bisherige Kosten je korrekt abgeschlossener Änderung − Kosten mit Kern) − zusätzliche monatliche Fixkosten. Verwende dieselbe Währung und rechne Zeit mit einem offengelegten Satz um. Teile die einmaligen Kosten durch den positiven Nettovorteil für die Monate bis zur Amortisation. Bei null oder negativem Vorteil gibt es unter diesen Annahmen keine Amortisation. Weise unbewertete Fehlerrisiken separat aus.
+**Monthly Net Benefit** = Changes per Month × (Previous Cost per Correctly Closed Change − Cost with Kern) − Additional Monthly Fixed Costs. Use the same currency and calculate time with an openly stated rate. Divide one-time costs by the positive net benefit for months until amortization. Under these assumptions, there is no amortization if the benefit is zero or negative. Separate unvalued error risks.
 
-**Rechenbeispiel mit erfundenen Zahlen** · 12 Stunden Einführung, 1 Stunde zusätzliche Pflege im Monat, 5 Minuten Zeitgewinn je Änderung und gleiche sonstige Kosten. Bei 12 Änderungen im Monat bleibt kein Zeitgewinn. Bei 36 Änderungen bleiben zwei Stunden monatlich, der Aufwand wäre nach sechs Monaten gedeckt. Gerade die Häufigkeit und der tatsächliche Zeitgewinn fehlen heute.
+**Calculation Example with Invented Numbers** · 12 hours introduction, 1 hour additional maintenance per month, 5 minutes time gain per change and same other costs. With 12 changes per month, there is no time gain. With 36 changes, two hours remain monthly, the effort would be covered after six months. Precisely the frequency and actual time gain are missing today.
 
-**Priorität** · Zuerst Bedarf, Prüfqualität und die billigste funktionierende Alternative klären. Dann den vollständigen Ablauf gegen ein eingespieltes Teamwerkzeug testen. Falls allein Vorschau und Gegenbeispiele helfen, prüfe sie als eigenständige Werkzeuge auf vorhandenem Code. Die [Roadmap](../../ROADMAP.md) trennt diese Entscheidung von einer allgemeinen KI-Aussage und einer Produktfreigabe.
+**Priority** · First clarify need, verification quality, and the cheapest functioning alternative. Then test the complete flow against a familiar team tool. If only preview and counterexamples help, verify them as standalone tools on existing code. The [Roadmap](../../ROADMAP.md) separates this decision from a general AI statement and product release.

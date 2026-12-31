@@ -1,35 +1,39 @@
-# Anwendende
+# Users
 
-[Alle Rollen](../README.md) · [Erste Schritte](../../users/README.md) · [Lokaler Editor](../../../Kern.html)
+[All Roles](../README.md) · [Getting Started](../../users/README.md) · [Local Editor](../../../Kern.html)
 
-Du formulierst eine Regel, bestimmst ihre erwarteten Ergebnisse und prüfst, ob das Programm zu deiner Aufgabe passt. Kontrolliere besonders Annahmen über externe Systeme. Das [NAS-Beispiel](../../../examples/sync.kern.json) berechnet zwei Aussagen aus vorgegebenen Werten. Es greift auf kein Gerät zu.
+You formulate a rule, determine its expected results, and verify whether the program fits your task. Pay special attention to assumptions about external systems. The [NAS Example](../../../examples/sync.kern.json) computes two statements from given values. It does not access any device.
 
-## Auftrag nach 1.2.0
+## Assignment after 1.2.0
 
-**[R-04, R-08](../../../ROADMAP.md#arbeitsplan-nach-120) · Begründete Freigabe oder Ablehnung**
+**[R-04, R-08](../../../ROADMAP.md#work-plan-after-120) · Justified Approval or Rejection**
 
-Beschreibe der Produktrolle den bisherigen Ablauf einschließlich eines Falls, der ohne neues Werkzeug gut lief. Prüfe im Versuch nur die bereitgestellten künstlichen Änderungen. Entscheide selbst, ob du die Änderung übernehmen würdest, und nenne die entscheidende Beobachtung.
+Describe the product role's current process including a case that ran well without new tools. In the test, check only the provided artificial changes. Decide yourself whether you would adopt the change and state the decisive observation.
 
-**Übergabe** · Gib Design je Fall Entscheidung, Begründung und fehlende Information. Markiere eine unklare Regel oder Hilfe. Öffne keine Musterlösung und verwende keine echten Programme.
+**Handover** · Provide design per case decision, reasoning, and missing information. Mark an unclear rule or help. Do not open sample solutions and do not use real programs.
 
-[Prüfblätter und Entscheidungsregeln](../../decisions/research-plan.md) · [Weitere Aufträge](../README.md#aufträge-nach-120)
+[Checklists and Decision Rules](../../decisions/research-plan.md) · [Further Assignments](../README.md#responsibilities-and-handoffs)
 
-## Beispiel für eine eigene Prüfung
+## Example for Your Own Review
 
-Wähle im Editor **NAS-Sync**. Ändere im Datenfluss die Eingaben und prüfe beide Ausgaben. Für alle drei Fälle bleiben `jobStarted` und `nasOnline` wahr.
+Select **NAS-Sync** in the editor. Change inputs in the data flow and check both outputs. For all three cases, `jobStarted` and `nasOnline` remain true.
 
 | Internet | PC | Browser | `canContinue` | `canView` |
 | --- | --- | --- | --- | --- |
-| an | aus | geschlossen | wahr | falsch |
-| an | an | offen | wahr | wahr |
-| aus | an | offen | falsch | wahr |
+| on | off | closed | true | false |
+| on | on | open | true | true |
+| off | on | open | false | true |
 
-Im Terminal kannst du den ersten Fall mit der [Eingabedatei](../../../examples/sync.input.json) nachstellen.
+In the terminal, you can reproduce the first case with the [Input File](../../../examples/sync.input.json).
 
 ```sh
 node cli.mjs run examples/sync.kern.json examples/sync.input.json --trace
 ```
 
-Vergleiche `out` mit der Tabelle. Das Protokoll zeigt die tatsächlich berechneten Knoten. Ändert sich deine fachliche Regel, ergänze zuerst ein Beispiel mit dem neuen Sollwert.
+Compare `out` with the table. The log shows the actually computed nodes. If your domain rule changes, first add an example with the new expected value.
 
-Bei Abweichungen gib der [Community](../community/README.md) die verwendete Version, bereinigte Eingaben und das erwartete Ergebnis. Wenn eine Annahme aus der Anleitung unklar ist, nenne der [Dokumentation](../documentation/README.md) den Schritt und deinen konkreten Testfall.
+For deviations, provide the [Community](../community/README.md) with the used version, cleaned inputs, and the expected result. If an assumption from the guide is unclear, tell the [Documentation](../documentation/README.md) the step and your concrete test case.
+
+## Current responsibilities
+
+**R-04, R-08** · Describe the last rule change. Try the baseline and the proposed workflow. Report the observed result, time, blockers and counterexample to Product. Stop if real data would be needed.

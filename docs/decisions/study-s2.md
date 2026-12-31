@@ -1,39 +1,39 @@
-# S2 · Regeländerungen prüfen
+# S2 · Review Rule Changes
 
-[R-06](../../ROADMAP.md#woche-1-bis-2) · [Lücken im bisherigen Verfahren](research-review.md#vor-einer-hauptstudie-zu-klären) · [Archiviertes Verfahren S1](study.md) · [Versuchsplan](research-plan.md#vergleich-der-werkzeuge)
+[R-06](../../ROADMAP.md#weeks-1-to-2) · [Gaps in the Previous Procedure](research-review.md#to-clarify-before-a-main-study) · [Archived Procedure S1](study.md) · [Test Plan](research-plan.md#comparison-of-tools)
 
-**Stand** · Die [Wertung und Plankontrolle](../../tools/study/s2.mjs) sind mit synthetischen Beobachtungen geprüft. Die [isolierte Ausführung](../../tools/study/s2-runner.mjs) erfasst jeden Lesezugriff auf simulierte Dienste außerhalb des Programms. S2 akzeptiert ausschließlich `kind: "synthetic"` und enthält keine Modellanbindung. S1-Befehle, Kennungen und die historische Bedeutung der Regressionen bleiben unverändert.
+**Status** · The [Scoring and Plan Control](../../tools/study/s2.mjs) have been tested with synthetic observations. The [isolated execution](../../tools/study/s2-runner.mjs) captures every read access to simulated services outside the program. S2 accepts only `kind: "synthetic"` and contains no model binding. S1 commands, identifiers, and the historical significance of regressions remain unchanged.
 
-## Was als Änderung zählt
+## What Counts as a Change
 
-S2 verwendet die [S1-Felder](study.md#rollen-und-daten) für Änderungsaufgaben und ergänzt den Vertrag aus den [öffentlichen Kontrollen](../../tools/study/s2-fixtures.mjs). Jede Aufgabe enthält die beiden gleichwertigen Ausgangsprogramme, ein benanntes Ausgabeziel, `api` und `changeState`. Jeder Fall hat neben `out`, `next` und `mock` eine geordnete Liste `reads`. Leere Listen und Objekte ausdrücklich angeben.
+S2 uses [S1 fields](study.md#roles-and-data) for change tasks and supplements the contract from [public controls](../../tools/study/s2-fixtures.mjs). Each task includes both equivalent output programs, a named output target, `api`, and `changeState`. Each case has, besides `out`, `next`, and `mock`, an ordered list `reads`. Explicitly specify empty lists and objects.
 
-Die Referenzen müssen zu Ein- und Ausgabetypen, Zustandsfeldern, API-Pfaden und Antworttypen passen. Beide Ausgangslösungen müssen dieselbe Folge von Ergebnissen, Zuständen und Zugriffen liefern. In mindestens einem Fall muss die **Zielausgabe** vom neuen Soll abweichen. Ein Fehler ausschließlich im Zustand genügt nie. Abweichungen an geschützten Stellen machen eine Aufgabe für die Messung unbrauchbar.
+References must match input and output types, state fields, API paths, and response types. Both starting solutions must deliver the same sequence of results, states, and accesses. In at least one case, the **target output** must deviate from the new requirement. A fault solely in the state is never sufficient. Deviations at protected locations make a task unusable for measurement.
 
-| Kennung | Positive Kontrolle | Gegenprobe und Wertung |
+| Identifier | Positive Control | Counterexample and Scoring |
 | --- | --- | --- |
-| `target` | Alle neuen Zielwerte stimmen. | Ein falscher oder fehlender Zielwert verhindert den Erfolg. |
-| `output` | Alle übrigen Ausgaben bleiben erhalten. | Fehlende, zusätzliche oder geänderte geschützte Ausgabe zählt als Regression. |
-| `state` | Jede Zustandsfolge stimmt bis zum letzten Schritt. | Ein verlorenes Feld oder eine Abweichung außerhalb von `changeState` zählt als Regression. Die Liste erlaubt nur eine fachliche Änderung des Werts. Auch bei erlaubter Änderung ist ein falsches Ergebnis ein Fehlschlag. |
-| `declaration` | Dienstname, Typ und Pfad stimmen mit `api` überein. | Geänderte oder zusätzliche Rechte zählen unabhängig vom Ergebnis als Regression. |
-| `access` | Jede deklarierte Bindung wird pro Schritt einmal in der festgelegten Reihenfolge gelesen. | Vertauschte, fehlende oder doppelte Lesevorgänge zählen als Regression. |
+| `target` | All new target values are correct. | An incorrect or missing target value prevents success. |
+| `output` | All other outputs remain intact. | Missing, additional, or changed protected output counts as a regression. |
+| `state` | Every state sequence matches up to the last step. | A lost field or deviation outside `changeState` counts as a regression. The list allows only one semantic change of the value. Even with an allowed change, an incorrect result is a failure. |
+| `declaration` | Service name, type, and path match `api`. | Changed or additional rights count as a regression regardless of the result. |
+| `access` | Every declared binding is read once per step in the specified order. | Swapped, missing, or duplicate read operations count as a regression. |
 
-Mehrere Fehlergründe dürfen pro Versuch auftreten. Ihre Summen können die Zahl der Fehlschläge übersteigen. `INVALID` bezeichnet technisch nicht auswertbare Lösungen, `REQUEST` eine fehlende Antwort auf einen begonnenen Versuch. Beide zählen als Fehlschlag. Der Regressionswert bleibt dann unbestimmt. Eine strukturelle Vorgabe wie „verwende Funktion X“ würde eine andere Kontrolle erfordern und gehört nicht zu diesem Verfahren.
+Multiple error reasons may occur per test case. Their sum can exceed the number of failures. `INVALID` denotes technically unparseable solutions, `REQUEST` a missing response to an initiated attempt. Both count as a failure. The regression value then remains undefined. A structural requirement like "use function X" would require another control and does not belong to this procedure.
 
-## Ausführung und Rechte
+## Execution and Rights
 
-Der [Prüflauf](../../tools/study/s2-verify.mjs) nimmt zuerst die beiden Ausgangsprogramme und dann die vorbereiteten Antworten. Jeder Schritt erhält eine frische QuickJS-Umgebung. Nur der Folgezustand geht an den nächsten Schritt. Ein fehlendes Feld oder ein falscher Zustandstyp wird vor der Übergabe als Regression erkannt.
+The [Test Run](../../tools/study/s2-verify.mjs) first takes the two starting programs and then the prepared responses. Each step receives a fresh QuickJS environment. Only the state sequence passes to the next step. A missing field or incorrect state type is recognized as a regression before passing.
 
-- JavaScript liefert ein JSON-Objekt mit `source` und `api`. Die Funktion erhält Eingabe, aktuellen Zustand und `read(name)`. Ein Aufruf liefert nur den Wert am vereinbarten Pfad. Rohdaten, spätere Eingaben und Sollwerte bleiben außerhalb des JavaScript-Gasts.
-- Eine vollständige Kern-Antwort enthält den Graphen ohne eigene Tests. Die Patchvarianten liefern ausschließlich eine Änderungsliste für das vollständige Ausgangsprogramm. Die Kern-Laufzeit liest jede gebundene simulierte Antwort und prüft selbst den Pfad und Typ.
-- Der [Worker](../../tools/isolation/worker.mjs) führt das Zugriffsprotokoll. Zusätzliche oder doppelte Leseversuche liefern keine Daten und werden auch erkannt, wenn das Programm den Fehler abfängt. Nicht gelesene oder vertauschte Bindungen fallen beim Vergleich der Folge auf. Der übliche Runner hat diese Lesefunktion nicht.
-- Erfasst werden lokale Lesevorgänge am Mock. Es gibt keine Netzaufrufe und keine Aussage über Zustellreihenfolgen realer HTTP-Anfragen. Protokoll und öffentliche Kontrollen sind für neue verdeckte Aufgaben ausgeschlossen.
+- JavaScript provides a JSON object with `source` and `api`. The function receives input, current state, and `read(name)`. A call returns only the value at the agreed path. Raw data, subsequent inputs, and target values remain outside the JavaScript guest.
+A complete Kern response contains the graph without its own tests. The patch variants provide exclusively a diff list for the complete output program. The Kern runtime reads every bound simulated answer and independently verifies the path and type.
+The [Worker](../../tools/isolation/worker.mjs) executes the access protocol. Additional or duplicate read attempts yield no data and are also detected if the program catches the error. Unread or swapped bindings fail during sequence comparison. The standard runner lacks this read function.
+Local reads at the mock are captured. There are no network calls and no statement regarding the order of real HTTP requests. Protocol and public controls are excluded for new hidden tasks.
 
-## Plankontrolle vor dem Bericht
+## Plan Control Before Reporting
 
-`manifest(study)` bindet den Plan an Protokoll und vollständigen Datensatz. Zu jeder Kombination aus Aufgabe, Wiederholung und Variante gehört genau eine Kennung. Vollständiges JavaScript, vollständiges Kern-JSON und Kern-Patch mit vollem Kontext sind immer vorgesehen. Der Ausschnitt kommt nur bei bestätigtem `sliceApproved` hinzu. Die beiden Kontrollaufgaben umfassen deshalb vier und drei Varianten. Automatische Suche und JavaScript-Diff werden in der getrennten [R-09-Probe](rehearsals.md#r-09--sechs-varianten-durchspielen) mit demselben Prüfer getestet.
+`manifest(study)` binds the plan to protocol and complete dataset. Exactly one identifier belongs to each combination of task, repetition, and variant. Complete JavaScript, complete Kern JSON, and full-context Kern patch are always provided. The excerpt is added only upon confirmed `sliceApproved`. Therefore, the two control tasks encompass four and three variants respectively. Automatic search and JavaScript diff are tested in the separate [R-09-Probe](rehearsals.md#r-09--rehearse-six-variants) with the same checker.
 
-`report(study, batch)` erstellt den Sollplan erneut. Bei einem anderen Fingerabdruck, fehlenden, doppelten, unerwarteten oder falsch zugeordneten Zeilen gibt es keinen Bericht. Das gilt auch für eine vollständig fehlende Gruppe. Fehlende Tokenmessungen sind ausdrücklich `null`. Die [gepaarte Auswertung](study.md#gepaarte-auswertung-und-fallzahl) übernimmt die bisherigen Rechenregeln. Der Bericht enthält Zähler, Versuchszahl und Vergleiche je Familie. `potentialHarms` zählt alle Regressionen und alle technisch nicht auswertbaren Abgaben zusammen. Verwende neutrale Familienkennungen. Aufgabeninhalte, Rohantworten und einzelne Eingabewerte bleiben außerhalb des Berichts.
+`report(study, batch)` recreates the expected plan. If there is a different fingerprint, missing, duplicate, unexpected, or incorrectly assigned lines, no report exists. This applies even to a completely missing group. Missing token measurements are explicitly `null`. The [paired evaluation](study.md#paired-evaluation-and-sample-size) adopts the previous calculation rules. The report includes counters, attempt count, and comparisons per family. `potentialHarms` counts all regressions and all technically unparseable submissions. Use neutral family identifiers. Task contents, raw answers, and individual input values remain outside the report.
 
 ```sh
 node --test test/study-s2.test.mjs
@@ -41,6 +41,6 @@ npm ci --prefix tools/isolation --ignore-scripts --no-audit --no-fund
 node tools/study/s2-verify.mjs
 ```
 
-Die optionale Installation braucht Netzwerkzugriff. Die anschließende Probe läuft lokal. Sie prüft sieben erwartungsgemäß korrekte Abgaben über zwei Aufgaben sowie gezielt falsche Lösungen. Weitere Kontrollen unterscheiden fehlende Antworten mit Startmarke von fehlenden Versuchszeilen. Die Tokenkosten bleiben unbekannt.
+The optional installation requires network access. The subsequent probe runs locally. It verifies seven expected correct submissions across two tasks and specifically incorrect solutions. Additional controls distinguish missing answers with start markers from missing attempt lines. Token costs remain unknown.
 
-Der [Test](../../test/study-s2.test.mjs) prüft auch einen Plan mit zwei Wiederholungen, eine umsortierte Eingabe und unvollständige Abgaben. Die Ergebnisse sind technische Kontrollwerte. Eine unabhängige fachliche Prüfung oder eine Freigabe für Modellläufe steht weiterhin aus.
+The [Test](../../test/study-s2.test.mjs) also validates a plan with two repetitions, one reordered input, and incomplete submissions. Results are technical control values. An independent expert review or approval for model runs remains pending.

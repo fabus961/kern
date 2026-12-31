@@ -1,12 +1,12 @@
-# Übungen für den weiteren Arbeitsplan
+# Exercises for the Further Work Plan
 
-[Roadmap](../../ROADMAP.md#arbeitsplan-nach-120) · [Prüfplan](research-plan.md) · [Bedarf](needs.md)
+[Roadmap](../../ROADMAP.md#work-plan-after-120) · [Test Plan](research-plan.md) · [Requirements](needs.md)
 
-**Grenze** · Alle Aufgaben und Beobachtungen hier sind erfunden. Es gibt keine Gesprächsdaten, Entscheidungen von Versuchspersonen oder neuen Modellantworten. Diese öffentlichen Beispiele scheiden als verdeckte Aufgaben aus. Die Auswahl der Arbeitsabläufe für einen tatsächlichen Einsatz bleibt bis R-04 offen.
+**Boundary** · All tasks and observations here are fictional. There is no conversation data, decisions from test subjects, or new model responses. These public examples do not qualify as hidden tasks. The selection of workflows for actual deployment remains open until R-04.
 
-## R-07 · Vergleich ohne Modell
+## R-07 · Comparison without a model
 
-Die [drei Varianten](../../tools/study/alternatives.mjs) erhalten dieselben synthetischen Eingaben und dieselbe lokale Dienstsimulation. Die [Sollwerte](../../test/alternatives.test.mjs) liegen getrennt vom Programm. Die Aufgaben sind absichtlich von den bestehenden Beispielregeln abgegrenzt.
+The [three variants](../../tools/study/alternatives.mjs) receive the same synthetic inputs and the same local service simulation. The [target values](../../test/alternatives.test.mjs) are stored separately from the program. The tasks are intentionally delimited from existing example rules.
 
 ```sh
 node tools/study/compare.mjs
@@ -14,28 +14,28 @@ node tools/study/compare.mjs --trace
 node --test test/alternatives.test.mjs
 ```
 
-| Geänderte Anforderung in der Übung | Eingaben und erwartete Wirkung |
+| Changed Requirement in Exercise | Inputs and Expected Behavior |
 | --- | --- |
-| Ein anderer Upload-Tarif setzt die Grenze auf 60 MB. Im öffentlichen Upload-Planer bleibt sie bei 50 MB. | −1 und 0 MB abweisen. 50, 50,25 und 60 MB direkt übertragen. 60,25 MB ergeben sieben Teile, 120 MB zwölf. Keine Dienstzugriffe. |
-| Die Anzeige warnt bereits bei Gleichstand. Der Zähler erfasst weiterhin nur strikte Überschreitungen. | Die fünf Mittelwerte 240, 200, 0 bei leerer Liste, 180 und 200,25 führen zu drei sichtbaren Warnungen und zwei gezählten Alarmen. Aus sieben Läufen und zwei Alarmen werden zwölf Läufe und vier Alarme. Je Schritt genau ein Aufruf von `samples` mit der Schwelle 200. |
+| A different upload rate sets the limit to 60 MB. In the public upload planner, it remains at 50 MB. | Reject −1 and 0 MB. Directly transfer 50, 50.25, and 60 MB. 60.25 MB results in seven parts; 120 MB results in twelve. No service calls. |
+| The display warns already at equality. The counter continues to capture only strict exceedances. | The five means 240, 200, 0 with an empty list, 180 and 200.25 result in three visible warnings and two counted alarms. From seven runs and two alarms become twelve runs and four alarms. Exactly one call of `samples` per step with the threshold 200. |
 
-**Beobachtung** · JavaScript, parametrisierte Konfiguration und Kern erfüllen beide Übungsaufträge. Ein Abbruch vor dem Speichern erhält in allen drei Varianten die letzte Zustandskopie. Der anschließende Lauf erreicht das Soll. Die falsche Konfiguration `count: "ge"` lässt die Anzeige richtig erscheinen und zählt trotzdem einen Alarm zu viel. Der lokale Rückweg betrifft den Zustand im Speicher. Bereits erfolgte Dienstzugriffe werden dadurch nicht rückgängig gemacht.
+**Observation** · JavaScript, parameterized configuration, and Kern fulfill both exercise tasks. An abort before saving receives the last state copy in all three variants. The subsequent run reaches the target. The incorrect configuration `count: "ge"` makes the display appear correct but still counts one alarm too many. The local return path affects the state in memory. Already executed service calls are not undone by this.
 
-| Weg | Wer pflegt die Regel? | Aufwand und Rückweg |
+| Path | Who maintains the rule? | Effort and Return Path |
 | --- | --- | --- |
-| JavaScript | Entwicklung | Vergleich im bestehenden Code ändern, testen und bei Bedarf den vorigen Stand laden. |
-| Konfiguration | Fachverantwortliche mit validierten Einstellungen | Beim Upload genügt ein Parameter. Für den Monitor muss der Host schon zwei getrennte Vergleiche unterstützen. Alte Einstellungen und passenden Zustand wiederherstellen. |
-| Kern | Regelpflege und Hostentwicklung | Beim Upload einen Ausdruck ändern. Beim Monitor den gemeinsamen Vergleich für die Anzeige auftrennen. Für die zusätzlichen Knoten ist ein vollständiger Graph erforderlich. Vorige Quelle und Zustandskopie behalten. |
+| JavaScript | Development | Change comparison in existing code, test, and reload previous state if needed. |
+| Configuration | Subject matter managers with validated settings | For upload, one parameter suffices. For the monitor, the host must already support two separate comparisons. Restore old settings and matching state. |
+| Kern | Rule maintenance and host development | Change an expression on upload. Separate the common comparison for display on the monitor. A complete graph is required for the additional nodes. Keep previous source and state copy. |
 
-**R07-2** · Der [Vergleich](../../tools/study/compare.mjs) prüft zuerst die bisherige Regel mit 50 MB und strikter Warnschwelle, dann die Änderung und anschließend die wiederhergestellte Regel mit dem alten Anfangszustand. Nur bei 50,25 und 60 MB sowie beim Gleichstand des Monitors soll sich die Ausgabe ändern. Vor jeder Speicherung wird einmal abgebrochen und mit dem zuletzt gültigen Zustand wiederholt. Pro Methode sind das 36 gespeicherte Schritte und 36 Abbrüche. Die Ausgabe mit `--trace` enthält jeden Zugriff und Folgezustand. Zusätzliche Zugriffe, eine falsch zurückgeladene Version und der falsche Zähler brechen den Vergleich ab. Die Prüfung umfasst keine Wiederherstellung eines externen Dienstes.
+**R07-2** · The [comparison](../../tools/study/compare.mjs) first checks the current rule with 50 MB and strict warning threshold, then the change, and finally the restored rule with the old initial state. Output should only change for 50.25 and 60 MB and at monitor equality. Before each save, it aborts once and repeats with the last valid state. Per method, this is 36 saved steps and 36 aborts. The output with `--trace` contains every access and next state. Additional accesses, a falsely reloaded version, and the incorrect counter break the comparison. The check does not include restoration of an external service.
 
-**Aufwand** · Das technische Budget beträgt fünf Sekunden pro Kombination aus Methode und Ablauf, geprüft nach jedem Schritt. `prepareMs` misst das Laden und Vorbereiten der jeweiligen Regel, bei Kern einschließlich Dateizugriff und Kompilierung. `replayMs` enthält die gesamte Wiedergabe einschließlich der Prüfung. Die Werte hängen vom Rechner und der Reihenfolge ab. Die menschliche Einrichtungszeit `humanSetupMinutes` bleibt unbekannt.
+**Effort** · The technical budget is five seconds per combination of method and workflow, checked after each step. `prepareMs` measures loading and preparation of the respective rule, including file access and compilation for Kern. `replayMs` contains the entire replay including the check. Values depend on the computer and order. Human setup time `humanSetupMinutes` remains unknown.
 
-**Empfehlung** · Für beide Aufgaben zuerst vorhandene, getestete Einstellungen nutzen. Hat der Monitor nur eine gemeinsame Schwelle, reicht ein einzelner Wechsel des Vergleichszeichens nicht aus. Dann zuerst die getrennte Anzeige im vorhandenen Code prüfen. Für die zwei Übungen entfällt ein Modellvergleich. Die Einrichtung eines solchen Hosts ist Arbeit. Die Probe belegt weder geringere Kosten noch eine bessere Bedienung. Die tatsächliche Ausgangslösung, Einrichtung, Pflege und Umstellung eines Teams müssen später separat erhoben werden.
+**Recommendation** · For both tasks, first use existing, tested settings. If the monitor has only a common threshold, changing the comparison sign once is insufficient. Then check for separate display in the existing code. For the two exercises, model comparison is omitted. Setting up such a host requires effort. The trial does not incur lower costs nor provide better usability. The actual initial solution, setup, maintenance, and team transition must be collected separately later.
 
-## R-08 · Prüfsitzungen simulieren
+## R-08 · Simulate review sessions
 
-Der [Ablauf](../../tools/study/reviews.mjs) erzeugt für acht fiktive Plätze je zwei Übungspakete mit vier Aufgaben. Pro Paket sind zwei Änderungen korrekt. Eine verwechselt den Gleichstand, eine verändert den geschützten Zähler. Die zweite Fehlerart ist für diese Übung als kritisch markiert. Jeder Vorschlag wird viermal pro Methode vorgelegt. Auf den Aufgabenblättern fehlen Sollentscheidung und Fehlerklasse.
+The [workflow](../../tools/study/reviews.mjs) generates two exercise packages with four tasks each for eight fictional seats. Per package, two changes are correct: one confuses the tie condition, another modifies the protected counter. The second error type is marked as critical for this exercise. Each proposal is presented four times per method. Task sheets lack expected decision and error class.
 
 ```sh
 node tools/study/reviews.mjs sheets
@@ -43,17 +43,17 @@ node tools/study/reviews.mjs
 node --test test/reviews.test.mjs
 ```
 
-Der erste Befehl erzeugt die Arbeitsblätter für den Zufallsstart 1931. Der zweite spielt 64 künstliche Entscheidungen durch. **Die Zeiten sind vorgegeben.** 100 und 80 Sekunden prüfen genau die 20-Prozent-Grenze. Das Rechenergebnis ist kein beobachteter Zeitgewinn. Die [Tests](../../test/reviews.test.mjs) verändern einzelne Entscheidungen, brechen Blöcke ab und prüfen den Umgang mit fehlenden oder ungültigen Zeiten.
+The first command generates worksheets for random start 1931. The second simulates 64 artificial decisions. **Times are fixed.** 100 and 80 seconds test the 20% threshold exactly. The computational result is not an observed time gain. The [tests](../../test/reviews.test.mjs) modify individual decisions, break blocks, and verify handling of missing or invalid times.
 
-`assess(seed, observations)` erwartet pro Planzeile `choice` mit `accept`, `reject` oder `abort`, die tatsächlichen `seconds` bis 300 und zwei Wahrheitswerte für Moderationshilfe und ausreichende Begründung. Personen, Pakete und Reihenfolge stammen aus `schedule(seed)`. Ein Abbruch, ein falsches Urteil oder eine unzureichende Begründung erhält 300 Sekunden für die Zeitwertung. Mit Ablauf der 300 Sekunden zählt die Zeile als Abbruch. Die tatsächliche Zeit steht separat im Bericht.
+`assess(seed, observations)` expects per plan line `choice` with `accept`, `reject`, or `abort`, actual `seconds` up to 300, and two boolean values for moderation help and sufficient justification. Persons, packages, and order come from `schedule(seed)`. An abort, incorrect judgment, or insufficient justification yields 300 seconds for the time score. Upon expiration of 300 seconds, the line counts as an abort. Actual time is listed separately in the report.
 
-`acceptedFaults` bezieht sich auf alle fehlerhaften Vorschläge in `faults`. `rejectedCorrect` bezieht sich auf alle korrekten Vorschläge in `correct`. Der Nenner für Abbrüche ist ihre Summe. Die Auswertung zeigt die Zähler pro Person, Reihenfolge und Methode. Für die Zeitersparnis zählt der Median der acht relativen Unterschiede. Eine fehlende Beobachtung sperrt die Entscheidung. Eine kritische Fehlfreigabe mit Kern sperrt die Fortsetzung auch bei geringerer Prüfzeit.
+`acceptedFaults` refers to all faulty proposals in `faults`. `rejectedCorrect` refers to all correct proposals in `correct`. The denominator for aborts is their sum. The evaluation shows counters per person, order, and method. For time savings, it counts the median of the eight relative differences. A missing observation disables the decision. A critical false approval with Kern disables continuation even with shorter exam time.
 
-**Auswertung R08-2** · `position` bezeichnet den Platz von 1 bis 4 im Block. Eine vertauschte Zuordnung wird abgewiesen. `rates` gibt Anteile von 0 bis 1 und mittlere Zeiten in Sekunden an. `difference` ist jeweils Kern minus bisherige Methode. Für `saving` bedeutet ein positiver Wert hingegen weniger Zeit mit Kern. Vergleiche je Platz die Rohzahlen, danach `byOrder`, `byBlock` und die Fallzahlen in `byTask`. Eine Fehlfreigabe unter 16 Fehlern ergibt beispielsweise 6,25 %, ein Abbruch unter 32 Vorlagen 3,125 %. `critical` nennt für die Ursachenklärung den fiktiven Platz, die Aufgabe und ihre Position. Ein Signal aus diesem Probelauf führt nie zu einer Feldfreigabe.
+**Evaluation R08-2** · `position` denotes the seat from 1 to 4 in the block. A swapped assignment is rejected. `rates` gives proportions from 0 to 1 and average times in seconds. `difference` is always Kern minus previous method. For `saving`, a positive value instead means less time with Kern. Compare raw numbers per seat, then `byOrder`, `byBlock`, and case counts in `byTask`. A false approval under 16 errors yields for example 6.25%, an abort under 30 templates 3.125%. `critical` names the fictional seat, task, and position for root cause analysis. A signal from this trial run never leads to a field release.
 
-### Prüfübung im Browser
+### Browser review exercise
 
-Öffne die [Prüfübung](https://kern-artificial.dev/review.html) auf Deutsch oder [Englisch](https://kern-artificial.dev/review.html?lang=en) oder erzeuge dieselbe Datei aus dem gewünschten Git-Stand. Der [Generator](../../tools/study/review-page.mjs) berechnet die Vorschau aus dem jeweiligen Vergleichsausdruck. JavaScript ist auf zwei feste Operatoren beschränkt. Für Kern läuft der Ausdruck durch die Kern-Laufzeit. Der Download nutzt eine unveränderte Textdatei mit dem Speichernamen `Kern-Review.html`. Der Browser akzeptiert in der Seite nur das Skript mit der beim Erzeugen hinterlegten Prüfsumme. Die Oberfläche zeigt zwei vorab berechnete Tests und drei wählbare Werte einschließlich Gleichstand. Sie vergleicht zwei Darstellungen einer Regel in einer gemeinsamen Prüfansicht. Sie ist kein Test zweier vollständiger Entwicklungsumgebungen.
+Open the [review exercise](https://kern-artificial.dev/review.html) in German or [English](https://kern-artificial.dev/review.html?lang=en), or generate the same file from the desired Git state. The [generator](../../tools/study/review-page.mjs) calculates the preview from the respective comparison expression. JavaScript is limited to two fixed operators. For Kern, the expression runs through the Kern runtime. The download uses an unchanged text file with the save name `Kern-Review.html`. The browser accepts in the page only the script with the checksum attached during generation. The interface shows two pre-calculated tests and three selectable values including tie. It compares two representations of a rule in a shared exam view. It is not a test of two complete development environments.
 
 ```sh
 node tools/study/review-page.mjs > ../review.html
@@ -61,20 +61,20 @@ node tools/browser/review.mjs
 node tools/study/reviews.mjs check ../R08-{1,2,3,4,5,6,7,8}.json
 ```
 
-Der [Browsertest](../../tools/browser/review.mjs) nutzt die [lokalen Browserpakete](../users/editor.md#bedienprüfung) und simuliert alle Plätze einschließlich Ablauf der Zeit. Der letzte Befehl für Bash oder Zsh setzt acht getrennte, lokal gespeicherte Übungsdateien voraus. Eine fehlende Datei, eine doppelte Platznummer oder eine falsche Reihenfolge verhindert die vollständige Auswertung. Nur für diese Proben ist der Startwert 1931 fest. Für echte Sitzungen wären frische Aufgaben, eine neue verdeckte Zuteilung und ein eigenes Datenschutzkonzept nötig.
+The [Browser test](../../tools/browser/review.mjs) uses [local browser packages](../users/editor.md#accessibility-testing) and simulates all places including time expiration. The last command for Bash or Zsh assumes eight separate, locally stored exercise files. A missing file, duplicate place number, or incorrect order prevents full evaluation. Only for these samples is the starting value fixed at 1931. For real sessions, fresh tasks, a new hidden allocation, and a dedicated data protection concept would be necessary.
 
-1. Wähle einen Übungsplatz. Beide Blöcke beginnen mit derselben Einführung und einer Aufgabe ohne Zeitdruck. Die Vorerfahrung wird in drei Stufen angegeben. `training` führt die Einarbeitungszeit getrennt je Darstellung auf.
-2. Starte den Block. Prüfe mit der Tabulatortaste den Eingabewert, das Zurücksetzen, die Ausgabe einschließlich Zähler und das Testergebnis. Gib bei technischen Problemen die erhaltene Hilfe an. Die Moderation verrät keine Lösung. Bei Ablauf stoppt nur die aktuelle Aufgabe. Der nächste Timer wartet auf die Anzeige.
-   Beim ersten nativen Test las Orca für das Ergebnisfeld lediglich die Rolle der Statusleiste. Ein fokussierbarer Absatz führte im nächsten Test zu doppelten Ansagen. Bei zwei getrennten Gruppen fehlte im Test die zweite Ansage. Ausgabe und Tests bilden jetzt einen gemeinsamen Fokuspunkt. Beide sichtbaren Texte liefern den zugänglichen Namen. Die Ausgabe kündigt Änderungen an. Der [Orca-Test](../../tools/browser/orca.mjs) prüft in der ersten Aufgabe die Ansage von Warnung und Folgezähler sowie das Testergebnis. Er erkennt Wiederholungen im selben Satz.
+1. Select an exercise place. Both blocks begin with the same introduction and a task without time pressure. Prior experience is indicated in three stages. `training` leads the onboarding time separately per representation.
+2. Start the block. Check the input value, reset, output including counter, and test result with the Tab key. Provide received help in case of technical issues. Moderation reveals no solution. Upon expiration, only the current task stops. The next timer waits for display.
+On the first native test, Orca read only the status bar role for the result field. A focusable paragraph led to double announcements in the next test. In two separate groups, the second announcement was missing in the test. Output and tests now form a common focus point. Both visible texts provide the accessible name. The output announces changes. The [Orca test](../../tools/browser/orca.mjs) checks in the first task for warning announcement, follow counter, and test result. It recognizes repetitions within the same sentence.
 
-3. Wähle eine Begründung und entscheide oder brich die Aufgabe ab. Die Prüfung der Begründung erfolgt über feste Antwortkategorien. Die Sollentscheidungen bleiben im lokalen Auswerter. Das ersetzt keine fachliche Beurteilung einer frei formulierten Begründung.
-4. Nach beiden Blöcken kannst du die acht Beobachtungen als JSON speichern. Der Tab sendet keine Antworten und speichert sie nicht dauerhaft. Lösche die Übungsdateien nach der Probe. Bewahre sie außerhalb der Repositories auf.
+3. Select a reason and decide or abort the task. Reason verification occurs via fixed answer categories. Required decisions remain in the local evaluator. This does not replace professional assessment of a freely formulated reason.
+4. After both blocks, you can save the eight observations as JSON. The Tab sends no answers and does not save them permanently. Delete exercise files after the sample. Keep them outside repositories.
 
-Die Ausgabe bleibt ausdrücklich synthetisch. Für R-08 fehlen die praktische Auswahl aus R-04 und R-07, acht freiwillige Personen, die Einschätzung der Aufgabenschwierigkeit und tatsächliche Beobachtungen nach dem [Moderationsplan](research-plan.md#prüfung-durch-menschen). Dieses Werkzeug nimmt keine persönlichen Angaben oder Begründungstexte über die Website entgegen.
+The output remains explicitly synthetic. For R-08, the practical selection from R-04 and R-07, eight voluntary persons, task difficulty assessment, and actual observations after the [Moderation plan](research-plan.md#human-review) are missing. This tool does not accept personal data or reason text via the website.
 
-## R-09 · Sechs Varianten durchspielen
+## R-09 · Rehearse six variants
 
-Die [Probe R09-2](../../tools/study/arms.mjs) verwendet zwei öffentliche Änderungsaufgaben und zwölf vorbereitete Antworten. Nach [Installation der Isolation](study-s2.md#plankontrolle-vor-dem-bericht) läuft alles lokal. Es gibt keinen Modellaufruf. Die 288 Anfragen aus R-10 sind ein späterer Planungsvorschlag.
+The [Probe R09-2](../../tools/study/arms.mjs) uses two public change tasks and twelve prepared answers. After [Installation of Isolation](study-s2.md#plan-control-before-reporting), everything runs locally. There is no model call. The 288 requests from R-10 are a later planning proposal.
 
 ```sh
 node tools/study/arms.mjs prompts
@@ -84,41 +84,41 @@ node --test test/arms.test.mjs
 node tools/study/verify.mjs
 ```
 
-Der erste Befehl erzeugt die Anweisungen. Der zweite unterbricht die Probe nach fünf Ergebnissen und setzt sie aus dem Prüfstand im Speicher fort. Der letzte Befehl prüft auch einen Abbruch **nach** dem Start eines Einzelversuchs. In diesem Fall gibt es keine zweite Abgabe. Die fehlende Antwort zählt als `REQUEST`. Ein veränderter Zwischenstand wird abgelehnt. Die Prüfsumme erkennt versehentliche Änderungen. Der [Prozesswechsel](#wiederaufnahme-nach-prozessende) prüft den getrennten lokalen Lauf mit gespeicherten Startmarken.
+The first command generates the instructions. The second interrupts the test after five results and resumes it from the test stand in memory. The last command also checks for an abort **after** starting a single trial. In this case, there is no second submission. A missing answer counts as `REQUEST`. A changed intermediate state is rejected. The checksum recognizes accidental changes. The [Process switch](#resume-after-process-termination) checks the separate local run with saved start markers.
 
-| Arm | Was tatsächlich durchlaufen wird |
+| Arm | What actually takes place |
 | --- | --- |
-| A | Die vollständige JavaScript-Funktion ersetzt die Ausgangsfunktion. |
-| B | Eine lokale Symbolsuche wählt Deklarationen und Abhängigkeiten aus. Nur eine eindeutig vorhandene alte Zeile darf ersetzt werden. Die gesamte Funktion wird ausgeführt. |
-| C | Der vollständige Kern-Graph wird eingelesen und als neue Lösung ausgeführt. |
-| D | Die Anweisung enthält den vollständigen Graphen. Der Patch wird am Original geprüft. |
-| E | Der fachlich vorgewählte Ausschnitt ersetzt den Graphen in der Anweisung. Die Prüfung umfasst das vollständige Programm. |
-| F | Die Suche bestimmt den Ausschnitt aus dem Auftrag und den sichtbaren Knoten. Die Rückgabevorgabe ist dieselbe wie bei E. |
+| A | The complete JavaScript function replaces the source function. |
+| B | A local symbol search selects declarations and dependencies. Only one uniquely existing old line may be replaced; the entire function is executed. |
+| C | The complete Kern graph is loaded and executed as a new solution. |
+| D | The instruction contains the complete graph; the patch is verified against the original. |
+| E | The professionally selected excerpt replaces the graph in the instruction; verification covers the complete program. |
+| F | The search determines the excerpt from the task and visible nodes; the return specification is the same as for E. |
 
-Die Suche vergleicht Wörter mit Teilen von Symbolnamen. Sie erhält weder Ziel-ID noch Referenzfälle. Pro Sucharm gibt es einen Suchlauf und bei fehlender eindeutiger Auswahl höchstens einen Rückfall auf den vollständigen Text. JavaScript ist auf einzeilige Deklarationen des Übungsformats begrenzt. Kern verlangt hier eine direkte Zuordnung der gewählten Berechnung zu einer Ausgabe. Das ist keine allgemeine Quelltextanalyse.
+The search compares words with parts of symbol names; it receives neither target ID nor reference cases. Per search arm there is one search run, and if no unique selection exists, at most one fallback to the full text occurs. JavaScript is limited to single-line declarations of the exercise format. Kern requires a direct mapping of the selected computation to an output here; this is not general source code analysis.
 
-Die Probe begrenzt Eingabe und Antwort jeweils auf 4.096 UTF-8-Bytes. Der Bericht weist Suchzeit, verwendete Bytes, Treffer der relevanten Stelle und Rückfälle pro Versuch aus. Tokenzahlen bleiben `null`. Die [Tests](../../test/arms.test.mjs) prüfen auch mehrdeutige Auswahl und veraltete Änderungen. Die künstlichen Antworten sind unabhängig von der Auswahl vorgegeben. Dass alle zwölf erwarteten Lösungen im [S2-Prüfer](study-s2.md) bestehen, prüft die technische Vergleichbarkeit. Es sagt nichts darüber aus, ob ein Modell diese Lösungen aus dem bereitgestellten Kontext erzeugen würde.
+The test limits input and output each to 4,096 UTF-8 bytes. The report lists search time, used bytes, hits at the relevant location, and fallbacks per attempt. Token counts remain `null`. The [Tests](../../test/arms.test.mjs) also check ambiguous selection and outdated changes. Artificial answers are predetermined independently of the selection. That all twelve expected solutions pass the [S2-Inspector](study-s2.md) verifies technical comparability; it says nothing about whether a model would generate these solutions from the provided context.
 
-### Suchkosten und Gegenproben
+### Search Costs and Counterexamples
 
-**Frage** · Spart die automatisch gewählte Kern-Änderung F gegenüber einer gezielten JavaScript-Änderung B Kontext bei mindestens gleich guter Lösung? Für diese technische Probe zählen die tatsächlich an die Schnittstelle übergebenen UTF-8-Bytes. Mehr Bytes oder schlechtere Lösungen sprechen gegen diese Annahme. Der primäre Vergleich ist F gegen B, die Reihenfolge innerhalb jeder Aufgabe wird mit Startwert 42 gemischt. Der Plan bindet die Eingaben, Formathilfen, Auswahl, Reihenfolge und Übungsantworten an eine Prüfsumme. Die alte Probe [R09-1](https://github.com/fabus961/kern/tree/7ed2990/tools/study) bleibt im Git-Verlauf.
+**Question** · Does the automatically selected Kern change F save context compared to a targeted JavaScript change B while achieving at least equally good solutions? For this technical test, the actual UTF-8 bytes passed to the interface count. More bytes or worse solutions argue against this assumption. The primary comparison is F against B; the order within each task is shuffled with a starting value of 42. The plan binds inputs, formatting aids, selection, order, and exercise answers to a checksum. The old test [R09-1](https://github.com/fabus961/kern/tree/7ed2990/tools/study) remains in the Git history.
 
-| Arm | Quelltext im Kontext | Eingabe insgesamt | Vorgegebene Antwort |
+| Arm | Source text in context | Total input | Given answer |
 | --- | ---: | ---: | ---: |
 | A | 313 | 992 | 457 |
 | B | 146 | 821 | 172 |
-| C | 471 | 1.066 | 479 |
-| D | 471 | 1.098 | 153 |
+| C | 471 | 1,066 | 479 |
+| D | 471 | 1,098 | 153 |
 | E | 243 | 870 | 153 |
 | F | 243 | 870 | 153 |
 
-Alle Werte sind Summen in Bytes über die zwei öffentlichen Aufgaben. Der Quelltext ist in der Eingabe bereits enthalten. Beide Suchwege finden beide vorbereiteten Stellen beim ersten Versuch. F benötigt in der Eingabe 49 Bytes mehr als B. Mit den festen Antworten zusammen sind es 1.023 gegenüber 993 Bytes. Für diese beiden Beispiele gibt es damit keine Ersparnis gegenüber B. Die Namen der Beispiele begünstigen die Wortsuche. Die separat hinterlegte Liste der zu treffenden Stellen stammt aus der Übung und hat keine unabhängige Freigabe. Es gibt keine Messung realer Modellkosten, Qualität oder Signifikanz.
+All values are sums in bytes over the two public tasks. The source text is already included in the input. Both search paths find both prepared locations on the first attempt. F requires 49 more bytes in the input than B; with fixed answers combined, this totals 1,023 versus 993 bytes. For these two examples, there is thus no savings compared to B. The example names favor word search. The separately stored list of locations to hit comes from the exercise and has no independent approval. There is no measurement of real model costs, quality, or significance.
 
-`report` prüft alle zwölf Zeilen, Paare, Gruppenzuordnungen und Antwortformate vor der Aggregation. Für jede Variante und Familie stehen richtige Antworten, fehlende Antworten, ungültige Formate, Ziel-, Ausgabe-, Zustands-, Deklarations- und Zugriffsfehler getrennt bereit. Mehrere Gründe je Fehler sind möglich. `runnable` ist der Nenner für Regressionen, `potentialHarms` umfasst auch unbekannte Folgen. Für die Suche stehen Treffer, Fehlwahlen, Nachladen und Zeiten separat zur Verfügung. Beim Rückfall wird der gesamte Text einmal gezählt. `searchMs` misst die Auswahl, `judgeMs` die isolierte Bewertung. Tokenzahlen, Kosten sowie Modell- und Bedienzeit bleiben offen. Die [Kontrollen](../../test/arms.test.mjs) prüfen auch ein falsches Symbol, gleichwertige Suchtreffer, veraltete Änderungen und das Entfernen aller Referenzwerte aus dem Prompt.
+`report` checks all twelve lines, pairs, group assignments, and answer formats before aggregation. For each variant and family, correct answers, missing answers, invalid formats, target/output/state/declaration/access errors are provided separately. Multiple reasons per error are possible. `runnable` is the denominator for regressions; `potentialHarms` also includes unknown consequences. For the search, hits, wrong selections, reloads, and times are available separately. On fallback, the entire text is counted once. `searchMs` measures selection; `judgeMs` measures isolated evaluation. Token counts, costs, and model/interaction times remain open. The [Checks](../../test/arms.test.mjs) also verify a wrong symbol, equivalent search hits, outdated changes, and the removal of all reference values from the prompt.
 
-### Wiederaufnahme nach Prozessende
+### Resume after process termination
 
-Das [lokale Protokoll](../../tools/study/queue.mjs) ist auf die beiden öffentlichen Aufgaben begrenzt. Verwende einen Git-Klon mit den installierten [Isolationspaketen](study-s2.md#plankontrolle-vor-dem-bericht) und ein neues Verzeichnis auf einem lokalen Dateisystem mit harten Links. Der Probelauf startet keine Modelle.
+The [local protocol](../../tools/study/queue.mjs) is limited to the two public tasks. Use a Git clone with installed [isolation packages](study-s2.md#plan-control-before-reporting) and a new directory on a local filesystem with hard links. The trial run does not start any models.
 
 ```sh
 node tools/study/queue.mjs init ../probe-r09
@@ -128,31 +128,31 @@ node tools/study/queue.mjs report ../probe-r09
 node tools/study/queue-verify.mjs
 ```
 
-- `init` hält Commit, Quellprüfsumme, Node, Plattform, Prozessor, QuickJS, Startwert 42, zwölf Versuchskennungen, Prompt-Prüfsummen und Grenzen fest. Modell, Modell-Digest, Tokenizer und Modellparameter sind leer. Das Modellbudget ist null. Pro isolierter Ausführung gelten 16 MiB Gast-Speicher, 800 ms interne Frist und 2.000 ms für den Worker. Nach einer Stunde einschließlich Pausen beginnt kein weiterer Versuch.
-- `pause` beendet den Prozess nach der angegebenen Gesamtzahl abgeschlossener Versuche. `run` prüft die gespeicherte Folge vor der Wiederaufnahme. Ein bereits fertiger Lauf bleibt unverändert. Ein geänderter Stand verlangt ein neues Verzeichnis.
-- Für die Abbruchprobe füge nach der Pause `node tools/study/queue.mjs interrupt ../probe-r09 6` ein. Die sechste Startmarke bleibt ohne Abschluss. Der nächste Prozess wertet sie einmal als fehlende Antwort und setzt bei Nummer sieben fort. Bei dieser Gegenprobe endet `run` mit Status 1. Der Bericht weist elf bestandene Prüfungen und einen Ausfall aus. Die Ausgabekosten des betroffenen Arms bleiben unbekannt.
-- Die [Prozessprüfung](../../tools/study/queue-verify.mjs) deckt zwei konkurrierende Starts, eine noch lebende Prozesskennung, veränderte Einträge, eine fehlende Zeile, die Zeitgrenze und den Versionswechsel ab. Eine neue Zeile wird erst nach dem Schreiben exklusiv sichtbar. Der Betrieb ist auf einen Rechner begrenzt. Bei wiederverwendeter Prozesskennung kann eine Wiederaufnahme vorsorglich blockieren. Prüfsummen schützen vor versehentlichen Änderungen. Bei gelöschten Enden, manipulierten Dateien oder Schäden am Datenträger ist kein verlässliches Fortsetzen zugesichert.
-- Das Verzeichnis enthält die technische Umgebung, lokale Prozesskennungen, Prüfsummen und Bewertungsergebnisse. Es enthält keine Antworttexte oder Referenzfälle. Veröffentliche nur geprüfte Summen und entferne den lokalen Probelauf nach der Kontrolle. Die automatischen Prüfungen entfernen ihre temporären Daten selbst.
+- `init` fixes commit, source checksum, node, platform, processor, QuickJS, starting value 42, twelve test parameters, prompt checksums, and limits. Model, model digest, tokenizer, and model parameters are empty. The model budget is null. For isolated execution, 16 MiB guest memory, 800 ms internal deadline, and 2.000 ms for the worker apply. No further trial begins after one hour including pauses.
+- `pause` terminates the process after the specified total number of completed trials. `run` checks the saved sequence before resuming. An already finished run remains unchanged. A changed state requires a new directory.
+- For the abort test, add `node tools/study/queue.mjs interrupt ../probe-r09 6` after the pause. The sixth start marker remains uncompleted. The next process evaluates it once as a missing response and continues at number seven. In this counterexample, `run` ends with status 1. The report lists eleven passed tests and one failure. The output costs of the affected arm remain unknown.
+- The [process check](../../tools/study/queue-verify.mjs) covers two concurrent starts, an alive process ID, changed entries, a missing line, the time limit, and version change. A new line is only visible after exclusive writing. Operation is limited to one machine. Resuming with a reused process ID may be preemptively blocked. Checksums protect against accidental changes. Reliable continuation is not guaranteed for deleted ends, manipulated files, or disk damage.
+- The directory contains the technical environment, local process IDs, checksums, and evaluation results. It contains no response texts or reference cases. Publish only verified checksums and remove the local trial run after control. Automatic tests remove their temporary data themselves.
 
-**Vor einer echten Messung** · R-04 und R-07 müssen die Wahl des Anwendungsfalls tragen. Suche, Vorlagen und Budget sind für die gewählte Umgebung neu festzulegen. Es fehlen eine unabhängige Prüfung, neue Aufgaben und eine gesonderte Entscheidung über den Modellbetrieb.
+**Before a Real Measurement** · R-04 and R-07 must carry the choice of application case. Search, templates, and budget must be newly defined for the selected environment. An independent review, new tasks, and a separate decision on model operation are missing.
 
-## R-10 und R-11 · Kapazität und Betrieb
+## R-10 and R-11 · Capacity and operating cost
 
-Der [Rechner](../../tools/study/scenarios.mjs) erzeugt eine Planung und drei Kostenszenarien ohne Modell- oder Dienstaufrufe. Alle Eingaben der Beispielrechnung sind Annahmen. Die [Kontrollen](../../test/scenarios.test.mjs) prüfen auch den Fall höherer laufender Kosten und fehlender Eingaben.
+The [machine](../../tools/study/scenarios.mjs) generates a plan and three cost scenarios without model or service calls. All inputs of the example calculation are assumptions. The [controls](../../test/scenarios.test.mjs) also check the case of higher running costs and missing inputs.
 
 ```sh
 node tools/study/scenarios.mjs
 node --test test/scenarios.test.mjs
 ```
 
-**R-10** · Zwölf unabhängige Gruppen, zwei Aufgaben pro Gruppe, sechs Varianten und zwei Modelle ergeben 288 geplante Erstversuche. Bei 1.024 Ausgabetokens und 90 Sekunden je Versuch ergeben sich maximal 294.912 Ausgabetokens und 7,2 Stunden reine serielle Anfragezeit zuzüglich Einrichtung und Prüfung. Keine dieser Modellanfragen wurde gestartet. Die konservative Halbbreite der Differenz über alle zwölf Gruppen beträgt vor Begrenzung rund 78 Prozentpunkte. Zusätzliche Varianten vergrößern die Zahl unabhängiger Gruppen nicht.
+**R-10** · Twelve independent groups, two tasks per group, six variants, and two models result in 288 planned initial trials. With 1.024 output tokens and 90 seconds per trial, there are a maximum of 294.912 output tokens and 7.2 hours of pure serial request time plus setup and checking. None of these model requests was started. The conservative half-width of the difference across all twelve groups is approximately 78 percentage points before limiting. Additional variants do not increase the number of independent groups.
 
-**R-11** · Beispielhaft kosten zwölf Stunden Einrichtung bei 60 Recheneinheiten pro Stunde insgesamt 720 Einheiten. Die zusätzliche monatliche Pflege kostet 60 Einheiten. Jede korrekt abgeschlossene Änderung erfordert im Beispiel bisher 15 Minuten, mit Kern 10 Minuten. Die hypothetische Differenz von fünf Einheiten pro Änderung muss die monatlichen Fixkosten zuerst ausgleichen.
+**R-11** · Example setup costs 12 hours at 60 cost units per hour, totaling 720 units. Additional monthly maintenance costs 60 units. Each correctly completed change requires 15 minutes in the example previously, with Kern requiring 10 minutes. The hypothetical difference of five units per change must first offset the monthly fixed costs.
 
-| Annahme | Änderungen pro Monat | Monatlicher Nettoeffekt | Amortisation |
+| Assumption | Changes per Month | Monthly Net Effect | Amortization |
 | --- | ---: | ---: | ---: |
-| halbe Häufigkeit | 12 | 0 | keine |
-| Ausgangswert | 24 | 60 | 12 Monate |
-| doppelte Häufigkeit | 48 | 180 | 4 Monate |
+| Half Frequency | 12 | 0 | None |
+| Baseline Value | 24 | 60 | 12 Months |
+| Double Frequency | 48 | 180 | 4 Months |
 
-`scenarios` akzeptiert `monthly` als Häufigkeit, `hourly` als gemeinsamen Stundensatz, `setupHours` und `setupOther` für einmaligen Aufwand, `extraFixed` für zusätzliche monatliche Kosten. `current` und `kern` enthalten je `minutes` einschließlich Fehlversuchen, Prüfung und Nacharbeit sowie `other` für weitere Kosten je erfolgreicher Änderung, etwa Modellbetrieb. Alle Geldbeträge müssen in derselben Einheit vorliegen. Bei nicht positivem Nettoeffekt bleibt `months` leer. Für die spätere Feldübung sind die tatsächlichen Größen je Team getrennt zu erfassen. Die Beispielrechnung bewertet keine Fehlerrisiken und begründet keine Investition.
+`scenarios` accepts `monthly` as frequency, `hourly` as common hourly rate, `setupHours` and `setupOther` for one-time effort, `extraFixed` for additional monthly costs. `current` and `kern` each contain `minutes` including failures, review, and rework plus `other` for further costs per successful change, such as model operation. All monetary values must be in the same unit. If net effect is non-positive, `months` remains empty. For later field exercises, actual sizes per team must be recorded separately. The example calculation evaluates no error risks and justifies no investment.

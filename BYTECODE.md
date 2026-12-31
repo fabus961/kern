@@ -1,24 +1,24 @@
 # KERN 01
 
-Der Compiler übersetzt Bezeichner in lokale Registeradressen und legt wiederverwendbare Literale in einem gemeinsamen Pool ab. Die VM liest direkt die numerischen Anweisungen. Der Loader validiert zuerst die Binärstruktur und die Adressen, rekonstruiert für die gemeinsame Typprüfung den ausführbaren Graphen und prüft, ob seine erneute Absenkung dieselbe Anweisungsstruktur erzeugt. Eine geladene Instanz kann mehrfach mit neuen Eingaben und Zuständen laufen.
+The compiler translates identifiers to local register addresses and stores reusable literals in a shared pool. The VM reads numerical instructions directly. The loader first validates the binary structure and addresses, reconstructs the executable graph for common type checking, and verifies if its re-elevation produces the same instruction structure. A loaded instance can run multiple times with new inputs and states.
 
-## Dateiaufbau
+## File Structure
 
-Die ersten fünf Bytes sind `4B 45 52 4E 01`. Danach folgt genau eine Liste mit sieben Einträgen in dieser Reihenfolge.
+The first five bytes are `4B 45 52 4E 01`. This is followed by exactly one list of seven entries in this order.
 
-| Index | Inhalt | Format je Eintrag |
+| Index | Content | Format per Entry |
 | ---: | --- | --- |
-| 0 | Konstanten | Zahl, Text oder boolescher Wert |
-| 1 | Eingaben | `[id,type]` |
-| 2 | Zustand | `[id,type,init,nextAddress]` |
+| 0 | Constants | Number, Text, or Boolean value |
+| 1 | Inputs | `[id,type]` |
+| 2 | State | `[id,type,init,nextAddress]` |
 | 3 | API | `[id,type,path]` |
-| 4 | Funktionen | `[id,parameters,instructions,resultAddress]` |
-| 5 | Hauptprogramm | `[id,opcode,...operands]` |
-| 6 | Ausgaben | `[id,address]` |
+| 4 | Functions | `[id,parameters,instructions,resultAddress]` |
+| 5 | Main Program | `[id,opcode,...operands]` |
+| 6 | Outputs | `[id,address]` |
 
-Typcodes 0 bis 5 stehen der Reihe nach für num, bool, str, num[], bool[] und str[]. Im Hauptprogramm werden zuerst Eingaben, dann Zustand und API-Werte in Deklarationsreihenfolge nummeriert. Darauf folgen die Anweisungen in der Reihenfolge des Quellobjekts. Jede Funktion hat einen lokalen Registersatz mit den Parametern ab Register 0. Parameter haben das Format der Eingaben. Eine negative Adresse a bezeichnet die Konstante an Position −1−a. Alle anderen Adressen bezeichnen Register.
+Type codes 0 to 5 denote num, bool, str, num[], bool[] and str[] respectively. The main program assigns register numbers to inputs, state and API values in that order. Each group follows declaration order. Instructions follow in source object order. Each function has local registers, starting with its parameters at register 0. Parameters use the same format as inputs. A negative address a refers to the constant at index −1−a. All other addresses refer to registers.
 
-| Opcode | Operationen in aufsteigender Reihenfolge |
+| Opcode | Operations in ascending order |
 | --- | --- |
 | 0–10 | add, sub, mul, div, mod, min, max, abs, floor, ceil, round |
 | 11–16 | gt, ge, lt, le, eq, ne |
@@ -26,39 +26,39 @@ Typcodes 0 bis 5 stehen der Reihe nach für num, bool, str, num[], bool[] und st
 | 22–25 | len, at, sum, range |
 | 26–29 | call, map, filter, fold |
 
-Bei den letzten vier Operationen ist der erste Operand ein nullbasierter Funktionsindex. Alle übrigen Operanden sind Adressen. Die VM startet bei den Ausgaben und Folgezuständen, löst Abhängigkeiten nach Bedarf auf und speichert berechnete Register pro Aufruf. Sie wertet unbenötigte Zweige von if, and und or nicht aus. Tests und externe Konfigurationen werden nicht kompiliert.
+For the last four operations, the first operand is a zero-based function index. All other operands are addresses. The VM starts at outputs and next states, resolves dependencies on demand and caches computed registers per call. It skips unused branches of if, and and or. Tests and external configurations are excluded from compilation.
 
-## Binäre Werte
+## Binary Values
 
-| Hex | Darstellung |
+| Hex | Representation |
 | --- | --- |
-| 00–7F | Ganzzahl von 0 bis 127 |
-| 80–BF | UTF-8-Text mit Länge in Bytes gleich Tag minus 80 hex |
-| C0–DF | Liste mit Tag minus C0 hex Elementen |
-| E0–EF | Objekt mit Tag minus E0 hex Schlüssel-Wert-Paaren |
+| 00–7F | Integer from 0 to 127 |
+| 80–BF | UTF-8 text with length in bytes equal to Tag minus 80 hex |
+| C0–DF | List with Tag minus C0 hex elements |
+| E0–EF | Object with Tag minus E0 hex key-value pairs |
 | F0, F1, F2 | null, false, true |
-| F3 | 128 plus vorzeichenlose LEB128-Zahl |
-| F4 | −1 minus vorzeichenlose LEB128-Zahl |
-| F5 | Endliche IEEE-754-Zahl mit 64 Bit, Little Endian |
-| F6, F7, F8 | Langer Text, Liste, Objekt mit vorangestellter LEB128-Länge |
-| F9 | Text mit isolierten Surrogaten, Anzahl UTF-16-Codeeinheiten als LEB128 und Nutzdaten in UTF-16LE |
-| FA–FF | Reserviert |
+| F3 | 128 plus unsigned LEB128 number |
+| F4 | −1 minus unsigned LEB128 number |
+| F5 | Finite IEEE-754 number with 64 bits, Little Endian |
+| F6, F7, F8 | Long text, list, object with preceding LEB128 length |
+| F9 | Text with isolated surrogates, count of UTF-16 code units as LEB128 and payload data in UTF-16LE |
+| FA–FF | Reserved |
 
-Objektschlüssel sind Texte. Die Länge von UTF-8-Texten zählt Bytes. Listen zählen Elemente, Objekte zählen Paare. Ganze Zahlen im sicheren JavaScript-Bereich werden mit den Ganzzahl-Tags gespeichert, außer negativer Null. Der Decoder prüft unter anderem die Grenzen von 4 MiB, 160 Containerebenen, einer Million Werten einschließlich Objektschlüsseln und 32.768 UTF-16-Codeeinheiten je Text.
+Object keys are texts. The length of UTF-8 texts counts bytes. Lists count elements, objects count pairs. Integers in the safe JavaScript range are stored with integer tags, except for negative zero. The decoder checks limits such as 4 MiB, 160 container levels, one million values including object keys, and 32,768 UTF-16 code units per text.
 
-## Feste Referenzen für Version 1
+## Fixed References for Version 1
 
-Die [Kompatibilitätstests](test/compatibility.test.mjs) enthalten zwei von Hand kodierte Dateien. Die erste berechnet `round(x)`. Die zweite liest den Zustand `s` (anfangs 10) und die Antwort `a.data[0]`. Funktion `f` zieht den Messwert vom Zustand ab. Register 2 liefert die Differenz, Register 3 addiert die Konstante 1 für den Folgezustand. Bei Messwerten 3 und 5 folgen die Ausgaben 7 und 3 sowie die Zustände 8 und 4.
+The [compatibility tests](test/compatibility.test.mjs) include two manually coded files. The first calculates `round(x)`. The second reads the state `s` (initially 10) and the answer `a.data[0]`. Function `f` subtracts the measurement from the state. Register 2 provides the difference, register 3 adds the constant 1 for the next state. For measurements 3 and 5, the outputs are 7 and 3, and the states are 8 and 4 respectively.
 
-Diese Vektoren bleiben für Leser der Version 1 unverändert. Eine inkompatible Änderung benötigt eine eigene Version und einen dokumentierten Umstieg.
+These vectors remain unchanged for readers of version 1. An incompatible change requires a new version and documented migration.
 
-## Kompatibilität in 1.1
+## Compatibility in 1.1
 
-Der [ursprüngliche Compiler](https://github.com/fabus961/kern/tree/944815bd593eee48ad8aeba1ec58cfe347cdd5b4) hat die fünf [historischen Abbilder](test/fixtures/kern-1.0.json) aus den damaligen Beispielen erzeugt. Die damalige VM lieferte für die zugehörigen Eingaben und den Monitor-Mock Ausgaben, Schrittzahlen und den Folgezustand. Die Kompatibilitätsprüfung für 1.1 lädt diese Bytes direkt in JavaScript und Python und prüft die gespeicherten Werte. Eine Rückübersetzung mit erneuter Kompilierung muss dieselben Bytes liefern. Erzeuge die historischen Abbilder bei Änderungen am Compiler nicht neu.
+The [original compiler](https://github.com/fabus961/kern/tree/944815bd593eee48ad8aeba1ec58cfe347cdd5b4) generated the five [historical images](test/fixtures/kern-1.0.json) from the examples at that time. The VM at that time provided inputs, monitor mock outputs, step counts, and the next state for the associated data. The compatibility check for 1.1 loads these bytes directly into JavaScript and Python to verify the stored values. A retranslation with recompilation must produce the same bytes. Do not regenerate the historical images when changing the compiler.
 
-Für ein Update von 1.0 auf 1.1 ist keine Bytecode-Migration erforderlich. Bewahre die Quellen mit Tests und die ursprünglichen Binärdateien für den Rückweg auf. Eine fremde Versionskennung wird vor der Ausführung abgelehnt. Ändere das Versionsbyte nie von Hand. Weitere Formatgenerationen und deren Unterstützungsdauer sind noch nicht festgelegt.
+No bytecode migration is required for an update from 1.0 to 1.1. Preserve the sources with tests and the original binary files for the return path. Execution rejects a foreign version identifier. Never change the version byte manually. Further format generations and their support duration are not yet defined.
 
-## Reproduzieren
+## Reproduction
 
 ~~~sh
 node cli.mjs compile examples/monitor.kern.json monitor.kbc
@@ -66,9 +66,9 @@ node cli.mjs disasm monitor.kbc
 node cli.mjs decompile monitor.kbc
 ~~~
 
-Bei den fünf mitgelieferten Programmen ergeben sich die folgenden Größen. Verglichen wird mit kompaktem JSON ohne Tests. Die Dateigröße erlaubt keine Aussage zum Tokenverbrauch eines Sprachmodells.
+For the five included programs, the following sizes result. Comparison is made against compact JSON without tests. File size does not allow a statement about the token consumption of a language model.
 
-| Beispiel | JSON in Byte | KBC in Byte |
+| Example | JSON in Byte | KBC in Byte |
 | --- | ---: | ---: |
 | NAS-Sync | 354 | 149 |
 | Upload | 386 | 175 |
@@ -76,20 +76,20 @@ Bei den fünf mitgelieferten Programmen ergeben sich die folgenden Größen. Ver
 | Latenz | 460 | 170 |
 | Monitor | 629 | 227 |
 
-## Python-Prüfung für KERN 01
+## Python Check for KERN 01
 
-Der [Python-Leser](src/kern_vm.py) prüft den vollständigen typisierten Aufbau vor der Ausführung. `validate(bytes)` liefert Anzahlen der sieben Tabellen. Ungültige Eingaben führen zu `Fault` mit dem Code `BYTECODE`. Die [Vergleichstests](test/python.test.mjs) prüfen für 365 Abbilder, ob Python und Node dieselbe Ladeentscheidung treffen. Sie enthalten alle Operationsbeispiele, erzeugte Graphen und beschädigte Abbildungen.
+The [Python reader](src/kern_vm.py) validates the complete typed structure before execution. `validate(bytes)` returns the counts of the seven tables. Invalid inputs result in `Fault` with code `BYTECODE`. The [comparison tests](test/python.test.mjs) verify for 365 images whether Python and Node make the same loading decision. They contain all operation examples, generated graphs, and damaged images.
 
 ```sh
 node cli.mjs compile examples/batch.kern.json batch.kbc
 python3 -B -c "from pathlib import Path; from src.kern_vm import validate; print(validate(Path('batch.kbc').read_bytes()))"
 ```
 
-Die Bibliothek benötigt Python ab 3.10. Sie erwartet ein vollständiges KERN-01-Abbild mit höchstens 4 MiB. Objekte und null haben im typisierten Programmabbild keine zulässige Position und werden direkt verworfen. Die Binärversion ändert sich durch diesen Leser nicht.
+The library requires Python 3.10 or higher. It expects a complete KERN-01 image with a maximum size of 4 MiB. Objects and null have no valid position in the typed program image and are rejected directly. The binary version does not change due to this reader.
 
-## Bytecode in Python ausführen
+## Execute Bytecode in Python
 
-Kompiliere vorab die Datei `batch.kbc` wie oben und starte im Projektordner eine Python-Sitzung. Du kannst dieselbe geladene Funktion beliebig oft aufrufen. Node wird zur Ausführung nicht benötigt.
+Compile the file `batch.kbc` in advance as shown above and start a Python session in the project folder. You can call the same loaded function arbitrarily many times. Node is not needed for execution.
 
 ```python
 from pathlib import Path
@@ -101,6 +101,6 @@ assert first["out"] == {"parts": [1, 1, 2], "total": 4}
 assert run({"sizes": []})["out"]["total"] == 0
 ```
 
-`load(blob)` validiert das gesamte Programm. Jeder Aufruf erhält neue Register und ein eigenes Schritt- und Datenbudget. Mit `trace=True` enthält die Antwort die ausgeführten Hauptknoten und gegebenenfalls `sources`. Übergib den letzten Folgezustand explizit mit `state=antwort["state"]`. Ein Programm mit API-Bindungen erhält synthetische Antworten als `mock`. Python öffnet keine Dienste und speichert keinen Zustand. Übernimm einen Folgezustand erst nach erfolgreicher Rückgabe.
+`load(blob)` validates the entire program. Each call receives new registers and its own step and data budget. With `trace=True`, the response contains the executed main nodes and optionally `sources`. Pass the last next state explicitly with `state=antwort["state"]`. A program with API bindings receives synthetic answers as `mock`. Python opens no services and stores no state. Take over a next state only after successful return.
 
-Fehler haben `Fault.code` und `Fault.path`. Bei ungültigem Bytecode bleibt der Pfad leer. Die [Tests](test/python.test.mjs) prüfen alle 30 Operationen, Unicode, verzögerte Zweige, Aufrufe, Schleifen über Listen, Zustandsfolgen und Grenzfälle. Zahlen werden als IEEE-754-Doppelwerte berechnet. Die Aufrufer begrenzen die Größe der Eingabedatei vor dem Lesen und übergeben ausschließlich JSON-kompatible Werte. Für fremde Programme ist zusätzlich eine äußere Ausführungsgrenze erforderlich.
+Errors have `Fault.code` and `Fault.path`. For invalid bytecode, the path remains empty. The [tests](test/python.test.mjs) verify all 30 operations, Unicode, delayed branches, calls, loops over lists, state sequences, and edge cases. Numbers are calculated as IEEE-754 doubles. Callers limit the input file size before reading and pass only JSON-compatible values. For foreign programs, an outer execution limit is additionally required.

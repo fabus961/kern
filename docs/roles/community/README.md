@@ -1,28 +1,32 @@
 # Community
 
-[Alle Rollen](../README.md) · [Verhaltenskodex](../../../CODE_OF_CONDUCT.md) · [Beitragsweg](../../../CONTRIBUTING.md)
+[All Roles](../README.md) · [Code of Conduct](../../../CODE_OF_CONDUCT.md) · [Contribution Guide](../../../CONTRIBUTING.md)
 
-Du hilfst anderen, eine Beobachtung so einzugrenzen, dass sie sich erklären oder nachstellen lässt. Prüfe bei möglichen Sicherheitsproblemen zuerst den [vertraulichen Meldeweg](../../../SECURITY.md). Bitte bei gewöhnlichen Fragen um ein minimales Beispiel mit erfundenen Daten. Eine vollständige Sitzung kann Eingaben, Antworten und Zustand enthalten.
+You help others narrow down an observation so that it can be explained or reproduced. Check the [confidential reporting path](../../../SECURITY.md) first for potential security issues. Please ask for a minimal example with fictional data for ordinary questions. A complete session may contain inputs, outputs, and state.
 
-## Auftrag nach 1.2.0
+## Assignment after 1.2.0
 
-**[R-04](../../../ROADMAP.md#arbeitsplan-nach-120) · Auswahl und Gegenbeispiele**
+**[R-04](../../../ROADMAP.md#work-plan-after-120) · Selection and Counterexamples**
 
-Berücksichtige nach Freigabe zur Kontaktaufnahme auch Personen, die heute mit einer Tabelle oder Funktion zufrieden sind. Verwende dieselben offenen Fragen. Bitte um freiwillige Teilnahme, erläutere Verwendung und Löschtermin und sammle keine Dateien der Teams.
+After approval for contact, also consider people who are satisfied with a table or function today. Use the same open questions. Ask for voluntary participation, explain usage and deletion date, and do not collect team files.
 
-**Übergabe** · Übergib Produkt nur die benötigten zusammengefassten Angaben zur Auswahl und zu Gegenbeispielen. Markiere eine einseitige Auswahl. Fehlt die Zustimmung, entfallen Aufzeichnung und Verwendung der Angaben.
+**Handover** · Hand over the product only the necessary summarized information for selection and counterexamples. Mark a one-sided selection. If consent is missing, recording and use of the information are void.
 
-[Prüfblätter und Entscheidungsregeln](../../decisions/research-plan.md) · [Weitere Aufträge](../README.md#aufträge-nach-120)
+[Checklists and Decision Rules](../../decisions/research-plan.md) · [Further Assignments](../README.md#responsibilities-and-handoffs)
 
-## Beispiel für eine Rückfrage
+## Example for a Follow-up Question
 
-„Wieso steht der Zähler nach jedem Start wieder auf eins?“ Kläre, ob die Person den Editor oder die CLI verwendet und ob der Zustand zwischen den Läufen gespeichert wurde. Für die CLI lässt sich das erwartete Verhalten ohne echten Dienst zeigen.
+"Why does the counter reset to one after every start?" Clarify whether the person uses the editor or CLI and if state is saved between runs. For the CLI, the expected behavior can be demonstrated without a real service.
 
 ```sh
 node cli.mjs run examples/monitor.kern.json examples/monitor.input.json --mock examples/monitor.mock.json
 npm run demo
 ```
 
-Der erste Aufruf startet bei den im Programm festgelegten Werten. Die [Demo](../../../tools/demo.mjs) verwendet für zwei Läufe dieselbe temporäre Zustandsdatei. Dadurch steigt `runs` von 1 auf 2.
+The first call starts with values fixed in the program. The [Demo](../../../tools/demo.mjs) uses the same temporary state file for two runs. Consequently, `runs` increases from 1 to 2.
 
-Bei erwarteter Funktion verweise auf den [Leitfaden](../../users/README.md). Bei einer Abweichung gib Version, Umgebung, Befehl, erwarteten Wert und bereinigtes Ergebnis an [QA](../qa/README.md) weiter. Wiederkehrende Missverständnisse sind ein Anlass, mit der [Dokumentation](../documentation/README.md) ein Beispiel für die Fehlersuche zu ergänzen.
+For expected functionality, refer to the [Guide](../../users/README.md). In case of deviation, provide version, environment, command, expected value, and cleaned result to [QA](../qa/README.md). Recurring misunderstandings are a reason to add an example for debugging to the [Documentation](../documentation/README.md).
+
+## Current responsibilities
+
+**R-04, R-16** · Recruit only after authorization. Include satisfied users and collect voluntary feedback. Give Product anonymized counts, objections and selection limits. Direct withdrawal requests privately to Operations.

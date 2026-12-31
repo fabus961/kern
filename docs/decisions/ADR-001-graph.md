@@ -1,24 +1,24 @@
-# ADR-001 · Ein typisierter Graph als Quellprogramm
+# ADR-001 · A Typed Graph as Source Program
 
-**Status** — In Kern 1 umgesetzt. [Entscheidungen](README.md) · [Roadmap](../../ROADMAP.md)
+**Status** — Implemented in Kern 1. [Decisions](README.md) · [Roadmap](../../ROADMAP.md)
 
-## Ausgangsfrage
+## Problem Statement
 
-Wie kann ein Werkzeug erkennen, welche Daten eine Ausgabe benötigt und welche Stelle sich gezielt ändern lässt? Beim [Upload-Beispiel](../../examples/upload.kern.json) hängt die Entscheidung für mehrere Blöcke von der Bedingung im Knoten `chunked` ab. Genau bei 50 MB soll noch die direkte Variante gelten.
+How can a tool identify which data an output requires and which location is specifically modifiable? In the [Upload Example](../../examples/upload.kern.json), the decision for multiple blocks depends on the condition in the node `chunked`. The direct variant should still apply exactly at 50 MB.
 
-## Entscheidung
+## Decision
 
-Ein JSON-Objekt beschreibt den Graphen. Jede lokale ID bezeichnet einen Wert. Ein `let`-Eintrag ist eine flache Operation mit typisierten Operanden. Lokale Funktionen haben eigene Namen für ihre Parameter und Knoten. Die Prüfung umfasst auch unbenutzte Zweige. Die VM wertet bei `if`, `and` und `or` nur die benötigten Operanden aus.
+A JSON object describes the graph. Each local ID denotes a value. A `let` entry is a flat operation with typed operands. Local functions have their own names for parameters and nodes. The review also covers unused branches. The VM evaluates only required operands for `if`, `and`, and `or`.
 
-Dadurch darf eine Division im inaktiven Zweig stehen. Eine unbekannte Referenz im selben Zweig ist bereits vor der Ausführung ein Fehler. Zustandsübergänge verbinden getrennte Läufe. Innerhalb eines Laufs bleiben zyklische Abhängigkeiten und Rekursion ausgeschlossen.
+Consequently, a division may exist in an inactive branch. An unknown reference within the same branch is already an error before execution. State transitions connect separate runs. Within a run, cyclic dependencies and recursion are excluded.
 
-## Was ein kleiner Eingriff garantiert
+## Guarantees of a targeted change
 
-1. `slice` verfolgt die möglichen Abhängigkeiten einer Ausgabe einschließlich Funktionen und beider Alternativen einer Verzweigung. Die Projektion übernimmt für die Ausgabe relevante Tests. Benötigte Zustandsfelder behalten ihren Wert. Aussagen über andere Ausgaben oder spätere Läufe können entfallen.
-2. `patch` adressiert einen vorhandenen Knoten über `id` und gegebenenfalls `fn`. `was` beschreibt die erwartete bisherige Operation. `set` liefert die neue Operation. Die Laufzeit prüft alle Änderungen auf einer Kopie des vollständigen Programms und führt die eingebetteten Tests aus.
-3. Ein abweichendes `was` löst `STALE` aus. Eine unabhängige Änderung an einem anderen Knoten kann der lokale Vergleich übersehen. Auch ein Programm ohne Tests kann die Typprüfung bestehen. Prüfe deshalb den Gesamtstand und die fachlichen Randfälle.
+1. `slice` traces possible dependencies of an output, including functions and both alternatives of a branch. The projection assumes relevant tests for the output. Required state fields retain their values. Assertions about other outputs or later runs may be omitted.
+2. `patch` addresses an existing node via `id` and optionally `fn`. `was` describes the expected previous operation. `set` provides the new operation. The runtime checks all changes on a copy of the complete program and executes embedded tests.
+3. A deviating `was` triggers `STALE`. An independent change in another node may be overlooked by the local comparison. Even a program without tests can pass type checking. Therefore, check the overall status and domain-specific edge cases.
 
-### Reproduzierbares Beispiel
+### Reproducible Example
 
 ~~~sh
 node cli.mjs slice examples/upload.kern.json mode
@@ -26,18 +26,18 @@ node cli.mjs patch examples/upload.kern.json examples/upload.patch.json
 node --test test/properties.test.mjs test/runtime.test.mjs
 ~~~
 
-Der Beispielpatch tauscht die Operanden und kehrt die Vergleichsrichtung um. Er erhält die Regel. Eine Änderung von `gt` zu `ge` würde am Grenzfall 50 eine andere Ausgabe erzeugen. Das Beispiel zeigt auch, warum eine gute Anforderung einen Grenzfall nennt.
+The example patch swaps operands and reverses the comparison direction. It preserves the rule. A change from `gt` to `ge` would produce a different output at the boundary case 50. The example also illustrates why a good requirement specifies a boundary case.
 
-## Abgewogene Alternativen
+## Balanced Alternatives
 
-| Alternative | Gewinn | Kosten für diesen Anwendungsfall |
+| Alternative | Benefit | Cost for this Application Case |
 | --- | --- | --- |
-| Freier JavaScript-Quelltext | Viele Bibliotheken, vertraute Syntax und breite Werkzeuge | Dynamische Namen und Seiteneffekte erschweren das Ableiten einer vollständigen Abhängigkeitsliste. |
-| Verschachtelte Ausdrucksbäume | Kurze Ausdrücke stehen kompakt beieinander. | Teilbäume ohne eigene ID sind bei Umstrukturierungen schwerer stabil zu adressieren. |
-| Benannte, flache Knoten | Benutzung, Typ und Ziel einer Änderung lassen sich separat prüfen. | Kleine Regeln brauchen mehr Bezeichner. JSON enthält zusätzliche Strukturzeichen. |
+| Free JavaScript Source Text | Many libraries, familiar syntax, and broad tools | Dynamic names and side effects complicate deriving a complete dependency list. |
+| Nested Expression Trees | Short expressions stand compactly together | Subtrees without their own ID are harder to address stably during restructuring. |
+| Named, flat nodes | Check the type, uses and target of a change separately. | Small rules need more names. JSON adds structural characters. |
 
-## Folgen und erneute Prüfung
+## Consequences and Re-evaluation
 
-Fachliche Korrektheit braucht unabhängige Erwartungen. Ein möglicher Kontextvorteil wird in [ADR-004](ADR-004-evaluation.md) geprüft. Falls sich wiederkehrende Aufgaben wegen fehlender zusammengesetzter Typen oder Module nur mit erheblichen Umwegen ausdrücken lassen, sollte K-14 solche Fälle sammeln und die Folgen für Prüfung und Ausschnitte untersuchen.
+Domain correctness requires independent expectations. A potential context advantage is reviewed in [ADR-004](ADR-004-evaluation.md). If recurring tasks can only be expressed with significant detours due to missing composite types or modules, K-14 should collect such cases and investigate the consequences for testing and slicing.
 
-**Nachlesen** — [Laufzeit](../../src/kern.mjs), [Schema](../../kern.schema.json), [Teilausschnitte mit Zustand](../../test/vm.test.mjs).
+**Read More** — [Runtime](../../src/kern.mjs), [Schema](../../kern.schema.json), [State Fragments](../../test/vm.test.mjs).

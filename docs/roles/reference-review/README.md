@@ -1,24 +1,28 @@
-# Unabhängige Fachprüfung
+# Independent domain review
 
-[Alle Rollen](../README.md) · [Forschungsreview](../../decisions/research-review.md) · [S1](../../decisions/study.md)
+[All Roles](../README.md) · [Research Review](../../decisions/research-review.md) · [S1](../../decisions/study.md)
 
-Du stehst für die fachliche Erwartung unabhängig vom Programm. Die Rolle muss für die betreffende Aufgabe eine andere Person als die Verfasserin oder der Verfasser übernehmen. Ein zweiter Modellaufruf oder eine andere Kennung reicht dafür nicht.
+You represent the expectation of technical independence from the program. The role must be assigned to a person other than the author or authors of the task. A second model call or another identifier is insufficient for this purpose.
 
-## Auftrag nach 1.2.0
+## Assignment after 1.2.0
 
-**[R-10, R-13](../../../ROADMAP.md#arbeitsplan-nach-120) · Blind berechnete Sollwerte**
+**[R-10, R-13](../../../ROADMAP.md#work-plan-after-120) · Blindly calculated expected values**
 
-Berechne als zweite Person alle Ausgaben und Folgezustände aus dem Aufgabenblatt ohne Kenntnis der Lösungen. Prüfe erlaubte Zugriffe und vermerke unklare Anforderungen, bevor du mit der aufgabenerstellenden Person sprichst.
+Calculate as a second person all outputs and next states from the task sheet without knowledge of the solutions. Check allowed accesses and note unclear requirements before speaking with the task creator.
 
-**Übergabe** · Gib das unveränderte Prüfblatt mit ausgefüllten Sollfeldern privat an Forschung zurück. Offene Abweichungen, bekannte Lösungen und eigene Aufgaben schließen eine unabhängige Freigabe aus.
+**Handover** · Submit the unmodified test sheet with filled expected value fields privately to Research. Open deviations, known solutions, and your own tasks exclude an independent approval.
 
-[Prüfblätter und Entscheidungsregeln](../../decisions/research-plan.md) · [Weitere Aufträge](../README.md#aufträge-nach-120)
+[Test sheets and decision rules](../../decisions/research-plan.md) · [Further assignments](../README.md#responsibilities-and-handoffs)
 
-## So prüfst du das Blatt
+## How to review the sheet
 
-1. Nimm bei S1 nur das [leere Prüfblatt](../../decisions/study.md#unabhängige-prüfung-vorbereiten) entgegen. Du brauchst weder Quellcode noch Modellantworten, Varianten, Werte der ersten Person oder Zugang zur Ausführung. Wenn etwas davon sichtbar ist, melde den Fall vor der Bearbeitung.
-2. Lies die fachliche Anweisung. Rechne Randwerte, Gleichstand, leere Listen und die Abfolge der Zustände selbst aus. Nutze Papier oder eine von Kern unabhängige Rechnung. Beginne beim vorgegebenen Startzustand. Verwende bei jedem weiteren Fall den vorher errechneten Folgezustand.
-3. Trage in jeder Zeile genau `out` und `next` ein. Lasse leere Zustände als `{}` stehen. Behalte IDs, Reihenfolge und Eingaben bei. Halte Annahmen und erforderliche Zugriffe getrennt im privaten Prüfprotokoll fest. S1 hat dafür keine eigenen Antwortfelder.
-4. Übermittle das Ergebnis vor dem Abgleich und bewahre die erste Fassung privat gemäß Löschplan auf. Bei einer Abweichung kläre zuerst den Wortlaut, dokumentiere Ursache und Entscheidung und berechne die betroffenen Folgen erneut. Veränderte Anforderungen brauchen eine neue Version und eine erneute Prüfung.
+1. Accept only the [empty test sheet](../../decisions/study.md#prepare-independent-verification) for S1. You need neither source code nor model answers, variants, values from the first person, nor access to execution. If any of these is visible, report the case before processing.
+2. Read the technical instruction. Calculate boundary values, equality states, empty lists, and the sequence of states yourself. Use paper or a calculation independent of Kern. Start with the given initial state. For each subsequent case, use the previously calculated next state.
+3. Enter exactly `out` and `next` in each line. Leave empty states as `{}`. Keep IDs, order, and inputs intact. Record assumptions and required accesses separately in a private review protocol. S1 has no dedicated answer fields for this purpose.
+4. Submit the result before comparison and keep the first version privately according to the deletion plan. In case of a deviation, clarify the wording first, document the cause and decision, and recalculate the affected consequences. Changed requirements need a new version and a re-review.
 
-**Abgabe** · Kennung des Blatts, geprüfte Familien, Fallzahl, Abweichungen vor und nach Klärung, ausgeschlossene Fälle, Bestätigung der unabhängigen Berechnung und Datum. Dokumentiere aufgetretene Einsicht in Lösungen. Betroffene Fälle dürfen nicht als blind geprüft zählen. Die [Forschung](../research/README.md) prüft anschließend technisch die Vollständigkeit. Die Projektverantwortung entscheidet über den Einsatz.
+**Submission** · Identifier of the sheet, reviewed families, number of cases, deviations before and after clarification, excluded cases, confirmation of independent calculation, and date. Document any insight into solutions that occurred. Affected cases may not count as blind review. [Research](../research/README.md) will then technically verify completeness. Project responsibility decides on deployment.
+
+## Current responsibilities
+
+**R-10, R-13, R-24** · Calculate expected results blind to proposed solutions. Exclude authors of those tasks. Give Research a private signed-off worksheet, discrepancies and exclusions. Unresolved cases block use.

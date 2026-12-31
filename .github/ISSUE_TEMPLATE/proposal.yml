@@ -1,37 +1,43 @@
-name: Änderung vorschlagen
-description: Einen Anwendungsfall, eine Verbesserung oder eine neue Funktion beschreiben.
-title: "[Vorschlag] "
+name: Proposal
+description: Describe a use case and a measurable improvement.
+title: "[Proposal] "
 body:
   - type: markdown
     attributes:
       value: |
-        Prüfe vorab die [Roadmap](https://github.com/fabus961/kern/blob/main/ROADMAP.md). Verwende nur öffentliche Beispieldaten. Für Sicherheitsprobleme gilt der [vertrauliche Meldeweg](https://github.com/fabus961/kern/blob/main/SECURITY.md).
+        This issue is public. Write in English and use synthetic examples. Leave out personal data, credentials and sessions. Use [private reporting](https://github.com/fabus961/kern/blob/main/SECURITY.md) for security concerns.
   - type: textarea
     id: need
     attributes:
-      label: Welche Aufgabe möchtest du lösen?
-      description: Wer braucht die Änderung und an welcher Stelle hilft das bisherige Verhalten zu wenig?
+      label: What are you trying to do?
+      description: Who needs this? Explain what is difficult today.
     validations:
       required: true
   - type: textarea
     id: outcome
     attributes:
-      label: Woran erkennt man die Verbesserung?
-      description: Ein Beispiel mit Eingabe, erwartetem Ergebnis und einem Grenzfall hilft bei der Abnahme.
+      label: How can we tell it works?
+      description: Include an input, expected result and boundary case.
     validations:
       required: true
   - type: textarea
     id: options
     attributes:
-      label: Welche Lösungswege kommen infrage?
-      description: Beschreibe deinen Vorschlag und gegebenenfalls eine einfachere Alternative.
+      label: Which alternatives have you considered?
+      description: Describe the change and a simpler option.
+    validations:
+      required: false
   - type: textarea
     id: impact
     attributes:
-      label: Welche Auswirkungen erwartest du?
-      description: Berücksichtige vorhandene Programme, Laufzeitdaten, Berechtigungen oder geänderte Bedienwege.
+      label: What would change?
+      description: Consider existing programs, data, permissions and interaction.
+    validations:
+      required: false
   - type: input
     id: related
     attributes:
-      label: Passende Roadmap-ID, Entscheidung oder bestehendes Issue
-      placeholder: K-10
+      label: Related roadmap item, decision or issue
+      description: For example K-10.
+    validations:
+      required: false

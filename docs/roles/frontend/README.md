@@ -1,28 +1,32 @@
-# Frontend
+# Frontend and website
 
-[Alle Rollen](../README.md) · [Editorlogik](../../../web/app.js) · [HTML-Vorlage](../../../web/index.html) · [Styles](../../../web/style.css)
+[All Roles](../README.md) · [Editor Logic](../../../web/app.js) · [HTML Template](../../../web/index.html) · [Styles](../../../web/style.css)
 
-Du verbindest Editor, Graph, Protokoll und Laufzeit. Bearbeite die Quellen in `web/`. Der [Build](../../../tools/build.mjs) erzeugt daraus die eigenständig nutzbare HTML-Datei und bindet Beispiele und Modellanleitung ein.
+You connect the Editor, Graph, Protocol, and Runtime. Edit sources in `web/`. The [Build](../../../tools/build.mjs) generates a standalone HTML file from these sources, integrating examples and model instructions.
 
-## Auftrag nach 1.2.0
+## Assignment after 1.2.0
 
-**[R-08](../../../ROADMAP.md#arbeitsplan-nach-120) · Reproduzierbarer Prüfablauf**
+**[R-08](../../../ROADMAP.md#work-plan-after-120) · Reproducible Test Run**
 
-Prüfe die [isolierte Prüfübung](../../decisions/rehearsals.md#prüfübung-im-browser) mit `node tools/browser/review.mjs` offline und mit der Website-URL als Argument online. Stelle eine feste Editorversion mit denselben Aufgaben online und offline bereit. Prüfe, ob betroffene Ausgaben, Folgezustand, Testergebnis und Zurücksetzen per Tastatur und Screenreader erreichbar sind. Entferne Hinweise auf versteckte Fehler aus den Aufgaben.
+Check the [isolated test exercise](../../decisions/rehearsals.md#browser-review-exercise) offline with `node tools/browser/review.mjs` and online with the website URL as an argument. Provide a fixed Editor version with identical tasks for both online and offline environments. Verify that affected outputs, state transitions, test results, and reset functionality are accessible via keyboard and screen reader. Remove hints about hidden errors from the tasks.
 
-**Übergabe** · Gib Design Version, Bedienfolge und bekannte Hürden. Protokolliere keine Programme oder Nutzungsdaten im Hintergrund. Bei abweichenden Inhalten, verlorener Eingabe oder fehlendem Fokus korrigiere zuerst den Ablauf und kennzeichne betroffene Sitzungen.
+**Handover** · Provide Design Version, Operation Sequence, and Known Obstacles. Do not log programs or usage data in the background. If content deviates, input is lost, or focus is missing, correct the sequence first and mark affected sessions.
 
-[Prüfblätter und Entscheidungsregeln](../../decisions/research-plan.md) · [Weitere Aufträge](../README.md#aufträge-nach-120)
+[Test Sheets and Decision Rules](../../decisions/research-plan.md) · [Further Assignments](../README.md#responsibilities-and-handoffs)
 
-## Vorschau und Ausführen unterscheiden
+## Preview and Execute are Distinct
 
-Prüfe am API-Monitor, wann `execute` die Werte in `texts.context` ändert. Eine automatische Vorschau darf die Zähler nicht weiterstellen. Ein Klick auf **Ausführen** übernimmt bei erfolgreicher Berechnung und bestandenen Tests genau einen Folgezustand.
+Check the API Monitor to see when `execute` modifies values in `texts.context`. An automatic preview must not send further counters. A click on **Execute** assumes exactly one state transition upon successful calculation and passed tests.
 
 ```sh
 npm run build
 node --test test/editor.test.mjs
 ```
 
-Öffne anschließend [Kern.html](../../../Kern.html) lokal. Prüfe beim Monitor unter **Laufzeit**, dass `runs` vor dem ersten Klick 0 und danach 1 ist. Wechsle zwischen Datenfluss und Protokoll. Der Wert muss 1 bleiben. Teste **Startwerte** und kontrolliere das erneute Laden einer zuvor exportierten Sitzung ausschließlich mit Beispieldaten.
+Then open [Kern.html](../../../Kern.html) locally. In the Monitor under **Runtime**, verify that `runs` is 0 before the first click and 1 afterwards. Switch between Data Flow and Protocol. The value must remain 1. Test **Initial Values** and control reloading a previously exported session exclusively with sample data.
 
-Die [Editortests](../../../test/editor.test.mjs) simulieren Bedienelemente. Prüfe Fokus, Scrollen und Darstellung im Browser mit [Design](../design/README.md). Ändern sich Schaltflächen, Dateiformate oder Speicherzeitpunkte, aktualisiere den [Nutzerleitfaden](../../users/README.md) und ergänze den Ablauf im Test.
+The [Editor Tests](../../../test/editor.test.mjs) simulate UI elements. Check focus, scrolling, and rendering in the browser with [Design](../design/README.md). If buttons, file formats, or timestamps change, update the [User Guide](../../users/README.md) and extend the sequence in the test.
+
+## Current responsibilities
+
+**R-08, R-17, R-24** · Maintain editor, website, local exercises and language parity. Give Design and QA reproducible browser steps, widths and revision IDs. Keep exercises local.

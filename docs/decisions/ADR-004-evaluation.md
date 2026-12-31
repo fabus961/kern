@@ -1,63 +1,63 @@
-# ADR-004 · Blindvergleich für KI-gestützte Programmänderungen
+# ADR-004 · Blind comparison for AI-assisted program changes
 
-**Status** — Der [technische Pilot](pilot.md) enthält Messungen zu [Vollprogrammen](pilot-results.md) und [Ausschnitten](pilot-patches.md). Die unabhängige Hauptstudie bleibt offen. [Entscheidungen](README.md) · [Roadmap](../../ROADMAP.md)
+**Status** — The [technical pilot](pilot.md) contains measurements for [full programs](pilot-results.md) and [excerpts](pilot-patches.md). The independent main study remains open. [Decisions](README.md) · [Roadmap](../../ROADMAP.md)
 
-## Die zu prüfende Aussage
+## The statement to be tested
 
-Kern soll einer KI helfen, korrekte Programme zu erzeugen und bestehende Regeln mit wenig Kontext zu ändern. Dafür sind drei Fragen getrennt zu beantworten.
+Kern is intended to help an AI generate correct programs and modify existing rules with little context. Three questions must be answered separately.
 
-1. **Korrektheit** — Wie häufig erfüllt der erste Versuch alle verdeckten Anforderungen?
-2. **Änderungssicherheit** — Wie häufig verändert eine angeforderte Änderung unbeabsichtigt andere Ausgaben, API-Anforderungen oder spätere Zustände?
-3. **Aufwand** — Wie viele Tokens, Werkzeugaufrufe und wie viel Zeit kostet eine korrekt abgeschlossene Aufgabe einschließlich Fehlversuchen?
+1. **Correctness** — How often does the first attempt satisfy all hidden requirements?
+2. **Change safety** — How often does a requested change unintentionally alter other outputs, API requirements, or later states?
+3. **Effort** — How many tokens, tool calls, and how much time does a correctly completed task, including failed attempts, cost?
 
-Ein kleineres Binärprogramm beantwortet keine dieser Fragen. Die [Latenzregel](../../test/generation.test.mjs) belegt, dass ein einzelnes erzeugtes Programm seine Referenzfälle besteht. Ihre 1.024 Datensätze sind keine 1.024 unabhängigen Generierungen.
+A smaller binary program answers none of these questions. The [latency rule](../../test/generation.test.mjs) proves that a single generated program passes its reference cases. Your 1,024 datasets are not 1,024 independent generations.
 
-## Welche Vergleiche fair sind
+## Which comparisons are fair
 
-| Vergleich | Konstante Bedingungen | Geänderte Bedingung |
+| Comparison | Constant conditions | Changed condition |
 | --- | --- | --- |
-| R-01 · Neuentwicklung | Gleiche Spezifikation, Ein- und Ausgabedaten, sichtbare Beispiele, Modellversion, Werkzeugrechte und Zeitbudget | Ausführbares Kern-JSON oder eine JavaScript-Funktion mit demselben Datenvertrag |
-| R-01 · Bestehende Regel ändern | Fachlich äquivalente Ausgangsprogramme, unveränderte Referenzfälle, gleiche Änderungsanweisung und Rückgabeform | Sprache der vollständigen Lösung |
-| R-02 · Kontextauswahl | Identisches Kern-Programm, gleiche Aufgabe, gleicher Patchvertrag | Voller Graph oder der relevante Ausschnitt mit denselben fachlichen Anforderungen |
-| R-02 · Änderungsformat | Vollständiges Kern-Programm und identische Aufgabe | Rückgabe des Vollprogramms oder gezielter Patch |
+| R-01 · New development | Same specification, input and output data, visible examples, model version, tool rights, and time budget | Executable Kern JSON or a JavaScript function with the same data contract |
+| R-01 · Change existing rule | Semantically equivalent output programs, unchanged reference cases, identical change instruction, and return format | Language of the complete solution |
+| R-02 · Context selection | Identical Kern program, same task, same patch contract | Full graph or the relevant excerpt with the same semantic requirements |
+| R-02 · Change format | Complete Kern program and identical task | Return of the full program or a targeted patch |
 
-Für R-02 muss der Ausschnitt die benötigte Information enthalten. Soll auch die Auswahl selbst beurteilt werden, erhält das Modell das Ausgabeziel nicht vorab. Dann zählen Suche, etwaige Fehlwahl und Nachladen zum Aufwand. Ein vorab richtig ausgewählter Ausschnitt misst nur die anschließende Bearbeitung.
+For R-02, the excerpt must contain the required information. If the selection itself is to be evaluated, the model does not receive the output goal in advance. Then search, any wrong choice, and reloading count toward effort. An excerpt correctly selected in advance measures only the subsequent processing.
 
-Eine zusätzliche Variante mit einer realistischen JavaScript-Entwicklungsumgebung kann zeigen, ob ein Vorteil auch gegenüber bestehenden Werkzeugen trägt. Die Messergebnisse für Sprache allein und die gesamte Werkzeugkette werden getrennt ausgewiesen.
+An additional variant with a realistic JavaScript development environment can show whether an advantage also holds against existing tools. Measurement results for language alone and the entire toolchain are listed separately.
 
-## Ablauf vor dem ersten Wertungslauf
+## Procedure before the first evaluation run
 
-1. **Aufgaben trennen.** [Produkt](../roles/product/README.md) und [QA](../roles/qa/README.md) erstellen neue Aufgaben zu Schwellenwerten, Listen, mehrfach genutzten Funktionen, Zustandsfolgen und typisierten Antworten. Öffentliche Repository-Beispiele sind Übungsfälle. Variationen derselben Vorlage bleiben derselben Aufgabengruppe zugeordnet.
-2. **Referenz einfrieren.** Eine unabhängige Person implementiert erwartete Ergebnisse und verdeckte Tests ohne die Kern-Laufzeit. Jede Aufgabe benennt Randfälle, erlaubte Nebenwirkungen und gegebenenfalls numerische Toleranz. Kontrollfehler wie `>` gegenüber `>=`, ein vertauschter Akkumulator oder ein verlorener Folgezustand müssen durch die Tests auffallen.
-3. **Protokoll festschreiben.** Dokumentiere Modell und genaue Version, Prompts, Tokenizer, Temperatur, Zufallssteuerung soweit verfügbar, Budget, Werkzeuge, Hauptmetrik und Auswertungsregeln. Plane die Anzahl unabhängiger Aufgaben anhand der gewünschten Präzision und eines getrennten Piloten. Lege vorab fest, welche Fehlerrate und welche Aufwandseinsparung praktisch relevant wären.
-4. **Gepaarte Läufe vorbereiten.** Jede Aufgabe kommt in jeder Bedingung vor. Die Reihenfolge wird pro Aufgabe zufällig verteilt. Jede Generierung beginnt mit leerem Verlauf ohne Zugriff auf andere Lösungen, versteckte Tests oder deren Ergebnisse. Hilfestellungen sind versioniert. Die Tokens einer zusätzlich benötigten Sprachreferenz gehen in die Kosten ein.
+1. **Separate tasks.** [Product](../roles/product/README.md) and [QA](../roles/qa/README.md) create new tasks for thresholds, lists, frequently used functions, state sequences, and typed answers. Public repository examples are practice cases. Variations of the same template remain assigned to the same task group.
+2. **Freeze reference.** An independent person implements expected results and hidden tests without the Kern runtime. Each task names edge cases, allowed side effects, and optionally numerical tolerance. Control errors such as `>` versus `>=`, a swapped accumulator, or a lost sequence state must be detected by the tests.
+3. **Write protocol.** Document the model and exact version, prompts, tokenizer, temperature, random control where available, budget, tools, main metric, and evaluation rules. Plan the number of independent tasks based on desired precision and a separate pilot. Pre-determine which error rate and which effort savings would be practically relevant.
+4. **Prepare paired runs.** Every task appears in every condition. The order is randomly distributed per task. Each generation starts with an empty history without access to other solutions, hidden tests, or their results. Assistance is versioned. Tokens for an additionally required language reference count towards costs.
 
-## Durchführung und Verblindung
+## Execution and Blinding
 
-Die erzeugende KI kennt zwangsläufig die verlangte Sprache. Verblindet sind die Referenzfälle gegenüber der KI und die Ergebnisse gegenüber Personen, die den fachlichen Erfolg bewerten. Eine neutrale Lauf-ID ersetzt in deren Ansicht den Variantennamen. Falls eine manuelle Codeinspektion die Sprache sichtbar macht, wird sie als separate qualitative Prüfung gekennzeichnet.
+The generating AI inevitably knows the required language. Reference cases are blinded against the AI, and results are blinded against people evaluating technical success. A neutral run ID replaces the variant name in their view. If manual code inspection reveals the language, it is marked as a separate qualitative check.
 
-- Die erste abgegebene Lösung wird vor jedem Reparaturversuch unverändert gespeichert. Unlesbare Ausgabe, Zeitüberschreitung und ein fehlerhafter Patch zählen nach den vorab festgelegten Regeln zum ersten Versuch.
-- Geprüft wird auf einer frischen Kopie des vollständigen Programms. Die Tests des Prüfers sind schreibgeschützt. Ein Modell darf die Bewertung durch mitgelieferte oder entfernte Tests nicht verändern. Bei Zuständen zählen auch spätere Läufe. Externe Dienste werden mit denselben synthetischen Antworten und einem Aufrufprotokoll simuliert.
-- Generierten Code nur in einer dafür isolierten Umgebung ohne Zugangsdaten, Netzwerk oder fremde Dateien und mit begrenzter Rechenzeit und Speicher ausführen. Bis diese Umgebung bereitsteht, kann das Team Aufgaben und Referenzen prüfen. Es sollte keinen fremden Code im normalen Projektprozess starten.
-- Ein zweiter Durchgang mit Reparaturen ist getrennt auswertbar. Beide Varianten erhalten gleich viel Rückmeldung aus öffentlichen Tests und dieselben Grenzen. Verdeckte Testausgaben bleiben bis zum Abschluss unter Verschluss.
+- The first submitted solution is stored unchanged before every repair attempt. Unreadable output, time limit exceeded, and an erroneous patch count as the first attempt according to pre-defined rules.
+- Verification occurs on a fresh copy of the complete program. The verifier's tests are write-protected. A model must not alter the evaluation via provided or removed tests. Later runs also count for states. External services are simulated with the same synthetic answers and an invocation log.
+- Execute generated code only in an isolated environment without access credentials, network, or external files, with limited compute time and memory. Until this environment is ready, the team may check tasks and references. No foreign code should be started in the normal project process.
+- A second pass with repairs is separately analyzable. Both variants receive equal feedback from public tests and the same limits. Hidden test outputs remain confidential until completion.
 
-## Auswertung
+## Evaluation
 
-| Messgröße | Berechnung und typische Fehlinterpretation |
+| Metric | Calculation and Typical Misinterpretation |
 | --- | --- |
-| Ersttreffer | Vollständig bestandene erste Lösungen geteilt durch alle gewerteten ersten Versuche. Eine syntaktisch gültige Lösung kann fachlich falsch sein. |
-| Regressionen | Anteil der Änderungsaufgaben mit mindestens einer Verletzung des unveränderten Vertrags. Regressionen auch bei erfüllter neuer Anforderung zählen. Technisch unausführbare Lösungen separat ausweisen und im Ersttreffer als Misserfolg zählen. |
-| Tokenbedarf | Eingabe, Antwort und Werkzeuginhalte nach dem tatsächlichen Zählverfahren des Zielmodells erfassen. Enthaltene Werkzeugtokens nicht doppelt zählen. Fehlende Messwerte als unbekannt kennzeichnen. Cachetreffer und zusätzlich abgerechnete Tokenarten separat ausweisen. |
-| Aufwand je Erfolg | Gesamte gemessene Tokens aller Versuche einschließlich Reparaturen und Fehlschläge durch die Anzahl gelöster Aufgaben teilen. Bei null Erfolgen bleibt der Quotient undefiniert. Zusätzlich die Verteilung je Versuch zeigen. |
-| Laufzeit | Zeit vom Start bis zur Bewertung, Modellzeit und lokale Prüfzeit getrennt angeben. Warme und kalte Läufe sowie Abbrüche ausweisen. |
-| Dateigröße | UTF-8-Bytes und Binärgröße nur für identischen Funktionsumfang vergleichen. Tests entweder beidseitig einbeziehen oder beidseitig ausschließen. Diese Zahlen sind keine Tokenmessung. |
+| First Hit | Fully successful first solutions divided by all evaluated first attempts. A syntactically valid solution can be technically incorrect. |
+| Regressions | Proportion of changed tasks with at least one violation of the unchanged contract. Regressions also count even if a new requirement is met. Technically unexecutable solutions are listed separately and counted as failures in First Hit. |
+| Token Requirement | Capture input, response, and tool contents after the actual counting method of the target model. Do not double-count contained tool tokens. Mark missing measurements as unknown. List cache hits and additionally billed token types separately. |
+| Effort per Success | Divide total measured tokens of all attempts including repairs and failures by the number of solved tasks. If there are zero successes, the quotient remains undefined. Additionally show the distribution per attempt. |
+| Runtime | Specify time from start to evaluation, model time, and local check time separately. List warm and cold runs and interruptions. |
+| File Size | Compare UTF-8 bytes and binary size only for identical functional scope. Include or exclude tests on both sides. These numbers are not token measurements. |
 
-Protokolliere mindestens Aufgaben-ID, Gruppe, Variante, Durchgang, Modellversion, Promptversion, Werkzeugbudget, gezählte Tokens, Dauer, Fehlerklasse, Erfolg und Regression. Entferne personenbezogene oder geheime Daten vor Archivierung und Veröffentlichung.
+Log at least task ID, group, variant, pass, model version, prompt version, tool budget, counted tokens, duration, error class, success, and regression. Remove personally identifiable or secret data before archiving and publication.
 
-Berichte absolute Zähler und gepaarte Unterschiede pro Aufgabenfamilie mit Unsicherheitsintervallen. Bei wiederholten Generierungen derselben Aufgabe muss die Auswertung diese Abhängigkeit berücksichtigen, etwa durch gemeinsames Ziehen ganzer Aufgabengruppen für ein Bootstrap-Intervall. Eine einzige Vorlage mit vielen Zufallswerten kann sonst die Präzision vortäuschen.
+Report absolute counters and paired differences per task family with uncertainty intervals. For repeated generations of the same task, the evaluation must account for this dependency, for example by drawing entire task groups together for a bootstrap interval. Otherwise, a single template with many random values may falsely suggest precision.
 
-Ein Aufwandvorteil ist erst belastbar, wenn die vorher definierte Qualitätsgrenze eingehalten und die vereinbarte Einsparung mit ausreichender Präzision beobachtet wird. Bei unklaren Ergebnissen bleiben Hypothesen offen. Dokumentiere auch Nachteile, ausgeschlossene Fälle und Abweichungen vom Versuchsplan. Nach Veröffentlichung der verdeckten Fälle braucht ein neuer Blindvergleich einen frischen Aufgabensatz.
+A cost advantage is only verifiable if the predefined quality threshold is met and the agreed savings are observed with sufficient precision. With unclear results, hypotheses remain open. Document also disadvantages, excluded cases, and deviations from the experimental plan. After publication of the hidden cases, a new blind comparison requires a fresh task set.
 
-## Warum diese Auswertung?
+## Why this evaluation?
 
-Eine reine Längenmessung wäre einfach reproduzierbar. Sie lässt jedoch den größten Kostenfaktor einer falschen Lösung aus, ihre Korrektur. Ein bloßer Vergleich der mitgelieferten Tests wäre ebenfalls günstig. Modell und selbst entworfene Tests können denselben Denkfehler teilen. Der vorgeschlagene Versuch kostet mehr, erlaubt aber die getrennte Beurteilung von Darstellung, Werkzeugunterstützung und tatsächlicher Zuverlässigkeit.
+A simple length measurement would be easily reproducible. However, it leaves the largest cost factor of an incorrect solution, its correction. A mere comparison of the provided tests would also be inexpensive. Models and self-designed tests may share the same thinking error. The proposed experiment costs more but allows separate assessment of representation, tool support, and actual reliability.

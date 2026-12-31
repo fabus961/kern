@@ -1,87 +1,72 @@
-# Einen Stand zur Freigabe prüfen
+# Releasing Kern
 
-[Maintainer-Rolle](../roles/maintainers/README.md) · [Entscheidungswege](../../GOVERNANCE.md) · [Rollen](../roles/README.md) · [Dokumentationspflege](../ai/maintenance.md)
+[Role directory](../roles/README.md) · [Governance](../../GOVERNANCE.md) · [Documentation](../ai/maintenance.md) · [Dependency policy](../../.github/DEPENDENCIES.md)
 
-## Vor einer Freigabe
+## R-27 · One release per feature
 
-1. Verwende einen frischen Klon und notiere den genauen Commit. Prüfe offene Regressionen, Formatänderungen und den [aktuellen Entwicklungsplan](../../ROADMAP.md).
-2. Vergleiche Paketversion, CLI-Version und [Änderungsprotokoll](../../CHANGELOG.md). Paketversion, Sprache `kern:1`, Dateiformat KERN 01 und Zustandsformat `kernState:1` werden unabhängig voneinander bewertet. Bei inkompatiblen Änderungen dokumentiere Migration und Rückweg.
-3. Führe die folgenden Befehle auf jeder zugesagten Plattform aus. `git status` sollte zum Schluss leer sein.
+Publish the public [kern-graph](https://www.npmjs.com/package/kern-graph) package from [verify.yml](../../.github/workflows/verify.yml). The CLI stays `kern`. Before merging, review the exact diff, compatibility, release scope and user-facing English subject. A release-eligible push to `main` authorizes publication once the checks pass. Use a single squash commit for each feature. Use `feat:` for an addition, `fix:` for a correction or `perf:` for a performance improvement. A scope in parentheses is optional. Wait for its release before merging another feature.
+
+| Commit on main | Example starting at 1.3.2 |
+| --- | --- |
+| `feat(cli): Show the result type before running` | 1.4.0 |
+| `fix(client): Report the location of a missing node` | 1.3.3 |
+| `perf: Reduce allocations when loading a graph` | 1.3.3 |
+| `feat!: Replace the legacy call` with a blank line and `BREAKING CHANGE: Use the new call and keep a copy for rollback` | 2.0.0 |
+| `docs: Clarify an example`, `chore(deps): Update test tooling` | No publication |
+
+**Automatic path.** [The planner](../../tools/release-step.mjs) inspects pending commits since the reachable stable tag for the current version. This retains a pending feature across a later documentation push. It rejects multiple features in one automatic release. A change to package source without a release signal fails the plan. Conventional subjects become public changelog text. Use `!` before the colon after an optional scope, and include a separate single-line migration footer for every breaking change. Keep secrets, private cases, Markdown markup and internal notes out of the subject.
+
+1. Verification checks the contribution on Node 20, 22 and 24, package installation, type declarations, browser behavior, Orca and isolation. Stale revisions and failures block publication.
+2. The bot advances the version, prepends an English changelog section, regenerates the AI documentation and offline editor, repeats the local checks and pushes `release: X.Y.Z` as a fast-forward. It explicitly dispatches a second verification run for the release commit. [GitHub documents the token trigger rules](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow).
+3. Only the publish job has `id-token: write`. [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/) uses the GitHub-hosted runner's OIDC identity for `fabus961/kern` and `verify.yml`. No human password, OTP or long-lived npm token is needed on routine runs. Keep 2FA on the owner account. The initial 1.3.0 upload used a personal login before [trust configuration](https://docs.npmjs.com/cli/v11/commands/npm-trust/). Changing this binding or recovering the account can require owner authentication. Never paste secrets into a PR or log.
+4. The root manifest stays private. The [builder](../../tools/npm-package.mjs) packs an explicit list of 13 files into a separate directory and tests an offline consumer. Only the verified tarball goes to npm, with provenance for CI releases. The [registry check](../../tools/npm-registry.mjs) compares the version, repository, SHA-512, file list and each payload against the build. After upload it retries reads for up to five minutes while version, latest and archive converge. It never replaces a published version.
+5. The release job creates the annotated `vX.Y.Z` tag and [GitHub release](https://github.com/fabus961/kern/releases) with notes, npm archive, source archive, `Kern.html`, verification report and SHA-256 checksums. Pull the bot commit with `git pull --ff-only`. Confirm that the tag resolves to it and that `npm view kern-graph version` and an installation in a clean project agree.
+6. The [website workflow](https://github.com/fabus961/kern-website/actions/workflows/npm.yml) checks twice per hour. It matches npm with the public tag, stable GitHub release and tarball hashes, rebuilds both languages and tests the release before pushing to the hosting branch. Check the [installation section](https://kern-artificial.dev/en/#install) and [German page](https://kern-artificial.dev/#install). The Sites mirror uses a separate build, domain-specific metadata and deployment. Keep private operator data out of Git.
+
+**Edited notes.** Before committing use `npm run release:feature -- "Title" "User-visible change"`, `release:fix` or `release:major`. Explain migration and rollback for a major release. Review and include the manifest, changelog, generated files and code together. A valid explicit bump skips the bot's version increment. Avoid a second version bump for the same change.
+
+**Recovery.** Inspect the failed job and the registry before retrying. If the exact release commit remains at the tip, rerun its failed workflow. When the version bot pushed but dispatch failed, start `verify.yml` manually at that release commit. A published version with matching bytes can proceed to tagging without another upload. Never force-push, move a tag or reuse a version for different content. If npm rejected the identity, verify the repository, workflow filename and publish permission with the account owner. A wrong package needs a higher corrective release. Consumers can return to `npm install kern-graph@VERSION`. For a missed deployment rerun the website workflow and inspect hosting independently.
+
+## Preflight
+
+Use a fresh clone. Record the commit and check unresolved regressions, format changes, [roadmap](../../ROADMAP.md) and [changelog](../../CHANGELOG.md). Check package version, language `kern:1`, KERN 01 and state versions separately. Document migration, rollback, limitations, platforms and source provenance.
 
 ```sh
 git rev-parse HEAD
 node --version
 node cli.mjs --version
+npm run docs:check
 npm run verify
+npm run package:check
 npm run demo
+npm run release:check
 git status --short
 ```
 
-4. Öffne die heruntergeladene HTML-Datei im Browser. Prüfe im Upload-Beispiel 50 und 51 MB. Teste im Monitor zwei Durchläufe, Export und erneutes Laden einer Sitzung, Zurücksetzen sowie das Verhalten mit Tastatur und schmalem Bildschirm. Halte die getesteten Browser konkret fest.
-5. Kontrolliere die Herkunft der Dateien, [MIT-Lizenz](../../LICENSE), Beispiele und Exporte. Das Archiv darf keine privaten Sitzungen, Schlüssel, lokalen Zustände oder realen API-Antworten enthalten. Gleiche die eingebettete Laufzeit auf der [Website](https://github.com/fabus961/kern-website) mit dem vorgesehenen Stand ab.
+## Verify the source archive
 
-## Übergabe
+[Archive verification](../../tools/release.mjs) checks the last commit only. It validates paths, creates two identical Git archives, verifies SHA-256 and tests a temporary extraction including documentation, editor, bytecode, state migration and the HTTP demo. Python 3 must be available as `python3`. Every test must run and pass. Save a new archive with `npm run release:check -- ../kern-candidate.tar`. Existing files are preserved. Keep the report with the commit, test count, files, versions, platform and digest. Compare the digest through a separate trusted channel when distributing the archive.
 
-Beschreibe Nutzen, mögliche Inkompatibilitäten, bekannte Einschränkungen, geprüfte Systeme und die Herkunft der veröffentlichten Dateien. Ein Abschnitt in der Versionsgeschichte ist noch keine Freigabe. Die Veröffentlichung eines Tags, eines GitHub-Releases und eines Pakets sind getrennte Entscheidungen. Der Projektordner bleibt mit `private: true` gesperrt. `npm run package:check` packt einen isolierten öffentlichen Paketordner und installiert das Ergebnis offline in einem leeren Testprojekt. `npm run package:build` hinterlegt das geprüfte Archiv in `dist/`. Nur dieses Archiv gehört zu npm.
+## Offline editor
 
-## Quellarchiv prüfen
-
-`npm run release:check` prüft ausschließlich den letzten Commit. Das [Werkzeug](../../tools/release.mjs) kontrolliert den Dateibaum, entpackt ein Git-Archiv in ein temporäres Verzeichnis und führt dort die Prüfung einschließlich Editorvergleich und HTTP-Demo aus. Es verlangt einen vollständigen Lauf ohne übersprungene, abgebrochene oder zurückgestellte Tests. Dafür muss `python3` im Pfad liegen. Der Bericht enthält Commit, Zahl bestandener Tests, Dateizahl, Versionsachsen, System, Python- und Node-Version. Mit `npm run release:check -- ../kern-candidate.tar` speicherst du danach eine neue Datei. Ein vorhandenes Archiv bleibt erhalten.
-
-Die Freigabeliste erlaubt die synthetische Dienstkonfiguration des lokalen Monitors nur mit der geprüften Loopback-Adresse. Prüfe neue Dateien und Inhalte zusätzlich selbst auf Rechte, vertrauliche Daten und korrekte Namensnennung. Halte den Prüfbericht am vorgesehenen Commit fest. Nach jeder Änderung muss er neu erstellt werden. Das Werkzeug vergibt keine Tags und lädt nichts hoch.
-
-## Offline-Editor
-
-Die [Browserprüfung](../users/editor.md#bedienprüfung) überprüft die HTML-Datei ohne Netzwerk in Chromium und Firefox. Der CI-Auftrag `offline-editor` installiert die Browser separat. Wer nur das Kern-Paket benötigt, braucht diese Zusatzpakete nicht. Die [Website-CI](https://github.com/fabus961/kern-website/actions/workflows/verify.yml) holt den eingebetteten Kern-Commit, gleicht die Offline-Datei byteweise ab und führt die Integrationsprüfung gegen eine lokale Kopie der Website aus. Prüfe nach dem Deployment die ausgelieferte Seite mit demselben frischen Klon.
+Test the downloaded HTML in Chromium and Firefox without network access. Check 50, 50.25 and 51 MB, two monitor runs, session export and restoration, reset, drafts, keyboard navigation and a narrow viewport. Record browser versions. Follow the [browser instructions](../users/editor.md) to install the test tools separately.
 
 ```sh
 npm run verify:site -- https://kern-artificial.dev
 ```
 
-Der Test vergleicht den veröffentlichten Kern-Commit mit dem lokalen Git-Stand. Bei Verwendung eines ausgepackten Archivs ohne Git-Daten vergleiche die ausgegebene ID zusätzlich mit dem Prüfbericht. Beide Browser gleichen die Laufzeit, den Codec und `AI.md` mit dem Quellstand ab. Auf jeder Sprachseite prüfen sie Versionslink und Downloadziel, laden `Kern.html` herunter und vergleichen die Bytes vor dem Öffnen. Danach testen sie den heruntergeladenen Editor ohne Netzwerk einschließlich Sitzungs- und Arbeitsbereichsimport.
+Compare the embedded commit with the intended checkout. Check runtime, codec, AI prompt and editor bytes. For an extracted archive compare the reported commit manually. Retry after cache propagation. If the mismatch persists, inspect both the pinned website revision and the deployed files.
 
-Bei gemischten Versionen den Prüflauf nach der Cache-Aktualisierung wiederholen. Bleibt die Abweichung bestehen, prüfen, welcher Commit im Website-Repository eingebettet ist und welche Version das Hosting ausliefert. Halte den Stand erst nach einem erfolgreichen Durchlauf im Prüfbericht fest.
+## Archive contents and provenance
 
-## Archiv und Lieferumfang
+Review the [MIT license](../../LICENSE), file origins, permissions and attribution. Exclude private sessions, keys, local state and real responses. The only approved service fixture uses a checked loopback address. Check the optional TypeScript, browser and isolation locks, package sources, integrity and license metadata. Review additional licenses separately when distributing containers or installed tooling. The [README banner](../assets/kern-banner.jpg) must match `dist/assets/brand/repository.jpg` in [kern-website](https://github.com/fabus961/kern-website). Record both revisions.
 
-Der [Archivtest](../../tools/release.mjs) erzeugt das TAR für denselben Commit zweimal, vergleicht den Inhalt bytegenau und meldet den SHA-256-Wert. Vergleiche den Wert eines weitergegebenen Archivs mit dem separat übermittelten Wert. Der Vergleich bezieht sich auf dieselbe Git-Version und Archivkonfiguration. Das Werkzeug prüft alle Paketexporte, bindet das Modulbeispiel ein und führt dessen vier Tests aus. Verzeichnisse mit Antworten einer Studie, installierte Pakete und private Betriebsdaten gehören nicht in die Versionsverwaltung.
+## Upgrading to 1.2.0
 
-Die Kern-Laufzeit hat keine externen npm-Abhängigkeiten. Die Lockdateien für [TypeScript](../roles/integrations/README.md#typescript-client), Browserprüfungen und Isolation liegen im Archiv. Vor der Freigabe prüft das Werkzeug die Bezugsadresse, die Form der Integritätsangabe und die vorhandenen Lizenzkennungen. `npm ci` prüft die heruntergeladenen Pakete anhand der Integritätsdaten. Die ausgegebenen Lizenznamen sind Metadaten der jeweiligen Paketautoren. Prüfe bei einer Weitergabe installierter Pakete oder gebauter Container den zusätzlichen Lieferumfang gesondert.
+Back up open programs, sessions, patches and the previous HTML. Export the workspace when moving between devices or versions. Browser storage depends on the profile and location. Compare inputs and state after opening the new file. Test both languages and the website download. Before rolling back, export current drafts. Version 1.1 cannot read the new workspace or its history.
 
-Die Projektgrafiken stammen aus den versionierten [Assets](../assets/kern.svg). Das [Banner](../assets/kern-banner.jpg) entspricht `dist/assets/brand/repository.jpg` im [Website-Repository](https://github.com/fabus961/kern-website). Dokumentiere die beiden Commit-IDs gemeinsam. Ein Release-Kandidat erhält einen annotierten Git-Tag `v<version>` im Kern-Repository. Stabile Freigabe, GitHub-Release und Paketveröffentlichung bleiben getrennte Entscheidungen.
+## Upgrading to 1.1.0
 
-## Umstieg auf 1.2.0
+Keep sources with tests, state and a working checkout. Install separately and run `node cli.mjs test examples/upload.kern.json` and `npm run demo`. Use mocks first. Language 1, KERN 01, session 1 and existing state 1 stay readable. For instance binding, run `state-check` then `state-migrate` to a **new** version 2 file. On failure stop, restore the prior directory and state copy, and reconcile later writes and external actions individually. Never replay a write automatically.
 
-1. Sichere offene Programmtexte, Sitzungen und Patchentwürfe vor dem Wechsel. Ab 1.2.0 kannst du den [Arbeitsbereich als Datei](../users/editor.md#einen-arbeitsbereich-wiederherstellen) übertragen. Behalte eine Kopie der bisherigen HTML-Datei. Sprache, Bytecode und Dateiformate von 1.1.0 bleiben lesbar.
-2. Prüfe `node cli.mjs --version` und öffne die neue `Kern.html`. Lade die Sitzung und vergleiche Eingaben und Zustand. Lokale automatische Sicherungen gelten für das jeweilige Browserprofil und die Adresse des Editors. Das Verhalten für lokale Dateien hängt vom Browser ab. Verwende für die Übertragung zwischen Geräten und Versionen den Dateiexport.
-3. Prüfe beide Sprachen, die [Integration](../users/editor.md#bedienprüfung) und den Offline-Download der synchronisierten Website. Bei einem Rückwechsel exportiere aktuelle Entwürfe zuerst. Version 1.1.0 kennt den neuen Arbeitsbereich und seinen Verlauf nicht.
-
-## Umstieg auf 1.1.0
-
-1. Sichere Programmquellen mit Tests, bestehende Zustandsdateien und die letzte funktionierende Version. Installiere den neuen Stand in einem separaten Verzeichnis. Die lokale Laufzeit braucht Node.js ab 20. Die Python-VM benötigt für ihre Ausführung Python 3 und vorab erzeugten Bytecode.
-2. Prüfe mit `node cli.mjs --version` die Paketversion `1.1.0`. Führe zuerst `node cli.mjs test examples/upload.kern.json` und `npm run demo` aus. Teste eigene Regeln mit Mocks, bevor du Dienstzugänge freigibst.
-3. Programme `kern:1`, KERN 01 und Sitzungen `kernSession:1` bleiben lesbar. Für bestehende Zustandsdateien `kernState:1` ist kein Konvertierungsschritt erforderlich. Für eine [Instanzbindung](../users/services.md#instanz-und-zustand-prüfen) erst `state-check` ausführen und dann mit `state-migrate` eine neue Datei der Version 2 erstellen.
-4. Bei einer Abweichung die Verarbeitung anhalten und auf das vorherige Verzeichnis und die gesicherte Zustandskopie zurückwechseln. Seit der Sicherung übernommene Werte und externe Aktionen separat abgleichen. Bereits ausgeführte Schreibzugriffe nicht automatisch wiederholen.
-
-Als Freigabenachweis dienen die [Prüfläufe des konkreten Commits](https://github.com/fabus961/kern/actions/workflows/verify.yml) einschließlich Node 20, 22 und 24 auf Linux sowie ein frischer Klon unter macOS. Der [Prüfbericht](#quellarchiv-prüfen) gehört zum Archiv. Forschungswerkzeuge und isolierte Sitzungen bleiben experimentell. Eine allgemeine Aussage über die Qualität von Modellantworten und der Betrieb fremder Programme als öffentlicher Dienst sind ausgenommen.
-
-## R-27 · Ein Release pro Funktion
-
-Nutze für jede neue Funktion einen eigenen Merge oder Push nach `main`. Eine kurze, öffentliche Betreffzeile beschreibt, was sich für die Anwender ändert. Bei Pull Requests empfiehlt sich Squash mit diesem Betreff.
-
-| Beispiel | Nächste Version aus 1.3.2 |
-| --- | --- |
-| `feat(cli): Zeige den Ergebnistyp vor dem Lauf` | 1.4.0 |
-| `fix(client): Melde die Position des fehlenden Knotens` | 1.3.3 |
-| `feat!: Ersetze einen inkompatiblen Aufruf` | 2.0.0, mit eigener Zeile `BREAKING CHANGE:` und Umstieg im Committext |
-| `docs: Ergänze einen Hinweis` | keine Veröffentlichung |
-
-Die [Versionslogik](../../tools/release-step.mjs) erzeugt aus dem Betreff die Versionszeile und den Changelog-Eintrag. Der [Workflow](../../.github/workflows/verify.yml) prüft zuerst den Beitrag und dann den erzeugten Release-Commit. Ein roter Lauf, ein veralteter Commit oder ein ungekennzeichneter Eingriff in die Paketquellen stoppt die Veröffentlichung. Der letzte erreichbare Tag der aktuellen Version bildet die Basis. So geht eine noch unveröffentlichte Funktion bei einem nachfolgenden Dokumentations-Push nicht verloren. Warte vor der nächsten Funktion auf den abgeschlossenen Release. Der Bot pusht ausschließlich vorwärts. Nach seinem eigenen Push startet er [die Prüfungen ausdrücklich neu](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow). Deshalb ist nach einem automatisch versionierten Feature vor dem nächsten Beitrag `git pull --ff-only` nötig.
-
-Für redaktionelle Versionshinweise stattdessen **vor** dem Commit einmal lokal `npm run release:feature -- "Titel" "Beschreibung der Änderung"` ausführen. Für Fehlerkorrekturen und inkompatible Änderungen gibt es `release:fix` und `release:major`. Beschreibe im letzten Fall die Migration und den Rückweg. Nimm die geänderten Dateien einschließlich Versionsnummer, Changelog und Offline-Editor gemeinsam auf. Die CI erkennt die vorbereitete Version und überspringt die automatische Erhöhung.
-
-Das [npm-Paket](https://www.npmjs.com/package/kern-graph) wird aus 13 explizit geprüften Dateien erstellt. Der Veröffentlichungsjob verwendet [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/) für `fabus961/kern` und `verify.yml` auf GitHub-gehosteten Runnern. Nur dieser Job erhält `id-token: write`. Keine Registry-Tokens als GitHub-Secrets hinterlegen. Die einmalige Erstveröffentlichung mit persönlicher npm-Anmeldung erfolgt vor der [Einrichtung der Vertrauensbeziehung](https://docs.npmjs.com/cli/v11/commands/npm-trust/).
-
-Nach einer Veröffentlichung vergleicht `node tools/npm-registry.mjs` Version, Repository, SHA-512, Dateiliste und die Inhalte mit dem lokalen Build. Während sich die Registry aktualisiert, wiederholt der Veröffentlichungsjob fünf Minuten lang nur die Lesezugriffe auf Version, `latest` und Archiv. Erst danach erstellt der Workflow den annotierten Tag und das [GitHub-Release](https://github.com/fabus961/kern/releases) mit Changelog, npm-Archiv, Quellarchiv, Offline-Editor, Prüfbericht und SHA-256-Prüfsummen. Eine fehlgeschlagene Veröffentlichung am selben Commit erneut starten. Bei falschem Paketinhalt eine höhere korrigierte Version veröffentlichen. Keine Tags verschieben. Bei einem Rückwechsel lokal mit `npm install kern-graph@VERSION` die letzte geprüfte Version installieren.
-
-Die Hauptwebsite gleicht die stabile Version mit npm und dem GitHub-Release ab. Nach dem Wechsel Installationsbefehl und Versionslinks in beiden Sprachen kontrollieren. Für den separat verwalteten Sites-Spiegel gilt die eigene Veröffentlichung aus dem geprüften Website-Stand.
+Research tooling and isolated sessions remain experimental. A package release says nothing about model quality or public execution of untrusted programs.

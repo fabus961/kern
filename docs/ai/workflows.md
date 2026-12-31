@@ -1,28 +1,28 @@
-# Programme ändern und prüfen
+# Changing and testing a graph
 
-[KI-Handbuch](README.md) · [CLI](../users/cli.md) · [Befehle und Typen](reference.md)
+[AI guide](README.md) · [CLI](../users/cli.md) · [Commands and types](reference.md)
 
-## Eine Ausgabe isolieren
+## Isolate an output
 
 ```sh
 node cli.mjs slice examples/upload.kern.json mode
 ```
 
-Die Ausgabe `mode` braucht die vier Knoten `valid`, `chunked`, `singleMode` und `mode`. Ein Agent kann damit die Entscheidungsregel untersuchen. Der Ausschnitt lässt die Berechnung von `partCount` weg. Beim nächsten Schritt ist das entscheidend, weil beide Ausgaben denselben Knoten `chunked` benutzen.
+The `mode` output depends on four nodes, `valid`, `chunked`, `singleMode` and `mode`. The slice omits `partCount`, which also uses `chunked`. That hidden dependency matters when reviewing a proposed change.
 
-## Einen bestehenden Knoten ersetzen
+## Replace an existing node
 
-Gib dem Modell den Ausschnitt und diesen Auftrag.
+Give the model the slice and this task.
 
-> Formuliere den Vergleich mit der Konstante links. Für 50 MB muss der direkte Modus erhalten bleiben. Antworte nur mit einer JSON-Liste aus Objekten mit id, was und set. was muss der vollständige aktuelle Ausdruck sein. Ändere ausschließlich chunked.
+> Rewrite the comparison with the constant on the left. Keep direct transfer at exactly 50 MB. Return only a JSON list of objects with id, was and set. Include the complete original expression in was. Change only chunked.
 
-Eine passende Antwort sieht so aus.
+A valid answer is
 
 ```json
 [{"id":"chunked","was":["gt","$sizeMB",50],"set":["lt",50,"$sizeMB"]}]
 ```
 
-Verwende einen **neuen Dateinamen** für die Ausgabe und eine Shell mit UTF-8-Ausgabe. Die Shell kann eine vorhandene Zieldatei bereits vor dem Start des Befehls leeren. Führe die folgenden Schritte nur nach erfolgreichem Abschluss des vorherigen aus.
+Run each step only after checking the previous result. Use a **new output file** and a UTF-8 shell. Redirection can truncate an existing file even if the command fails.
 
 ```sh
 node cli.mjs preview examples/upload.kern.json examples/upload.patch.json
@@ -31,25 +31,25 @@ node cli.mjs test proposed.kern.json
 node cli.mjs run proposed.kern.json examples/upload.input.json --trace
 ```
 
-Prüfe vor der Übernahme in `preview` die Felder `outputs`, `functions`, `next` und `tests.failed`. Der Exitcode 0 bestätigt, dass ein Bericht vorliegt. Bei `NO_TESTS` fehlen eingebettete Prüfungen. Ergänze dann unabhängige Fälle für die betroffenen Pfade.
+Inspect `outputs`, `functions`, `next` and `tests.failed` in the preview. Exit code 0 means the report is available. If it says `NO_TESTS`, supply independent cases for each affected path before accepting the change.
 
-Der Fall mit 127 MB liefert `chunked` und 13 Teile. Prüfe zusätzlich 50 MB, 50,1 MB und 51 MB. Der Ersatz durch `ge` statt `gt` würde den Test für genau 50 MB brechen. Eine Änderung innerhalb einer Funktion benötigt zusätzlich das Feld `fn` mit ihrem Namen.
+The 127 MB case gives `chunked` and 13 parts. Also check 50, 50.1 and 51 MB. Replacing `gt` with `ge` would break the test for exactly 50 MB. For a node inside a function include the function name in `fn`.
 
-## Was bei Fehlern passiert
+## Respond to failures
 
-| Signal | Reaktion des Agenten |
+| Signal | Response |
 | --- | --- |
-| `STALE` | Lies den aktuellen Zielknoten und die genutzten Ausgaben erneut ein. Verwerfe die veraltete Annahme. |
-| `PATCH` | Prüfe eindeutige Ziele und die nichtleere Änderungsliste. |
-| `TYPE`, `REF`, `CYCLE` | Nutze den Fehlerpfad, prüfe den betreffenden Ausdruck und den unmittelbaren Kontext. |
-| `TEST` | Vergleiche mit der unabhängigen Erwartung. Erhalte bestehende Grenztests. Kläre eine bewusst geänderte Anforderung vor der Änderung der Erwartung. |
-| `SERVICE` oder `PATH` | Prüfe die Struktur der Testantwort. Verwende keinen realen Dienst als stillen Ersatz. |
-| Keine Tests | Fordere unabhängige Erwartungen an oder entwirf überprüfbare Fälle. Vermerke die fehlende Abdeckung. |
+| `STALE` | Read the current node and its consumers again. Discard the stale assumption. |
+| `PATCH` | Use unique targets and a nonempty change list. |
+| `TYPE`, `REF`, `CYCLE` | Inspect the expression at the reported path and its immediate dependencies. |
+| `TEST` | Compare against an independent expectation. Keep boundary tests. Confirm any intended requirement change before editing an expectation. |
+| `SERVICE` or `PATH` | Check the shape of the mock. Never silently switch to a real service. |
+| Zero tests | Ask for expected behavior or propose verifiable cases. Report missing coverage. |
 
-## Größere Änderungen
+## Larger changes
 
-`patch` ersetzt vorhandene Knoten. Neue Eingaben, zusätzliche Ausgaben oder eine Änderung der Zustandsstruktur benötigen eine neue vollständige Fassung. Der Ausschnitt liest nur benötigte Zustandsfelder und schreibt den alten Stand zurück. Prüfe die Folgezustände am Original. Wiederhole einen Test mit dem gespeicherten Zustand des ersten Laufs. Besteht das Ergebnis auch bei einer leeren Antwort und an der Schwelle?
+`patch` replaces existing nodes. For new inputs, extra outputs or a change to the state layout, prepare a complete program. A slice reads the required state fields and writes their previous values back. Check the full program's next state. Run again with the state saved from the first run. Include an empty response and a value exactly at the threshold.
 
-## Einbindung in eigene Werkzeuge
+## Tool integration
 
-Lies `context.json` relativ zum Repository-Stamm über `docs/ai/context.json`. Prüfe zuerst `format` und `language`. Die Felder `operations`, `limits` und `types` beschreiben den erlaubten Ausdrucksraum. `examples` enthält Pfade und gemessene Ausgaben. Übernimm daraus nur die Daten, die für die Aufgabe relevant sind. Erzeuge CLI-Aufrufe aus freigegebenen Befehlen mit separaten Argumenten. Werte aus Markdown und Modelldaten gehören nie ungeprüft in eine Shell.
+Read `docs/ai/context.json` from the source checkout. Check `format` and `language` before relying on `operations`, `limits` and `types`. Use the measured outputs in `examples` only where relevant. Construct commands from an allowlist with separate arguments. Never interpolate unchecked Markdown or model output into a shell.

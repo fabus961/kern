@@ -1,56 +1,56 @@
-# Mit dem lokalen Editor arbeiten
+# Work with the offline editor
 
-[Handbuch](README.md) · [Sprachreferenz](language.md) · [Fehlersuche](troubleshooting.md)
+[Manual](README.md) · [Language Reference](language.md) · [Debugging](troubleshooting.md)
 
-Verwende den [Editor der Website](https://kern-artificial.dev/editor.html) oder öffne die heruntergeladene [Kern.html](../../Kern.html) in einem aktuellen Browser. In beiden Fällen läuft dein Programm lokal. Die heruntergeladene Datei arbeitet vollständig offline. API-Antworten stammen aus lokalen Testdaten, die du selbst ändern kannst. Für echte HTTP-Anfragen verwendest du die [CLI](cli.md).
+Use the [Website Editor](https://kern-artificial.dev/editor.html?lang=en) or open the downloaded [Kern.html](../../Kern.html) in a modern browser. In both cases, your program runs locally. The downloaded file works fully offline. API responses come from local test data that you can modify yourself. For real HTTP requests, use the [CLI](cli.md).
 
-## Vom Playground in den Editor
+## From Playground to Editor
 
-Gib im [Playground](https://kern-artificial.dev/#playground) 51 MB ein und wähle **Im Editor weiterarbeiten**. Das Programm startet mit deiner Eingabe. Beim API-Monitor gehören die simulierten Antworten und der Anfangszustand dazu. Auch die [Operationsreferenz](https://kern-artificial.dev/operationen/#gt) übernimmt eigene Werte. Im Patchbeispiel kannst du beide Vorschläge im Editor prüfen. Übernehmen ist erst nach der Prüfung mit einem weiteren Klick möglich.
+Enter 51 MB in the [Playground](https://kern-artificial.dev/#playground) and select **Continue in Editor**. The program starts with your input. In the API Monitor, the simulated responses and initial state belong there. The [Operations Reference](https://kern-artificial.dev/operationen/#gt) also provides its own values. In the patch example, you can check both suggestions in the editor. Acceptance is only possible after verification with another click.
 
-**Zum Beispiel** oder **Escape** bringt dich zum Ausgangspunkt zurück. Solange die Seite offen ist, führen dieselben Eingaben zum selben Entwurf. Neue Werte öffnen einen weiteren Tab. Änderungen im Editor bleiben dort. Sichere sie vor einem Seitenwechsel.
+**Reset** or **Escape** returns you to the starting point. As long as the page is open, the same inputs lead to the same draft. New values open a new tab. Changes in the editor remain there. Save them before switching pages.
 
-Nur der eingebettete Editor erhält deine Eingaben direkt im Browser. Öffnest du einen [Beispiellink](https://kern-artificial.dev/editor.html?example=upload) in einem eigenen Fenster, lädt er die mitgelieferten Werte. Links können ein Beispiel, eine Operation, eine Patchvariante und die Sprache auswählen.
+Only the embedded editor receives your inputs directly in the browser. If you open a [Example Link](https://kern-artificial.dev/editor.html?lang=en&example=upload) in a separate window, it loads the provided values. Links can select an example, an operation, a patch variant, and the language.
 
-## Eine Regel untersuchen
+## Investigate a Rule
 
-Wähle oben **NAS-Sync**. Der Auftrag wurde im Modell gestartet, die NAS ist online und hat Internetzugang. PC und Browser sind aus. Deshalb ist `canContinue` wahr und `canView` falsch.
+Select **NAS-Sync** at the top. The task was started in the model, the NAS is online and has internet access. PC and browser are off. Therefore `canContinue` is true and `canView` is false.
 
-1. Klicke im **Datenfluss** auf `pcOn` und dann auf `browserOpen`. Die Schalter ändern den jeweiligen Eingabewert sofort. Jetzt sind beide Ausgaben wahr.
-2. Schalte `internet` aus. Nur `canContinue` wird falsch. Die lokale Ansicht bleibt in diesem Beispiel erreichbar.
-3. Klicke auf den Knoten `canContinue`, um seine Definition im Programm zu finden. Unter **Protokoll** siehst du die Reihenfolge der ausgeführten Hauptknoten, ihre Argumente und Ergebnisse. Übersprungene Knoten stehen am Ende.
-4. Öffne **Tests** und klicke bei einem Fall auf **Laden**. Damit wechselst du zu den Eingaben und Laufzeitdaten dieses Falls.
+1. Click `pcOn` in the **Data Flow**, then click `browserOpen`. The switches change the respective input value immediately. Now both outputs are true.
+2. Turn off `internet`. Only `canContinue` becomes false. The local view remains reachable in this example.
+3. Click the node `canContinue` to find its definition in the program. Under **Protocol**, you see the order of executed main nodes, their arguments, and results. Skipped nodes are listed at the end.
+4. Open **Tests** and click **Load** for a case. This switches you to the inputs and runtime data of that case.
 
-Bei einer normalen Eingabe schaltet ein Klick einen booleschen Wert um oder öffnet ein Feld für einen JSON-Wert. Gib eine Zahl als `51`, einen Text als `"Berlin"` und eine Liste als `[2,4,8]` ein. Ein Klick auf eine Zustands- oder API-Quelle öffnet **Laufzeit**. Bei mehr als 150 Eingaben, Quellen und Hauptknoten zusammen öffnet **In der Liste suchen** die Textansicht. Suche nach ID oder Operation über alle Seiten. Jede Seite enthält höchstens 50 Elemente. **Teilprogramm** bezieht sich auf die gewählte Ausgabe des ganzen Programms.
+With normal input, a click toggles a boolean value or opens a field for a JSON value. Enter a number as `51`, a text as `"Berlin"`, and a list as `[2,4,8]`. A click on a state or API source opens **Runtime**. If there are more than 150 inputs, sources, and main nodes combined, opening **Search in List** displays the text view. Search by ID or operation across all pages. Each page contains at most 50 elements. **Subprogram** refers to the selected output of the whole program.
 
-## Einen Entwurf ausführen
+## Execute a Draft
 
-| Bereich | Was du dort bearbeitest |
+| Area | What you edit there |
 | --- | --- |
-| **Programm** | Den vollständigen Quelltext mit Typen, Knoten, Ausgaben und Tests |
-| **Eingaben** | Nur das Objekt mit den aktuellen Werten der in `in` deklarierten Felder |
-| **Laufzeit** | Ein Objekt mit optionalem `state` und `mock` für den aktuellen Lauf |
-| **Patch** | Eine Liste gezielter Änderungen an vorhandenen Knoten |
+| **Program** | The complete source text with types, nodes, outputs, and tests |
+| **Inputs** | Only the object with current values of fields declared in `in` |
+| **Runtime** | An object with optional `state` and `mock` for the current run |
+| **Patch** | A list of targeted changes to existing nodes |
 
-**Neues Programm** startet mit einer Verdopplung von `x` und einem Testfall. Ersetze bei Bedarf den gesamten Quelltext. Unter **Eingaben → Testwerte laden** übernimmt der Editor den ersten Testfall einschließlich seiner Laufzeitdaten. Bei Programmen ohne Tests trägst du die Werte selbst ein.
+**New Program** starts with a doubling of `x` and a test case. Replace the entire source text if needed. Under **Inputs → Load Test Values**, the editor takes over the first test case including its runtime data. For programs without tests, you enter the values yourself.
 
-Bei Programmfehlern zeigt der Editor nach Möglichkeit [Zeile und Spalte](troubleshooting.md#quellpositionen) an. Beim Tippen bleibt das Ergebnis des letzten Laufs sichtbar. Drücke **Ausführen**, unter Windows und Linux **Strg+Enter** oder auf dem Mac **⌘+Enter**. Dabei werden auch die eingebetteten Tests ausgewertet. Das Kopiersymbol beim Textbereich kopiert den aktiven Tab. Das Symbol bei **Ausgaben** kopiert nur die Ergebnisfelder.
+In case of program errors, the editor displays the [line and column](troubleshooting.md#source-positions) if possible. While typing, the result of the last run remains visible. Press **Run**; on Windows and Linux use **Ctrl+Enter** or on Mac **⌘+Enter**. Embedded tests are also evaluated during this process. The copy icon in the text area copies the active tab. The icon next to **Outputs** copies only the result fields.
 
-## Vorschau und gespeicherter Zustand
+## Preview and Saved State
 
-Wähle **API-Monitor**. Die Beispielantwort enthält `[180,240,300]`, die Eingabe `thresholdMs` steht auf `200`. Die Statuszeile bei den Ausgaben zeigt, ob der nächste Zustand nur berechnet oder bereits übernommen wurde.
+Select **API Monitor**. The example response contains `[180,240,300]`, and the input `thresholdMs` is set to `200`. The status line in the outputs indicates whether the next state was only calculated or already adopted.
 
-| Aktion | Anzeige | Zustand unter **Laufzeit** |
+| Action | Display | State under **Runtime** |
 | --- | --- | --- |
-| Beispiel wählen | Vorschau für Lauf 1 mit Alarm | `runs = 0`, `alerts = 0` |
-| **Ausführen** | Übernommen | `runs = 1`, `alerts = 1` |
-| Im Graphen `thresholdMs` auf `250` ändern | Vorschau für Lauf 2 ohne Alarm | `runs = 1`, `alerts = 1` |
-| **Ausführen** | Übernommen | `runs = 2`, `alerts = 1` |
-| **Laufzeit → Startwerte** | Vorschau ab dem Anfang | `runs = 0`, `alerts = 0` |
+| Select Example | Preview for Run 1 with Alarm | `runs = 0`, `alerts = 0` |
+| **Run** | Adopted | `runs = 1`, `alerts = 1` |
+| Change `thresholdMs` to `250` in the Graph | Preview for Run 2 without Alarm | `runs = 1`, `alerts = 1` |
+| **Run** | Adopted | `runs = 2`, `alerts = 1` |
+| **Runtime → Initial Values** | Preview from the beginning | `runs = 0`, `alerts = 0` |
 
-**Ausführen** übernimmt den Folgezustand nur nach erfolgreicher Berechnung und ohne fehlgeschlagene Tests. Ein Programm ohne Tests kann ebenfalls Zustand übernehmen. **Startwerte** lädt die deklarierten Startwerte und, falls vorhanden, die simulierte Antwort des ersten Tests. Die aktuellen Eingaben bleiben erhalten. Zum Zurücksetzen auch der Eingaben wähle **Eingaben → Testwerte laden**.
+**Run** adopts the following state only after successful calculation and without failed tests. A program without tests can also adopt a state. **Initial Values** loads the declared initial values and, if present, the simulated response of the first test. Current inputs remain unchanged. To reset even the inputs, select **Inputs → Load Test Values**.
 
-Mit diesem vollständigen Inhalt für **Laufzeit** kannst du den Fall ohne Messwerte ab dem zweiten Lauf simulieren.
+With this complete content for **Runtime**, you can simulate the case without measurement values starting from the second run.
 
 ```json
 {
@@ -59,87 +59,87 @@ Mit diesem vollständigen Inhalt für **Laufzeit** kannst du den Fall ohne Messw
 }
 ```
 
-Nach **Ausführen** siehst du `sampleCount = 0`, `averageMs = 0` und `alert = false`. Der Zustand zählt jetzt zwei Läufe und einen Alarm.
+After **Run**, you see `sampleCount = 0`, `averageMs = 0` and `alert = false`. The state now counts two runs and one alarm.
 
-## Einzelne Knoten mit einer KI ändern
+## Change Individual Nodes with an AI
 
-1. Wähle **Upload-Planer** und klicke bei den Ausgaben auf **Teilprogramm**. Wähle `mode`. Der Dialog zeigt die dafür nötigen Knoten, Eingaben und Tests.
-2. Über **KI-Prompt kopieren** erhältst du eine Aufgabenbeschreibung mit dem Ausschnitt. Ergänze deine konkrete Änderung in einem Sprachmodell deiner Wahl. Der Editor enthält kein Sprachmodell. **JSON kopieren** und **Speichern** liefern nur den Ausschnitt.
-3. Prüfe die zurückgegebene Änderungsliste und füge sie unter **Patch** des vollständigen Programms ein. Der vorab geladene Beispielpatch dreht den Vergleich um und behält die Regel bei.
-4. Klicke **Patch prüfen**. Vergleiche die aufgeführten Ausgaben, Funktionen und Folgezustände des vollständigen Programms. Fehlen Tests, warnt der Editor. Bestätige mit **Patch anwenden**. Stimmen die alten Werte mit `was` überein und bestehen die Prüfungen, erscheint die neue Fassung unter **Programm**. Bei einem Fehler bleibt das Original erhalten.
+1. Select **Upload planner** and click **Subprogram** in the outputs. Choose `mode`. The dialog shows the necessary nodes, inputs, and tests for this purpose.
+2. Via **Copy AI Prompt**, you receive a task description with the excerpt. Supplement your specific change in a language model of your choice. The editor does not contain a language model. **Copy JSON** and **Save** deliver only the excerpt.
+3. Check the returned change list and insert it under **Patch** of the complete program. The pre-loaded example patch reverses the comparison while keeping the rule intact.
+4. Click **Check Patch**. Compare the listed outputs, functions, and following states of the complete program. If tests are missing, the editor warns. Confirm with **Apply Patch**. If the old values match `was` and pass the checks, the new version appears under **Program**. In case of an error, the original remains.
 
-Die Vorschau enthält standardmäßig auch vollständige Rohantworten benötigter Test-APIs. Wähle **Tests und deren Rohantworten weglassen**, um sie aus Kopie, KI-Prompt und Download des Teilprogramms zu entfernen. Das Original behält die Tests. Prüfe vor dem Weitergeben [alle Exportwege](exports.md).
+The preview includes by default also full raw responses of required test APIs. Select **Omit Tests and Their Raw Responses** to remove them from copy, AI prompt, and download of the subprogram. The original retains the tests. Check [all export paths](exports.md) before proceeding.
 
-Teste anschließend bewusst einen Fehler am frisch geladenen Upload-Planer. Dieser Patch würde auch genau 50 MB aufteilen.
+Subsequently, deliberately test an error in the freshly loaded Upload planner. This patch would also split exactly 50 MB.
 
 ```json
 [{"id":"chunked","was":["gt","$sizeMB",50],"set":["ge","$sizeMB",50]}]
 ```
 
-Der dritte Test verhindert die Übernahme. Falls du vorher den Beispielpatch angewandt hast, stimmt der Ausgangsknoten bereits nicht mehr. Dann greift zuerst die Prüfung `STALE`.
+The third test prevents adoption. If you previously applied the example patch, the starting node is already incorrect. Then the check `STALE` takes precedence first.
 
-Probiere auch den [Patch mit verschobener Grenze](https://kern-artificial.dev/editor.html?example=upload&patch=shift). Er setzt die Grenze auf 50,5 MB. Bei 50 und 51 MB wäre der Unterschied unsichtbar. Der vierte Test prüft 50,25 MB und erwartet sechs Teile. Die Änderung würde die Datei in einem Teil lassen und wird abgewiesen. Bei mehreren offenen Entwürfen prüfe vor der Übernahme den Ausdruck unter `set` im aktiven Tab. Die [unabhängige Grenztabelle](../../test/upload.test.mjs) bleibt getrennt vom Programm.
+Also try the [Patch with shifted boundary](https://kern-artificial.dev/editor.html?lang=en&example=upload&patch=shift). It sets the boundary to 50.5 MB. At 50 and 51 MB, the difference would be invisible. The fourth test checks 50.25 MB and expects six parts. The change would leave the file in one part and is rejected. With multiple open drafts, check the expression under `set` in the active tab before adoption. The [independent boundary table](../../test/upload.test.mjs) remains separate from the program.
 
-Für ein komplett neues Programm findest du unter **Sprache & KI → Programm mit KI erstellen → KI-Anleitung kopieren** in der deutschen Ansicht dieselben Regeln wie in [AI.md](../../AI.md). Ergänze deine Aufgabe und füge das reine JSON unter **Programm** ein.
+For a completely new program, you can find the same rules as in [AI.md](../../AI.md) under **Language & AI → Create Program with AI → Copy AI Instructions** in the German view. Complete your task and insert the pure JSON under **Program**.
 
-## Sprache und Referenz
+## Language and Reference
 
-Mit **EN** und **DE** wechselst du die Bedienung und die Diagnosehinweise, ohne die offenen Programme zu schließen. IDs, Texte im Programm und Ergebnisse bleiben unverändert. Die [englische Ansicht](https://kern-artificial.dev/editor.html?lang=en) nutzt dieselbe lokale Laufzeit. Den Sprachwechsel gibt es auch in der Offline-Datei.
+Switch between operation and diagnostic hints using **EN** and **DE** without closing open programs. IDs, text within the program, and results remain unchanged. The [English View](https://kern-artificial.dev/editor.html?lang=en) uses the same local runtime. The language switch is also available in the offline file.
 
-Unter **Sprache & KI** kannst du alle 30 Operationen nach Namen oder Typ filtern. Suche beispielsweise `fold` und öffne das Beispiel in einem eigenen Tab. Prüfe die Eingaben, ändere die Liste und wähle **Ausführen**. Unter **Protokoll** findest du die berechneten Knoten. Die Anleitung für Sprachmodelle ist aufklappbar. Nur du entscheidest, ob du etwas kopierst und weitergibst.
+Under **Language & AI**, you can filter all 30 operations by name or type. For example, search for `fold` and open the example in a separate tab. Check inputs, modify the list, and select **Run**. Under **Log**, you find the calculated nodes. The language model instructions are collapsible. Only you decide whether to copy something and pass it on.
 
-Unter **Beispiele aus den Anleitungen** findest du sechs weitere Programme. Die [Upload-Lektion](https://kern-artificial.dev/lernen/) startet mit 51 MB und vier Knoten. Der vollständige [Upload-Planer](https://kern-artificial.dev/editor.html?example=upload) prüft zusätzlich die Gültigkeit der Dateigröße und liefert den Übertragungsmodus. Die anderen Beispiele behandeln Blockgrößen, Zeitbudget, Zustand und die Beispielregel aus der KI-Anleitung.
+Under **Examples from Instructions**, you can find six additional programs. The [Upload Lesson](https://kern-artificial.dev/en/learn/) starts with 51 MB and four nodes. The complete [Upload planner](https://kern-artificial.dev/editor.html?lang=en&example=upload) additionally checks the validity of the file size and provides the transfer mode. The other examples deal with block sizes, time budgets, state, and the example rule from the AI instructions.
 
-## Programme im Arbeitsbereich
+## Programs in Workspace
 
-Mit **+** öffnest du ein neues Programm. Wähle anschließend im Kopf ein Beispiel oder eine Datei. Die Auswahl ersetzt nur das aktive Programm. Bis zu zwölf Tabs bleiben nebeneinander offen. Mit **×** schließt du einen Tab. Ein orangefarbener Punkt markiert Änderungen seit dem Öffnen oder Export. Das Rahmensymbol wechselt in den Vollbildmodus, wenn der Browser ihn unterstützt.
+Open a new program with **+**. Then select an example or a file in the header. The selection replaces only the active program. Up to twelve tabs remain open side by side. Close a tab with **×**. An orange dot marks changes since opening or export. The frame icon switches to full-screen mode if the browser supports it.
 
-**Rückgängig** (Strg oder ⌘ und Z) und **Wiederholen** (zusätzlich Umschalt) arbeiten pro Tab. Auch geänderte Eingaben, Patches und Zustandsübergänge lassen sich zurücknehmen. Eine Vorschau berechnet den aktuellen Stand ohne einen weiteren Zustandswechsel. Der Verlauf fasst schnelles Tippen zusammen und hält bis zu 80 Stände mit zusammen vier Millionen Zeichen im Arbeitsspeicher. Bei sehr großen Dateien bleibt mindestens die aktuelle Fassung erhalten.
+**Undo** (Ctrl or ⌘ and Z) and **Redo** (with Shift) work per tab. Even changed inputs, patches, and state transitions can be undone. A preview calculates the current status without another state transition. The history summarizes fast typing and keeps up to 80 states with a total of four million characters in memory. For very large files, at least the current version is retained.
 
-### Lokal automatisch speichern
+### Automatically Save Locally
 
-**Autosave** ist zunächst ausgeschaltet. Nach deiner Bestätigung sichert der Editor die offenen Programme im lokalen Browserspeicher. Dazu gehören Tests, Eingaben, Zustand, simulierte Antworten und Patchentwürfe, auch bei ungültigem JSON. Der Verlauf und die ausgeführten Schritte bleiben flüchtig. Auf einem gemeinsam benutzten Gerät können andere Personen im selben Browserprofil die Daten lesen. Vermeide vertrauliche Inhalte.
+**Autosave** is initially disabled. After your confirmation, the editor secures open programs in local browser storage. This includes tests, inputs, state, simulated responses, and patch drafts, even with invalid JSON. The history and executed steps remain ephemeral. On a shared device, other people in the same browser profile can read the data. Avoid confidential content.
 
-Beim nächsten Öffnen unter derselben Adresse lädt der Editor den letzten gesicherten Stand. Beim Ausschalten kannst du die lokale Sicherung entfernen. Die geöffneten Programme bleiben erhalten. Bei einem konkurrierenden Fenster, verweigertem Speicherzugriff oder Platzmangel wird die Sicherung angehalten. Verwende in diesem Fall **Speichern → Arbeitsbereich · JSON** vor dem Schließen. So behältst du auch unvollständige Texte. Private Fenster und lokale Dateien können Speicherung einschränken. Beim Löschen der Websitedaten geht die Sicherung verloren.
+Upon reopening at the same address, the editor loads the last secured status. When turning off, you can remove the local backup. Open programs are retained. In case of a competing window, denied memory access, or lack of space, the backup is halted. In this case, use **Save → Workspace · JSON** before closing. This way, you also retain incomplete texts. Private windows and local files can restrict storage. Deleting website data loses the backup.
 
-## Dateien speichern und wieder öffnen
+## Save and Reopen Files
 
-| Auswahl | Enthält | Geeignet für |
+| Selection | Contains | Suitable for |
 | --- | --- | --- |
-| **Speichern → Arbeitsbereich · JSON** | Alle offenen Tabs inklusive Eingaben, Zustand, simulierten Antworten und Patchentwürfen | Ungültige Texte sichern, Gerätewechsel oder Backup bei Platzmangel im Browser |
-| **Speichern → Programm · JSON** | Quelltext mit eingebetteten Tests einschließlich der darin enthaltenen Testdaten | Weiterentwicklung und Versionsverwaltung |
-| **Speichern → Sitzung · JSON** | Programm, aktuelle Eingaben und Laufzeitdaten mit Zustand und simulierten Antworten | Später an derselben Stelle weiterarbeiten |
-| **Bytecode → Bytecode speichern** | Ausführbare `.kbc` mit Startwerten und API-Pfaden, ohne Tests und Sitzungsdaten | Wiederholte Ausführung mit der Kern-Laufzeit |
+| **Save → Workspace · JSON** | All open tabs including inputs, state, simulated responses, and patch drafts | Secure invalid texts, device changes, or backup in case of browser space shortage |
+| **Save → Program · JSON** | Source code with embedded tests including the test data contained therein | Continued development and version control |
+| **Save → Session · JSON** | Program, current inputs, and runtime data with state and simulated responses | Continue working at the same location later |
+| **Bytecode → Save Bytecode** | Executable `.kbc` files with initial values and API paths, without tests or session data | Repeated execution with the Kern runtime |
 
-**Speichere eine Sitzung vor dem Schließen oder Wechseln**, wenn du geänderte Werte behalten möchtest. Für die automatische Wiederherstellung aktiviere [Autosave](#lokal-automatisch-speichern). Der Editor fragt vor dem Ersetzen ungesicherter Bereiche nach. Das gilt auch für Zustandsänderungen durch **Ausführen**. Beim Schließen entscheidet der Browser, ob er eine Warnung anzeigt. Nach dem Start eines Downloads zählt der exportierte Bereich als gesichert. Prüfe deshalb, ob der Browser die Datei tatsächlich gespeichert hat.
+**Save a session before closing or switching** if you want to retain modified values. Enable [Autosave](#automatically-save-locally) for automatic restoration. The editor asks before replacing unsaved areas. This also applies to state changes caused by **Run**. When closing, the browser decides whether to display a warning. After starting a download, the exported area counts as saved. Therefore, check if the browser has actually saved the file.
 
-**Programm** sichert nur den Quelltext. **Sitzung** sichert außerdem Eingaben und Laufzeit. Das Protokoll und der Patchentwurf bleiben außerhalb der Sitzung. Mit **Patch · Text** kannst du auch einen unvollständigen Entwurf sichern. Kopiere seinen Inhalt später wieder in **Patch**. Prüfe besonders die Test- und Sitzungsdaten vor einer Weitergabe.
+**Program** saves only the source text. **Session** additionally saves inputs and runtime. The protocol and patch draft remain outside the session. With **Patch · Text**, you can also save an incomplete draft. Copy its content back into **Patch** later. Especially check test and session data before sharing.
 
-### Einen Arbeitsbereich wiederherstellen
+### Restore a workspace
 
-**Speichern → Arbeitsbereich · JSON** erstellt `Kern.workspace.json` mit der Kennung `kernWorkspace: 1`. Die Datei enthält die Texte und die ausgewählten Ansichten aller Tabs. Sie kann sensible Test- und Laufzeitdaten enthalten. Bewahre sie privat auf. Verlauf, Ausführungsprotokoll und Autosave-Einstellung gehören nicht zur Datei. Die Grenze beträgt 32 MiB. Bei größeren Arbeitsbereichen sichere zuerst einzelne Programme und schließe deren Tabs nach Kontrolle der Dateien.
+| **Save → Workspace · JSON** | Creates `Kern.workspace.json` with the identifier `kernWorkspace: 1`. The file contains the texts and selected views of all tabs. It may contain sensitive test and runtime data. Keep it private. History, execution logs, and autosave settings do not belong to the file. The limit is 32 MiB. For larger workspaces, save individual programs first and close their tabs after checking the files.
 
-Wähle die Datei über **Öffnen**. Der Editor prüft alle Tabs vor der Rückfrage. Erst nach Bestätigung ersetzt er sämtliche offenen Programme samt Verlauf. Wenn Autosave aktiv ist, ersetzt er auch die lokale Sicherung. Bei Abbruch oder einer defekten Dateistruktur bleiben die offenen Tabs erhalten. Unvollständiger Programmtext wird wieder angezeigt und kann korrigiert werden. Der API-Monitor zeigt beim Öffnen eine Vorschau ohne zusätzlichen Zählschritt.
+Select the file via **Open**. The editor checks all tabs before the prompt. Only after confirmation does it replace all open programs along with history. If Autosave is active, it also replaces the local backup. On abort or a defective file structure, the open tabs remain. Incomplete program text reappears and can be corrected. The API monitor shows a preview on opening without an additional counting step.
 
-**Öffnen** lädt außerdem eine Programmdatei, eine Sitzung oder Bytecode. Bei einer Programmdatei verwendet der Editor zunächst die Eingabe des ersten Tests oder typabhängige Standardwerte. Der Zustand beginnt bei den deklarierten Startwerten. Um den Zustand eines konkreten Testfalls zu übernehmen, wähle unter **Tests** den Button **Laden**. Beim Öffnen einer `.kbc` fehlen die Testdaten. Ergänze für den API-Monitor unter **Laufzeit** das `mock`-Objekt und trage `thresholdMs` unter **Eingaben** ein.
+| **Open** | Also loads a program file, session, or bytecode. For a program file, the editor initially uses the input of the first test or type-dependent default values. The state begins at the declared initial values. To take over the state of a specific test case, select under **Tests** the button **Load**. When opening a `.kbc`, the test data is missing. Supplement for the API monitor under **Runtime** the `mock` object and enter `thresholdMs` under **Inputs**.
 
-Im Dialog **Bytecode** steht `r` für ein Register und `#` für eine Konstante. Der Export setzt voraus, dass alle vorhandenen Tests bestehen. Die [Bytecode-Spezifikation](../../BYTECODE.md) beschreibt das Format.
+In the **Bytecode** dialog, `r` stands for a register and `#` for a constant. The export assumes that all existing tests pass. The [Bytecode Specification](../../BYTECODE.md) describes the format.
 
-## Tastatur und Textansicht
+## Keyboard and Text View
 
-Mit Tab und Umschalt+Tab wechselst du auch aus dem Quelltext heraus. Mit Enter aktivierst du die gewählte Schaltfläche. Escape schließt Dialoge und bringt den Fokus zurück. Bei einem Programmfehler springt **Ausführen** zur Meldung. Mit **Zur Fehlerstelle** gelangst du an die erkannte Position.
+With Tab and Shift+Tab you also switch out of the source text. With Enter you activate the selected button. Escape closes dialogs and returns focus. On a program error, **Run** jumps to the message. With **Go to Error**, you reach the detected position.
 
-Öffne **Liste** für die Textansicht. Sie nennt Eingaben, Quellen, Operationen, Werte und direkte Abhängigkeiten. Wähle eine Knoten-ID, um ihre Definition zu markieren. Nach einer Änderung zuerst erneut ausführen.
+Open **List** for the text view. It lists inputs, sources, operations, values, and direct dependencies. Select a node ID to mark its definition. After a change, run again first.
 
-### Bedienprüfung
+### Accessibility Testing
 
-Starte im Projektordner `python3 -m http.server 8175 --bind 127.0.0.1`. Öffne in einem weiteren Terminal mit `playwright-cli open http://127.0.0.1:8175/Kern.html` den Editor und starte `playwright-cli run-code --filename=tools/editor-browser.js`.
+Start the project folder with `python3 -m http.server 8175 --bind 127.0.0.1`. Open the editor in another terminal using `playwright-cli open http://127.0.0.1:8175/Kern.html` and run `playwright-cli run-code --filename=tools/editor-browser.js`.
 
-Geprüft mit Chromium 160 und Firefox 159 unter macOS bei 1280 × 900, bei zweifacher CSS-Vergrößerung und bei 320 × 680. Der Test prüft Fokusrahmen, Dialogrückkehr, Tab, Ausführen, Liste und Fehlersprung. In Chromium las Guidepup Virtual Screen Reader 0.37.1 beim Durchlaufen der Liste des Sync-Beispiels „button, running“ und „Abhängig von jobStarted, nasOnline“. Mit nativem Chromium-Zoom von 200 % (1280 × 900, 640 CSS-Pixel Breite, Skalierungsfaktor 2) bestand der Tastaturablauf ebenfalls. Die ID-Schaltflächen verweisen über `aria-describedby` auf Werte und Abhängigkeiten. Der [Screenreader-Test](../../tools/editor-reader.js) prüft Ausführen, Liste, Knotensprung, Teilprogramm, Schließen und Fehlersprung im DOM.
+Tested with Chromium 160 and Firefox 159 on macOS at 1280 × 900, with double CSS zoom, and at 320 × 680. The test checks focus rings, dialog return, Tab, Run, List, and Jump to Error. In Chromium, Guidepup Virtual Screen Reader 0.37.1 reads the Sync example list "button, running" and "Dependent on jobStarted, nasOnline" while navigating. Native Chromium zoom at 200% (1280 × 900, 640 CSS pixel width, scale factor 2) also passed the keyboard flow. ID buttons reference values and dependencies via `aria-describedby`. The [Screenreader Test](../../tools/editor-reader.js) checks Run, List, Jump to Node, Subprogram, Close, and Jump to Error in the DOM.
 
-Unter macOS 27.2.1 lief zusätzlich ein Tastaturdurchgang mit aktivem VoiceOver und einem separaten Chromium-Fenster. Der Fokus wechselte über Liste und Knoten zur Quelle, zum Dialog und zurück sowie von der Fehlermeldung zur fehlerhaften Stelle. Die Schnittstelle zum Abruf der letzten gesprochenen Phrase war nicht verfügbar. Damit ist der Ablauf bei aktivem VoiceOver geprüft. Für VoiceOver selbst liegt damit kein Hörnachweis vor.
+On macOS 27.2.1, an additional keyboard traversal with active VoiceOver and a separate Chromium window ran. Focus moved from List to Node to Source, to Dialog and back, and from Error Message to Error Location. The interface to retrieve the last spoken phrase was unavailable. Thus, the flow with active VoiceOver is verified. No audio proof exists for VoiceOver itself.
 
-Für die vollständige Offline-Prüfung mit festgelegten Paketversionen verwende die folgenden Befehle. Die Installation benötigt Netzwerkzugriff. Danach öffnet der [Prüflauf](../../tools/browser/verify.mjs) die lokale HTML-Datei ohne Server und mit abgeschaltetem Netzwerk in beiden Browsern. Der [Sitzungstest](../../tools/editor-release.js) prüft 50 und 51 MB, zwei Zustandsübergänge, Export, Zurücksetzen, Wiederherstellen und Fortsetzen der Sitzung.
+For complete offline testing with fixed package versions, use the following commands. Installation requires network access. Afterwards, the [Test Run](../../tools/browser/verify.mjs) opens the local HTML file without a server and with network disabled in both browsers. The [Session Test](../../tools/editor-release.js) checks 50 and 51 MB, two state transitions, Export, Reset, Restore, and Resume Session.
 
 ```sh
 npm ci --prefix tools/browser --ignore-scripts
@@ -147,23 +147,23 @@ tools/browser/node_modules/.bin/playwright install --only-shell chromium firefox
 node tools/browser/verify.mjs
 ```
 
-Die [Integrationsprüfung](../../tools/browser/site.mjs) braucht eine laufende Kopie der Website mit demselben Kern-Stand. Starte im Website-Projekt `python3 -m http.server 8080 --bind 127.0.0.1 --directory dist` und danach hier `npm run verify:site`. Die [Auslieferungsprüfung](../maintainers/README.md#offline-editor) vergleicht zusätzlich die tatsächlich heruntergeladene Datei mit `Kern.html` und öffnet sie offline. Beide Browser testen die Übergabe, Rückkehr per Tastatur, Testdaten, Patchvarianten, Operationsreferenz und die [Lernseite](https://kern-artificial.dev/lernen/) auf Deutsch und Englisch. Anschließend prüfen sie Rückgängig, Wiederholen, Vollbild und die Wiederherstellung eines ungültigen JSON-Entwurfs. Bei einer Änderung in einem zweiten Fenster muss das erste Fenster die automatische Sicherung anhalten und seinen Stand behalten.
+The [Integration Test](../../tools/browser/site.mjs) requires a running copy of the website with the same Kern version. Start the Website project with `python3 -m http.server 8080 --bind 127.0.0.1 --directory dist` and then here `npm run verify:site`. The [Release Test](../maintainers/README.md#offline-editor) additionally compares the downloaded file with `Kern.html` and opens it offline. Both browsers test handover, keyboard return, test data, patch variants, Operation Reference, and the [Learning Page](https://kern-artificial.dev/en/learn/) in German and English. Subsequently, they check Undo, Repeat, Fullscreen, and restoring an invalid JSON draft. If a change occurs in a second window, the first window must stop automatic backup and keep its state.
 
-### Native Sprachausgabe
+### Native screen readers
 
-Der [Prüflauf mit Orca](../../tools/browser/orca.mjs) öffnet das lokale Beispiel in Chromium auf einem frischen Linux-System mit eigenem Fenstermanager. Bei einem Syntaxfehler trägt der fokussierte Hinweis die vollständige Diagnose als zugänglichen Namen. Bei **Ausführen** erhält die Diagnose den Fokus. Die Statuszeile zeigt die Position dann ohne zusätzliche Live-Ansage. Bei einem Fehler in der Vorschau bleibt der Fokus im Eingabebereich und die Statuszeile kündigt die Position an. Orca startet nach dem Laden der lokalen Datei. So bleibt der beim Öffnen angesagte Dateipfad außerhalb der Hörproben. Der erste Tabulatorschritt führt von **Speichern** zu **Ausführen**. Er vergleicht die Ansagen für **Ausführen**, **Liste**, **running**, einen JSON-Fehler und **Zur Fehlerstelle** mit dem erwarteten Text. Erfasst wird nur der virtuelle Audioausgang dieses Testsystems. Die Aufnahme und der eigens gestartete Screenreader haben beim Beenden je fünf Sekunden Zeit, bevor das Prüfskript den betreffenden Prozess zwangsweise beendet. Die [CI](../../.github/workflows/verify.yml) stellt kurze Hörproben als `orca-offline` drei Tage bereit. Prüfe, ob die Bezeichnungen verständlich sind und ob eine neue Ansage die vorherige unterbricht. Die automatische Pegelprüfung allein beantwortet diese Fragen nicht.
+The [Test Run with Orca](../../tools/browser/orca.mjs) opens the local example in Chromium on a fresh Linux system with its own window manager. On a syntax error, the focused hint provides the full diagnosis as an accessible name. On **Run**, the diagnosis receives focus. The status line shows the position then without additional live announcement. On an error in the preview, focus remains in the input area and the status line announces the position. Orca starts after loading the local file. Thus, the announced file path upon opening remains outside the audio samples. The first Tabulator step moves from **Save** to **Run**. It compares announcements for **Run**, **List**, **running**, a JSON error, and **Go to Error Location** with expected text. Only the virtual audio output of this test system is recorded. Recording and the specially started screenreader have five seconds each before the test script forcibly terminates the respective process. The [CI](../../.github/workflows/verify.yml) provides short audio samples as `orca-offline` for three days. Check if labels are understandable and if a new announcement interrupts the previous one. Automatic level checking alone does not answer these questions.
 
-Im früheren [Hörtest mit Orca 46.1](https://github.com/fabus961/kern/actions/runs/52809459530) unter Ubuntu 24.04 mit Chromium 161 waren alle fünf Stationen hörbar. Die Knotenansage nannte die Abhängigkeiten von `running`. Beim Quelltext `{` waren „Zeile eins, Spalte zwei“ und die Meldung über ungültiges JSON zu hören. Die Testumgebung sprach einige Rollen auf Englisch und wiederholte Teile der Diagnose. Die erste Probe enthielt auch das zuvor fokussierte **Speichern**. Diese Beobachtungen gelten für die damals geprüfte Kombination. Der aktuelle CI-Test installiert das deutsche Sprachpaket und verlangt genau eine Ansage der Fehlerposition im Protokoll von Orca.
+In the earlier [Hearing Test with Orca 46.1](https://github.com/fabus961/kern/actions/runs/52809459530) on Ubuntu 24.04 with Chromium 161, all five stations were audible. The node announcement stated dependencies of `running`. At source line `{`, "Line one, column two" and an invalid JSON message were heard. The test environment spoke several roles in English and repeated parts of the diagnosis. The first trial also included the previously focused **Saving**. These observations apply to the combination tested at that time. The current CI test installs the German language package and requires exactly one error position announcement in Orca's protocol.
 
-### Große Graphen
+### Large Graphs
 
-Auf einem Apple M4 Pro unter macOS 27.2.1, Chromium 160 im Headless-Modus, 1440 × 900. Median von fünf Durchläufen nach einem Aufwärmlauf je Größe, in Millisekunden. Wiederhole die Bedienprüfung oben mit `tools/editor-benchmark.js`.
+On an Apple M4 Pro with macOS 27.2.1, Chromium 160 in headless mode, 1440 × 900. Median of five runs after a warm-up run per size, in milliseconds. Repeat the operation check above with `tools/editor-benchmark.js`.
 
-| Hauptknoten | Datei öffnen | Erneut prüfen und ausführen | Liste anzeigen |
+| Main Node | Open File | Recheck and Run | Show List |
 | ---: | ---: | ---: | ---: |
 | 149 | 27 | 33 | 34 |
 | 150 | 28 | 33 | 34 |
 | 151 | 22 | 33 | 34 |
 | 2048 | 58 | 23 | 33 |
 
-Identische unabhängige Additionen, eine Ausgabe, keine Eingaben. Die Datei liegt im Speicher. Öffnen schließt den ersten Lauf ein. Jede Messung wartet zwei Animationsframes ab. Die Bildwiederholrate begrenzt die Auflösung, kleine Differenzen sind dadurch wenig aussagekräftig. Der Test sucht anschließend den letzten Knoten, springt zum Quelltext und öffnet sein Teilprogramm.
+Identical independent additions, one output, no inputs. The file is in memory. Opening closes the first run. Each measurement waits for two animation frames. The refresh rate limits resolution, making small differences uninformative. The test then searches for the last node, jumps to the source code, and opens its subprogram.

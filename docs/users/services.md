@@ -1,77 +1,77 @@
-# Messwerte abrufen und Zustand behalten
+# Fetch measurements and retain state
 
-[Handbuch](README.md) · [CLI](cli.md) · [Sprachreferenz](language.md) · [Fehlersuche](troubleshooting.md)
+[Manual](README.md) · [CLI](cli.md) · [Language Reference](language.md) · [Debugging](troubleshooting.md)
 
-Der [API-Monitor](../../examples/monitor.kern.json) verarbeitet Antwortzeiten. Er berechnet Mittelwert und Alarmstatus und zählt über mehrere Läufe die Ausführungen und Alarme. Das Programm beschreibt die erwarteten Daten. Der aufrufende Host bestimmt, woher sie kommen und wo der Zustand gespeichert wird.
+The [API Monitor](../../examples/monitor.kern.json) processes response times. It calculates the average and alarm status, and counts executions and alarms across multiple runs. The program describes expected data. The invoking host determines where the data originates and where the state is stored.
 
-## Zwei Läufe ohne Netzwerk
+## Two Runs Without Network
 
-Führe die Befehle im Projektordner aus. Verwende für den ersten Versuch einen freien Dateinamen für `messung.state.json`. Der zweite Befehl nutzt direktes JSON in Bash oder Zsh. Alternativ kannst du `{"thresholdMs":250}` als UTF-8-Datei speichern und ihren Pfad übergeben.
+Execute commands in the project folder. Use a free filename for `messung.state.json` for the first attempt. The second command uses direct JSON in Bash or Zsh. Alternatively, you can save `{"thresholdMs":250}` as a UTF-8 file and pass its path.
 
 ```sh
 node cli.mjs run examples/monitor.kern.json examples/monitor.input.json --mock examples/monitor.mock.json --state messung.state.json
 node cli.mjs run examples/monitor.kern.json '{"thresholdMs":250}' --mock examples/monitor.mock.json --state messung.state.json
 ```
 
-| Lauf | Schwelle | Mittelwert | `alert` | `state.runs` | `state.alerts` |
+| Run | Threshold | Average | `alert` | `state.runs` | `state.alerts` |
 | --- | ---: | ---: | --- | ---: | ---: |
 | 1 | 200 ms | 240 ms | `true` | 1 | 1 |
 | 2 | 250 ms | 240 ms | `false` | 2 | 1 |
 
-Bei genau 240 ms als Schwelle löst der Vergleich `gt` keinen Alarm aus. Bei einer leeren Liste liefert der Monitor Anzahl und Mittelwert 0, zählt den Lauf und lässt den Alarmzähler unverändert.
+At exactly 240 ms as the threshold, the comparison `gt` does not trigger an alarm. With an empty list, the monitor returns a count and average of 0, counts the run, and leaves the alarm counter unchanged.
 
-### Welche Datei enthält welche Daten?
+### Which file contains which data?
 
-| Quelle | Rolle |
+| Source | Role |
 | --- | --- |
-| [monitor.input.json](../../examples/monitor.input.json) | Ein vom Aufrufer gewählter Schwellenwert in Millisekunden |
-| [monitor.mock.json](../../examples/monitor.mock.json) | Eine vollständige simulierte Antwort pro API-ID |
-| [monitor.services.json](../../examples/monitor.services.json) | Vertrauenswürdige Zuordnung der API-ID zum lokalen HTTP-Dienst |
-| `messung.state.json` | Der vom Node-Host gespeicherte Zustand dieser Programminstanz |
+| [monitor.input.json](../../examples/monitor.input.json) | A threshold in milliseconds chosen by the caller |
+| [monitor.mock.json](../../examples/monitor.mock.json) | A complete simulated response per API-ID |
+| [monitor.services.json](../../examples/monitor.services.json) | Trusted mapping of API-ID to local HTTP service |
+| `messung.state.json` | The state of this program instance stored by the Node host |
 
-## Eine JSON-Antwort auswählen
+## Select a JSON Response
 
-Der folgende Ausschnitt aus dem Programm deklariert die API mit der ID `samples`.
+The following snippet from the program declares the API with ID `samples`.
 
 ```json
 {"api":{"samples":{"type":"num[]","path":["data","values"]}}}
 ```
 
-Der Dienst liefert `{"data":{"values":[180,240,300]}}`. Für `--mock` und die eingebetteten Tests legst du diese **vollständige Antwort** unter der API-ID ab.
+The service provides `{"data":{"values":[180,240,300]}}`. For `--mock` and embedded tests, store this **complete response** under the API-ID.
 
 ```json
 {"samples":{"data":{"values":[180,240,300]}}}
 ```
 
-Kern folgt dem Pfad und stellt `$samples` als Liste von Zahlen bereit. Im Editor trägst du dieses Objekt im Tab **Laufzeit** unter `mock` ein. Ein Testfall benötigt für jede deklarierte API eine eigene Antwort. `test` arbeitet immer mit diesen Testdaten.
+Kern follows the path and makes `$samples` available as a list of numbers. In the editor, enter this object in the **Runtime** tab under `mock`. A test case requires a separate response for each declared API. `test` always works with these test data.
 
-| Pfad | Ausgewählter Wert der Beispielantwort | Passender Typ |
+| Path | Selected Value from Example Response | Matching Type |
 | --- | --- | --- |
 | `["data","values"]` | `[180,240,300]` | `num[]` |
 | `["data","values",1]` | `240` | `num` |
-| `[]` | Das vollständige Antwortobjekt | Für diese Antwort ungeeignet. Eine API dürfte stattdessen direkt einen Skalar oder eine typisierte Liste liefern. |
+| `[]` | The complete response object | Unsuitable for this response. An API should instead deliver a scalar or a typed list directly. |
 
-Pfade bestehen aus höchstens 16 Schlüsseln oder Indizes. Ein Schlüssel ist ein Text mit höchstens 128 UTF-16-Codeeinheiten. Ein Index ist eine ganze Zahl von 0 bis 8191. Der Index `1` adressiert das zweite Listenelement, der Text `"1"` einen Objektschlüssel.
+Paths consist of at most 16 keys or indices. A key is text with at most 128 UTF-16 code units. An index is an integer from 0 to 8191. The index `1` addresses the second list element, while the text `"1"` an object key.
 
-## Einen lokalen Dienst per GET aufrufen
+## Invoke a Local Service via GET
 
-Starte im ersten Terminal den mitgelieferten Beispieldienst. Er lauscht nur auf `127.0.0.1`. Er liefert für `GET /samples` dieselben Werte wie die lokale Mock-Datei.
+Start the provided example service in the first terminal. It listens only on `127.0.0.1`. It provides for `GET /samples` the same values as the local mock file.
 
 ```sh
 node tools/demo-server.mjs
 ```
 
-Führe im zweiten Terminal den Monitor aus.
+Execute the monitor in the second terminal.
 
 ```sh
 node cli.mjs run examples/monitor.kern.json examples/monitor.input.json --services examples/monitor.services.json --state messung.state.json --timeout 8000
 ```
 
-Nach den beiden vorherigen Läufen stehen jetzt drei Läufe und zwei Alarme in der Datei. Beende den Server mit **Strg+C**. Falls Port 4387 belegt ist, kannst du in Bash oder Zsh mit `PORT=4388 node tools/demo-server.mjs` einen anderen Port wählen und die URL in einer eigenen Kopie der Dienstkonfiguration anpassen.
+After the two previous runs, there are now three runs and two alarms in the file. Terminate the server with **Ctrl+C**. If port 4387 is occupied, you can choose another port in Bash or Zsh with `PORT=4388 node tools/demo-server.mjs` and adjust the URL in a separate copy of the service configuration.
 
-## POST mit expliziter Feldauswahl testen
+## Test POST with Explicit Field Selection
 
-Das folgende Node-Beispiel startet kurzzeitig einen zweiten lokalen Server auf einem freien Port. Es prüft, welche Eingabefelder der HTTP-Adapter tatsächlich sendet. Speichere den Block im Projektordner als `post-demo.mjs` und starte ihn mit `node post-demo.mjs`.
+The following Node example starts a second local server briefly on a free port. It checks which input fields the HTTP adapter actually sends. Save the block in the project folder as `post-demo.mjs` and run it with `node post-demo.mjs`.
 
 ```js
 import { createServer } from 'node:http'
@@ -104,25 +104,25 @@ try {
 }
 ```
 
-Die Antwort enthält `method = "POST"` und `body = {"thresholdMs":200}`. Das Feld `note` bleibt lokal. Der Code ruft hier gezielt den Adapter auf. Für ein Kern-Programm muss die Dienst-ID einem Eintrag in `api` entsprechen und der ausgewählte Antwortwert zum vereinbarten Typ passen.
+The response contains `method = "POST"` and `body = {"thresholdMs":200}`. The field `note` remains local. The code intentionally calls the adapter here. For a Kern program, the service ID must correspond to an entry in `api`, and the selected response value must match the agreed type.
 
-### Felder der Hostkonfiguration
+### Host Configuration Fields
 
-| Feld | Verhalten |
+| Field | Behavior |
 | --- | --- |
-| `url` | Pflichtfeld. Verwende eine absolute HTTPS-Adresse. HTTP ist für `localhost`, `127.0.0.1` und `[::1]` möglich. Zugangsdaten in der URL und URL-Fragmente werden abgewiesen. |
-| `method` | `GET` ist Standard. `POST` sendet ein JSON-Objekt als Body. |
-| `fields` | Liste eindeutiger IDs aus `in`. Ohne Angabe werden keine Eingabefelder übertragen. GET sendet Texte als Querywerte und kodiert die übrigen Werte als JSON. |
-| `tokenEnv` | Name einer Umgebungsvariable, aus der der Adapter bei jedem Aufruf das Bearer-Token liest. Trage hier nur den Namen der Variable ein. |
-| `timeoutMs` | Zeitlimit für einen Dienst einschließlich Antwortkörper. Standard 5.000 ms, zulässig sind ganze Werte von 1 bis 60.000 ms. |
+| `url` | Required field. Use an absolute HTTPS address. HTTP is allowed for `localhost`, `127.0.0.1`, and `[::1]`. Credentials in the URL and URL fragments are rejected. |
+| `method` | `GET` is default. `POST` sends a JSON object as Body. |
+| `fields` | List of unique IDs from `in`. Without specification, no input fields are transferred. GET sends text as query values and encodes the remaining values as JSON. |
+| `tokenEnv` | Name of an environment variable from which the adapter reads the Bearer token on each call. Enter only the name of the variable here. |
+| `timeoutMs` | Time limit for a service including response body. Default 5,000 ms; whole values from 1 to 60,000 ms are allowed. |
 
-Der Adapter folgt keinen Weiterleitungen und wiederholt fehlgeschlagene Anfragen nicht automatisch. Er erwartet einen erfolgreichen HTTP-Status und gültiges UTF-8-JSON mit höchstens 1.000.000 empfangenen Bytes nach Dekompression. Eine leere Antwort wie HTTP 204 enthält kein JSON und führt zu `SERVICE_JSON`.
+The adapter does not follow redirects and does not automatically retry failed requests. It expects a successful HTTP status and valid UTF-8 JSON with at most 1,000,000 received bytes after decompression. An empty response like HTTP 204 contains no JSON and leads to `SERVICE_JSON`.
 
-**Prüfe jede Dienstkonfiguration vor der ersten Verwendung.** Alle im Programm deklarierten Dienste starten parallel vor der Berechnung, auch wenn ein späterer Zweig ihren Wert überspringt. Ein abgebrochener Aufruf kann auf der Gegenseite bereits verarbeitet worden sein. Das ist besonders wichtig bei POST-Anfragen mit Nebenwirkungen. Verwende für unbekannte Programme zuerst Mock-Daten.
+**Check every service configuration before first use.** All services declared in the program start in parallel before calculation, even if a later branch skips their value. A cancelled call may already be processed on the other side. This is especially important for POST requests with side effects. Use mock data first for unknown programs.
 
-## Zustand über mehrere Läufe verwalten
+## Managing State Across Runs
 
-`init` ist der Startwert. `next` kann ein Skalar oder eine Referenz sein. Alle Zustandsfelder lesen denselben vorherigen Stand. Im [Zählerbeispiel](https://kern-artificial.dev/editor.html?example=counter) wird `runs` mit jedem Lauf erhöht. Die Ausgaben des Graphen können sowohl auf `$runs` als auch auf den berechneten Folgewert verweisen.
+`init` is the starting value. `next` can be a scalar or a reference. All state fields read the same previous status. In the [counterexample](https://kern-artificial.dev/editor.html?lang=en&example=counter), `runs` is incremented with each run. The graph outputs can refer to both `$runs` and the calculated subsequent value.
 
 ```kern
 {
@@ -138,24 +138,24 @@ Der Adapter folgt keinen Weiterleitungen und wiederholt fehlgeschlagene Anfragen
 }
 ```
 
-In Tests sind `state` und `next` optionale vollständige Objekte. Jeder Fall startet unabhängig. Ohne `state` gilt `init`. Ohne `next` prüft der Test nur das erwartete Ergebnis.
+In tests, `state` and `next` are optional complete objects. Each case starts independently. Without `state`, `init` applies. Without `next`, the test only checks the expected result.
 
-Die CLI gibt den Folgezustand in `state` aus. Mit `--state` legt der Host eine lokale Datei an oder aktualisiert die vorherige Datei. Nach den zwei Offline-Läufen sieht sie so aus.
+The CLI outputs the next state in `state`. With `--state`, the host creates a local file or updates the previous one. After two offline runs, it looks like this.
 
 ```json
 {"kernState":1,"value":{"runs":2,"alerts":1}}
 ```
 
-Im Editor und in der JavaScript-API verwendest du nur den Inhalt von `value` als `state`. Die Hülle mit `kernState` gehört zur Datei des Node-Hosts.
+In the editor and JavaScript API, you use only the content of `value` as `state`. The wrapper with `kernState` belongs to the Node-host file.
 
-- Wähle einen eigenen Pfad pro Programminstanz in einem vertrauten lokalen Verzeichnis. Ein neuer Dateiname startet mit den Anfangswerten.
-- Der Host legt zuerst eine exklusive `.lock`-Datei an. Eine zweite Ausführung am selben Pfad erhält `STATE_LOCKED`. Nach erfolgreicher Berechnung prüft der Host den bisherigen Dateiinhalt und ersetzt die Zustandsdatei durch Umbenennen der vorbereiteten Datei.
-- Ein Fehler beim Abruf oder bei der Berechnung verhindert das Fortschreiben. Bei einem Prozessabbruch kann die Sperrdatei erhalten bleiben. Siehe [Fehlersuche](troubleshooting.md).
-- Prüfe das Programm mit `test`, bevor du es per CLI mit gespeicherten Werten startest. `run` führt die Tests nicht automatisch aus.
+- Choose your own path per program instance in a familiar local directory. A new filename starts with initial values.
+- The host first creates an exclusive `.lock` file. A second execution at the same path receives `STATE_LOCKED`. After successful calculation, the host checks the previous file content and replaces the state file by renaming the prepared file.
+- An error during retrieval or calculation prevents further writing. On process termination, the lock file may remain. See [troubleshooting](troubleshooting.md).
+- Check the program with `test` before starting it via CLI with saved values. `run` does not automatically execute tests.
 
-## Asynchron in Node.js einbinden
+## Embedding Asynchrony in Node.js
 
-Das folgende Beispiel funktioniert ohne HTTP-Server. Es verwendet eine selbst geschriebene Dienstfunktion und speichert den Zustand unter einem eigenen Pfad. Speichere es im Projektordner als `monitor-demo.mjs` und rufe `node monitor-demo.mjs` zweimal auf.
+The following example works without an HTTP server. It uses a self-written service function and stores state under its own path. Save it in the project folder as `monitor-demo.mjs` and call `node monitor-demo.mjs` twice.
 
 ```js
 import { readFileSync } from 'node:fs'
@@ -163,7 +163,7 @@ import { parse, test, compile, load } from './src/kern.mjs'
 import { withState } from './src/host.mjs'
 
 const p = parse(readFileSync('examples/monitor.kern.json', 'utf8'))
-if (test(p).failed) throw new Error('Tests fehlgeschlagen')
+if (test(p).failed) throw new Error('Tests failed')
 const vm = load(compile(p))
 const services = {
   async samples(input, { signal }) {
@@ -181,19 +181,19 @@ const result = await withState('node-monitor.state.json', state =>
 console.log(result.out, result.state)
 ```
 
-Eigene Dienstfunktionen erhalten jeweils eine eigene Kopie **aller Eingaben** und ein `AbortSignal`. Die Auswahl über `fields` gilt für den mitgelieferten HTTP-Adapter. Reiche das Signal bei längeren Operationen weiter, etwa an `fetch`. Bei Fehler, Abbruch oder Zeitüberschreitung beendet Kern das Warten und signalisiert den anderen Diensten den Abbruch. Ob sie ihre Arbeit tatsächlich einstellen, hängt von ihrer Implementierung ab.
+Each custom service function receives its own copy of **all inputs** and an `AbortSignal`. The selection via `fields` applies only to the included HTTP adapter. Pass the signal forward during long operations, such as to `fetch`. In case of error, cancellation, or timeout, Kern terminates the wait and signals the other services to abort. Whether they actually stop their work depends on their implementation.
 
-## Dienstvorschau
+## Service Preview
 
-`node cli.mjs plan examples/monitor.kern.json --services examples/monitor.services.json` zeigt den Namen `samples`, GET, `http://127.0.0.1:4387` und eine leere Feldliste. Der Server darf ausgeschaltet sein. Das funktioniert auch mit Bytecode. In Node liefert `planServices(check(program), config)` aus dem Host die gleiche Übersicht.
+Running `node cli.mjs plan examples/monitor.kern.json --services examples/monitor.services.json` displays the name `samples`, GET, `http://127.0.0.1:4387`, and an empty field list. The server may be shut down. This also works with Bytecode. In Node, `planServices(check(program), config)` from the host provides the same overview.
 
-Die Vorschau prüft die Konfiguration, Bindungen und Feldnamen aller deklarierten APIs, auch in unbenutzten Zweigen. Sie liest keine Token und sendet nichts. Sie zeigt nur Schema, Host und Port der Ziele. Prüfe deshalb Pfade und feste Abfrageparameter in der vertrauenswürdigen Konfiguration selbst. Ein erfolgreicher Plan belegt weder Erreichbarkeit noch gültige Zugangsdaten.
+The preview checks the configuration, bindings, and field names of all declared APIs, including those in unused branches. It reads no tokens and sends nothing. It only shows the schema, host, and port of the targets. Therefore, verify paths and fixed query parameters within the trusted configuration itself. A successful plan proves neither reachability nor valid credentials.
 
-## Instanz und Zustand prüfen
+## Check Instance and State
 
-Ohne Instanzkennung liest und schreibt der Host weiter `kernState: 1`. Für getrennte Arbeitsabläufe bindet Version 2 die Datei an eine selbst gewählte Kern-ID und die Namen und Typen der Zustandsfelder. Geänderte Regeln mit denselben Feldern kann diese Prüfung nicht erkennen. Wähle bei anderer fachlicher Bedeutung eine neue ID.
+Without instance identification, the host continues reading and writing `kernState: 1`. For separate workflows, Version 2 binds the file to a self-chosen Kern ID and the names and types of state fields. Rules changed with the same fields cannot be recognized by this check. Choose a new ID if there is different semantic meaning.
 
-Halte andere Schreiber vor der Migration an. Für die Datei aus dem ersten Beispiel funktioniert folgender Ablauf.
+Hold other writers back from migration. The following flow works for the file from the first example.
 
 ```sh
 node cli.mjs state-check examples/monitor.kern.json messung.state.json --instance labor
@@ -201,6 +201,6 @@ node cli.mjs state-migrate examples/monitor.kern.json messung.state.json labor.s
 node cli.mjs run examples/monitor.kern.json examples/monitor.input.json --mock examples/monitor.mock.json --state labor.state.json --instance labor
 ```
 
-Der Trockenlauf gibt nur Quellversion, Bindung, Kompatibilität und Kopierstatus zurück. Bei `bound: false` kann der Host die Herkunft nicht feststellen. Prüfe sie vor dem Kopieren. `STATE_SCHEMA` meldet unvereinbare Felder oder Werte, `STATE_INSTANCE` eine abweichende oder fehlende Kennung. `STATE_LEGACY` fordert die explizite Übernahme aus Version 1. Für ein geändertes Schema ist eine fachliche Umwandlung erforderlich.
+The dry run returns only source version, binding, compatibility, and copy status. With `bound: false`, the host cannot determine the origin. Check it before copying. `STATE_SCHEMA` reports incompatible fields or values, `STATE_INSTANCE` a deviating or missing identifier, and `STATE_LEGACY` demands explicit adoption from Version 1. For a changed schema, a semantic conversion is required.
 
-Die Migration schreibt ausschließlich eine neue Datei. Für den Rückweg verwende das Original ohne `--instance`. Spätere Änderungen der Kopie werden dabei nicht übernommen. In Node akzeptiert `inspectState(datei, {shape: check(p), instance, signal}, ziel)` optional einen Abbruch vor dem Umbenennen. Ohne Ziel wird geprüft. Dasselbe Optionsobjekt ist das dritte Argument von `withState`. Ein Abbruch der Speicherung kann externe Wirkungen nicht zurücknehmen.
+Migration writes exclusively a new file. For the return path, use the original without `--instance`. Subsequent changes to the copy are not adopted. In Node, `inspectState(datei, {shape: check(p), instance, signal}, ziel)` optionally accepts an abort before renaming. Without a target, it is checked. The same options object is the third argument of `withState`. An abort of storage cannot undo external effects.

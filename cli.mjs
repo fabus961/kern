@@ -6,43 +6,43 @@ import { inspectState, planServices, createServices, withState } from './src/hos
 
 const {version,private:workspace}=JSON.parse(readFileSync(new URL('./package.json',import.meta.url),'utf8'));
 const invocation=workspace?'node cli.mjs':'kern';
-const help = `Kern ${version} · Programm, Bytecode und Laufzeit
+const help = `Kern ${version} · Programs, bytecode and runtime
 
-  node cli.mjs check PROGRAMM
-  node cli.mjs plan PROGRAMM --services KONFIG
-  node cli.mjs state-check PROGRAMM DATEI --instance ID
-  node cli.mjs state-migrate PROGRAMM DATEI NEU --instance ID
-  node cli.mjs run PROGRAMM [EINGABEN] [--trace] [--state DATEI [--instance ID]]
-                   [--mock ANTWORTEN | --services KONFIG] [--timeout MS]
-  node cli.mjs test PROGRAMM
-  node cli.mjs module-digest MODUL
-  node cli.mjs link PAKET
-  node cli.mjs slice PROGRAMM AUSGABENAME
-  node cli.mjs preview PROGRAMM ÄNDERUNGEN
-  node cli.mjs patch PROGRAMM ÄNDERUNGEN
-  node cli.mjs compile PROGRAMM NEU.kbc
-  node cli.mjs disasm DATEI.kbc
-  node cli.mjs decompile DATEI.kbc
+  node cli.mjs check PROGRAM
+  node cli.mjs plan PROGRAM --services CONFIG
+  node cli.mjs state-check PROGRAM FILE --instance ID
+  node cli.mjs state-migrate PROGRAM FILE NEW --instance ID
+  node cli.mjs run PROGRAM [INPUTS] [--trace] [--state FILE [--instance ID]]
+                   [--mock RESPONSES | --services CONFIG] [--timeout MS]
+  node cli.mjs test PROGRAM
+  node cli.mjs module-digest MODULE
+  node cli.mjs link BUNDLE
+  node cli.mjs slice PROGRAM OUTPUT
+  node cli.mjs preview PROGRAM CHANGES
+  node cli.mjs patch PROGRAM CHANGES
+  node cli.mjs compile PROGRAM NEW.kbc
+  node cli.mjs disasm FILE.kbc
+  node cli.mjs decompile FILE.kbc
   node cli.mjs ops [NAME]
 
-JSON-Argumente akzeptieren eine Datei, direktes JSON oder einmal - für stdin.
-run, plan und check akzeptieren auch eine .kbc-Datei. Ohne Eingaben gilt {}.
-plan zeigt alle Dienste ohne Anfrage. Netzwerkzugriff nur bei run mit --services. Zustand nur über --state speichern.
-compile prüft eingebettete Tests und erzeugt eine neue Datei ohne Tests.
-link prüft die lokalen Module, Prüfsummen und Tests des Pakets.
-link, slice, patch und decompile liefern das Programm auf stdout.
-Vor der Weitergabe Tests, Rohantworten, Zustände, Trace und Ausgaben prüfen.
-ops zeigt den Katalog, ops NAME ein Beispielprogramm mit Tests.
+Pass JSON as a file, inline text or a single - for standard input.
+run, plan and check also accept .kbc files. Inputs default to {}.
+plan lists services without contacting them. Only run with --services uses the network. Use --state to persist state.
+compile runs embedded tests and creates a new file without tests.
+link checks local modules, checksums and bundle tests.
+link, slice, patch and decompile write the program to standard output.
+Review tests, raw responses, state, traces and outputs before sharing.
+ops lists operations. ops NAME prints a runnable example with tests.
 
   node cli.mjs ops round | node cli.mjs test -
   node cli.mjs run examples/monitor.kern.json examples/monitor.input.json --mock examples/monitor.mock.json --state monitor.state.json
 
-Fehler enthalten Code und Pfad, bei zuordenbarer Quelle auch Zeile und Spalte.
-Exitcodes  0 Erfolg · 1 Fehler oder fehlgeschlagene Tests · 2 Ungültiger Aufruf
+Errors include a code, path and, when available, source line and column.
+Exit codes  0 success · 1 error or failed tests · 2 invalid command
 `;
 
 function usage(message) {
-  throw Object.assign(new Error(message + ' Hilfe mit ' + invocation + ' --help'), {
+  throw Object.assign(new Error(message + ' See ' + invocation + ' --help'), {
     code: 'E_USAGE', path: 'argv', usage: true
   });
 }
@@ -55,7 +55,7 @@ function readJSON(source) {
 }
 function readServices(source) {
   try { return readJSON(source); }
-  catch { throw Object.assign(new Error('Dienstdatei nicht lesbar oder ungültiges JSON'),{code:'SERVICE_CONFIG',path:'/services'}); }
+  catch { throw Object.assign(new Error('Cannot read service configuration or invalid JSON'),{code:'SERVICE_CONFIG',path:'/services'}); }
 }
 function byteFile(name) {return /\.kbc$/i.test(name)}
 function argumentsFor(command,argv) {
@@ -66,18 +66,18 @@ function argumentsFor(command,argv) {
     const k=arg.slice(2);
     const allowed=command==='run'?['state','instance','services','mock','trace','timeout']:command==='plan'?['services']:command.startsWith('state-')?['instance']:[];
     if(!allowed.includes(k)||Object.hasOwn(opts,k))
-      usage('Unbekannte oder doppelte Option.');
+      usage('Unknown or repeated option.');
     if(k==='trace'){opts.trace=true;continue}
     const v=argv[++i];
-    if(!v||v.startsWith('--')||(k==='state'&&v==='-'))usage('Wert für '+arg+' fehlt.');
+    if(!v||v.startsWith('--')||(k==='state'&&v==='-'))usage('Missing value for '+arg+'.');
     opts[k]=v;
   }
-  if(command.startsWith('state-')&&!opts.instance)usage('--instance fehlt.');
-  if(command==='run'&&opts.instance&&!opts.state)usage('--instance erfordert --state.');
-  if(command==='plan'&&!opts.services)usage('--services fehlt.');
-  if(opts.services&&opts.mock)usage('Nur --mock oder --services verwenden.');
-  if(opts.timeout&&(!/^\d+$/.test(opts.timeout)||+opts.timeout<1||+opts.timeout>60000))usage('Zeitlimit von 1 bis 60000 ms erwartet.');
-  if([...pos,opts.mock,opts.services].filter(x=>x==='-').length>1)usage('Standardeingabe nur einmal verwenden.');
+  if(command.startsWith('state-')&&!opts.instance)usage('Missing --instance.');
+  if(command==='run'&&opts.instance&&!opts.state)usage('--instance requires --state.');
+  if(command==='plan'&&!opts.services)usage('Missing --services.');
+  if(opts.services&&opts.mock)usage('Choose either --mock or --services.');
+  if(opts.timeout&&(!/^\d+$/.test(opts.timeout)||+opts.timeout<1||+opts.timeout>60000))usage('Expected a timeout of 1 to 60000 ms.');
+  if([...pos,opts.mock,opts.services].filter(x=>x==='-').length>1)usage('Use standard input only once.');
   return {pos,opts};
 }
 
@@ -85,9 +85,9 @@ async function main([command,...args]) {
   if(!command||command==='--help'||command==='-h'){process.stdout.write((workspace?help:help.replace(/^  node cli\.mjs run examples\/monitor.*\n/m,'')).replaceAll('node cli.mjs',invocation));return}
   if(command==='--version'){process.stdout.write(version+'\n');return}
   const arity={'module-digest':[1],link:[1],'state-check':[2],'state-migrate':[3],plan:[1],check:[1],run:[1,2],test:[1],slice:[2],preview:[2],patch:[2],compile:[2],disasm:[1],decompile:[1],ops:[0,1]};
-  if(!Object.hasOwn(arity,command))usage('Unbekannter Befehl.');
+  if(!Object.hasOwn(arity,command))usage('Unknown command.');
   const {pos,opts}=argumentsFor(command,args);
-  if(!arity[command].includes(pos.length))usage('Falsche Anzahl an Argumenten.');
+  if(!arity[command].includes(pos.length))usage('Incorrect number of arguments.');
   const [file,second]=pos;
   function doWork(){
     if(command==='module-digest')return {sha256:moduleDigest(readJSON(file))};
@@ -95,13 +95,13 @@ async function main([command,...args]) {
     if(command==='ops'){
       if(file===undefined)return catalog();
       const examples=parse(readFileSync(new URL('./examples/operations.json',import.meta.url),'utf8'));
-      if(!Object.hasOwn(examples,file))usage('Unbekannte Operation. Liste mit node cli.mjs ops.');
+      if(!Object.hasOwn(examples,file))usage('Unknown operation. List operations with '+invocation+' ops.');
       return examples[file];
     }
     if(command==='disasm')return disassemble(readFileSync(file));
     if(command==='decompile')return decompile(readFileSync(file));
     const binary=byteFile(file);
-    if(binary&&!['run','check','plan','state-check','state-migrate'].includes(command))usage('Dieser Befehl benötigt ein JSON-Quellprogramm.');
+    if(binary&&!['run','check','plan','state-check','state-migrate'].includes(command))usage('This command requires a JSON source program.');
     const vm=binary?load(readFileSync(file)):null;
     const source=binary?null:readText(file);
     const p=binary?null:parse(source);
@@ -119,9 +119,9 @@ async function main([command,...args]) {
         return report;
       }
       case 'compile':{
-        if(!byteFile(second))usage('Die Zieldatei muss auf .kbc enden.');
+        if(!byteFile(second))usage('The output file must end in .kbc.');
         const report=test(p);
-        if(report.failed)throw Object.assign(new Error('Tests fehlgeschlagen'),{code:'TEST',path:'/tests/'+report.results.find(t=>!t.ok).index});
+        if(report.failed)throw Object.assign(new Error('Tests failed'),{code:'TEST',path:'/tests/'+report.results.find(t=>!t.ok).index});
         const bytes=compile(p);
         writeFileSync(second,bytes,{flag:'wx',mode:0o600});
         return {file:second,bytes:bytes.length,tests:report.passed};
@@ -130,7 +130,7 @@ async function main([command,...args]) {
       case 'preview':return previewPatch(p,readJSON(second));
       case 'patch':return patch(p,readJSON(second));
       case 'run':{
-        if(opts.state&&!Object.keys(shape.state).length)usage('Dieses Programm hat keine Zustandsfelder.');
+        if(opts.state&&!Object.keys(shape.state).length)usage('This program has no state fields.');
         const inputText=second===undefined?'{}':readText(second);
         const input=parse(inputText);
         const options={trace:!!opts.trace};

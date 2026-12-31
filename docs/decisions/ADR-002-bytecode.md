@@ -1,42 +1,42 @@
-# ADR-002 · Quellprogramm, Register und Binärformat
+# ADR-002 · Source Program, Registers and Binary Format
 
-**Status** — In Kern 1 umgesetzt. [Entscheidungen](README.md) · [Roadmap](../../ROADMAP.md)
+**Status** — Implemented in Kern 1. [Decisions](README.md) · [Roadmap](../../ROADMAP.md)
 
-## Ausgangsfrage
+## Initial Question
 
-Welche Teile eines Programms brauchen Autorinnen, Modelle und die Ausführung jeweils? Tests und sprechende IDs erleichtern die fachliche Prüfung. Eine VM kann Registeradressen direkt verwenden. Das Projekt behält eine lesbare Quelle und trennt davon ein abgeleitetes Laufzeitformat.
+What parts of a program do authors, models, and execution require respectively? Tests and readable IDs facilitate domain-specific review. A VM can directly use register addresses. The project maintains a readable source and separates it from a derived runtime format.
 
-## Entscheidung
+## Decision
 
-Die [Laufzeit](../../src/kern.mjs) prüft den Graphen und übersetzt Referenzen in Register und Konstanten. `run` führt diese Übersetzung im Speicher aus. `compile` erzeugt die Binärdatei. `load` prüft die Datei und bereitet eine wiederverwendbare Instanz vor. Browser und Node teilen sich den Kern dieser Ausführung.
+The [runtime](../../src/kern.mjs) checks the graph and translates references into registers and constants. `run` executes this translation in memory. `compile` generates the binary file. `load` validates the file and prepares a reusable instance. Browsers and Node share the core of this execution.
 
-| Bestandteil | Quelle | Binärdatei | Laufzeit oder Host |
+| Component | Source | Binary File | Runtime or Host |
 | --- | --- | --- | --- |
-| Bezeichner und Anweisungen | Namen und Referenzen | IDs, Opcodes und Adressen | Pro Aufruf berechnete Register |
-| Zustand | Typ, Initialwert und nächste Berechnung | Deklaration mit Startwert und Adresse | Aktueller Wert je Instanz |
-| API | Name, erwarteter Typ und Antwortpfad | Dieselbe Deklaration | Antwort oder Mock, Dienstbindung und Rechte |
-| Tests | Optional eingebettet | Entfallen | Separat auf dem Quellprogramm ausführbar |
+| Identifiers and Instructions | Names and References | IDs, Opcodes, and Addresses | Registers calculated per call |
+| State | Type, Initial Value, and Next Calculation | Declaration with Start Value and Address | Current Value per Instance |
+| API | Name, Expected Type, and Response Path | Same Declaration | Response or Mock, Service Binding, and Permissions |
+| Tests | Optionally Embedded | None | Executable Separately on the Source Program |
 
-Die CLI prüft vor dem Kompilieren vorhandene Tests. Bei der Bibliotheksfunktion `compile` muss der Aufrufer die Testausführung selbst anstoßen. Die Rückübersetzung einer Binärdatei rekonstruiert das ausführbare Programm. Bewahre die Quelle mit Tests für spätere Änderungen auf.
+The CLI checks for existing tests before compilation. For the library function `compile`, the caller must trigger test execution themselves. Reverse translation of a binary file reconstructs the executable program. Preserve the source with tests for future changes.
 
-## Prüfung und Kompatibilität
+## Review and Compatibility
 
-Der [Codec](../../src/codec.mjs) validiert Hülle, Länge, Datentypen und Grenzen. Der Loader prüft Adressen und rekonstruiert den Graphen für dieselbe semantische Prüfung wie bei Quellprogrammen. Eine erneute Übersetzung muss zur geladenen Anweisungsstruktur passen. Die Prüfung sagt nichts über die Herkunft der Datei aus. Vertrauenswürdige Dienstkonfigurationen bleiben beim Host.
+The [codec](../../src/codec.mjs) validates envelope, length, data types, and bounds. The loader checks addresses and reconstructs the graph for the same semantic review as source programs. A re-translation must match the loaded instruction structure. The review says nothing about the file's origin. Trusted service configurations remain with the host.
 
-Kern hat mehrere Versionsachsen. `kern: 1` bezeichnet die Sprache. Das fünfte Byte `01` bezeichnet das [Binärformat](../../BYTECODE.md). `kernState` und `kernSession` betreffen gespeicherte Daten. Die Versionsnummer des Pakets beschreibt eine gelieferte Implementierung.
+Kern has multiple version axes. `kern: 1` denotes the language. The fifth byte `01` denotes the [binary format](../../BYTECODE.md). `kernState` and `kernSession` concern stored data. The package version number describes a delivered implementation.
 
-Die Reihenfolge der Opcodes ist Teil des Formats. Eine Umnummerierung kann ein altes Programm unbemerkt verändern. Die [festen Referenzvektoren](../../test/compatibility.test.mjs) prüfen dies in K-02. Änderungen mit anderer Bedeutung brauchen eine dokumentierte Versionsentscheidung. Alte Beispieldateien während eines Tests mit dem aktuellen Compiler neu zu erzeugen würde genau diese Fehler verdecken.
+The order of opcodes is part of the format. A renumbering can silently change an old program. The [fixed reference vectors](../../test/compatibility.test.mjs) check this in K-02. Changes with different meaning require a documented version decision. Regenerating old example files during a test with the current compiler would exactly cover up these errors.
 
-## Alternativen und Preis
+## Alternatives and Trade-offs
 
-- Ausschließlich JSON vermeidet eine zweite Kodierung. Jede ausführende Implementierung müsste dann die Quellstruktur bearbeiten.
-- Ein vorhandenes Ziel wie WebAssembly bietet eine breitere Infrastruktur. Typen, Fehlerpfade, Dienstbindung und Zustandsübergänge brauchen trotzdem eine Abbildung und gemeinsame Tests.
-- Die eigene VM gibt Kontrolle über nach Bedarf berechnete Zweige, Diagnose und Budgets. Sie verursacht dauerhaften Aufwand für Kompatibilität, Loader und Tests. Das Laden enthält erhebliche Prüfung. R-03 soll zeigen, wann Wiederverwendung einen messbaren Vorteil hat.
+- Excluding JSON avoids a second encoding. Every executing implementation would then have to process the source structure.
+- An existing target like WebAssembly offers broader infrastructure. Types, error paths, service binding, and state transitions still need mapping and common tests.
+- The own VM gives control over conditionally calculated branches, diagnostics, and budgets. It incurs ongoing effort for compatibility, loaders, and tests. Loading contains significant validation. R-03 should show when reuse offers a measurable advantage.
 
-## Nachweis
+## Proof
 
 ~~~sh
 node --test test/compatibility.test.mjs test/codec.test.mjs test/vm.test.mjs test/integration.test.mjs
 ~~~
 
-Die Größen in der [Formatspezifikation](../../BYTECODE.md) vergleichen ausführbare Daten ohne eingebettete Tests. Der Modellkontext ist eine eigene Messgröße. Die Binärdatei ist für die Ausführung vorgesehen.
+The sizes in the [format specification](../../BYTECODE.md) compare executable data without embedded tests. The model context is its own measurement unit. The binary file is intended for execution.

@@ -1,20 +1,20 @@
-# DevOps
+# Build and infrastructure
 
-[Alle Rollen](../README.md) · [Skripte](../../../package.json) · [Build](../../../tools/build.mjs) · [Prüfablauf](../../../tools/verify.mjs)
+[All Roles](../README.md) · [Scripts](../../../package.json) · [Build](../../../tools/build.mjs) · [Test Run](../../../tools/verify.mjs)
 
-Du hältst die lokal erzeugte Offline-Datei und die Prüfungen im Projekt reproduzierbar. Starte aus dem Projektstamm mit einer von `engines.node` unterstützten Node.js-Version. Unterscheide zwischen einer Kontrolle des vorhandenen Stands und einer bewussten Aktualisierung.
+You keep the locally generated offline file and tests reproducible in the project. Start from the project root with a Node.js version supported by `engines.node`. Distinguish between checking the existing state and a deliberate update.
 
-## Auftrag nach 1.2.0
+## Assignment after 1.2.0
 
-**[R-09, R-10](../../../ROADMAP.md#arbeitsplan-nach-120) · Wiederholbarer Lauf mit Abbruchtest**
+**[R-09, R-10](../../../ROADMAP.md#work-plan-after-120) · Repeatable Run with Abort Test**
 
-Prüfe mit `node tools/study/queue-verify.mjs` das [lokale Protokoll](../../decisions/rehearsals.md#wiederaufnahme-nach-prozessende) einschließlich konkurrierender Prozesse. Halte Commit, Laufzeit, Modell-Digest, Parameter, Zufallsstart, Werkzeugstände und Budget fest. Simuliere lokal Abbruch vor und nach einer Startmarke. Prüfe, dass keine Anfrage doppelt läuft und jeder geplante Versuch im Ergebnis auftaucht.
+Check the [local protocol](../../decisions/rehearsals.md#resume-after-process-termination) including concurrent processes using `node tools/study/queue-verify.mjs`. Record commit, runtime, model digest, parameters, random start, tool states, and budget. Simulate local abort before and after a start marker. Verify that no request runs twice and every scheduled attempt appears in the result.
 
-**Übergabe** · Übergib der Methodenprüfung ein bereinigtes Manifest und den lokalen Wiederholungsweg. Unbekannte Versionen oder fehlende Versuchszeilen blockieren die Auswertung. Keine Modelltexte, Teilnehmerdaten oder geheimen Referenzen in CI-Artefakten.
+**Handover** · Hand over the method check a cleaned manifest and the local repeat path. Unknown versions or missing test lines block evaluation. No model text, participant data, or secret references in CI artifacts.
 
-[Prüfblätter und Entscheidungsregeln](../../decisions/research-plan.md) · [Weitere Aufträge](../README.md#aufträge-nach-120)
+[Test Sheets and Decision Rules](../../decisions/research-plan.md) · [Further Tasks](../README.md#responsibilities-and-handoffs)
 
-## Einen Beitrag prüfen
+## Review a Contribution
 
 ```sh
 node --version
@@ -22,11 +22,11 @@ npm run docs:check
 npm run verify
 ```
 
-Prüfe zuerst den eingereichten Stand. Wenn die erzeugten Dateien veraltet sind, lässt sich so erkennen, welche Quelle und welcher Build auseinanderlaufen.
+Check the submitted state first. If generated files are outdated, this reveals which source and build have diverged.
 
-## Erzeugte Dateien aktualisieren
+## Update Generated Files
 
-Nach einer beabsichtigten Quellenänderung erzeugen `npm run build` und `npm run docs:sync` über dasselbe [Skript](../../../tools/docs.mjs) die generierten Dokumente und die Offline-Datei. Einer der beiden Befehle genügt.
+After an intentional source change, generate `npm run build` and `npm run docs:sync` via the same [script](../../../tools/docs.mjs) for the generated documents and offline file. Either command suffices.
 
 ```sh
 npm run docs:sync
@@ -34,6 +34,10 @@ npm run verify
 git status --short
 ```
 
-Prüfe die Änderungen vor der Übergabe. Ein zweiter identischer Erzeugungslauf sollte den Inhalt unverändert lassen. Das [Demo-Skript](../../../tools/demo.mjs) nutzt eine lokale Netzwerkverbindung und ein temporäres Verzeichnis. Melde fehlende Voraussetzungen getrennt von fachlichen Testfehlern.
+Check changes before handover. A second identical generation run should leave content unchanged. The [Demo Script](../../../tools/demo.mjs) uses a local network connection and a temporary directory. Report missing prerequisites separately from technical test errors.
 
-Halte bei geänderten Versionen, Kommandos oder Ausgabedateien [Beitragshinweise](../../../CONTRIBUTING.md) und [Dokumentation](../documentation/README.md) aktuell. Übermittle den [Maintainern](../maintainers/README.md) die geprüfte Umgebung und verbleibende Abweichungen.
+Keep contribution notes [contribution hints](../../../CONTRIBUTING.md) and [documentation](../documentation/README.md) current for changed versions, commands, or output files. Notify the [maintainers](../maintainers/README.md) of the checked environment and remaining deviations.
+
+## Current responsibilities
+
+**R-09, R-10, R-25, R-28** · Keep builds reproducible, check lockfiles and isolate runners. Give Release Engineering verified builds and Operations deployment procedures. Escalate stale or skipped jobs.

@@ -1,36 +1,36 @@
-# ADR-003 · Dienstrechte und persistenter Zustand beim Host
+# ADR-003 · Permissions and Persistent State in the Host
 
-**Status** — In Kern 1 umgesetzt. [Entscheidungen](README.md) · [Roadmap](../../ROADMAP.md)
+**Status** — Implemented in Kern 1. [Decisions](README.md) · [Roadmap](../../ROADMAP.md)
 
-## Ausgangsfrage
+## Initial Question
 
-Eine Regel soll Messwerte verarbeiten und Alarme über mehrere Läufe zählen. Wer legt das Ziel einer Anfrage, die übertragenen Daten und den Speicherort des Zählers fest? Diese Entscheidungen hängen von der jeweiligen Installation ab. Das [Monitorbeispiel](../../examples/monitor.kern.json) soll auch offline mit definierten Antworten prüfbar sein.
+A rule should process measurements and count alarms across multiple runs. Who determines the target of a request, the transmitted data, and the counter's storage location? These decisions depend on the specific installation. The [Monitor example](../../examples/monitor.kern.json) should also be verifiable offline with defined responses.
 
-## Entscheidung
+## Decision
 
-| Ebene | Zuständigkeit | Worauf bei der Integration zu achten ist |
+| Level | Responsibility | Integration Considerations |
 | --- | --- | --- |
-| Programm | Deklariert API-Namen, Antwortpfade und erwartete Typen. Es liest den vorherigen Zustand und berechnet die nächsten Werte. | Der deklarierte Name kann einen realen, vom Host gebundenen Dienst auslösen. |
-| VM | Prüft Eingaben, Ausgangszustand und ausgewählte Antwortwerte. Berechnet Ausgaben und Folgezustand. | Alle Folgezustände sehen denselben vorherigen Stand. Ein Zählertausch hängt deshalb nicht von der Reihenfolge der Felder ab. |
-| HTTP-Adapter | Legt URL, GET oder POST, Eingabefelder, Tokenquelle und Zeitlimit fest. | GET-Parameter können in Protokollen auftauchen. Die Feldliste gilt für den mitgelieferten Adapter. Eigene Dienstfunktionen erhalten eine Kopie aller Eingaben. |
-| Speicheradapter | Übernimmt mit `withState` eine lokale Datei im vertrauenswürdigen Verzeichnis. | Eine Instanz braucht einen eigenen Pfad. Version 1 enthält Werte ohne Zuordnung. [Version 2](../users/services.md#instanz-und-zustand-prüfen) bindet zusätzlich Instanz und Feldtypen. Die explizite Kopie erhält den bisherigen Stand für die Rückkehr. Ein Quelltextvergleich würde auch redaktionelle Änderungen blockieren. |
-| Editor | Arbeitet mit Mock-Antworten und einer lokalen Sitzung. | Sitzungsdateien, Kopien von Tests und Trace können Nutzdaten enthalten. |
+| Program | Declares API names, response paths, and expected types. It reads the previous state and calculates the next values. | The declared name can trigger a real service bound by the host. |
+| VM | Validates inputs, initial state, and selected response values. Calculates outputs and next states. | All next states see the same previous status. Therefore, a counter swap does not depend on the order of fields. |
+| HTTP Adapter | Sets URL, GET or POST, input fields, token source, and time limit. | GET parameters may appear in protocols. The field list applies to the provided adapter. Custom service functions receive a copy of all inputs. |
+| Storage Adapter | Takes over a local file in a trusted directory using `withState`. | An instance needs its own path. Version 1 contains values without assignment. [Version 2](../users/services.md#check-instance-and-state) additionally binds instances and field types. The explicit copy receives the previous status for return. A source text comparison would also block editorial changes. |
+| Editor | Works with mock responses and a local session. | Session files, test copies, and traces may contain user data. |
 
-## Fehlerfolgen beim zweiten Monitorlauf
+## Error Sequences in the Second Monitor Run
 
-1. Der Host erwirbt die exklusive Sperre und liest den bisherigen Stand. Ein konkurrierender kooperierender Schreiber erhält `STATE_LOCKED`.
-2. Im Dienstbetrieb startet die VM die deklarierten Bindungen parallel. Das geschieht auch dann, wenn ein späterer Zweig ihren Wert nicht braucht. Fehlende Bindungen werden im Voraus geprüft. Ein nachfolgender Fehler im Adapter kann auf bereits laufende Anfragen treffen.
-3. Bei erfolgreicher Berechnung schreibt der Host den neuen Stand in die Sperrdatei, synchronisiert sie, vergleicht den alten Stand und benennt die Datei um. Bei einem normalen Fehler vor der Übernahme bleibt die bisherige Datei erhalten, sofern kein fremder Prozess sie verändert hat.
-4. Eine externe Buchung kann der Dienst bereits ausgeführt haben, bevor ein anderer Aufruf abbricht. Ein Wiederholungsversuch kann daher eine Doppelbuchung erzeugen. Der Adapter wiederholt keine Anfrage automatisch. Für solche Wirkungen ist ein eigenes fachliches Verfahren zur Erkennung mehrfacher Aufträge erforderlich.
+1. The host acquires the exclusive lock and reads the previous status. A competing cooperative writer receives `STATE_LOCKED`.
+2. In service operation, the VM starts declared bindings in parallel. This happens even if a later branch does not need their value. Missing bindings are checked in advance. A subsequent error in the adapter can affect already running requests.
+3. Upon successful calculation, the host writes the new status to the lock file, synchronizes it, compares the old status, and renames the file. If a normal error occurs before takeover, the previous file remains, provided no foreign process has modified it.
+4. An external booking may have been executed by the service before another call aborts. A retry attempt can therefore cause a double booking. The adapter does not automatically repeat requests. For such effects, a separate business procedure for detecting multiple orders is required.
 
-Bei einem Prozessabbruch kann eine Sperrdatei zurückbleiben. Prüfe zuerst, welcher Prozess noch aktiv ist. Bewahre den bisherigen Stand und die Sperrdatei getrennt für die Diagnose auf. Ein automatisches Löschen anhand des Alters kann einen laufenden Schreibvorgang stören.
+In case of a process crash, a lock file may remain. First check which process is still active. Keep the previous status and lock file separately for diagnosis. Automatic deletion based on age can interfere with an ongoing write operation.
 
-## Alternativen und Grenzen
+## Alternatives and Limits
 
-Frei definierbare Programmziele vereinfachen kleine Demonstrationen, erschweren aber die Kontrolle über ausgehende Daten. Die Bindung beim Host macht die Freigabe überprüfbar. Sie setzt voraus, dass die Konfiguration aus vertrauenswürdiger Quelle stammt. Eine fremde Dienstdatei kann etwa eine lokale Umgebungsvariable als Tokenquelle benennen.
+Arbitrarily definable program goals simplify small demonstrations but complicate control over outgoing data. The binding in the host makes release verifiable. It assumes that configuration comes from a trusted source. A foreign service file may name a local environment variable as the token source.
 
-Nur benötigte Dienste bei der Auswertung zu starten könnte Anfragen sparen. Dann beeinflusst die Zweigauswertung direkt Anzahl, Zeitpunkt und Reihenfolge externer Effekte. Eine solche Änderung braucht eine eigene Kompatibilitätsentscheidung.
+Starting only the required services during evaluation could save requests. Then, branch evaluation directly influences the number, timing, and order of external effects. Such a change requires its own compatibility decision.
 
-Die lokale Datei ist für einen überschaubaren Betrieb gedacht. Für mehrere Hosts, gemeinsam genutzte Dateisysteme oder fremde Programme wären gesonderte Speicher- und Isolationskonzepte nötig. Laufzeitbudgets allein bilden keine Prozessgrenze.
+The local file is intended for manageable operation. For multiple hosts, shared filesystems, or foreign programs, separate storage and isolation concepts would be necessary. Runtime budgets alone do not form process boundaries.
 
-**Nachweis** — [Hostimplementierung](../../src/host.mjs), [Hosttests](../../test/host.test.mjs), [VM-Tests](../../test/vm.test.mjs) und [Integrationstests](../../test/integration.test.mjs). K-07, K-08 und K-15 behandeln die nächsten Entscheidungen.
+**Proof** — [Host implementation](../../src/host.mjs), [host tests](../../test/host.test.mjs), [VM tests](../../test/vm.test.mjs) and [integration tests](../../test/integration.test.mjs). K-07, K-08 and K-15 address the next decisions.

@@ -1,35 +1,39 @@
-# Forschung
+# Research and study design
 
-[Alle Rollen](../README.md) · [Roadmap](../../../ROADMAP.md) · [Versuchsplan](../../decisions/ADR-004-evaluation.md)
+[All Roles](../README.md) · [Roadmap](../../../ROADMAP.md) · [Experiment Plan](../../decisions/ADR-004-evaluation.md)
 
-Du prüfst, ob ein Modell mit Kern eine konkrete Aufgabe zuverlässiger oder mit weniger Kontext bewältigt. Definiere vor dem Versuch, was als Erfolg zählt und welche Informationen das Modell in jedem Durchgang erhält. Die [Latenzregel](../../../examples/latency.kern.json) eignet sich als Einstieg in die Korrektheitsprüfung.
+You verify whether a model with Kern handles a specific task more reliably or with less context. Define before the experiment what constitutes success and what information the model receives in each run. The [Latency Rule](../../../examples/latency.kern.json) serves as an entry point for correctness verification.
 
 ```sh
 node --test test/generation.test.mjs test/properties.test.mjs
 ```
 
-Der [Referenztest](../../../test/generation.test.mjs) prüft ein erzeugtes Programm mit 1.024 berechneten Eingaben. Die Zahl der separat erzeugten Programme beträgt hier eins. Daraus lässt sich keine allgemeine Trefferquote ableiten.
+The [Reference Test](../../../test/generation.test.mjs) checks a generated program against 1,024 computed inputs. Here, the number of separately generated programs is one, from which no general hit rate can be derived.
 
-## Auftrag nach 1.2.0
+## Assignment after 1.2.0
 
-**[R-06, R-09, R-10, R-13](../../../ROADMAP.md#arbeitsplan-nach-120) · Versionierter Vergleich und Fehlerbericht**
+**[R-06, R-09, R-10, R-13](../../../ROADMAP.md#work-plan-after-120) · Versioned Comparison and Error Report**
 
-Schreibe vorab die widerlegbare Frage und den primären Vergleich auf. Versioniere die Nachfolgeprüfung separat von S1. Trenne Sprachwechsel, Antwortformat, Kontextmenge und bezahlte Suche. Protokolliere Treffer, ungültige Antworten und Schäden je Modell und Familie.
+Write the falsifiable question and primary comparison in advance. Version the follow-up check separately from S1. Separate language changes, answer format, context size, and paid search. Log hits, invalid answers, and damages per model and family.
 
-**Übergabe** · Lass Fachprüfung und Methodenprüfung ihre Nachweise separat abgeben. Bei Lücken nur synthetisch prüfen. Übergib Produkt alle Resultate einschließlich negativer Befunde, Intervalle und vollständiger Kosten. R-10 bleibt eine Vorstudie.
+**Handover** · Let domain review and method review submit their proofs separately. Only synthetically check for gaps. Hand over the product all results including negative findings, intervals, and full costs. R-10 remains a preliminary study.
 
-[Prüfblätter und Entscheidungsregeln](../../decisions/research-plan.md) · [Weitere Aufträge](../README.md#aufträge-nach-120)
+[Checklists and Decision Rules](../../decisions/research-plan.md) · [Further Assignments](../README.md#responsibilities-and-handoffs)
 
-## Hauptstudie vorbereiten
+## Prepare Main Study
 
-Prüfe für neue Änderungsvergleiche zuerst die [S2-Kontrollen](../../decisions/study-s2.md). Vergleiche ihre Regressionszahlen nur bei identischem Vertrag. Die verschiedenen Protokolle zählen Folgefehler unterschiedlich.
+For new change comparisons, first check the [S2 Controls](../../decisions/study-s2.md). Compare their regression numbers only under identical contracts. The different protocols count follow errors differently.
 
-Der [Ablauf S1](../../decisions/study.md) beschreibt Referenzprüfung, getrennte Datensätze, Ablauf bei Unterbrechungen und Gruppenauswertung. Teste ihn mit `node tools/study/verify.mjs` nach der [Installation der Isolation](../../decisions/ADR-007-isolation.md). Die synthetische Probe darf die [Pilotmessung](../../decisions/pilot-results.md) nicht erweitern.
+The [S1 Flow](../../decisions/study.md) describes reference checking, separate datasets, flow during interruptions, and group evaluation. Test it with `node tools/study/verify.mjs` after the [Installation of Isolation](../../decisions/ADR-007-isolation.md). The synthetic probe must not extend the [Pilot Measurement](../../decisions/pilot-results.md).
 
-## Versuchsaufgabe zum Kontextbedarf
+## Experiment Task for Context Needs
 
-Vergleiche bei denselben zurückgehaltenen Aufgaben vollständige Programme und gezielte Ausschnitte. Halte Modellversion, Anweisung, Ausgabeformat, Budget, Anzahl der Versuche und Werkzeugzugriff konstant. Variiere in einem weiteren Vergleich die Ausgabe als Patch. Prüfe für jede Variante das vollständige Programm mit unabhängigen Fällen, einschließlich anderer Ausgaben und Folgezustände.
+Compare complete programs and targeted excerpts for the same withheld tasks. Keep model version, instruction, output format, budget, number of experiments, and tool access constant. Vary in a further comparison the output as a patch. Check for each variant the complete program with independent cases, including other outputs and follow states.
 
-Ein auswertbarer Bericht enthält Ersttreffer, Regressionen, gemessene Ein- und Ausgabetokens, Laufzeiten, Stichprobengröße und Unsicherheit. Nenne bei Tokenmessungen das Zählverfahren. UTF-8-Bytes und die Größe einer Binärdatei sind eigene Messgrößen.
+An evaluable report contains first hits, regressions, measured input and output tokens, runtimes, sample size, and uncertainty. When token measurements are made, name the counting method. UTF-8 bytes and the size of a binary file are separate metrics.
 
-Stimme verdeckte Fälle mit [QA](../qa/README.md) ab. Dokumentiere Methodenänderungen vor der nächsten Messung. Gib an [Produkt](../product/README.md) nur Aussagen weiter, die der Versuchsaufbau trägt.
+Verify hidden cases with [QA](../qa/README.md). Document method changes before the next measurement. Provide only statements to [Product](../product/README.md) that the experiment setup supports.
+
+## Current responsibilities
+
+**R-06, R-09, R-10, R-13, R-18, R-20** · Freeze tasks, budgets and comparisons before collecting results. Separate preparation and scoring. Give Methods the frozen protocol, complete denominator and exclusions. Do not approve your own replication.

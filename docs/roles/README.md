@@ -1,74 +1,41 @@
-# Rollen in Kern
+# Project roles
 
-[Projekt](../../README.md) · [Roadmap](../../ROADMAP.md) · [Anwendung](../users/README.md) · [KI](../ai/README.md) · [Entscheidungen](../decisions/README.md)
+[Project](../../README.md) · [Roadmap](../../ROADMAP.md) · [Governance](../../GOVERNANCE.md) · [AI guide](../ai/README.md) · [Research plan](../decisions/research-plan.md)
 
-Wähle die Rolle nach der Aufgabe, die du gerade lösen willst. Eine Person kann mehrere Perspektiven übernehmen. Die Seiten beschreiben Arbeitsabläufe. Welche Entscheidungen und Befugnisse gelten, steht in der [Projektorganisation](../../GOVERNANCE.md).
+Choose a role by the decision you need to make. One contributor can perform several duties. These are responsibilities, not staff assignments or account permissions. Each row links to operating instructions. Record the task ID, revision, test or observation, counterexample, unresolved risk and next owner at each handoff.
 
-## Einstieg und Zusammenarbeit
+## Responsibilities and handoffs
 
-| Ich möchte … | Rolle | Ergebnis |
-| --- | --- | --- |
-| ein Programm ausprobieren oder einen Fehler eingrenzen | [Anwendende](users/README.md) | reproduzierbares Beispiel |
-| eine Frage einordnen und beantworten | [Community](community/README.md) | geklärte Frage oder präziser Fehlerbericht |
-| den Nutzen einer Änderung klären | [Produkt](product/README.md) | Anwendungsfall mit Abnahmekriterien |
-| Beiträge prüfen und zusammenführen | [Maintainer](maintainers/README.md) | begründete Entscheidung mit Prüfergebnissen |
+| Role | Work | Responsibility | Deliverable and limit |
+| --- | --- | --- | --- |
+| [Users](users/README.md) | R-04, R-08 | Describe the last rule change. Try the baseline and the proposed workflow. | Report the observed result, time, blockers and counterexample to Product. Stop if real data would be needed. |
+| [Community](community/README.md) | R-04, R-16 | Recruit only after authorization. Include satisfied users and collect voluntary feedback. | Give Product anonymized counts, objections and selection limits. Direct withdrawal requests privately to Operations. |
+| [Product](product/README.md) | R-04, R-11, R-14 | Define a recurring problem, a baseline and the adoption threshold. | Deliver a use case and cost assumptions to Research and the owner. Stop expansion if the evidence misses the threshold. |
+| [Architecture](architecture/README.md) | R-07 | Compare the current solution, configuration and a graph under the same constraints. | Give Integrations a decision record with compatibility, rights and rollback. Prefer the simpler solution when sufficient. |
+| [Language design](language/README.md) | R-05 | Define semantics, types and boundary cases before editing the catalog. | Give Runtime and QA independent expected results and error cases. Preserve opcode order. |
+| [Runtime and VM](runtime/README.md) | R-05, R-11 | Check source and bytecode equivalence, load costs and state transitions. | Give QA reference vectors and Product the measured costs. Stop on compatibility drift. |
+| [Integrations](integrations/README.md) | R-07, R-11 | Constrain host access, storage and public API contracts. | Give QA equivalent outputs and accesses. Give Product setup and recovery costs. |
+| [AI agents](ai-agents/README.md) | R-09 | Maintain generation and patch instructions. Record selection costs and failed attempts. | Give Research sanitized task identifiers and results. An agent cannot certify independent review. |
+| [Frontend and website](frontend/README.md) | R-08, R-17, R-24 | Maintain editor, website, local exercises and language parity. | Give Design and QA reproducible browser steps, widths and revision IDs. Keep exercises local. |
+| [Design and brand](design/README.md) | R-08, R-17 | Show input, decision and effect together. Test the wording and visual hierarchy. | Give Frontend annotated cases, localization notes and observed mistakes. Escalate barriers to Accessibility. |
+| [Documentation](documentation/README.md) | R-12, R-24, R-27 | Maintain public English documentation, generated references and both site languages. | Give Maintainers links to evidence, versions and known limitations. Remove unsupported claims. |
+| [Quality assurance](qa/README.md) | R-05, R-06, R-22 | Design regression tests from an independent expectation. Exercise negative cases. | Give Maintainers a minimal reproduction, failing and passing results, and remaining gaps. |
+| [Security](security/README.md) | R-06, R-09, R-16, R-22, R-26, R-28 | Review permissions, isolation, credentials, data flow and dependency policy. | Use private reporting for vulnerabilities. Stop unsafe runs and record only sanitized evidence. |
+| [Build and infrastructure](devops/README.md) | R-09, R-10, R-25, R-28 | Keep builds reproducible, check lockfiles and isolate runners. | Give Release Engineering verified builds and Operations deployment procedures. Escalate stale or skipped jobs. |
+| [Research and study design](research/README.md) | R-06, R-09, R-10, R-13, R-18, R-20 | Freeze tasks, budgets and comparisons before collecting results. Separate preparation and scoring. | Give Methods the frozen protocol, complete denominator and exclusions. Do not approve your own replication. |
+| [Independent domain review](reference-review/README.md) | R-10, R-13, R-24 | Calculate expected results blind to proposed solutions. Exclude authors of those tasks. | Give Research a private signed-off worksheet, discrepancies and exclusions. Unresolved cases block use. |
+| [Methods and replication](methods/README.md) | R-06, R-09, R-10, R-13, R-14, R-18, R-20 | Verify randomization, missing attempts and precision. Reproduce analysis independently. | Give the owner a discrepancy report and an appropriately bounded conclusion. A primary analyst cannot certify replication. |
+| [Maintainers and project owner](maintainers/README.md) | R-12, R-13, R-23, R-27, R-28 | Review scope, evidence, compatibility and disclosed conflicts. The owner makes approval decisions. | Record accept, defer or stop with reasons and review triggers. Study launch and publication of findings are separate decisions. |
+| [Release engineering](release/README.md) | R-27, R-28 | Verify package scope, versions, CI, provenance, tag, release assets and website handoff. | Give Maintainers exact revisions and installation results. Stop on mismatched artifacts or an unverified release. |
+| [Accessibility](accessibility/README.md) | R-08, R-17, R-22 | Check real tasks with keyboard, zoom, reduced motion and assistive technology in each language. | Give Frontend a reproduction and the retest outcome. Distinguish automated coverage from human observations. |
+| [Privacy and data stewardship](privacy/README.md) | R-14, R-16, R-21, R-23, R-24 | Review purpose, consent, minimization, retention, withdrawal and reporting risk. | Give the owner a private readiness record. Missing documentation or a failed deletion drill blocks collection. |
+| [Research operations](operations/README.md) | R-15, R-19, R-21, R-22, R-23, R-25, R-26 | Operate the separate Node.js and MySQL service, access controls, backups and incident response. | Give Security and the owner redacted deployment and restore evidence. Preserve the stop and withdrawal paths. |
 
-## Sprache, Ausführung und Anbindung
+## Decision boundaries
 
-| Ich möchte … | Rolle | Ergebnis |
-| --- | --- | --- |
-| Grenzen zwischen Programm, VM und Host ändern | [Architektur](architecture/README.md) | dokumentierte Entscheidung zu Schnittstellen |
-| einen Typ oder Operator definieren | [Sprachentwicklung](language/README.md) | eindeutige Semantik und passende Diagnose |
-| Compiler oder Bytecode bearbeiten | [Laufzeit](runtime/README.md) | geprüfte Ausführung aus JSON und Binärdatei |
-| externe Dienste oder lokale Dateien anbinden | [Integrationen](integrations/README.md) | überprüfter Datenfluss mit klarer Freigabe |
-| ein Programm mit einem Modell erzeugen oder ändern | [KI-Agenten](ai-agents/README.md) | ausführbares JSON oder geprüfter Patch |
+- **Code.** The contributor implements the change. QA checks an independent expectation. Maintainers review the diff. The project owner controls merge and publication authority. A qualifying merge starts [automatic publication](../maintainers/README.md). Role names grant no repository permissions.
+- **Research.** A task author cannot independently verify its expected results. A different person must reproduce the primary analysis. Disclose overlapping roles. Where a second person is missing, use [synthetic controls](../decisions/study.md) and leave independent evidence open.
+- **Study service.** Study management and analysis are distinct authenticated functions. Only the authorized study manager administers invitations and pauses. Analysts receive permitted reports. Neither may authorize collection. The [R-23 checklist](https://github.com/fabus961/kern-research/blob/main/LAUNCH.md) remains closed until the owner records a separate decision. Follow the [service plan](../decisions/research-service.md).
+- **Example.** If the API monitor increments a counter after a failed HTTP request, Community collects a synthetic reproduction. QA compares state before and after the call. Integrations reviews persistence. Documentation updates any changed guarantee. Route suspected disclosure through [private reporting](../../SECURITY.md).
 
-## Oberfläche und Vermittlung
-
-| Ich möchte … | Rolle | Ergebnis |
-| --- | --- | --- |
-| Abläufe im Offline-Editor ändern | [Frontend](frontend/README.md) | getestete Interaktion |
-| Lesbarkeit und Bedienung verbessern | [Design](design/README.md) | überprüfbare Darstellungs- und Bedienregeln |
-| Anleitungen oder Referenzen pflegen | [Dokumentation](documentation/README.md) | nachvollziehbare Schritte und gültige Verweise |
-
-## Prüfung und Auslieferung
-
-| Ich möchte … | Rolle | Ergebnis |
-| --- | --- | --- |
-| einen Fehler zuverlässig nachstellen | [Qualitätssicherung](qa/README.md) | Test mit unabhängiger Erwartung |
-| die Verarbeitung fremder Daten beurteilen | [Sicherheit](security/README.md) | dokumentierte Schutzgrenze und Test |
-| Build und Prüfungen reproduzierbar halten | [DevOps](devops/README.md) | überprüftes Offline-Paket |
-| einen Vorteil für KI-Modelle untersuchen | [Forschung](research/README.md) | wiederholbarer Vergleich mit Grenzen |
-
-## Aufträge nach 1.2.0
-
-Starte mit der [Nutzenprüfung](../decisions/research-review.md) und dem [Arbeitsplan](../../ROADMAP.md#arbeitsplan-nach-120). Die Tabelle führt direkt zum Auftrag und zur Übergabe. Verwende die [Prüfblätter](../decisions/research-plan.md) für die Arbeit. Halte pro Übergabe die R-ID, den geprüften Stand, die Beobachtung, einen Gegenfall und den noch fehlenden Nachweis fest.
-
-| Rolle | Aufgabe | Ergebnis |
-| --- | --- | --- |
-| [Produkt](product/README.md#auftrag-nach-120) | R-04, R-11 | Bedarf und Rechnung je Team |
-| [Community](community/README.md#auftrag-nach-120) | R-04 | Auswahl und Gegenbeispiele |
-| [Anwendende](users/README.md#auftrag-nach-120) | R-04, R-08 | Begründete Freigabe oder Ablehnung |
-| [Qualitätssicherung](qa/README.md#auftrag-nach-120) | R-05, R-06 | Kontrollfälle mit erwarteten Fehlern |
-| [Sprachentwicklung](language/README.md#auftrag-nach-120) | R-05 | Fachliche Grenztabelle |
-| [Forschung](research/README.md#auftrag-nach-120) | R-06, R-09, R-10, R-13 | Versionierter Vergleich und Fehlerbericht |
-| [Sicherheit](security/README.md#auftrag-nach-120) | R-06, R-09 | Freigabegrenzen für Daten und Zugriffe |
-| [Architektur](architecture/README.md#auftrag-nach-120) | R-07 | Vergleich dreier Lösungswege |
-| [Integrationen](integrations/README.md#auftrag-nach-120) | R-07, R-11 | Vergleichbarer Host und Rückweg |
-| [Design](design/README.md#auftrag-nach-120) | R-08 | Beobachtungsbogen zur Fehlfreigabe |
-| [Frontend](frontend/README.md#auftrag-nach-120) | R-08 | Reproduzierbarer Prüfablauf |
-| [KI-Agenten](ai-agents/README.md#auftrag-nach-120) | R-09 | Versionierte Anweisungen und Suchprotokolle |
-| [DevOps](devops/README.md#auftrag-nach-120) | R-09, R-10 | Wiederholbarer Lauf mit Abbruchtest |
-| [Laufzeit](runtime/README.md#auftrag-nach-120) | R-05, R-11 | Laufzeitvergleich am selben Auftrag |
-| [Dokumentation](documentation/README.md#auftrag-nach-120) | R-12 | Öffentliche Aussage mit Beleg |
-| [Maintainer](maintainers/README.md#auftrag-nach-120) | R-12, R-13 | Beschluss mit Gegenargument und Prüfanlass |
-| [Unabhängige Fachprüfung](reference-review/README.md#auftrag-nach-120) | R-10, R-13 | Blind berechnete Sollwerte |
-| [Methodenprüfung und Replikation](methods/README.md#auftrag-nach-120) | R-06, R-09, R-10, R-13 | Unabhängige Auswertung und Befund |
-
-**Unabhängigkeit** · Die beiden zusätzlichen Rollen bezeichnen Aufgaben. Es gibt durch diesen Plan keine personelle Besetzung oder neuen Rechte. Wer eine Aufgabe entwirft, kann ihre unabhängige Fachprüfung nicht selbst übernehmen. Wer die Hauptauswertung schreibt, kann die unabhängige Replikation dieser Auswertung nicht bestätigen. Lege Überschneidungen zwischen den übrigen Rollen offen. Fehlt die zweite Person, arbeite mit [synthetischen Kontrollen](../decisions/study.md) und markiere den Nachweis als ausstehend.
-
-## So geht eine Änderung weiter
-
-Ein Beispiel aus dem [API-Monitor](../../examples/monitor.kern.json) zeigt, wie die Rollen zusammenarbeiten. Meldet jemand nach einem fehlgeschlagenen HTTP-Aufruf einen erhöhten Zähler, erfasst die Community zunächst einen anonymisierten Ablauf. Die Qualitätssicherung vergleicht den gespeicherten Zustand vor und nach dem Aufruf. Wer die Integration betreut, prüft die Schreiblogik des Hosts. Ändert sich die Zusage zur Speicherung, passen die Beteiligten die [Nutzeranleitung](../users/README.md) an. Bei einem möglichen Datenabfluss gilt der [Meldeweg für Sicherheitsfragen](../../SECURITY.md).
-
-Alle Befehle auf diesen Seiten laufen aus dem Projektstamm. Lies vor einem Beitrag die [Beitragshinweise](../../CONTRIBUTING.md). Für automatisierte Änderungen gelten zusätzlich die [Arbeitsanweisungen](../../AGENTS.md).
+Run commands from the repository root. Read the [contribution guide](../../CONTRIBUTING.md) and [repository instructions](../../AGENTS.md) before making changes.

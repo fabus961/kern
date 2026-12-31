@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtempSync,rmSync,cpSync,writeFileSync,readFileSync,appendFileSync} from 'node:fs';
+import {readdirSync,mkdtempSync,rmSync,cpSync,writeFileSync,readFileSync,appendFileSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -72,4 +72,22 @@ test('Docs · schreibfreie Prüfung und reproduzierbare Reparatur in separater A
   const drift=invoke('--check');
   assert.equal(drift.status,1);
   assert.match(drift.stderr,/AI.md.*context.json.*Kern.html/);
+});
+
+test('The AI contract and role directory expose the real package and all operating guides',()=>{
+  const pkg=JSON.parse(read('package.json'));
+  const ctx=JSON.parse(read('docs/ai/context.json'));
+  assert.deepEqual(ctx.package,{
+    name:pkg.name,
+    bin:Object.keys(pkg.bin),
+    imports:Object.keys(pkg.exports).map(key=>pkg.name+key.slice(1))
+  });
+  assert.ok(read('AI.md').includes('## Contract for Kern '+ctx.language));
+  const root=new URL('../docs/roles/',import.meta.url);
+  const folders=readdirSync(root,{withFileTypes:true}).filter(entry=>entry.isDirectory()).map(entry=>entry.name);
+  const links=[...read('docs/roles/README.md').matchAll(/^\| \[.+?\]\(([\w-]+)\/README\.md\)/gm)].map(match=>match[1]);
+  assert.deepEqual(links.sort(),folders.sort());
+  for(const name of ['release','accessibility','privacy','operations'])assert.ok(links.includes(name));
+  const procedure=read('docs/maintainers/README.md');
+  for(const term of ['feat:', 'fix:', 'BREAKING CHANGE:', 'OIDC','kern-graph'])assert.ok(procedure.includes(term),term);
 });

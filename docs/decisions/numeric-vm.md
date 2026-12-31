@@ -1,34 +1,34 @@
-# K-16 · Zweite VM für Python
+# K-16 · Second VM for Python
 
-**Aktueller Stand** · [Python-Laufzeit](../../src/kern_vm.py) für alle 30 Operationen und sechs Typen. Die [Bedienanleitung](../../BYTECODE.md#bytecode-in-python-ausführen) beschreibt Eingaben, Zustand, Mocks und Fehler. Die neue Implementierung bewältigt 495 Ausführungsvergleiche und 365 Ladeentscheidungen im [Prüflauf](../../test/python.test.mjs). Eingebettete Tests prüft weiterhin der Compiler. Die folgenden Abschnitte dokumentieren den ursprünglichen Teilversuch und dessen damalige Kosten.
+**Current Status** · [Python Runtime](../../src/kern_vm.py) for all 30 operations and six types. The [User Manual](../../BYTECODE.md#execute-bytecode-in-python) describes inputs, state, mocks, and errors. The new implementation handles 495 execution comparisons and 365 load decisions in the [Test Run](../../test/python.test.mjs). Embedded tests are still verified by the compiler. The following sections document the original partial test and its costs at the time.
 
-## Historischer Teilversuch
+## Historical Partial Test
 
-**Fragestellung** · Bei [R-03](load-cost.md) kostete ein Node-Start mit einem Programm rund 25 ms. Ein vorhandener Python-Prozess kann die beiden [festen KERN-01-Vektoren](../../tools/vectors.mjs) direkt lesen und ohne zweiten Prozess ausführen. Der Versuch prüft diese enge Portabilitätsfrage.
+**Question** · At [R-03](load-cost.md), starting a Node with a program cost approximately 25 ms. An existing Python process can directly read the two [fixed KERN-01 vectors](../../tools/vectors.mjs) and execute without a second process. The test verifies this tight portability question.
 
-## Umfang
+## Scope
 
-Der damalige Python-Prototyp nutzte nur die Standardbibliothek und implementierte einen eigenen Decoder, eine Adressprüfung und eine bedarfsgesteuerte Registerauswertung. Unterstützt sind die numerischen Operationen 0 bis 10, direkte Funktionsaufrufe vom Hauptprogramm, numerische Eingaben, Zustände und Mock-Pfade. Die Reihenfolge der Register muss den Abhängigkeiten folgen. Listen und Texte im Binärformat dürfen hier nur kurze Strukturangaben sein. Das Abbild ist auf 64 KiB begrenzt.
+The contemporary Python prototype used only the standard library, implemented its own decoder, address check, and demand-driven register evaluation. It supports numerical operations 0 to 10, direct function calls from the main program, numerical inputs, states, and mock paths. Register order must follow dependencies. Lists and text in binary format can only be short structure descriptions here. The image is limited to 64 KiB.
 
-Der Prototyp ist auf bekannte Prüfdaten beschränkt. Es fehlen insbesondere die vollständige kanonische Validierung, allgemeine Graphreihenfolge, geschachtelte Funktionsaufrufe, weitere Typen, die übrigen Operationen, Hostdienste, genaue Fehlerpfade und die Ressourcenabrechnung. JSON normalisiert das Vorzeichen von Null. Der Vergleich prüft dafür keine bitweise Gleichheit.
+The prototype is restricted to known test data. Notably missing are complete canonical validation, general graph ordering, nested function calls, further types, remaining operations, host services, precise error paths, and resource accounting. JSON normalizes the sign of zero. The comparison does not check for bitwise equality for this purpose.
 
-## Vergleich
+## Comparison
 
-`node --test test/compatibility.test.mjs test/numeric.test.mjs` mit Python 3 auf dem Suchpfad. Die [76 Vergleichsfälle](../../test/numeric.test.mjs) stimmen in JSON-Ausgaben, Folgezustand, Schritten oder Fehlercode überein. Dazu gehören die festen Vektoren, zwei aufeinanderfolgende Zustände, alle Kürzungen des Rundungsvektors, die drei beschädigten Ledger-Abbilder, fehlende Mock-Werte, Rundung an Halbwerten, Division durch null und Überlauf. Bei fehlendem Python wird der Zusatztest als übersprungen gemeldet.
+`node --test test/compatibility.test.mjs test/numeric.test.mjs` with Python 3 on the search path. The [76 comparison cases](../../test/numeric.test.mjs) agree in JSON output, next state, steps, or error code. This includes the fixed vectors, two consecutive states, all rounding vector truncations, the three damaged ledger images, missing mock values, rounding at half-values, division by zero, and overflow. If Python is missing, the additional test is reported as skipped.
 
-`node tools/numeric-benchmark.mjs` im Projektordner. Apple M4 Pro, macOS 27.2.1, Python 3.14.1, Node 26.15.0. Median über neun Blöcke mit je 1.000 Aufrufen in Python und 10.000 in Node. Der [Messweg](../../tools/numeric-benchmark.mjs) vergleicht die Antworten vor der Zeitmessung.
+`node tools/numeric-benchmark.mjs` in the project folder. Apple M4 Pro, macOS 27.2.1, Python 3.14.1, Node 26.15.0. Median over nine blocks with 1,000 calls each in Python and 10,000 in Node. The [Measurement Path](../../tools/numeric-benchmark.mjs) compares answers before timing.
 
-| Vektor | Laden Python, µs | Lauf Python, µs | Lauf Node, µs |
+| Vector | Load Python, µs | Run Python, µs | Run Node, µs |
 | --- | ---: | ---: | ---: |
 | round | 7,10 | 2,08 | 0,49 |
 | ledger | 18,13 | 3,68 | 0,89 |
 
-Ein frischer Python-Prozess für das Paar brauchte einschließlich Transport im Median 18,47 ms. JSON mit Hexdarstellung und Eingaben benötigte 281 Byte, die kompakte Antwort 70 Byte. Serialisieren und erneutes Lesen der Aufträge in Node allein dauerte 0,74 µs pro Paar. Die Zeit der Betriebssystem-Pipes wurde nicht separat gemessen. Der Vergleich mit R-03 nutzt andere Programme und erlaubt keinen direkten Vergleich von Kaltstartgeschwindigkeiten.
+A fresh Python process for the pair needed a median of 18.47 ms including transport. JSON with hex representation and inputs required 281 bytes, while the compact response required 70 bytes. Serializing and re-reading orders in Node alone took 0.74 µs per pair. The time of OS pipes was not measured separately. Comparing with R-03 uses different programs and allows no direct comparison of cold-start speeds.
 
-## Entscheidung
+## Decision
 
-Für einen schon laufenden Python-Host entfällt die Prozessgrenze. Im warmen Vergleich war Node schneller. Eine zweite produktive VM würde unabhängige Pflege von Decoder, Validierung, Semantik und Limits für jede Version erfordern. Daher bleibt Python hier ein unabhängiges Prüfwerkzeug. Eine Ablösung der Kern-VM ist durch die Ergebnisse nicht begründet.
+For an already running Python host, the process limit is eliminated. In the warm comparison, Node was faster. A second productive VM would require independent maintenance of decoder, validation, semantics, and limits for each version. Therefore, Python remains an independent testing tool here. Replacing the Kern VM is not justified by the results.
 
-## Folgemessung mit vollständiger Laufzeit
+## Follow-up measurement with the complete runtime
 
-Bei gleichen Vektoren und gleicher Hardware benötigte der erweiterte Leser im Median 12,27 und 31,04 µs für das Laden. Die warmen Python-Läufe dauerten 2,82 und 6,52 µs, Node 0,50 und 0,95 µs. Der Kaltstart mit Transport dauerte 25,90 ms für beide Aufträge. Der Nutzen der Python-Variante ist die direkte Einbindung in einen bestehenden Prozess. [Messprogramm](../../tools/numeric-benchmark.mjs) und [Testadapter](../../tools/numeric_vm.py) nutzen nun die Bibliothek. Für die früheren Werte gilt der Stand `2334105`.
+On the same hardware and vectors, median load times for the extended reader were 12.27 and 31.04 µs. Warm Python runs took 2.82 and 6.52 µs, compared with 0.50 and 0.95 µs in Node. Cold start including transport took 25.90 ms for both tasks. Python can run the program in an existing process. The [benchmark](../../tools/numeric-benchmark.mjs) and [test adapter](../../tools/numeric_vm.py) now use the library. See `2334105` for the earlier measurements.

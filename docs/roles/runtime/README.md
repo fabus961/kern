@@ -1,28 +1,32 @@
-# Laufzeit
+# Runtime and VM
 
-[Alle Rollen](../README.md) · [KERN 01](../../../BYTECODE.md) · [Sprachentwicklung](../language/README.md)
+[All Roles](../README.md) · [KERN 01](../../../BYTECODE.md) · [Language Development](../language/README.md)
 
-Du betreust die Übersetzung in Register, die Prüfung geladener Binärdaten und die Ausführung. In [kern.mjs](../../../src/kern.mjs) führen `lower`, `verifyImage` und `machine` durch diese Schritte. Der [Codec](../../../src/codec.mjs) verarbeitet die Binärdarstellung. Definiere bei Änderungen auch die erwartete Wirkung auf Auswertungsreihenfolge und Ressourcenverbrauch.
+You oversee the translation to registers, the verification of loaded binary data, and execution. In [kern.mjs](../../../src/kern.mjs), run `lower`, `verifyImage`, and `machine` through these steps. The [Codec](../../../src/codec.mjs) processes the binary representation. Define the expected impact on evaluation order and resource consumption when making changes.
 
-## Auftrag nach 1.2.0
+## Assignment after 1.2.0
 
-**[R-05, R-11](../../../ROADMAP.md#arbeitsplan-nach-120) · Laufzeitvergleich am selben Auftrag**
+**[R-05, R-11](../../../ROADMAP.md#work-plan-after-120) · Runtime comparison for the same task**
 
-Prüfe Ausgaben und Folgezustände des Grenzfalls über Quelle und geladenes Programm. Miss dann für den beobachteten Ablauf Kaltstart, Laden, wiederholte Ausführung und Hostzeit getrennt. Nutze dieselbe Hardware und Eingabefolge für die bestehende Lösung.
+Check outputs and final states of the boundary case via source and loaded program. Then measure cold start, loading, repeated execution, and host time separately using the same hardware and input sequence as the existing solution.
 
-**Übergabe** · Gib Produkt Mediane, Streuung, Wiederholungszahl und Einrichtungskosten. Melde Abweichungen vor jedem Leistungsvergleich an QA. Übertrage die bisherigen sechs bis sieben Läufe aus R-03 nicht pauschal auf den neuen Ablauf.
+**Handover** · Provide product medians, variance, repetition count, and setup costs. Report deviations to QA before each performance comparison. Do not apply the previous six or seven runs from R-03 indiscriminately to the new workflow.
 
-[Prüfblätter und Entscheidungsregeln](../../decisions/research-plan.md) · [Weitere Aufträge](../README.md#aufträge-nach-120)
+[Checklists and Decision Rules](../../decisions/research-plan.md) · [Further Tasks](../README.md#responsibilities-and-handoffs)
 
-## Beispiel für eine Optimierung
+## Example of an Optimization
 
-Ein Knoten wird von zwei Ausgaben gelesen. Vergleiche vor und nach der Änderung die Ausgaben, die Anzahl der Schritte und das Protokoll. Ein gemeinsam genutzter Knoten soll pro Aufruf nur einmal berechnet werden. Eine zweite Ausführung mit anderen Eingaben muss frische Werte liefern.
+A node is read by two outputs. Compare outputs, step counts, and logs before and after the change. A shared node should be computed only once per call. A second execution with different inputs must provide fresh values.
 
 ```sh
 node --test test/runtime.test.mjs test/vm.test.mjs test/codec.test.mjs
 node --test test/integration.test.mjs
 ```
 
-Die [Integrationstests](../../../test/integration.test.mjs) prüfen unter anderem, dass Dekompilieren und erneutes Kompilieren beim Monitor dieselben Bytes ergeben. Ergänze bei einer neuen Darstellung ein festes Binärbeispiel und einen fehlerhaften Eingabefall. Vergleiche auch den Folgezustand von Quelle und Bytecode.
+The [Integration Tests](../../../test/integration.test.mjs) verify, among other things, that decompiling and recompiling in the monitor yields identical bytes. Add a fixed binary example and an erroneous input case when introducing a new representation. Also compare the final state of source and bytecode.
 
-Bei neuen Opcodes oder geänderten Grenzen aktualisiere die Formatbeschreibung und kläre die Kompatibilität mit [Architektur](../architecture/README.md). Nach Änderungen an Kern oder Codec benötigt der [Editor](../frontend/README.md) einen neuen Build.
+For new opcodes or changed boundaries, update the format description and clarify compatibility with [Architecture](../architecture/README.md). After changes to Kern or Codec, the [Editor](../frontend/README.md) requires a new build.
+
+## Current responsibilities
+
+**R-05, R-11** · Check source and bytecode equivalence, load costs and state transitions. Give QA reference vectors and Product the measured costs. Stop on compatibility drift.

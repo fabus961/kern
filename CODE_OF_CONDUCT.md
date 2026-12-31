@@ -1,18 +1,16 @@
-# Verhaltenskodex
+# Code of conduct
 
-Dieser Kodex gilt für die Zusammenarbeit an Kern, insbesondere in Issues, Pull Requests und Reviews. Wer neu dazukommt, soll Fragen stellen, Fehler melden und begründet widersprechen können.
+This code applies to issues, pull requests, reviews and other work on Kern. New contributors should be able to ask questions, report problems and disagree with a proposal.
 
-## So arbeiten wir zusammen
+- Discuss the behavior, test or design. A small counterexample often makes a disagreement testable.
+- Treat people respectfully regardless of experience, language, background, disability, age, religion, gender or sexual identity.
+- Credit ideas and contributions accurately. Correct your own mistakes and distinguish observations from assumptions.
+- Respect personal boundaries. Harassment, intimidation, discriminatory comments, unwanted sexual material and disclosure of private information are unacceptable.
 
-- Erkläre Kritik am konkreten Verhalten, Test oder Entwurf. Ein kleines Gegenbeispiel macht viele Meinungsverschiedenheiten überprüfbar.
-- Behandle Menschen respektvoll, unabhängig von Erfahrung, Sprache, Herkunft, Behinderung, Alter, Religion, Geschlecht oder sexueller Identität.
-- Gib Ideen und Beiträge anderer korrekt wieder. Korrigiere eigene Irrtümer und trenne gesicherte Beobachtungen von Vermutungen.
-- Respektiere persönliche Grenzen. Belästigung, Einschüchterung, diskriminierende Äußerungen, unerwünschte sexualisierte Inhalte und die Veröffentlichung privater Informationen haben hier keinen Platz.
+## Reporting a concern
 
-## Wenn etwas schiefläuft
+You may pause or leave a discussion. Ask the [project owner](GOVERNANCE.md) to moderate public comments without repeating harmful material. For a confidential concern, request a private contact channel first and wait for confirmation before sharing details. Use the platform reporting mechanism if the owner is involved.
 
-Du kannst eine Diskussion unterbrechen oder verlassen. Bei einem öffentlichen Beitrag kannst du die [Projektverantwortung](GOVERNANCE.md) um Moderation bitten, ohne verletzende Inhalte erneut zu verbreiten. Für vertrauliche Anliegen bitte zunächst nur um einen privaten Kontaktweg. Teile persönliche Angaben und Belege erst über einen bestätigten vertraulichen Kanal. Falls die Projektverantwortung selbst betroffen ist, kannst du die Meldefunktion der Plattform nutzen.
+Moderation considers the specific contribution, context and impact. Responses can include requesting a correction, removing material or restricting participation. You may request reconsideration with additional context. Retaliation for a good-faith report is unacceptable.
 
-Bei der Einordnung zählen der konkrete Beitrag, seine Auswirkungen und der Kontext. Mögliche Reaktionen reichen von einer Bitte um Korrektur über das Entfernen eines Beitrags bis zur Einschränkung weiterer Teilnahme. Wer eine Entscheidung überprüfen lassen möchte, kann eine erneute Betrachtung mit zusätzlichem Kontext anregen. Benachteiligungen wegen einer gutgläubigen Meldung sind inakzeptabel.
-
-Für Schwachstellen in der Software gilt der gesonderte [Sicherheitsleitfaden](SECURITY.md).
+Follow the [security policy](SECURITY.md) for software vulnerabilities.

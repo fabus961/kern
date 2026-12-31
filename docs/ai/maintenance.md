@@ -1,42 +1,37 @@
-# Wie die KI-Dokumentation aktuell bleibt
+# Maintaining the AI documentation
 
-[KI-Handbuch](README.md) · [Generator](../../tools/docs.mjs) · [Dokumentationstests](../../test/docs.test.mjs)
+[AI guide](README.md) · [Generator](../../tools/docs.mjs) · [Tests](../../test/docs.test.mjs)
 
-## Was automatisch entsteht
+## Edit the source
 
-| Bearbeitete Quelle | Abgeleitete Datei | Prüfung |
+| Inputs | Generated output | Checks |
 | --- | --- | --- |
-| [Prompt-Vorlage](prompt.md), Laufzeitkatalog und Schema | [AI.md](../../AI.md) | Pflichtfelder, Typen, Signaturen, Grenzen und das vollständige Beispiel |
-| CLI-Hilfe, API-Exporte und öffentliche Beispiele | [Referenz](reference.md) | Ausführung in Quellform, als Bytecode und über die CLI mit Testdaten |
-| Laufzeit, Host, CLI, Schema und Editor | [context.json](context.json) | Exportierte Funktionen, Operationen, Versionsangaben, Sollwerte und Prüfsummen der Eingaben |
-| UI-Quellen, VM, Prompt, Lizenz und Beispiele | [Kern.html](../../Kern.html) | Bytegenauer Vergleich mit einem frischen Build |
+| [Prompt template](prompt.md), runtime catalog and schema | [AI.md](../../AI.md) | Required fields, types, signatures, limits and a complete example |
+| CLI help, API exports and fixtures | [Reference](reference.md) | Execution from source, bytecode and the CLI with local fixtures |
+| Runtime, host, CLI, schema, package and editor | [context.json](context.json) | Entry points, exports, version axes, expected results and input checksums |
+| UI sources, VM, prompt, license and examples | [Kern.html](../../Kern.html) | Byte-for-byte comparison with a clean build |
 
-Ändere die Quellen. Direkte Änderungen an den vier Ausgaben gehen beim nächsten Build verloren. Die technische Referenz enthält keine Zeitstempel. Ein unveränderter Stand soll auf jeder unterstützten Umgebung dieselben Dateien erzeugen.
+Keep public documentation in English. Edit inputs and regenerate. Generated files contain no build timestamps. An unchanged checkout should produce identical outputs on supported platforms.
 
 ```sh
 npm run docs:sync
 npm run docs:check
 npm run verify
+npm run package:check
 ```
 
-Der erste Aufruf erzeugt die vier Dateien neu. `npm run build` ist derselbe Vorgang. Der zweite Aufruf vergleicht den Stand schreibgeschützt. `verify` führt zuerst die Prüfung und anschließend die Tests aus. Getestet werden auch Prüfungsfehler in einer temporären Kopie.
+The first command writes the four outputs. `npm run build` does the same. The second command compares them without writing. Verification runs the checks and test suite, including negative tests against a temporary copy. The package check installs the tarball into an empty project and verifies the CLI and import paths.
 
-## Bei jedem Commit
+## On each commit
 
-Wenn dein Klon noch keine eigenen Git-Hooks nutzt, kannst du den [Pre-Commit-Hook](../../.githooks/pre-commit) einmal für dieses Repository aktivieren.
+If the clone has no existing hooks, enable the optional [pre-commit hook](../../.githooks/pre-commit) with `git config --local core.hooksPath .githooks`. With every change staged, it updates and stages the four generated files. When sources have additional unstaged or untracked changes, it checks a copy of the index. In that case regenerate locally and stage the intended files again. Preserve any previous hooks. Remove this local setting with `git config --local --unset core.hooksPath` if you added it here.
 
-```sh
-git config --local core.hooksPath .githooks
-```
+## Pull requests and releases
 
-Sind alle Änderungen vorgemerkt, erzeugt der Hook die vier Ausgaben und merkt nur diese zusätzlich vor. Bei nicht vorgemerkten Änderungen oder zusätzlichen unversionierten Quellen prüft er ausschließlich eine Kopie des Index. Bei Abweichungen synchronisierst du im Arbeitsverzeichnis und wählst die gewünschten Dateien erneut aus. Bestehende Hook-Konfigurationen solltest du erhalten. Die lokale Einstellung lässt sich mit `git config --local --unset core.hooksPath` wieder entfernen, sofern du sie hier neu eingerichtet hast.
+The [verification workflow](../../.github/workflows/verify.yml) runs read-only checks on pushes, pull requests and manual runs. Stale files fail the build. Inspect the diff, including the editor, before committing. The [release procedure](../maintainers/README.md) covers the separate jobs for versioning, publication and deployment checks. For tool upgrades use the [dependency policy](../../.github/DEPENDENCIES.md).
 
-## Bei Pull Requests und Änderungen an main
+## Editorial checks
 
-Der [Workflow](../../.github/workflows/verify.yml) prüft den eingereichten Stand bei Push, Pull Request und manuellem Start in Jobs mit Leserechten. Der [Release-Ablauf](../maintainers/README.md#r-27--ein-release-pro-funktion) trennt davon die Schritte zur Versionierung und Veröffentlichung auf dem Hauptbranch. Veraltete Dateien lassen den Lauf scheitern. Ein zusätzlicher Git-Vergleich erkennt Änderungen an versionierten Dateien. Erzeuge die vier Ausgaben vor dem Commit mit `npm run docs:sync` und nimm sie gemeinsam mit den Quellen auf. So verweist auch die Website auf genau den geprüften Stand.
+The generator verifies local Markdown links and fenced JSON. It compiles complete programs and runs their tests. Check external URLs, explanations, examples in other languages and shell commands separately. A checksum identifies drift but cannot explain a semantic change.
 
-## Was redaktionell geprüft wird
-
-Lokale Markdown-Links und markierte JSON-Codeblöcke werden geprüft. Vollständige Kern-Programme werden kompiliert und ihre eingebetteten Tests ausgeführt. Externe URLs, freier Text und Shell-Beispiele brauchen eine inhaltliche Prüfung. Eine Prüfsumme signalisiert eine Änderung, erklärt aber keine geänderte Semantik.
-
-Prüfe für jede veränderte Schnittstelle die betroffenen [Handbuchkapitel](../users/README.md), den Prompt und den Diagnoseweg mit einer unabhängigen Erwartung. Notiere relevante Abweichungen im [Änderungsprotokoll](../../CHANGELOG.md). Bei Auswirkungen auf bestehende Entwürfe aktualisiere auch die [Entscheidungen](../decisions/README.md) und die [Roadmap](../../ROADMAP.md).
+For every changed interface, check the [user guide](../users/README.md), generation prompt and diagnostic path against independent expected results. Include relevant changes in the [changelog](../../CHANGELOG.md). Record design changes in [decisions](../decisions/README.md) and update the [roadmap](../../ROADMAP.md). Check the corresponding website pages, example links and downloadable editor.

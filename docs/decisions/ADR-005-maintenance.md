@@ -1,47 +1,47 @@
-# ADR-005 · Prüffähige Dokumentation und nachvollziehbare Freigabe
+# ADR-005 · Verifiable Documentation and Traceable Approval
 
-**Status** — Pflegekonzept für K-04 und K-06. Die lokalen Befehle stehen in [package.json](../../package.json). Aussagen über ausgeführte CI-Läufe oder Veröffentlichungen brauchen eigene Nachweise.
+**Status** — Maintenance concept for K-04 and K-06. Local commands are listed in [package.json](../../package.json). Claims regarding executed CI runs or releases require separate proof.
 
-[Entscheidungen](README.md) · [Roadmap](../../ROADMAP.md) · [Rollen](../roles/README.md)
+[Decisions](README.md) · [Roadmap](../../ROADMAP.md) · [Roles](../roles/README.md)
 
-## Ausgangsfrage
+## Initial Question
 
-Wie bleiben Sprachreferenz, KI-Anleitung, Handbuch und der eingebettete Offline-Editor bei einer Änderung konsistent? Eine neue Operation betrifft zum Beispiel den Laufzeitkatalog, die Form der zulässigen JSON-Daten, die Kompatibilität der Opcodes und die Erklärung für Anwender.
+How do we maintain consistency across the language reference, AI instruction, manual, and embedded offline editor when changes occur? A new operation might affect the runtime catalog, the format of allowed JSON data, opcode compatibility, and user explanations.
 
-## Entscheidung
+## Decision
 
-Maschinell ableitbare Angaben werden aus ihren Quellen erzeugt und lokal überprüft. Die fachliche Begründung und die Auswahl der Beispiele erfordern redaktionelle Prüfung. Abweichungen sollen mit einem benannten Pfad und einem reproduzierbaren Befehl sichtbar werden.
+Machine-derived specifications are generated from their sources and verified locally. The rationale and selection of examples require editorial review. Deviations should be visible via a named path and a reproducible command.
 
-Der [Generator](../../tools/docs.mjs) verwendet unter anderem Laufzeitkatalog, CLI-Hilfe, Beispieldateien und die [redaktionelle Vorlage](../ai/prompt.md). Er schreibt [KI-Anleitung](../../AI.md), [maschinenlesbaren Kontext](../ai/context.json), [technische Referenz](../ai/reference.md) und [Offline-Editor](../../Kern.html). Die Prüffunktion vergleicht den erwarteten Inhalt im Speicher mit den gespeicherten Dateien. Die [Gesamtprüfung](../../tools/verify.mjs) ergänzt die automatisierten Tests.
+The [Generator](../../tools/docs.mjs) uses the runtime catalog, CLI help, example files, and the [editorial template](../ai/prompt.md). It writes [AI instruction](../../AI.md), [machine-readable context](../ai/context.json), [technical reference](../ai/reference.md), and [offline editor](../../Kern.html). The verification function compares expected content in memory with stored files. The [overall check](../../tools/verify.mjs) supplements automated tests.
 
-| Bei einer Änderung an | Verbindlicher Ausgangspunkt für die Prüfung | Zusätzlich im Review prüfen |
+| When changing | Authoritative starting point for review | Additional items to check in review |
 | --- | --- | --- |
-| Typen, Operationen und Grenzen | [Laufzeit](../../src/kern.mjs) und `node cli.mjs ops` | [Schema](../../kern.schema.json), [KI-Dokumentation](../ai/README.md), Fehlerfälle und fachliches Beispiel |
-| Dateiformat und VM | [Codec](../../src/codec.mjs), [Binärformat](../../BYTECODE.md) und Referenzvektoren | Unveränderte Bedeutung alter Programme, Grenzen und Umgang mit unbekannten Versionen |
-| CLI und Host | [Befehle](../../cli.mjs), [Adapter](../../src/host.mjs) und Integrationstests | Exitcodes, Datenweitergabe, Beispielaufrufe und Wege zur Fehlerbehebung |
-| Oberfläche | [HTML-Vorlage](../../web/index.html), [Editorlogik](../../web/app.js) und [Build](../../tools/build.mjs) | Beschriftung, Tastaturzugang, Textalternative, Mobildarstellung und [Bedienungsanleitung](../users/README.md) |
-| Beispielen | [Monitor](../../examples/monitor.kern.json) und unabhängige erwartete Ergebnisse | Vollständige Eingaben, API-Mocks, Folgezustand und Ausschluss privater Daten |
+| Types, operations, and limits | [Runtime](../../src/kern.mjs) and `node cli.mjs ops` | [Schema](../../kern.schema.json), [AI documentation](../ai/README.md), error cases, and domain-specific examples |
+| File format and VM | [Codec](../../src/codec.mjs), [Binary format](../../BYTECODE.md), and reference vectors | Unchanged meaning of legacy programs, limits, and handling of unknown versions |
+| CLI and Host | [Commands](../../cli.mjs), [Adapters](../../src/host.mjs), and integration tests | Exit codes, data passing, example invocations, and troubleshooting paths |
+| Interface | [HTML template](../../web/index.html), [editor logic](../../web/app.js), and [Build](../../tools/build.mjs) | Labeling, keyboard access, text alternatives, mobile display, and [User guide](../users/README.md) |
+| Examples | [Monitor](../../examples/monitor.kern.json) and independent expected results | Complete inputs, API mocks, state transitions, and exclusion of private data |
 
-## Lokaler Ablauf
+## Local Workflow
 
-1. Ändere die fachliche Quelle und füge einen Test hinzu, der den gewünschten Unterschied zeigt. Halte den Bezug zu einer Roadmap-ID oder Entscheidung im Beitrag fest, wenn er das Verständnis erleichtert.
-2. Erzeuge abgeleitete Dateien mit `npm run docs:sync`. Lies die Unterschiede in Referenz, Anleitungen und Offline-Datei. Direkt in der gebauten HTML-Datei vorgenommene Änderungen können beim nächsten Build verloren gehen.
-3. Führe `npm run docs:check` zur gezielten Dokumentationsprüfung oder `npm run verify` für die Dokumentationsprüfung und Tests aus. Bei Änderungen am Host ergänzt `npm run demo` den Weg über einen echten lokalen Dienst. Die Tests mit vereinfachtem DOM benötigen bei Änderungen an der Oberfläche eine Sicht- und Bedienprüfung.
-4. Ordne Unterschiede ein. Ein Prüfer kann feststellen, dass zwei Dateien voneinander abweichen. Ob eine neue Sprachregel sinnvoll ist oder ein Beispiel das richtige Ergebnis verspricht, entscheidet die fachliche Prüfung.
+1. Change the domain source and add a test showing the desired difference. Note the reference to a roadmap ID or decision in the commit if it aids understanding.
+2. Generate derived files using `npm run docs:sync`. Read differences in references, instructions, and offline files. Changes made directly in the built HTML file may be lost on the next build.
+3. Run `npm run docs:check` for targeted documentation review or `npm run verify` for documentation review and tests. For host changes, `npm run demo` supplements the path via a real local service. Tests with simplified DOM require visual and usability checks when the interface changes.
+4. Resolve differences. A reviewer may detect that two files diverge. Whether a new language rule is sensible or an example promises the correct result depends on domain review.
 
-### Beispiel für eine kontrollierte Abweichung
+### Example of a controlled deviation
 
-Verändere in einer wegwerfbaren Arbeitskopie eine generierte Angabe zu einer Operation. Die Prüfvariante soll die abweichende Datei nennen und fehlschlagen. Prüfe, dass sie den bearbeiteten Inhalt unverändert lässt. Synchronisiere in dieser Kopie neu und wiederhole die Prüfung. Dasselbe Verfahren dient bei K-04 als Negativtest für ungültige Verweise und Beispiele.
+Change a generated input to an operation in a disposable working copy. The test variant should name the deviating file and fail. Verify that it leaves the edited content unchanged. Resynchronize in this copy and repeat the check. The same procedure serves as a negative test for invalid references and examples in K-04.
 
-## CI, Beiträge und Veröffentlichung
+## CI, Contributions, and Publication
 
-- Ein möglicher GitHub-Actions-Lauf ruft die gleichen Befehle auf wie die lokale Prüfung. Externe Beiträge brauchen dafür keine Produktionsgeheimnisse und keine Schreibrechte. Soll ein Werkzeug eine Korrektur anbieten, bleibt der Unterschied sichtbar und benötigt Review. Eine Workflowdatei allein belegt weder Aktivierung noch einen erfolgreichen Lauf.
-- Der Quellstand enthält die [MIT-Lizenz](../../LICENSE). Prüfe bei Beiträgen die Herkunft zusätzlichen Materials und verwende für Reproduktionen ausschließlich freigegebene Testdaten. Für sensible Meldungen gilt der im Projekt ausgewiesene vertrauliche Weg.
-- Halte für einen Release Commit, Versionen, geprüfte Plattformen, genaue Befehle und bekannte Einschränkungen fest. Prüfe die erzeugten Dateien anhand dieses Stands. Dokumentiere bei geänderten Formaten, wie alte Programme oder Zustände übernommen werden und ob eine Rückkehr möglich ist.
-- Browserexport, Repository-Freigabe, Release-Archiv und Paketveröffentlichung sind getrennte Vorgänge. Der Paketstand `private: true` ist bei einer geplanten Veröffentlichung gesondert zu prüfen. Erfolgreiche Tests lösen für sich keine Veröffentlichung aus.
+- A possible GitHub Actions run executes the same commands as the local check. External contributors do not need production secrets or write permissions there. If a tool offers a correction, the difference remains visible and requires review. A workflow file alone does not prove activation nor a successful run.
+- The source tree contains the [MIT License](../../LICENSE). Check the origin of additional material in contributions and use only approved test data for reproductions. For sensitive reports, follow the confidential path designated in the project.
+- Record for a release commit, versions, tested platforms, exact commands, and known limitations. Verify generated files against this record. Document when formats change how old programs or states are carried over and whether a return is possible.
+- Browser export, repository sharing, release archive, and package publication are separate processes. The package status `private: true` must be checked separately for a planned publication. Successful tests do not trigger a publication on their own.
 
-## Alternativen und Folgekosten
+## Alternatives and Consequences
 
-Eine vollständig manuelle Referenz ist flexibel, driftet aber bei Grenzwerten leicht vom Code ab. Eine vollständig generierte Anleitung kann dieselbe fachliche Fehlannahme wie der Code wiederholen. Die Aufteilung verbindet wiederholbare technische Prüfungen mit redaktioneller Beurteilung. Sie erfordert gepflegte Generatoren und einen klaren Hinweis, welche Dateien bei einer Synchronisierung überschrieben werden.
+A fully manual reference is flexible but drifts slightly from the code at boundaries. A fully generated guide can repeat the same technical assumption as the code. The division combines repeatable technical checks with editorial judgment. It requires maintained generators and a clear indication of which files are overwritten during synchronization.
 
-Wenn weitere Laufzeiten, Pakete oder Sprachversionen entstehen, sollte das Projekt erneut entscheiden, ob ein gemeinsamer Katalog genügt oder pro Version eigene Dokumentationsstände benötigt werden.
+If additional runtimes, packages, or language versions arise, the project should decide again whether a single catalog suffices or if each version needs its own documentation records.

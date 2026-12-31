@@ -91,3 +91,9 @@ test('CLI · report invalid JSON, unavailable inputs and usage as structured err
     assert.equal(invoke(args, '', 2).code, 'E_USAGE');
   }
 });
+
+test('CLI · operation diagnostics name the command that actually runs in a checkout',()=>{
+  const failure=invoke(['ops','missing'],'',2)
+  assert.equal(failure.code,'E_USAGE')
+  assert.match(failure.message,/node cli\.mjs ops\./)
+})

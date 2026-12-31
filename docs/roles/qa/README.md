@@ -1,22 +1,22 @@
-# Qualitätssicherung
+# Quality assurance
 
-[Alle Rollen](../README.md) · [Eigenschaftstests](../../../test/properties.test.mjs) · [VM-Tests](../../../test/vm.test.mjs)
+[All Roles](../README.md) · [Property Tests](../../../test/properties.test.mjs) · [VM Tests](../../../test/vm.test.mjs)
 
-Du machst beobachtetes Verhalten reproduzierbar. Isoliere den Fehler auf ein kleines Programm, die minimal erforderlichen Eingaben und eine unabhängig bestimmte Erwartung. Bei externen Daten gehören der vorherige Zustand und eine anonymisierte Antwort dazu.
+Make observed behavior reproducible. Isolate the error to a small program, minimal required inputs, and an independently determined expectation. For external data, include the previous state and an anonymized response.
 
-## Auftrag nach 1.2.0
+## Assignment after 1.2.0
 
-**[R-05, R-06](../../../ROADMAP.md#arbeitsplan-nach-120) · Kontrollfälle mit erwarteten Fehlern**
+**[R-05, R-06](../../../ROADMAP.md#work-plan-after-120) · Reference Cases with Expected Errors**
 
-Führe `node tools/study/review-p1.mjs` aus. Erhalte die [unabhängigen Kontrollen](../../../test/upload.test.mjs) für beide Ausgaben, auch wenn ein Modell alle eigenen Tests entfernt. Prüfe bei genau 50 MB den Unterschied zwischen `gt` und `ge`, danach den falschen Grenzwert 50,5 und eine gleichwertige Umformulierung. Wiederhole die Prüfung an Quelle und Bytecode.
+Run `node tools/study/review-p1.mjs`. Obtain the [independent controls](../../../test/upload.test.mjs) for both outputs, even if a model removes all its own tests. Check the difference between `gt` and `ge` at exactly 50 MB, then the incorrect boundary value 50.5 and an equivalent reformulation. Repeat the check on source and bytecode.
 
-**Übergabe** · Übergib Forschung eine Matrix aus absichtlichem Fehler und erwarteter Diagnose. Ein unverändertes Ziel mit falschem Zustand, eine zusätzliche Ausgabe und ein unerlaubter Mock-Zugriff müssen getrennt auffallen. Bleibt ein Kontrollfehler unentdeckt, sperre die Messung.
+**Handoff** · Hand off research a matrix of intentional error and expected diagnosis. An unchanged goal with false state, an additional output, and unauthorized mock access must stand out separately. If a control error remains undetected, block the measurement.
 
-[Prüfblätter und Entscheidungsregeln](../../decisions/research-plan.md) · [Weitere Aufträge](../README.md#aufträge-nach-120)
+[Checklists and Decision Rules](../../decisions/research-plan.md) · [Further Assignments](../README.md#responsibilities-and-handoffs)
 
-## Beispiel für einen Regressionstest
+## Example for a Regression Test
 
-Beim [Upload-Planer](../../../examples/upload.kern.json) beginnt die Aufteilung erst oberhalb von 50 MB. Prüfe, dass 50 MB direkt übertragen würden und 51 MB sechs Teile ergeben. Verändere in einer Arbeitskopie den Vergleich `gt` zu `ge`. Der Test für 50 MB muss diese Änderung erkennen. Das Beispiel berechnet nur den Plan.
+For the [Upload planner](../../../examples/upload.kern.json), splitting begins only above 50 MB. Verify that 50 MB is transferred directly and 51 MB results in six parts. In a working copy, change the comparison `gt` to `ge`. The test for 50 MB must detect this change. This example calculates only the plan.
 
 ```sh
 node cli.mjs test examples/upload.kern.json
@@ -24,6 +24,10 @@ node --test test/properties.test.mjs test/vm.test.mjs
 npm run verify
 ```
 
-Prüfe, dass tatsächlich Fälle ausgeführt wurden. Ein Testlauf ohne Fälle kann ebenfalls erfolgreich enden. Bei CLI-Fehlern vergleiche zusätzlich Exitcode und Ausgabekanal. Bei einer UI-Änderung ergänze einen Test im Browser, da die Editortests kein Layout prüfen.
+Verify that cases are actually executed. A test run without cases can also end successfully. For CLI errors, additionally compare exit code and output channel. For a UI change, add a test in the browser, as editor tests do not check layout.
 
-Gib eine fachlich unklare Erwartung an [Produkt](../product/README.md) und Abweichungen zwischen Quelle und Binärprogramm an die [Laufzeit](../runtime/README.md). Ändert sich das beabsichtigte Verhalten, aktualisiere Testdaten und zugehörige [Anleitung](../../users/README.md) zusammen.
+Provide an unclear technical expectation to [Product](../product/README.md) and discrepancies between source and binary program to the [Runtime](../runtime/README.md). If the intended behavior changes, update test data and associated [Guide](../../users/README.md) together.
+
+## Current responsibilities
+
+**R-05, R-06, R-22** · Design regression tests from an independent expectation. Exercise negative cases. Give Maintainers a minimal reproduction, failing and passing results, and remaining gaps.

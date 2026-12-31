@@ -1,26 +1,21 @@
-# Sicherheit und vertrauliche Meldungen
+# Security and private reporting
 
-**Veröffentliche Schwachstellen, Reproduktionsdaten und sensible Details weder in Issues noch in Pull Requests, Kommentaren oder Anhängen.** Verwende für Tests ausschließlich eigene lokale Systeme und künstliche Daten.
+**Keep vulnerabilities, reproductions and sensitive details out of public issues, comments, pull requests and attachments.** Test only on your own local systems using synthetic data.
 
-## Vertraulich Kontakt aufnehmen
+## Contact the project privately
 
-1. Prüfe im [Sicherheitsbereich des Projekts](https://github.com/fabus961/kern/security), ob GitHub die private Funktion **Report a vulnerability** anbietet. Wenn verfügbar, verwende diesen Weg.
-2. Fehlt diese Möglichkeit, kannst du über ein [leeres Issue](https://github.com/fabus961/kern/issues/new) ausschließlich neutral um einen vertraulichen Kontakt bitten. Dafür genügt der Satz **„Ich möchte die Projektverantwortung vertraulich erreichen. Welchen Kontaktweg kann ich nutzen?“**
-3. Warte auf die Bestätigung eines privaten Kontaktwegs durch die [Projektverantwortung](GOVERNANCE.md). Halte bis dahin auch betroffene Komponenten, Dateinamen und Hinweise auf die Art des Problems zurück. Stelle keine öffentlichen Links zu Belegen ein.
+1. Check [GitHub Security](https://github.com/fabus961/kern/security) for **Report a vulnerability**. Use it if available.
+2. Otherwise request a private channel in a [blank issue](https://github.com/fabus961/kern/issues/new). A neutral request is enough. “How can I contact the project owner privately?”
+3. Wait for the [owner](GOVERNANCE.md) to confirm the channel. Withhold affected components, filenames, descriptions and public links to evidence until then.
 
-## Inhalt der privaten Meldung
+Include the version or commit, environment, expected behavior, observed impact and a minimal synthetic example in your private report. Remove real tokens, internal addresses, personal information and original records. Coordinate follow-up privately. The project makes no response-time guarantee.
 
-Nenne den betroffenen Commit oder die Version, die verwendete Umgebung, das erwartete Verhalten und die beobachtete Auswirkung. Eine minimale Beschreibung mit synthetischen Testdaten hilft bei der Einordnung. Entferne echte Tokens, Adressen interner Dienste, personenbezogene Angaben und Originaldaten. Stimme die weitere Kommunikation vertraulich ab. Es gibt keine zugesagte Bearbeitungsfrist.
+## Trust boundaries
 
-## Schutzgrenzen im aktuellen Quellstand
+- A graph declares API names, response paths and types. The [Node host](src/host.mjs) chooses destinations. Review each configuration and allow only required fields. Custom service functions receive a copy of all inputs.
+- All bound, declared services can run before evaluation. A failed calculation cannot undo an external action. Prefer `--mock` during testing.
+- Inspect outputs, tests, traces, sessions, slices and model inputs before sharing. Store state files in a trusted directory.
+- Untrusted programs require host-level limits on access, time and memory in addition to types and VM budgets. The experimental [isolated runner](docs/decisions/ADR-007-isolation.md) is for private single-tenant processes. Keep transport, Docker control and batch capabilities with the trusted host. Independent operational review and approval for a public service remain open.
+- Only the [release workflow](.github/workflows/verify.yml) publishes via npm trusted publishing. Never commit registry credentials. Read the [update policy](.github/DEPENDENCIES.md) before changing privileged automation.
 
-- **Programm und Host.** Das Programm deklariert API-Namen, Antwortpfade und Typen. Der [Node-Host](src/host.mjs) bestimmt die erreichbaren Ziele. Gib nur geprüfte Konfigurationen und die wirklich benötigten Felder frei. Eigene Dienstfunktionen erhalten eine Kopie der vollständigen Eingaben.
-- **Externe Wirkung.** Alle gebundenen, vom Programm deklarierten Dienste können vor der Berechnung aufgerufen werden. Ein fehlgeschlagener Lauf kann eine bereits ausgeführte externe Aktion nicht zurücknehmen. Nutze zum Prüfen bevorzugt `--mock`.
-- **Datenweitergabe.** Ausgaben, Tests, Trace, Sitzungen, kopierte Teilprogramme und Eingaben für Sprachmodelle können private Werte enthalten. Kontrolliere sie vor jeder Weitergabe. Bewahre Zustandsdateien in einem vertrauenswürdigen Verzeichnis auf.
-- **Fremde Programme.** Typprüfung und Laufzeitgrenzen ersetzen keine Prozessisolation. Trenne bei der Verarbeitung fremder Programme Zugriffsrechte, Rechenzeit und Speicher auf Hostebene.
-
-Für fremde Eingaben ist der [isolierte Runner](docs/decisions/ADR-007-isolation.md#betriebsgrenzen-der-sitzung) ausschließlich für private, einem Mandanten zugeordnete Prozesse vorgesehen. Behalte den Kommunikationskanal im vertrauenswürdigen Host. Für den öffentlichen Betrieb fehlen unabhängige Prüfung und ein freigegebenes Betriebsmodell.
-
-Für [private Stapel](docs/decisions/ADR-007-isolation.md#private-stapel-im-container) behält der vertrauenswürdige Host die Kontrolle über Docker und die Zuteilung von Berechtigungen. Der CI-Nachweis bezieht sich auf die dokumentierten Tests. Die [unabhängige Betriebsprüfung](docs/decisions/ADR-007-isolation.md#übergabe-zur-unabhängigen-prüfung) steht aus.
-
-Weitere Einzelheiten stehen im [Handbuch](docs/users/README.md) und in der [Entscheidung über Hostrechte](docs/decisions/ADR-003-host.md). Eine Übersicht über die Projektversionen bietet das [Änderungsprotokoll](CHANGELOG.md). Daraus ergibt sich keine Zusage zur Pflege älterer Versionen.
+See the [user guide](docs/users/README.md), [host decision](docs/decisions/ADR-003-host.md) and [changelog](CHANGELOG.md). Historical releases carry no guarantee of future maintenance.

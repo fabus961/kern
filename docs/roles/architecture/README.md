@@ -1,28 +1,32 @@
-# Architektur
+# Architecture
 
-[Alle Rollen](../README.md) · [Entscheidungen](../../decisions/README.md) · [Binärformat](../../../BYTECODE.md)
+[All Roles](../README.md) · [Decisions](../../decisions/README.md) · [Binary Format](../../../BYTECODE.md)
 
-Du klärst, wo eine Funktion hingehört und welche Verträge sie berührt. Der [Sprachkern](../../../src/kern.mjs) prüft Programme und führt Anweisungen aus. Der [Codec](../../../src/codec.mjs) serialisiert Werte. Der [Node-Host](../../../src/host.mjs) verwaltet HTTP und Dateien. Der [Browser-Build](../../../tools/build.mjs) bindet Kern und Codec ein.
+You determine where a function belongs and which contracts it touches. The [Core Language](../../../src/kern.mjs) checks programs and executes instructions. The [Codec](../../../src/codec.mjs) serializes values. The [Node-Host](../../../src/host.mjs) manages HTTP and files. The [Browser Build](../../../tools/build.mjs) binds Kern and Codec together.
 
-## Auftrag nach 1.2.0
+## Assignment after 1.2.0
 
-**[R-07](../../../ROADMAP.md#arbeitsplan-nach-120) · Vergleich dreier Lösungswege**
+**[R-07](../../../ROADMAP.md#work-plan-after-120) · Compare Three Solution Paths**
 
-Beschreibe für dieselben zwei Abläufe den heutigen Code mit Tests, eine parametrisierte Konfiguration und den Kern-Graphen. Benenne pro Lösung, wer die Quelle pflegt, wie eine Änderung überprüft wird und wie das Team zurückwechselt.
+Describe the current code with tests for the same two workflows, a parameterized configuration, and the Kern graph. For each solution, specify who maintains the source, how changes are reviewed, and how the team switches back.
 
-**Übergabe** · Übergib Produkt eine Entscheidungstabelle mit fachlicher Abdeckung, Wartungsaufwand und Rückweg. Nutze die einfachere Lösung als Maßstab, sobald sie alle geforderten Fälle abdeckt. Vermeide zwei dauerhaft manuell gepflegte Quellen.
+**Handover** · Hand over a product decision table with domain coverage, maintenance effort, and return path. Use the simpler solution as a benchmark once it covers all required cases. Avoid two permanently manually maintained sources.
 
-[Prüfblätter und Entscheidungsregeln](../../decisions/research-plan.md) · [Weitere Aufträge](../README.md#aufträge-nach-120)
+[Checklists and Decision Rules](../../decisions/research-plan.md) · [Further Assignments](../README.md#responsibilities-and-handoffs)
 
-## Beispielentscheidung für eine neue Datenquelle
+## Example Decision for a New Data Source
 
-Eine Anwendung braucht Messwerte aus einem weiteren Dienst. Prüfe zuerst, ob eine vorhandene `api`-Deklaration mit Typ und Pfad ausreicht. Lege fest, welche Daten das Programm sieht, wer das Ziel freigibt und welche Fehler bis zur Oberfläche gelangen. Vergleiche den Vorschlag mit [ADR-003](../../decisions/ADR-003-host.md). Halte Alternativen, Kompatibilität und Folgen für Offline-Betrieb und Tests im Entscheidungsprotokoll fest.
+An application needs measurement values from another service. First check if an existing `api` declaration with type and path suffices. Determine what data the program sees, who grants access to the target, and which errors reach the surface. Compare the proposal with [ADR-003](../../decisions/ADR-003-host.md). Record alternatives, compatibility, and implications for offline operation and tests in the decision protocol.
 
-**Abnahme.** Dasselbe Programm läuft mit einer simulierten Antwort im Editor und einem freigegebenen Dienst in Node. Bei gleichen Daten und gleichem Ausgangszustand stimmen Ausgaben und Folgezustand überein. Das Binärprogramm enthält keine Dienstkonfiguration.
+**Acceptance.** The same program runs with a simulated response in the editor and an authorized service in Node. Outputs and final state match given identical data and initial state. The binary program contains no service configuration.
 
 ```sh
 node --test test/vm.test.mjs test/integration.test.mjs
 npm run demo
 ```
 
-Kläre neue Berechtigungen mit [Sicherheit](../security/README.md) und [Integrationen](../integrations/README.md). Ändern sich die Darstellung oder die Interpretation von Anweisungen, aktualisiere gemeinsam mit der [Laufzeit](../runtime/README.md) die Formatspezifikation und beschreibe den Umgang mit vorhandenen Dateien.
+Clarify new permissions with [Security](../security/README.md) and [Integrations](../integrations/README.md). If display or instruction interpretation changes, update the format specification together with the [Runtime](../runtime/README.md) and describe handling of existing files.
+
+## Current responsibilities
+
+**R-07** · Compare the current solution, configuration and a graph under the same constraints. Give Integrations a decision record with compatibility, rights and rollback. Prefer the simpler solution when sufficient.

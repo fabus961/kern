@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="304" viewBox="0 0 1200 304" role="img" aria-labelledby="title description">
-  <title id="title">Kern · Typisierte Datenflussgraphen</title>
-  <desc id="description">Drei Messungen von 180, 240 und 300 Millisekunden. Summe 720 geteilt durch 3 ergibt 240 Millisekunden. Die Schwelle von 200 Millisekunden ist überschritten.</desc>
+  <title id="title">Kern · Typed dataflow graphs</title>
+  <desc id="description">Three measurements of 180, 240 and 300 milliseconds total 720. Dividing by 3 gives a mean of 240 milliseconds, above the 200 millisecond threshold.</desc>
   <defs>
     <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.15" fill="#647184" opacity=".37"/></pattern>
     <linearGradient id="tint"><stop stop-color="#060909"/><stop offset="1" stop-color="#0b1713"/></linearGradient>

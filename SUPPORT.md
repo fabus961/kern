@@ -1,29 +1,23 @@
-# Hilfe zu Kern
+# Help with Kern
 
-| Deine Frage | Erster Anlaufpunkt |
+| Question | Start here |
 | --- | --- |
-| Wie starte ich ein Beispiel? | [Handbuch](docs/users/README.md) und [lokaler Editor](docs/users/editor.md) |
-| Welche Eingaben oder Optionen braucht der Befehl? | [CLI-Anleitung](docs/users/cli.md) und `node cli.mjs --help` |
-| Woher kommen API-Werte und Zähler? | [Dienste und Zustand](docs/users/services.md) |
-| Wie gebe ich einer KI die Programmregeln? | [KI-Dokumentation](docs/ai/README.md) |
-| Wie beteilige ich mich an der Entwicklung? | [Rollen](docs/roles/README.md), [Beitragsweg](CONTRIBUTING.md) und [Roadmap](ROADMAP.md) |
-| Wie melde ich eine mögliche Schwachstelle? | [Vertraulicher Meldeweg](SECURITY.md) |
+| How can I run an example? | [User guide](docs/users/README.md) and [editor](docs/users/editor.md) |
+| What arguments should I pass? | [CLI](docs/users/cli.md) and `npx kern --help` after installing `kern-graph` |
+| Where do API values and counters come from? | [Services and state](docs/users/services.md) |
+| How can I give the rules to an agent? | [AI guide](docs/ai/README.md) |
+| How can I contribute? | [Roles](docs/roles/README.md), [contributing](CONTRIBUTING.md) and [roadmap](ROADMAP.md) |
+| How do I report a vulnerability? | [Private reporting](SECURITY.md) |
 
-## Einen Fehler eingrenzen
+## Isolate a failure
 
-Wechsle ins Verzeichnis mit `cli.mjs` und verwende zuerst die mitgelieferten Beispieldaten.
+From the source checkout try
 
 ```sh
 node --version
 node cli.mjs --version
-node cli.mjs test examples/monitor.kern.json
-node cli.mjs run examples/monitor.kern.json examples/monitor.input.json --mock examples/monitor.mock.json
+node cli.mjs test examples/upload.kern.json
+node cli.mjs run examples/upload.kern.json examples/upload.input.json
 ```
 
-Der letzte Befehl benötigt keinen HTTP-Dienst. Er liefert für drei Messwerte einen Mittelwert von 240 ms, einen Alarm und den Folgezustand `runs = 1`, `alerts = 1`. Ohne `--state` startet der nächste CLI-Aufruf wieder bei den Anfangswerten.
-
-## Eine Frage stellen
-
-Suche in den [vorhandenen Issues](https://github.com/fabus961/kern/issues). Nutze für einen Fehler, eine Idee oder einen unklaren Abschnitt die passende [Vorlage](https://github.com/fabus961/kern/issues/new/choose). Für eine allgemeine Frage kannst du ein leeres Issue mit deinem Ziel und dem ersten unklaren Schritt erstellen.
-
-Nenne die Version, das Betriebssystem, die Node.js- oder Browserversion und den kleinsten nachvollziehbaren Ablauf. Vergleiche Soll und Ist. Bei CLI-Fehlern helfen Fehlercode und bereinigter Pfad. Ersetze Nutzdaten durch erfundene Werte. Eine vollständige Sitzung oder Dienstkonfiguration gehört nicht in ein öffentliches Issue.
+Expect six passing tests and 13 parts for 127 MB. See [troubleshooting](docs/users/troubleshooting.md). If the issue remains, [file a report](https://github.com/fabus961/kern/issues/new/choose) in English with a minimal synthetic program, expected and actual output, version, operating system and steps. For a UI issue include browser, screen size and keyboard steps. Remove private input, tokens, traces, real responses, state and session data. Use the private channel for security issues.

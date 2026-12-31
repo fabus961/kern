@@ -1,41 +1,41 @@
-# Zwischenstand zur Nutzenprüfung
+# Interim findings on practical value
 
-**R-12 · Entscheidungsvorlage** · [Technischer Stand 32e5b96](https://github.com/fabus961/kern/tree/32e5b96e752a0f420e7b9bfbf3cc1d348da1bb1a) · [Roadmap](../../ROADMAP.md#arbeitsplan-nach-120) · [Prüfplan](research-plan.md#entscheidung)
+**R-12 · Decision Draft** · [Technical Status 32e5b96](https://github.com/fabus961/kern/tree/32e5b96e752a0f420e7b9bfbf3cc1d348da1bb1a) · [Roadmap](../../ROADMAP.md#work-plan-after-120) · [Test Plan](research-plan.md#decision)
 
-**Ergänzung R-07 bis R-09** · [Rahmen und Wiederholungsweg](rehearsals.md). Auf den zwei künstlichen Arbeitsabläufen reichen getrennte Einstellungen aus. Die Prüfübung läuft offline und online. Die [Prozessprobe](rehearsals.md#wiederaufnahme-nach-prozessende) zählt einen nach Start unterbrochenen Versuch als Fehler und verhindert einen zweiten Start. Der technische Stand oben bezeichnet den ursprünglichen Zwischenbericht.
+**Supplement R-07 to R-09** · [Framework and Repetition Path](rehearsals.md). The two artificial workflows require separate configurations. Testing runs both offline and online. The [Process Test](rehearsals.md#resume-after-process-termination) counts an interrupted attempt as a failure and prevents a second start. The technical status above refers to the original interim report.
 
-**Empfehlung** · Die lokale Version weiter pflegen und die Prüfung von Regeländerungen am konkreten Beispiel anbieten. Eine Migration wegen erwarteter KI-Einsparungen lässt sich weiterhin nicht begründen. Es gibt keine Entscheidung zur Einführung, zum Modellbudget oder zur Veröffentlichung einer neuen Version.
+**Recommendation** · Continue maintaining the local version and offer testing of rule changes against concrete examples. A migration justified by expected AI savings cannot yet be substantiated. There is no decision on implementation, model budget, or release of a new version.
 
-Der [Plan für den Forschungsbereich](research-service.md) beschreibt, welche Daten für welche Frage infrage kommen. Die [Vorschau](https://kern-artificial.dev/forschung/) verarbeitet die Beispiele im Tab. Im getrennten lokalen Test führte die absichtliche Freigabe aller 64 Vorschläge zu acht kritischen Fehlfreigaben mit Kern. Damit ist der negative Kontrollfall erkannt. Die Erhebung ist geschlossen.
+The [Research Area Plan](research-service.md) describes which data applies to which question. The [Preview](https://kern-artificial.dev/forschung/) processes the examples in the table. In the separate local test, intentionally approving all 64 previews resulted in eight critical false approvals with Kern. This confirms the negative control case. Data collection is closed.
 
-## Was belegt ist
+## What we observed
 
-| Gegenstand | Beobachtung | Grenze |
+| Subject | Observation | Limitation |
 | --- | --- | --- |
-| [P1](research-review.md#was-die-24-modellversuche-zeigen) | Bei vier Änderungen löste dasselbe Modell jeweils drei Aufgaben. JavaScript benötigte 409 Tokens, Kern mit vorgegebenem Ausschnitt 983. | Vier Aufgaben, unterschiedliche Treffer, keine Suchkosten. Der Vergleich begründet keinen allgemeinen Vorteil. |
-| [R-05](../../test/upload.test.mjs) | 50,25 MB führen zu sechs Teilen. Die Schwelle 50,5 scheitert jetzt am eingebetteten Test. Auch die zweite Ausgabe und die gleichwertige Änderung werden geprüft. | Der Schutz gilt für die geprüfte Regel. Alte Kopien behalten die ursprünglichen fünf Fälle. |
-| [R-06](study-s2.md) | Auf zwei Aufgaben bestehen sieben richtige Kontrollabgaben. Gezielte Fehler bei Zuständen, Dienstzugriffen und der Paarbildung fallen auf. | Synthetische Prüfung, keine neuen Modellantworten und keine echten Dienste. |
-| [R-07 bis R-09](rehearsals.md) | Drei Implementierungen erfüllen zwei Beispielaufträge einschließlich Abbruch und Rückkehr zur alten Regel. Vorhandene getrennte Einstellungen genügen. Die [lokale Prüfübung](rehearsals.md#prüfübung-im-browser) trennt Übung und Zeitwertung. Die Auswertung von 64 vorgegebenen Entscheidungen und zwölf vorgefertigten Antworten in sechs Varianten läuft lokal. | Die [Eingabe von F](rehearsals.md#suchkosten-und-gegenproben) benötigt 870 Bytes gegenüber 821 bei B. Keine Modellmessung oder Beobachtung an Personen. Das Suchverfahren ist auf die Übungsformate zugeschnitten. |
-| [R-10 und R-11](rehearsals.md#r-10-und-r-11--kapazität-und-betrieb) | Kapazität und Amortisation sind nachrechenbar. Bei der niedrigsten angenommenen Nutzung bleibt kein Überschuss. | Die Beträge und Häufigkeiten sind Annahmen. Es gibt keine Feldmessung. |
+| [P1](research-review.md#what-the-24-model-experiments-show) | With four changes, the same model solved three tasks each. JavaScript required 409 tokens, while Kern with a predefined excerpt required 983. | Four tasks, different hits, no search costs. The comparison does not justify a general advantage. |
+| [R-05](../../test/upload.test.mjs) | 50.25 MB results in six parts. The threshold of 50.5 fails against the embedded test. Both the second output and equivalent changes are checked. | Protection applies to the tested rule. Old copies retain the original five cases. |
+| [R-06](study-s2.md) | Seven correct control submissions pass two tasks. Targeted errors in states, service access, and pairing detection are caught. | Synthetic testing, no new model responses, and no real services. |
+| [R-07 to R-09](rehearsals.md) | Three implementations satisfy two sample tasks including abort and rollback. Existing settings suffice here. The [review exercise](rehearsals.md#browser-review-exercise) separates practice from timed work. We scored 64 simulated decisions and twelve fixed responses in six variants locally. | [Variant F](rehearsals.md#search-costs-and-counterexamples) required 870 input bytes compared with 821 for B. These are synthetic inputs. We observed neither people nor model behavior. Search was tailored to the exercise formats. |
+| [R-10 and R-11](rehearsals.md#r-10-and-r-11--capacity-and-operating-cost) | Capacity and amortization are calculable. With the lowest assumed usage, no surplus remains. | Amounts and frequencies are assumptions. There is no field measurement. |
 
-## Was die nächste Entscheidung ändern würde
+## What Would Change the Next Decision
 
-1. **Teams mit einstellbaren Regeln** · Zuerst klären, was eine getestete Konfiguration bereits abdeckt. Für [R-04](needs.md) fehlen alle fünf Gespräche. Weniger als drei passende Beobachtungen über mindestens zwei Teams in einer vollständigen Erhebung sprechen für eine Pause in diesem Anwendungsfall. Fehlende Daten allein sagen nichts über die Nachfrage aus.
-2. **Menschen, die Änderungen prüfen** · Erst bei wiederkehrendem Bedarf die reale Ausgangslösung gegen Kern stellen. Acht Personen sollen die beiden Verfahren unter vergleichbaren Bedingungen prüfen. Bis dahin bleiben der Einfluss auf Fehlfreigaben, Einarbeitung und Nacharbeit offen. Wenn allein die Vorschau hilft, lohnt sich eine getrennte Erprobung im vorhandenen Werkzeug.
-3. **Forschung und Betrieb** · Die vorgegebenen Antworten dürfen keine Ergebnisse einer generierenden KI ersetzen. Für R-10 fehlen die unabhängige Referenzprüfung, frische Aufgaben und eine Budgetentscheidung. Die zweiwöchige Betriebsübung in R-11 folgt erst auf ein positives Signal aus R-08.
-4. **Projektverantwortung** · Nach den Beobachtungen oder bei begründetem Abbruch die [Entscheidungsregeln](research-plan.md#entscheidung) anwenden und die Entscheidung samt Gegenargument dokumentieren. Eine zweite Person muss die Referenzen unabhängig berechnen. Die Replikation übernimmt eine Person, die die ursprüngliche Auswertung nicht erstellt hat.
+1. **Teams with Adjustable Rules** · First clarify what a tested configuration already covers. For [R-04](needs.md), all five conversations are missing. Fewer than three matching observations across at least two teams in a complete survey argue for a pause in this application scenario. Missing data alone says nothing about demand.
+2. **People reviewing changes** · Only compare the real baseline against Kern when there is recurring need. Eight people should test both procedures under comparable conditions; until then, the impact on false positives, onboarding, and rework remains open. If only the preview helps, a separate trial in the existing tool may be worthwhile.
+3. **Research and Operations** · The predefined answers must not replace results from a generative AI. For R-10, there is a lack of independent reference testing, fresh tasks, and a budget decision. The two-week operational exercise in R-11 follows only after a positive signal from R-08.
+4. **Project owner** · After observations or upon justified termination, apply the [Decision Rules](research-plan.md#decision) and document the decision along with counterarguments. A second person must independently calculate the references. Replication is performed by one person who did not create the original evaluation.
 
-## R-13 · Voraussetzungen der Hauptstudie
+## R-13 · Prerequisites of the Main Study
 
-Keine Hauptstudie gestartet. Der nächste überprüfbare Schritt ist die unabhängige Beurteilung einer neuen Aufgabenfamilie nach einem begründeten R-12-Beschluss. Prüfe vorab den Zusatznutzen gegenüber der einfachsten Alternative, die absolute Mindestqualität, zulässige kritische Fehler, die erreichbare Präzision und das verfügbare Budget. Dokumentiere den primären Vergleich und die Gruppierung vor Einsicht in Ergebnisse.
+No main study has been started. The next verifiable step is the independent assessment of a new task family following a justified R-12 decision. Check beforehand the additional benefit compared to the simplest alternative, absolute minimum quality, allowable critical errors, achievable precision, and available budget. Document the primary comparison and grouping before insight into results.
 
-Die [konservative Planung](study.md#gepaarte-auswertung-und-fallzahl) bräuchte für fünf Prozentpunkte Halbbreite 2.952 unabhängige Gruppen je primär betrachteter Familie. Die zwölf vorgeschlagenen Gruppen der Machbarkeitsprüfung reichen dafür nicht. Auch die Kostenunsicherheit muss separat geplant werden. Ohne tragfähige Fallzahl bleibt eine spätere Messung explorativ.
+The [conservative planning](study.md#paired-evaluation-and-sample-size) would require 2,952 independent groups per primarily considered family for five percentage points half-width. The twelve proposed groups of the feasibility check are insufficient for this. Cost uncertainty must also be planned separately. Without a viable sample size, any later measurement remains exploratory.
 
-## Technische Proben wiederholen
+## Repeat Technical Samples
 
 ```sh
 npm ci --prefix tools/isolation --ignore-scripts --no-audit --no-fund
 npm run verify:research
 ```
 
-Die Installation benötigt Netzwerkzugriff. Die Prüfung verwendet anschließend nur die öffentlichen synthetischen Fälle und lokale Mocks. Sie führt keine Befragung durch, ruft kein Modell auf und sendet nichts an die Website. [Datenblatt](needs.md), [S2](study-s2.md) und [Übungen](rehearsals.md) beschreiben die Einzelbefehle.
+Installation requires network access. Testing subsequently uses only public synthetic cases and local mocks. It does not conduct surveys, call models, or send anything to the website. [Data Sheet](needs.md), [S2](study-s2.md), and [Exercises](rehearsals.md) describe the individual commands.
