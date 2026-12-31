@@ -34,6 +34,12 @@
 4. **Aufbewahrung**. Zielwerte für die Probe sind 24 Stunden für Abbrüche, höchstens 90 Tage nach Ende für abgeschlossene Daten und sieben Tage für Sicherheitsereignisse. Löschungen vor Wiederanlauf aus Sicherungen erneut anwenden. Exporte in die Fristen einbeziehen.
 5. **Start**. Vor echten Daten Verantwortliche, Zweck, Rechtsgrundlage, Einwilligungstext, Kontakt und Rechte, Empfänger, Hosting, Löschfristen, Auftragsverarbeitung und Risiken prüfen. Dazu dokumentierte Wiederherstellung, Sicherheitsprüfung, fachliche Freigabe und ausdrückliche Startentscheidung für genau eine Protokollversion. Die technische Probe erteilt keine dieser Freigaben.
 
+## R-25 · Hosting und MySQL
+
+Die Subdomain `research.kern-artificial.dev` ist für die Erhebung vorgesehen. Verantwortlich ist dieselbe Stelle wie im [Impressum](https://kern-graph.fabus961.chatgpt.site/impressum/). Datenschutzanfragen gehen an [research@kern-artificial.dev](mailto:research@kern-artificial.dev). Bitte keine Antworten, Zugangsdaten oder Löschcodes per E-Mail senden.
+
+Die lokale Generalprobe verwendet MySQL 8.4 und InnoDB. Die Umstellung übernimmt keine Altdaten. Im Test bleiben wiederholte Migrationen ohne Einfluss auf den Studienstatus. Die Probe prüft parallele Anmeldungen, Einmalcodes, Fristen und die Wiederherstellung nach Widerruf. Die Freigabe am Zielsystem ist ein eigener Schritt. Zugangsdaten bleiben außerhalb von Git und öffentlich ausgelieferten Ordnern.
+
 ## Stand der Umsetzung
 
 Die [deutsche Vorschau](https://kern-artificial.dev/forschung/) und [englische Vorschau](https://kern-artificial.dev/en/research/) laufen auf beiden Website-Domains. Die acht Unterseiten für Übung und Datenschutz stehen außerhalb der Sitemap. Die Formulare schicken keine Antworten. Die [Quellen](https://github.com/fabus961/kern-website/blob/main/tools/research.mjs) und die [Browserprüfung](https://github.com/fabus961/kern-website/blob/main/tools/research-browser.mjs) sind von der lokalen Studie getrennt.
@@ -53,7 +59,7 @@ npx playwright install --only-shell chromium firefox
 npm run e2e
 ```
 
-Ein lokaler Proxy schaltet die Testoberfläche ausschließlich auf Loopback frei. Die API schreibt nach Zustimmung zu `demo-1` in PostgreSQL. Die Studien beginnen pausiert. Das Dashboard unterscheidet Leitung und Analyse mit getrennten Schlüsseln und Einmalcodes. Das öffentliche Aufgabenmaterial von R08-2 ist im Dienst eingebettet. `kern-report-1` ist ein interner JSON-Bericht ohne Einzeldatensätze. Die technische Probe misst ab der Anforderung des Blatts, einschließlich Übertragungszeit. Für einen Feldvergleich muss die Abweichung vom Zeitpunkt der Anzeige vorab beurteilt werden.
+Ein lokaler Proxy schaltet die Testoberfläche ausschließlich auf Loopback frei. Die API schreibt nach Zustimmung zu `demo-1` in MySQL. Die Studien beginnen pausiert. Das Dashboard unterscheidet Leitung und Analyse mit getrennten Schlüsseln und Einmalcodes. Das öffentliche Aufgabenmaterial von R08-2 ist im Dienst eingebettet. `kern-report-1` ist ein interner JSON-Bericht ohne Einzeldatensätze. Die technische Probe misst ab der Anforderung des Blatts, einschließlich Übertragungszeit. Für einen Feldvergleich muss die Abweichung vom Zeitpunkt der Anzeige vorab beurteilt werden.
 
 **R-21 und R-22** · Die lokale Wiederherstellung aus dem verschlüsselten Archiv behielt genau eine von drei synthetischen Teilnahmen mit ihrer Antwort. Ein Widerruf und eine abgelaufene Sitzung blieben ausgeschlossen. Der Browsertest in Chromium und Firefox durchlief Bedarfsbogen, Feedback, acht Plätze, 16 Übungen und 64 Entscheidungen. Durchgängiges Freigeben ergibt acht kritische Fehlfreigaben mit Kern. Das erwartete negative Signal wurde erkannt. Nach dem ersten Widerruf fehlten acht Entscheidungen, nach allen Widerrufen waren beide Fachtabellen leer.
 
