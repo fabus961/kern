@@ -2,6 +2,15 @@
 
 Entries describe the project's source state. Package versions, Git tags, and published releases may differ from one another.
 
+## 1.5.0 · Ledger Vault
+
+2026-12-31 · [npm package](https://www.npmjs.com/package/kern-graph/v/1.5.0)
+
+- [Ledger Vault](https://github.com/fabus961/kern/blob/v1.5.0/docs/users/vault.md) packs encrypted frames and their signed checkpoint into one binary object. Preview bytes, requests, retention minimums and two downloads offline. Set per-object limits and supply your own rates.
+- Use `kern ledger vault lock` with an approved plan for conditional S3 COMPLIANCE retention. Reconcile interrupted writes, verify the exact version and recover into a fresh directory. Optional `archive --receipt` checks the remote copy before retiring local details.
+- Vault is opt-in. Existing Ledger files, local commands and keys remain compatible. Remote operations require AWS CLI v2 and a separately administered versioned Object Lock bucket. Nothing is provisioned automatically. Keep receipts and keys safe. A rollback cannot cancel a compliance lock. Storage charges may continue after expiry.
+- [Disposable storage drill and limits](https://github.com/fabus961/kern/blob/v1.5.0/docs/decisions/ADR-009-vault.md) use synthetic data only.
+
 ## 1.4.1 · Ledger security maintenance
 
 2026-12-31 · [npm package](https://www.npmjs.com/package/kern-graph/v/1.4.1)
