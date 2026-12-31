@@ -53,7 +53,7 @@ Der erste Befehl erzeugt die Arbeitsblätter für den Zufallsstart 1931. Der zwe
 
 ### Prüfübung im Browser
 
-Öffne die [Prüfübung](https://kern-artificial.dev/review.html) auf Deutsch oder [Englisch](https://kern-artificial.dev/review.html?lang=en) oder erzeuge dieselbe Datei aus dem gewünschten Git-Stand. Der [Generator](../../tools/study/review-page.mjs) berechnet die Vorschau aus dem jeweiligen Vergleichsausdruck. JavaScript ist auf zwei feste Operatoren beschränkt. Für Kern läuft der Ausdruck durch die Kern-Laufzeit. Die Oberfläche zeigt zwei vorab berechnete Tests und drei wählbare Werte einschließlich Gleichstand. Sie vergleicht zwei Darstellungen einer Regel in einer gemeinsamen Prüfansicht. Sie ist kein Test zweier vollständiger Entwicklungsumgebungen.
+Öffne die [Prüfübung](https://kern-artificial.dev/review.html) auf Deutsch oder [Englisch](https://kern-artificial.dev/review.html?lang=en) oder erzeuge dieselbe Datei aus dem gewünschten Git-Stand. Der [Generator](../../tools/study/review-page.mjs) berechnet die Vorschau aus dem jeweiligen Vergleichsausdruck. JavaScript ist auf zwei feste Operatoren beschränkt. Für Kern läuft der Ausdruck durch die Kern-Laufzeit. Der Download nutzt eine unveränderte Textdatei mit dem Speichernamen `Kern-Review.html`. Der Browser akzeptiert in der Seite nur das Skript mit der beim Erzeugen hinterlegten Prüfsumme. Die Oberfläche zeigt zwei vorab berechnete Tests und drei wählbare Werte einschließlich Gleichstand. Sie vergleicht zwei Darstellungen einer Regel in einer gemeinsamen Prüfansicht. Sie ist kein Test zweier vollständiger Entwicklungsumgebungen.
 
 ```sh
 node tools/study/review-page.mjs > ../review.html

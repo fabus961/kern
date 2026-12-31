@@ -81,6 +81,7 @@ import {fromSessions,protocol} from '../tools/study/reviews.mjs';
 test('R-08 · visible outcomes match across methods and hidden decisions never ship',()=>{
   const html=renderReview();
   assert.ok(html.includes("connect-src 'none'"));
+  assert.match(html,/script-src 'sha256-[a-zA-Z0-9+/]{43}='/);
   assert.doesNotMatch(html,/localStorage|fetch\(|sendBeacon|acceptedFaults|critical|"boundary"|"counter"/);
   for(const id of ['practice','X1','X2','X3','X4','Y1','Y2','Y3','Y4']){
     const js=preview({id,method:'current'}),kern=preview({id,method:'kern'});

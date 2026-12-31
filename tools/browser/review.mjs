@@ -20,7 +20,16 @@ try{
       ctx.on('weberror',e=>errors.push(e.error().message));
       const page=await ctx.newPage();
       const url=base?new URL('/review.html',base).href:pathToFileURL(path).href;
-      if(base)assert.equal(await (await ctx.request.get(url)).text(),file);
+      if(base){
+        // A host may append a script after our content. Its code is not allowed by the pinned CSP.
+        const html=await (await ctx.request.get(url)).text();
+        assert.ok(html.startsWith(file.split('</body>')[0]),'Practice content differs from checkout');
+        const home=await ctx.newPage();
+        await home.goto(base+'/#roadmap');
+        const [download]=await Promise.all([home.waitForEvent('download'),home.locator('a[download="Kern-Review.html"]').click()]);
+        assert.ok((await readFile(await download.path(),'utf8'))===file,'Offline practice file differs');
+        await home.close();
+      }
       const requests=[];
       page.on('request',r=>{if(r.resourceType()!=='document')requests.push(r.url())});
       await page.clock.install();

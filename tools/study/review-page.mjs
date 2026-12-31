@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {run} from '../../src/kern.mjs';
@@ -42,6 +43,8 @@ export function renderReview(){
   }
   const data=JSON.stringify({seed,protocol,deadline,plan,tasks}).replaceAll('<','\\u003c');
   const read=name=>readFileSync(new URL(name,import.meta.url),'utf8').replaceAll('\r\n','\n');
-  return read('review.html').replace('/*DATA*/',()=>data).replace('/*UI*/',()=>read('review-ui.js'));
+  const html=read('review.html').replace('/*DATA*/',()=>data).replace('/*UI*/',()=>read('review-ui.js'));
+  const script=html.match(/<script>([\s\S]+?)<\/script>/)[1];
+  return html.replace('APP_HASH',createHash('sha256').update(script).digest('base64'));
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url)process.stdout.write(renderReview());
