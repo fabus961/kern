@@ -72,9 +72,11 @@ The input limit includes state fields and API bindings. Text lengths count UTF-1
 
 ## JavaScript
 
-Install `npm install kern-graph`. Public entry points are `kern-graph`, `kern-graph/client`, `kern-graph/modules`, `kern-graph/host`, `kern-graph/schema`.
+Install `npm install kern-graph`. Public entry points are `kern-graph`, `kern-graph/client`, `kern-graph/modules`, `kern-graph/ledger`, `kern-graph/host`, `kern-graph/schema`.
 
 [Runtime](../../src/kern.mjs) exports `catalog`, `check`, `compile`, `decompile`, `diagnose`, `disassemble`, `load`, `parse`, `patch`, `previewPatch`, `run`, `runAsync`, `slice`, `test`.
+
+[Ledger](../users/ledger.md) exports `createLedger`, `generateLedgerKey`, `readBundle`, `readLedgerKey`, `writeBundle`, `writeLedgerKey`.
 
 [Node host](../../src/host.mjs) exports `createServices`, `inspectState`, `planServices`, `withState`.
 
@@ -105,6 +107,17 @@ Kern 1.3.1 · Programs, bytecode and runtime
   node cli.mjs disasm FILE.kbc
   node cli.mjs decompile FILE.kbc
   node cli.mjs ops [NAME]
+
+  node cli.mjs ledger keygen NEW.ledger-key
+  node cli.mjs ledger init PROGRAM --key FILE [--dir DIR] [--budget BYTES]
+  node cli.mjs ledger verify | log [--node ID] [--actor human|agent|system] [--kind TYPE] [--after N] [--limit N]
+  node cli.mjs ledger inspect N | diff N M | program [N] | export NEW.kledger
+  node cli.mjs ledger record PROGRAM | test | preview CHANGES | patch CHANGES | snapshot | restore N
+  node cli.mjs ledger approve REF | deploy REF
+Ledger commands use --key FILE and optional --dir DIR (default .kern-ledger).
+Writes support --expected TIP, --actor ROLE and --ref ID. enable is an alias for init.
+The encrypted history includes program literals and tests. Protect the separate key.
+Ordinary commands remain unrecorded. Ledger operations never overwrite program files.
 
 Pass JSON as a file, inline text or a single - for standard input.
 run, plan and check also accept .kbc files. Inputs default to {}.

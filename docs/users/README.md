@@ -1,6 +1,6 @@
 # Getting started with Kern 1
 
-[Documentation](../README.md) · [Editor](editor.md) · [CLI](cli.md) · [Language](language.md) · [Services and State](services.md) · [Debugging](troubleshooting.md)
+[Documentation](../README.md) · [Editor](editor.md) · [CLI](cli.md) · [Language](language.md) · [Services and State](services.md) · [Ledger](ledger.md) · [Debugging](troubleshooting.md)
 
 With Kern, you can write a rule as JSON, test it with examples, and execute it as a program. Each calculation has a name. This allows you to specifically investigate what an output depends on and address exactly that point when there is a change.
 

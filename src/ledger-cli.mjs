@@ -1,0 +1,66 @@
+import {createLedger,readLedgerKey,writeLedgerKey,writeBundle} from './ledger.mjs'
+
+const spec={
+  keygen:[1], init:[1,'budget'], enable:[1,'budget'], verify:[0],
+  log:[0,'node','actor','kind','after','limit'], inspect:[1], diff:[2], program:[0,1],
+  record:[1], test:[0], preview:[1], patch:[1], snapshot:[0], restore:[1],
+  approve:[1], deploy:[1], export:[1],
+}
+const writes=['record','test','preview','patch','snapshot','restore','approve','deploy']
+export async function ledgerCommand([action,...args],{readJSON,usage}){
+  if(!Object.hasOwn(spec,action))usage('Unknown ledger command.')
+  const allowed=[...spec[action]]
+  if(action!=='keygen')allowed.push('dir','key')
+  if(writes.includes(action))allowed.push('actor','ref','expected')
+  const pos=[],opts={}
+  for(let i=0;i<args.length;i++){
+    const arg=args[i]
+    if(!arg.startsWith('--')){pos.push(arg);continue}
+    const name=arg.slice(2)
+    if(!allowed.includes(name)||Object.hasOwn(opts,name))usage('Unknown or repeated ledger option.')
+    const value=args[++i]
+    if(!value||value.startsWith('--')||value==='-')usage('Missing ledger option value.')
+    opts[name]=value
+  }
+  if(!allowed.includes(pos.length)||pos.filter(x=>x==='-').length>1)usage('Incorrect ledger arguments.')
+  const [a,b]=pos
+  const integer=value=>{
+    if(!/^(0|[1-9]\d*)$/.test(value)||!Number.isSafeInteger(Number(value)))usage('Expected an unsigned integer.')
+    return Number(value)
+  }
+  if(action==='keygen'){
+    if(a==='-')usage('Choose a new private key file.')
+    await writeLedgerKey(a)
+    return {created:true}
+  }
+  if(!opts.key)usage('Supply --key FILE. Never pass a key as text.')
+  const key=await readLedgerKey(opts.key)
+  const dir=opts.dir??'.kern-ledger'
+  const book=createLedger(dir,{key,budget:opts.budget?integer(opts.budget):undefined})
+  const options={actor:opts.actor,ref:opts.ref,expected:opts.expected}
+  let event
+  switch(action){
+    case 'init':
+    case 'enable':return book.init(readJSON(a))
+    case 'verify':return book.verify()
+    case 'log':return book.log({actor:opts.actor,node:opts.node,kind:opts.kind,
+      after:opts.after?integer(opts.after):0,limit:opts.limit?integer(opts.limit):50})
+    case 'inspect':return book.inspect(integer(a))
+    case 'diff':return book.diff(integer(a),integer(b))
+    case 'program':return book.program(a===undefined?undefined:integer(a))
+    case 'export':
+      if(a==='-')usage('Choose a new archive file.')
+      await writeBundle(a,await book.export())
+      return {exported:true}
+    case 'record':event=await book.record(readJSON(a),options);break
+    case 'preview':
+    case 'patch':event=await book[action](readJSON(a),options);break
+    case 'test':
+    case 'snapshot':event=await book[action](options);break
+    case 'restore':event=await book.restore(integer(a),options);break
+    case 'approve':
+    case 'deploy':event=await book.mark(action,a,options);break
+  }
+  if(event.kind==='rejected'||event.tests.failed)process.exitCode=1
+  return event
+}

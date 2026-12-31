@@ -1,6 +1,6 @@
 # Run programs in the terminal
 
-[Manual](README.md) · [Services and State](services.md) · [Debugging](troubleshooting.md)
+[Manual](README.md) · [Services and State](services.md) · [Ledger](ledger.md) · [Debugging](troubleshooting.md)
 
 After `npm install kern-graph`, you can replace `node cli.mjs` with `npx kern`. The example files used here are located in the [Project](../../examples/upload.kern.json). Commands run on Node.js version 20 or later. Examples with filenames also work in PowerShell. For direct JSON and redirections, examples use Bash and Zsh syntax.
 

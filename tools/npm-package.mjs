@@ -10,7 +10,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url'
 const root=fileURLToPath(new URL('../',import.meta.url))
 const read=path=>readFileSync(join(root,path),'utf8')
 const source=JSON.parse(read('package.json'))
-const payload=['LICENSE','examples/operations.json','cli.mjs','kern.schema.json','src/client.d.ts','src/client.js','src/codec.mjs','src/host.mjs','src/kern.mjs','src/modules.mjs']
+const payload=['LICENSE','examples/operations.json','cli.mjs','kern.schema.json','src/client.d.ts','src/client.js','src/codec.mjs','src/host.mjs','src/ledger.mjs','src/ledger-core.mjs','src/ledger-cli.mjs','src/kern.mjs','src/modules.mjs']
 const docs=['README.md','CHANGELOG.md']
 export const files=[...payload,...docs,'package.json'].sort()
 export function publicPackage(pkg){
@@ -70,11 +70,17 @@ export function build(buildDir){
       return err.status===2 && message.includes('kern ops.') && !message.includes('cli.mjs')
     })
     assert.equal(JSON.parse(cli(['test','-'],cli(['ops','round']))).passed,3)
+    cli(['ledger','keygen','local.ledger-key'])
+    cli(['ledger','init','-','--key','local.ledger-key'],cli(['ops','round']))
+    assert.equal(JSON.parse(cli(['ledger','verify','--key','local.ledger-key'])).count,1)
     writeFileSync(join(consumer,'check.mjs'),`
       import assert from 'node:assert/strict'
       import {run,compile,load} from 'kern-graph'
       import {evaluate} from 'kern-graph/client'
       import {linkBundle} from 'kern-graph/modules'
+      import {createLedger,readLedgerKey} from 'kern-graph/ledger'
+      const book=createLedger('.kern-ledger',{key:await readLedgerKey('local.ledger-key')})
+      assert.equal((await book.test()).tests.passed,3)
       import {planServices} from 'kern-graph/host'
       import {readFileSync} from 'node:fs'
       import {createRequire} from 'node:module'

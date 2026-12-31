@@ -25,6 +25,17 @@ const help = `Kern ${version} · Programs, bytecode and runtime
   node cli.mjs decompile FILE.kbc
   node cli.mjs ops [NAME]
 
+  node cli.mjs ledger keygen NEW.ledger-key
+  node cli.mjs ledger init PROGRAM --key FILE [--dir DIR] [--budget BYTES]
+  node cli.mjs ledger verify | log [--node ID] [--actor human|agent|system] [--kind TYPE] [--after N] [--limit N]
+  node cli.mjs ledger inspect N | diff N M | program [N] | export NEW.kledger
+  node cli.mjs ledger record PROGRAM | test | preview CHANGES | patch CHANGES | snapshot | restore N
+  node cli.mjs ledger approve REF | deploy REF
+Ledger commands use --key FILE and optional --dir DIR (default .kern-ledger).
+Writes support --expected TIP, --actor ROLE and --ref ID. enable is an alias for init.
+The encrypted history includes program literals and tests. Protect the separate key.
+Ordinary commands remain unrecorded. Ledger operations never overwrite program files.
+
 Pass JSON as a file, inline text or a single - for standard input.
 run, plan and check also accept .kbc files. Inputs default to {}.
 plan lists services without contacting them. Only run with --services uses the network. Use --state to persist state.
@@ -84,6 +95,12 @@ function argumentsFor(command,argv) {
 async function main([command,...args]) {
   if(!command||command==='--help'||command==='-h'){process.stdout.write((workspace?help:help.replace(/^  node cli\.mjs run examples\/monitor.*\n/m,'')).replaceAll('node cli.mjs',invocation));return}
   if(command==='--version'){process.stdout.write(version+'\n');return}
+  if(command==='ledger'){
+    const {ledgerCommand}=await import('./src/ledger-cli.mjs');
+    const result=await ledgerCommand(args,{readJSON,usage});
+    process.stdout.write(JSON.stringify(result,null,2)+'\n');
+    return;
+  }
   const arity={'module-digest':[1],link:[1],'state-check':[2],'state-migrate':[3],plan:[1],check:[1],run:[1,2],test:[1],slice:[2],preview:[2],patch:[2],compile:[2],disasm:[1],decompile:[1],ops:[0,1]};
   if(!Object.hasOwn(arity,command))usage('Unknown command.');
   const {pos,opts}=argumentsFor(command,args);
