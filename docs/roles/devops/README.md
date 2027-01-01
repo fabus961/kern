@@ -43,3 +43,7 @@ Keep contribution notes [contribution hints](../../../CONTRIBUTING.md) and [docu
 **R-09, R-10, R-25, R-28** · Keep builds reproducible, check lockfiles and isolate runners. Give Release Engineering verified builds and Operations deployment procedures. Escalate stale or skipped jobs.
 
 **L-13 to L-17** · For [Vault](../../users/vault.md), isolate test storage from real profiles. Check conditional creation, compliance retention and recovery by version ID. Hand the operator a reviewed cost model, expiry alerts and the restore drill. Keep bucket management and credentials outside Kern.
+
+## R-28 · Dependency checks
+
+Follow the [dependency policy](../../../.github/DEPENDENCIES.md) across the four repositories. Check both daily runs and any open Dependabot alerts. Escalate a missing fix, an unavailable advisory service or a blocked pull request to Security. Confirm the installed version separately for deployments and published packages.
