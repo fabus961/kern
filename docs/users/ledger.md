@@ -6,7 +6,7 @@
 
 ## Try a review
 
-Use a private working directory on a local disk. Start with a synthetic program. From the project root run the following commands. In a standalone Ledger checkout, run `npm ci --ignore-scripts` first. With the npm package replace `node cli.mjs` with `npx kern` and provide your own copy of the [upload example](../../examples/upload.kern.json).
+Use a private working directory on a local disk. Start with a synthetic program. From the project root run the following commands. In a standalone Ledger checkout, run `npm ci --ignore-scripts` first. With `npm install kern-ledger`, replace `node cli.mjs ledger` with `npx kern-ledger` and import the Node API from `kern-ledger`. With `npm install kern-graph`, use `npx kern ledger` and `kern-graph/ledger`. For either package provide your own copy of the [upload example](../../examples/upload.kern.json).
 
 ```sh
 node cli.mjs ledger keygen dev.ledger-key

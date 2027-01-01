@@ -46,6 +46,8 @@ Withhold this expectation from generation. At threshold 10, `[-1,0,20]` gives co
 
 ## Ledger contributions
 
+The standalone [npm package](https://www.npmjs.com/package/kern-ledger) provides `kern-ledger`, `kern-ledger/core` and `kern-ledger/vault`. Check `npx kern-ledger --version` separately from `npx kern --version`. Their releases can advance independently.
+
 Use [kern-ledger](https://github.com/fabus961/kern-ledger) for Ledger and Vault changes. The `ledger` field in [context.json](context.json) records the exact source repository and commit. Follow the [maintenance procedure](../maintainers/README.md#l-18--import-a-ledger-revision) when importing a reviewed update. Keep editor and host integration in Kern.
 
 ## Opt-in Ledger review

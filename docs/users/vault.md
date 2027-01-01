@@ -8,7 +8,7 @@ For a disposable rehearsal, see the [isolated storage test and observed sizes](.
 
 ## Price an archive offline
 
-Use a local installation of `kern-graph` 1.5.0 or later before running `npx kern`. In a source checkout substitute `node cli.mjs`. In the standalone [Ledger repository](https://github.com/fabus961/kern-ledger), run `npm ci --ignore-scripts` first and use `node cli.mjs` for your working tree. First follow the Ledger guide to export `review.kledger`, sign its exact tip and verify the backup. Set the Unix file permissions to 600. Create `policy.json` with your own destination, date and prices. Use a regular UTF-8 file of at most 8,192 bytes with unique JSON keys. The following **invented rates** illustrate the units only. This example does not provision a bucket.
+Install `kern-ledger` locally for the commands below. With `kern-graph` 1.5.0 or later, substitute `npx kern ledger` for `npx kern-ledger`. In a source checkout use `node cli.mjs ledger`. In the standalone [Ledger repository](https://github.com/fabus961/kern-ledger), run `npm ci --ignore-scripts` first and use `node cli.mjs` for your working tree. First follow the Ledger guide to export `review.kledger`, sign its exact tip and verify the backup. Set the Unix file permissions to 600. Create `policy.json` with your own destination, date and prices. Use a regular UTF-8 file of at most 8,192 bytes with unique JSON keys. The following **invented rates** illustrate the units only. This example does not provision a bucket.
 
 ```json
 {
@@ -31,7 +31,7 @@ Use a local installation of `kern-graph` 1.5.0 or later before running `npx kern
 ```
 
 ```sh
-npx kern ledger vault plan review.kledger review.kledger.checkpoint review.ledger-sign.pub policy.json review.kplan
+npx kern-ledger vault plan review.kledger review.kledger.checkpoint review.ledger-sign.pub policy.json review.kplan
 ```
 
 Planning validates the exact signature with the supplied public key, computes the actual binary size, prices the requested retention and writes a new private plan. No network request or AWS installation is needed. The plan includes the object name, version-independent content digest and a review hash. Check all fields before approving any upload. Refuse an incorrect owner, tariff or deadline. Treat plans and receipts as sensitive metadata.
@@ -54,7 +54,7 @@ Grant only the required bucket operations (`s3:GetBucketVersioning`, `s3:GetBuck
 Review the destination, signer, digest, first and last sequence, **UTC deadline**, storage class and estimated cost in the private plan. Only proceed for data that may be retained this long. A successful write can incur charges and cannot normally be undone before the deadline, even when the CLI fails to return a receipt. The approval hash confirms your reviewed plan. It is not a permission or external signature. Supply that exact hash manually, on the same UTC day.
 
 ```sh
-npx kern ledger vault lock review.kplan review.kledger review.kledger.checkpoint review.ledger-sign.pub review.kreceipt --approve REVIEWED_HASH
+npx kern-ledger vault lock review.kplan review.kledger review.kledger.checkpoint review.ledger-sign.pub review.kreceipt --approve REVIEWED_HASH
 ```
 
 Kern checks versioning, Object Lock and existing versions. It uses a single conditional PUT with a SHA-256 checksum, COMPLIANCE and the requested expiry, then reads the exact version back and checks size, class, retention, payload and signature. It stages only encrypted data and signed metadata in a private temporary directory. Ensure sufficient temporary disk space. Keep the receipt and matching plan offline with independent integrity protection. The public signature authenticates the range. It does not authenticate storage metadata, account ownership or billing.
@@ -62,7 +62,7 @@ Kern checks versioning, Object Lock and existing versions. It uses a single cond
 If a write is interrupted, keep the backup and **reconcile before retrying**. This command never writes to the bucket and can use a prior day's plan.
 
 ```sh
-npx kern ledger vault reconcile review.kplan review.ledger-sign.pub recovered.kreceipt
+npx kern-ledger vault reconcile review.kplan review.ledger-sign.pub recovered.kreceipt
 ```
 
 Only a single unambiguous current version with matching content and retention qualifies. A conflicting version, delete marker or ambiguous listing requires operator review. Do not change the prefix to force another write. The stable name deduplicates the same start sequence within one prefix. It does not detect overlaps between different prefixes, starts or accounts. Keep a range inventory and budget for additional reads.
@@ -72,10 +72,10 @@ Only a single unambiguous current version with matching content and retention qu
 Protect the original receipt from substitution. Check its owner, bucket, prefix, version, digest and expected range against your independent inventory. A different signed range could be genuine and still be the wrong backup. Use the original public key from a trusted source.
 
 ```sh
-npx kern ledger vault verify review.kreceipt review.ledger-sign.pub
-npx kern ledger vault recover review.kreceipt review.ledger-sign.pub restored
-npx kern ledger sync restored/range.kledger restored/range.kledger.checkpoint review.ledger-sign.pub --dir replica --key dev.ledger-key
-npx kern ledger verify --dir replica --key dev.ledger-key --public review.ledger-sign.pub --checkpoint restored/range.kledger.checkpoint --exact
+npx kern-ledger vault verify review.kreceipt review.ledger-sign.pub
+npx kern-ledger vault recover review.kreceipt review.ledger-sign.pub restored
+npx kern-ledger sync restored/range.kledger restored/range.kledger.checkpoint review.ledger-sign.pub --dir replica --key dev.ledger-key
+npx kern-ledger verify --dir replica --key dev.ledger-key --public review.ledger-sign.pub --checkpoint restored/range.kledger.checkpoint --exact
 ```
 
 Both reads request the receipt's version directly, even behind a newer version or delete marker. Verification requires active COMPLIANCE retention through the exact approved date and matching storage class. Recovery still permits a valid signed object with unconfirmed protection, for example after expiry. In that case it reports `protected: false`. Recovery creates a new private directory with the encrypted range and checkpoint, never overwriting existing files. Use the original decryption key to open a fresh replica. Allow enough disk space for temporary data, recovered files and a new ledger. If a local write fails, keep the receipt, inspect the incomplete directory and retry in a new location.
@@ -85,11 +85,11 @@ Both reads request the receipt's version directly, even behind a newer version o
 This optional command **removes local details** and starts a new linked range. It requires the exact local backup, an independently trusted public key, the checkpoint and a verified active remote version for the same range. Compare the restored program first. Supply the reviewed tip explicitly.
 
 ```sh
-npx kern ledger archive review.kledger --key dev.ledger-key --expected REVIEWED_TIP --checkpoint review.kledger.checkpoint --public review.ledger-sign.pub --receipt review.kreceipt
+npx kern-ledger archive review.kledger --key dev.ledger-key --expected REVIEWED_TIP --checkpoint review.kledger.checkpoint --public review.ledger-sign.pub --receipt review.kreceipt
 ```
 
 Without `--receipt` the original local workflow stays available and does not check remote retention. No Vault operation automatically retires history or deletes storage. Restore each retired range independently. Check the same ledger ID, contiguous sequence and each new checkpoint's `previous` against the prior `tip`. Schedule periodic drills and alert well before expiry. Object Lock protects a version, not its visibility or availability. Follow your retention policy for authorised expiry of current and noncurrent versions and delete markers. Expiration alone does not stop storage charges.
 
 ## Node API
 
-Import `planVault(bundle, checkpoint, trusted, policy)`, `encodeVault(bundle, checkpoint, trusted)` and `decodeVault(bytes, trusted)` from `kern-graph/vault` for offline work. Remote calls return promises. Use `lockVault(plan, bundle, checkpoint, trusted, approval)` or read-only `reconcileVault(plan, trusted)` for a receipt, `verifyVault(receipt, trusted)` for status and `recoverVault(receipt, trusted)` for the signed range and status. Pass `receipt` in the ledger's `archive` options to require a remote check. Keep signing and decryption keys out of Vault.
+Import `planVault(bundle, checkpoint, trusted, policy)`, `encodeVault(bundle, checkpoint, trusted)` and `decodeVault(bytes, trusted)` from `kern-ledger/vault` or `kern-graph/vault` for offline work. Remote calls return promises. Use `lockVault(plan, bundle, checkpoint, trusted, approval)` or read-only `reconcileVault(plan, trusted)` for a receipt, `verifyVault(receipt, trusted)` for status and `recoverVault(receipt, trusted)` for the signed range and status. Pass `receipt` in the ledger's `archive` options to require a remote check. Keep signing and decryption keys out of Vault.

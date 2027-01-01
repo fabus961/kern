@@ -81,6 +81,8 @@ Research tooling and isolated sessions remain experimental. A package release sa
 
 ## L-18 · Import a Ledger revision
 
+The [standalone package](https://www.npmjs.com/package/kern-ledger) has its own [release procedure](https://github.com/fabus961/kern-ledger/blob/main/RELEASING.md). Verify both package versions independently on the website. Do not introduce a dependency from `kern-graph` back to `kern-ledger`.
+
 The authoritative [Ledger and Vault repository](https://github.com/fabus961/kern-ledger) runs independently against a locked release of the Kern runtime. It owns the files in [the import manifest](../../tools/ledger.lock.json). Keep these paths in the main repository as a checked distribution snapshot. This lets source archives, the offline editor and the npm package work without a submodule, network access or a circular package dependency. The standalone runtime adapter and CLI shell stay upstream. The browser UI and browser integration tests stay here.
 
 1. Make and test changes upstream first. Verify CI, the public commit, format compatibility and the recovery drill for storage changes. In a clean Kern checkout use an adjacent Ledger clone. Inspect its diff and supply the full reviewed commit ID. A branch name is not accepted.

@@ -1,12 +1,12 @@
 {
   "repository": "https://github.com/fabus961/kern-ledger",
-  "commit": "33d09e64c7ab09a19a5e8d67fdd9ecaa5eda4150",
+  "commit": "6b6904b0ce465546813e4fd354d361c67d785161",
   "sha256": {
     "docs/decisions/ADR-008-ledger.md": "3d11567995c70f2b7044e48f2ef0989c0990b6bda790682fef74be1db1b0a795",
     "docs/decisions/ADR-009-vault.md": "cad352842103c80063abaac6d0e879a3e9d7fad1fe7da05d86c08e3711328e01",
     "docs/decisions/ledger-assurance.md": "3b6630f2f25cc5a019f32f766ad3e04c37ea207d32fa5ef1f4413add9566a0af",
-    "docs/users/ledger.md": "db51fcb39bfcbdcd20f6131faa115a38a1167d515564290a8022583d99e1c744",
-    "docs/users/vault.md": "99f5a59ebc98a77ccdce0e1b9f4e6d6367fe3195bdef578cae1098ab54aed019",
+    "docs/users/ledger.md": "779385a4095703ffcc297515a89a06d98455ca37a7466a3019a21ef5b38359dd",
+    "docs/users/vault.md": "6e6277a6d06a17c16dcdfe6f97868af50efe64cf5485a446581014a928353ead",
     "src/ledger-cli.mjs": "09c8e39d987d6b120d96062769f11fb79ed4ad3abd0d9b132a34216db07fbd8f",
     "src/ledger-core.mjs": "c0829cddb72f8693bc7e7a2d1941977039a2620ede518c7286eda03b40435fbb",
     "src/ledger.mjs": "c62afc22d46ae33a1d27419ff9adf03a4ee513cf190c1e6a22241ed216055228",

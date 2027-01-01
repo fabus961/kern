@@ -4,6 +4,10 @@
 
 **Current recommendation.** Maintain the local tools. Test whether a team has a recurring rule change that would benefit from a graph, a focused review tool or a simpler configuration. The [research review](docs/decisions/research-review.md) records the pilot cost, a missed boundary defect and alternatives. We have no evidence of a general time, quality or token advantage. The next decision depends on R-04.
 
+## L-19 · Standalone Ledger package
+
+Install [kern-ledger](https://www.npmjs.com/package/kern-ledger) for a dedicated CLI, storage and Vault API. Kern preserves its own commands and public subpath imports. The two distributions have separate release checks and share the Ledger v1 format.
+
 ## L-18 · Ledger source ownership
 
 [Ledger](https://github.com/fabus961/kern-ledger) owns the history engine, Node adapter, command implementations, Vault, regression tests and operating manuals. Kern [imports a reviewed commit](docs/maintainers/README.md#l-18--import-a-ledger-revision) for the existing distribution. Browser UI, host integration and the published package remain here.

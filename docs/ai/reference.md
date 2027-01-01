@@ -76,7 +76,7 @@ Install `npm install kern-graph`. Public entry points are `kern-graph`, `kern-gr
 
 [Runtime](../../src/kern.mjs) exports `catalog`, `check`, `compile`, `decompile`, `diagnose`, `disassemble`, `load`, `parse`, `patch`, `previewPatch`, `run`, `runAsync`, `slice`, `test`.
 
-[Ledger source and tests](https://github.com/fabus961/kern-ledger/tree/33d09e64c7ab09a19a5e8d67fdd9ecaa5eda4150) are pinned separately from the Kern runtime.
+[Ledger source and tests](https://github.com/fabus961/kern-ledger/tree/6b6904b0ce465546813e4fd354d361c67d785161) are pinned separately from the Kern runtime.
 
 [Vault](../users/vault.md) exports `decodeVault`, `encodeVault`, `lockVault`, `planVault`, `reconcileVault`, `recoverVault`, `verifyVault`.
 

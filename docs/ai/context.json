@@ -3,7 +3,7 @@
   "version": "1.5.0",
   "ledger": {
     "repository": "https://github.com/fabus961/kern-ledger",
-    "commit": "33d09e64c7ab09a19a5e8d67fdd9ecaa5eda4150"
+    "commit": "6b6904b0ce465546813e4fd354d361c67d785161"
   },
   "node": ">=20",
   "license": "MIT",
@@ -404,7 +404,7 @@
     "roles": "docs/roles/README.md"
   },
   "sources": {
-    "tools/ledger.lock.json": "841812f3d531b62eaed690edd6cc50519d889f21581b775f2498fb7565b28372",
+    "tools/ledger.lock.json": "cf4b42218a5314d53b4a7de5a56f23230170cef609015562a1782bb5696ab507",
     "src/vault.mjs": "2f71e894757cebe4020d934226d11eed3a1f423ec9fd616d343297b76bcb5cf3",
     "src/vault-cost.mjs": "d044a991710bf007766a801edd6bf2b78cd627f0e1ce8c526cb3295c7a46aa5f",
     "src/vault-cli.mjs": "c7553c5f30c9d5c0be01f90cdc24f4e410ec1ce9db78f252c9e47243ab010d67",
