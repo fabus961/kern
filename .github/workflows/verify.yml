@@ -34,6 +34,7 @@ jobs:
           git init --bare "$source"
           git -C "$source" fetch --no-tags --depth=1 https://github.com/fabus961/kern-ledger.git "$revision"
           npm run verify:ledger -- "$source"
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: node --test .github/dependabot-policy.test.mjs
       - run: npm run verify
       - run: git diff --exit-code
@@ -149,7 +150,11 @@ jobs:
     if: github.repository == 'fabus961/kern' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     needs: [verify, isolation, offline-editor, native-reader]
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
     outputs:
+      fixes: ${{ steps.security.outputs.fixes }}
       task: ${{ steps.plan.outputs.task }}
       version: ${{ steps.plan.outputs.version }}
     steps:
@@ -161,8 +166,14 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
+      - id: security
+        name: Check merged Dependabot pins against the published version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tools/security-patch.mjs >> "$GITHUB_OUTPUT"
       - id: plan
         env:
+          SECURITY_PATCH: ${{ steps.security.outputs.fixes }}
           PUSH_BASE: ${{ github.event.before }}
         run: |
           if test "$(git rev-parse origin/main)" != "$GITHUB_SHA"; then
@@ -173,7 +184,7 @@ jobs:
           node tools/release-step.mjs --plan >> "$GITHUB_OUTPUT"
 
   version:
-    name: Prepare feature or fix and verify the resulting revision
+    name: Prepare and verify a release including any runtime security notes
     needs: release-plan
     if: needs.release-plan.outputs.task == 'bump'
     runs-on: ubuntu-latest
@@ -184,22 +195,30 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: 24
           package-manager-cache: false
-      - env:
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Generate the release and security notes
+        env:
           PUSH_BASE: ${{ github.event.before }}
-        run: |
-          node tools/release-step.mjs --auto
+          SECURITY_PATCH: ${{ needs.release-plan.outputs.fixes }}
+        run: node tools/release-step.mjs --auto
+      - run: |
           npm run verify
           npm run package:check
+      - name: Push only the checked release files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- package.json CHANGELOG.md AI.md docs/ai/context.json docs/ai/reference.md Kern.html
+          git add -- package.json package-lock.json CHANGELOG.md AI.md docs/ai/context.json docs/ai/reference.md Kern.html
           git diff --cached --check
           git commit -m "release: $(node -p "require('./package.json').version")"
-          git push origin HEAD:main
+          git -c credential.helper= -c credential.helper='!gh auth git-credential' push origin HEAD:main
       - name: Run checks against the new commit before publishing
         env:
           GH_TOKEN: ${{ github.token }}
@@ -223,6 +242,9 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Block publication if npm reports a runtime advisory
+        run: npm audit --omit=dev --ignore-scripts --package-lock-only --audit-level=low
       - name: Publish via npm trusted publishing only if this version is absent
         run: |
           test "$(git rev-parse origin/main)" = "$GITHUB_SHA"
@@ -248,6 +270,7 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Match registry bytes to the checked source
         run: |
           node tools/npm-registry.mjs

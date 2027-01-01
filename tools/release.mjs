@@ -12,7 +12,7 @@ export function checkPaths(entries){
   for(const entry of entries){
     const [mode,path]=entry.split('\t');
     const allowed=['tools/isolation/Dockerfile','tools/isolation/Dockerfile.dockerignore'].includes(path)||/^(?:docs|examples|test|src|tools|web)\/[\w./-]+\.(?:md|mjs|js|ts|json|html|css|svg|jpg|py|txt)$/.test(path)
-      || /^(?:[A-Z_0-9-]+\.md|LICENSE|Kern\.html|package\.json|kern\.schema\.json|cli\.mjs|\.gitignore|\.editorconfig|\.gitattributes|\.githooks\/pre-commit|\.github\/[\w./-]+)$/.test(path);
+      || /^(?:[A-Z_0-9-]+\.md|LICENSE|Kern\.html|package(?:-lock)?\.json|kern\.schema\.json|cli\.mjs|\.gitignore|\.editorconfig|\.gitattributes|\.githooks\/pre-commit|\.github\/[\w./-]+)$/.test(path);
     const privateFile=/(?:^|\/)\.env|(?:^|[/.])(?:state|session|workspace|private|services|credentials|secrets?|tokens?|keys?)(?:\.json|\/|$)/i.test(path);
     const privateStudy=/(?:^|\/)(?:requests|responses|node_modules|__pycache__)(?:\/|$)|(?:^|\/)(?:frozen|metrics|report|studie|pruefblatt|geprueft|operator\.private|run-\d+)\.json$/i.test(path);
     if(!/^100(644|755) /.test(mode)||!allowed||privateStudy||(privateFile&&path!=='examples/monitor.services.json'))
@@ -73,6 +73,10 @@ function prepare(destination){
     const pkg=JSON.parse(read('package.json'));
     assert.equal(pkg.license,'MIT');
     assert.equal(pkg.private,true);
+    if (Object.keys(pkg.dependencies || {}).length) {
+      checkLock(JSON.parse(read('package-lock.json')))
+      execFileSync('npm',['ci','--offline','--ignore-scripts','--no-audit','--no-fund'],{cwd:dir})
+    }
     const dependencies=Object.fromEntries(['browser','isolation','typecheck'].map(name=>
       [name,checkLock(JSON.parse(read('tools/'+name+'/package-lock.json')))]));
     for(const entry of Object.values(pkg.exports)){

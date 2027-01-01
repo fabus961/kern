@@ -23,6 +23,15 @@ export function publicPackage(pkg){
   const {name,version,description,keywords,license,repository,homepage,bugs,type,engines,bin,exports}=pkg
   const manifest={name,version,description,keywords,license,repository,homepage,bugs,type,engines,bin,exports,
     publishConfig:{access:'public',registry:'https://registry.npmjs.org/'}}
+  // Keep the current zero-dependency archive unchanged. Future runtime pins
+  // must be exact and visible in the actual consumer manifest.
+  if (Object.keys(pkg.dependencies || {}).length) {
+    for (const [id, pin] of Object.entries(pkg.dependencies)) {
+      assert.match(id, /^(?:@[a-z0-9._-]+\/)?[a-z0-9._-]+$/)
+      assert.match(pin, /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/)
+    }
+    manifest.dependencies = pkg.dependencies
+  }
   assert.deepEqual(bin,{kern:'./cli.mjs'})
   for(const entry of Object.values(exports)) for(const path of typeof entry==='string'?[entry]:Object.values(entry))
     assert.ok(payload.includes(path.replace(/^\.\//,'')),path)
@@ -57,7 +66,18 @@ export function build(buildDir){
     const bytes=readFileSync(archive)
     assert.equal(info.integrity,'sha512-'+createHash('sha512').update(bytes).digest('base64'))
     writeFileSync(join(consumer,'package.json'),'{"private":true,"type":"module"}')
-    npm(['install','--offline','--ignore-scripts','--no-audit','--no-fund','--no-package-lock',archive],consumer)
+    if (pkg.dependencies) {
+      // npm ci populated the cache by integrity. Resolve the same artifacts offline.
+      const {packages} = JSON.parse(read('package-lock.json'))
+      assert.deepEqual(packages[''].dependencies, pkg.dependencies)
+      const dependencies = { [pkg.name]: 'file:../' + info.filename }
+      writeFileSync(join(consumer,'package.json'), JSON.stringify({private:true, type:'module', dependencies}))
+      packages[''] = {dependencies}
+      packages['node_modules/' + pkg.name] = {version:pkg.version, resolved:dependencies[pkg.name],
+        integrity:info.integrity, dependencies:pkg.dependencies, bin:pkg.bin}
+      writeFileSync(join(consumer,'package-lock.json'), JSON.stringify({lockfileVersion:3,packages}))
+      npm(['ci','--offline','--ignore-scripts','--no-audit','--no-fund'],consumer)
+    } else npm(['install','--offline','--ignore-scripts','--no-audit','--no-fund','--no-package-lock',archive],consumer)
     const installed=join(consumer,'node_modules',pkg.name)
     for(const path of files) assert.deepEqual(readFileSync(join(installed,path)),readFileSync(join(stage,path)),path)
     const bin=join(consumer,'node_modules','.bin',process.platform==='win32'?'kern.cmd':'kern')

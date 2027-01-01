@@ -1,10 +1,10 @@
 // Only load this policy from trusted main. Read candidate files as data, never execute a PR.
 import assert from 'node:assert/strict'
 import { isDeepStrictEqual as same } from 'node:util'
-import { readFileSync } from 'node:fs'
+import { appendFileSync, readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 
-const policies = { 'fabus961/kern': ['tools/browser/', 'tools/isolation/', 'tools/typecheck/'] }
+const policies = { 'fabus961/kern': ['', 'tools/browser/', 'tools/isolation/', 'tools/typecheck/'] }
 const stable = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/
 function safeVersion(before, after, production) {
   if (![before, after].every(v => typeof v === 'string' && stable.test(v))) return false
@@ -47,7 +47,7 @@ function delta(repo, dir, before, after, oldLock, newLock) {
     for (const [name, version] of Object.entries(old[section] || {})) {
       const proposed = after[section]?.[name]
       if (version === proposed) continue
-      if (!safeVersion(version, proposed, false) ||
+      if (!safeVersion(version, proposed, !dir && section === 'dependencies') ||
           root[section]?.[name] !== version ||
           oldLock.packages['node_modules/' + name]?.version !== version ||
           newLock.packages['node_modules/' + name]?.version !== proposed) return
@@ -62,7 +62,7 @@ function delta(repo, dir, before, after, oldLock, newLock) {
     if (!path || same(prior, pkg)) continue
     const name = path.split('node_modules/').at(-1)
     if (!/^(?:@[a-z0-9._-]+\/)?[a-z0-9._-]+$/i.test(name) ||
-        !safeVersion(prior.version, pkg.version, false) ||
+        !safeVersion(prior.version, pkg.version, !dir && !prior.dev) ||
         pkg.link || pkg.dev !== prior.dev || pkg.name !== prior.name ||
         (pkg.hasInstallScript && !prior.hasInstallScript) ||
         !/^sha512-[A-Za-z0-9+/]{86}==$/.test(pkg.integrity) ||
@@ -153,7 +153,7 @@ export async function sweep(repo, base, event, request) {
     if (!eligible(repo, run, current, base) || current.mergeable_state !== 'clean' ||
         !eligible(repo, await latest(), current, base)) continue
     if ((await api('git/ref/heads/main')).object.sha !== base) break
-    const result = await api(url + '/merge', { sha: pr.head.sha, merge_method: 'squash' })
+    const result = await api(url + '/merge', { sha: pr.head.sha, merge_method: 'squash', commit_title: 'chore(deps): Apply verified Dependabot update (#' + pr.number + ')', commit_message: '' })
     assert.equal(result.merged, true)
     console.log('Merged verified Dependabot PR #' + number)
     return true // A new main requires fresh checks for the next PR.
@@ -165,7 +165,7 @@ export async function sweep(repo, base, event, request) {
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
   const { GITHUB_REPOSITORY, GITHUB_SHA, GITHUB_EVENT_PATH, GITHUB_REF, GH_TOKEN } = process.env
   assert.ok(GH_TOKEN && GITHUB_REF === 'refs/heads/main')
-  await sweep(GITHUB_REPOSITORY, GITHUB_SHA, JSON.parse(readFileSync(GITHUB_EVENT_PATH)), async (path, body) => {
+  const merged = await sweep(GITHUB_REPOSITORY, GITHUB_SHA, JSON.parse(readFileSync(GITHUB_EVENT_PATH)), async (path, body) => {
     const response = await fetch('https://api.github.com/' + path, {
       method: body ? 'PUT' : 'GET',
       redirect: 'error',
@@ -176,4 +176,5 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
     assert.ok(response.ok, 'GitHub HTTP ' + response.status)
     return response.json()
   })
+  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, 'merged=' + merged + '\n')
 }

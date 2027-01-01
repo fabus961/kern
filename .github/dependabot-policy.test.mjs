@@ -63,6 +63,8 @@ test('Bound direct changes, keep the same package set and verify registry paths'
   }
   assert.ok(check('1.0.1'))
   assert.equal(check('1.1.0'), true)
+  assert.ok(allowed(name, '', before, pair('1.0.1')[0], old, pair('1.0.1')[1]))
+  assert.ok(!allowed(name, '', before, pair('1.1.0')[0], old, pair('1.1.0')[1]))
   assert.ok(!allowed(name, 'other/', before, pair('1.0.1')[0], old, pair('1.0.1')[1]))
   for (const v of ['2.0.0', '1.0.1-beta.0', 'file:local', '1.0.0'])
     assert.ok(!check(v))
@@ -125,7 +127,7 @@ async function simulate(options = {}) {
   }
   const event = options.hook ? { workflow_run: run } : {}
   const merged = await sweep(name, 'base', event, request)
-  assert.deepEqual(calls, merged ? [{ sha: 'head', merge_method: 'squash' }] : [])
+  assert.deepEqual(calls, merged ? [{ sha: 'head', merge_method: 'squash', commit_title: 'chore(deps): Apply verified Dependabot update (#' + pr.number + ')', commit_message: '' }] : [])
   return merged
 }
 

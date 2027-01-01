@@ -7,6 +7,7 @@ on:
     branches: [main]
     paths:
       - '.github/dependabot*'
+      - 'tools/security-patch.mjs'
       - '.github/workflows/dependencies.yml'
       - '**/package-lock.json'
   workflow_run:
@@ -25,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        directory: ['tools/browser', 'tools/isolation', 'tools/typecheck']
+        directory: ['.', 'tools/browser', 'tools/isolation', 'tools/typecheck']
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -51,6 +52,8 @@ jobs:
       startsWith(github.event.workflow_run.head_branch, 'dependabot/npm_and_yarn/')))
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    outputs:
+      merged: ${{ steps.review.outputs.merged }}
     permissions:
       actions: read
       contents: write
@@ -62,7 +65,49 @@ jobs:
           ref: ${{ github.sha }}
           persist-credentials: false
       - run: node --test .github/dependabot-policy.test.mjs
-      - name: Inspect manifests as data and merge only the verified revision
+      - id: review
+        name: Inspect manifests as data and merge only the verified revision
         env:
           GH_TOKEN: ${{ github.token }}
         run: node .github/dependabot-merge.mjs
+
+  # Merges made with GITHUB_TOKEN do not fire a push workflow. Read main again
+  # after the merge. The scheduled runs also recover a missed dispatch.
+  pending:
+    needs: merge
+    if: needs.merge.outputs.merged == 'true' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      fixes: ${{ steps.security.outputs.fixes }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - id: security
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tools/security-patch.mjs >> "$GITHUB_OUTPUT"
+
+  dispatch:
+    needs: pending
+    if: needs.pending.outputs.fixes != '' && needs.pending.outputs.fixes != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      actions: write
+    steps:
+      - name: Start full release checks on main without checking out code
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run verify.yml --ref main

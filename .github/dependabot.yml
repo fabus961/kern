@@ -4,6 +4,7 @@ version: 2
 updates:
   - package-ecosystem: npm
     directories:
+      - "/"
       - "/tools/browser"
       - "/tools/isolation"
       - "/tools/typecheck"

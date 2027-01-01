@@ -13,6 +13,10 @@
 
 **Handoff** · Give Maintainers exact revisions and installation results. Stop on mismatched artifacts or an unverified release.
 
+## R-28 · Runtime dependency fixes
+
+Check the [automated release](../../maintainers/README.md#r-28--automatic-runtime-security-patches) against the last stable package. Verify the signed bot PR, changed public pin, advisory links, production audit and release notes. Check both package links on the website. Escalate a lockfile-only repair that leaves users exposed.
+
 ## L-12 · Ledger distribution
 
 Review the [control record and operator steps](../../decisions/ledger-assurance.md). Keep key material, bundles and temporary diagnostics out of Git and package artifacts. Check the generated script policy in the editor and hosted copy. Confirm the trusted publishing workflow, tagged archive and actual download before changing the website package reference.
