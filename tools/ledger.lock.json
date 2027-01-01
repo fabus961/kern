@@ -1,0 +1,22 @@
+{
+  "repository": "https://github.com/fabus961/kern-ledger",
+  "commit": "33d09e64c7ab09a19a5e8d67fdd9ecaa5eda4150",
+  "sha256": {
+    "docs/decisions/ADR-008-ledger.md": "3d11567995c70f2b7044e48f2ef0989c0990b6bda790682fef74be1db1b0a795",
+    "docs/decisions/ADR-009-vault.md": "cad352842103c80063abaac6d0e879a3e9d7fad1fe7da05d86c08e3711328e01",
+    "docs/decisions/ledger-assurance.md": "3b6630f2f25cc5a019f32f766ad3e04c37ea207d32fa5ef1f4413add9566a0af",
+    "docs/users/ledger.md": "db51fcb39bfcbdcd20f6131faa115a38a1167d515564290a8022583d99e1c744",
+    "docs/users/vault.md": "99f5a59ebc98a77ccdce0e1b9f4e6d6367fe3195bdef578cae1098ab54aed019",
+    "src/ledger-cli.mjs": "09c8e39d987d6b120d96062769f11fb79ed4ad3abd0d9b132a34216db07fbd8f",
+    "src/ledger-core.mjs": "c0829cddb72f8693bc7e7a2d1941977039a2620ede518c7286eda03b40435fbb",
+    "src/ledger.mjs": "c62afc22d46ae33a1d27419ff9adf03a4ee513cf190c1e6a22241ed216055228",
+    "src/vault-cli.mjs": "c7553c5f30c9d5c0be01f90cdc24f4e410ec1ce9db78f252c9e47243ab010d67",
+    "src/vault-cost.mjs": "d044a991710bf007766a801edd6bf2b78cd627f0e1ce8c526cb3295c7a46aa5f",
+    "src/vault.mjs": "2f71e894757cebe4020d934226d11eed3a1f423ec9fd616d343297b76bcb5cf3",
+    "test/ledger-core.test.mjs": "2a9dabaf02f6a078a1d4d28a6475cf68bd4007ac9c8b683d2047385d30e4f169",
+    "test/ledger.test.mjs": "71044580bf3d6e453c8f784a9d5bc638fb757ef3021f74f74a1345b0d2770ce4",
+    "test/vault.test.mjs": "97d261f639e617d2b47ad0c74227dabbcf45f3dd0633e7ade0b7213878fc2c73",
+    "tools/ledger-bench.mjs": "2346af91b437359b2833cd01f231e93613707961fd1db9fe3984324d0cf88f51",
+    "tools/vault-integration.mjs": "262a5e81b1bc64ab456b2599e15c4c1c1fd64c47e23ce60401acc3d9b758c184"
+  }
+}

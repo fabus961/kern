@@ -68,11 +68,12 @@ function collect() {
       jsonBytes:Buffer.byteLength(JSON.stringify({...p,tests:undefined})),bytecodeBytes:binary.length,
       expected:value.out,...(value.state?{next:value.state}:{})};
   });
-  const docPaths=['src/vault.mjs','src/vault-cost.mjs','src/vault-cli.mjs','src/ledger.mjs','src/ledger-core.mjs','src/ledger-cli.mjs','src/kern.mjs','src/codec.mjs','src/host.mjs','src/modules.mjs','src/client.js','src/client.d.ts','examples/batch.bundle.json','examples/batch.module.json','kern.schema.json','cli.mjs',
+  const {repository,commit}=JSON.parse(read('tools/ledger.lock.json'));
+  const docPaths=['tools/ledger.lock.json','src/vault.mjs','src/vault-cost.mjs','src/vault-cli.mjs','src/ledger.mjs','src/ledger-core.mjs','src/ledger-cli.mjs','src/kern.mjs','src/codec.mjs','src/host.mjs','src/modules.mjs','src/client.js','src/client.d.ts','examples/batch.bundle.json','examples/batch.module.json','kern.schema.json','cli.mjs',
     'web/app.js','web/ledger.js','web/workspace.js','web/reference.js','web/launch.js','web/lessons.json','web/en.json','web/index.html','web/style.css','docs/ai/prompt.md','package.json','examples/operations.json',
     ...editorExamples.flatMap(name=>['kern','input','mock','patch'].map(kind=>'examples/'+name+'.'+kind+'.json').filter(p=>existsSync(file(p))))];
   const sources=Object.fromEntries(docPaths.map(path=>[path,createHash('sha256').update(read(path)).digest('hex')]));
-  return {format:1,version:pkg.version,node:pkg.engines.node,license:pkg.license,
+  return {format:1,version:pkg.version,ledger:{repository,commit},node:pkg.engines.node,license:pkg.license,
     package:{name:pkg.name,bin:Object.keys(pkg.bin),imports:Object.keys(pkg.exports).map(k=>pkg.name+k.slice(1))},
     language:catalog.kern,required:schema.required,optional:Object.keys(schema.properties).filter(k=>!schema.required.includes(k)),
     types:catalog.types,limits:catalog.limits,
@@ -106,6 +107,7 @@ export function artifacts() {
     '## JavaScript',
     'Install '+code('npm install '+ctx.package.name)+'. Public entry points are '+ctx.package.imports.map(code).join(', ')+'.',
     '[Runtime](../../src/kern.mjs) exports '+ctx.exports.runtime.map(code).join(', ')+'.',
+    '[Ledger source and tests]('+ctx.ledger.repository+'/tree/'+ctx.ledger.commit+') are pinned separately from the Kern runtime.',
     '[Vault](../users/vault.md) exports '+ctx.exports.vault.map(code).join(', ')+'.',
     '[Ledger](../users/ledger.md) exports '+ctx.exports.ledger.map(code).join(', ')+'.',
     '[Node host](../../src/host.mjs) exports '+ctx.exports.host.map(code).join(', ')+'.',

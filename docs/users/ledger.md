@@ -1,12 +1,12 @@
 # Kern Ledger
 
-[CLI](cli.md) · [Editor](editor.md) · [Design and trust boundary](../decisions/ADR-008-ledger.md)
+[CLI](https://github.com/fabus961/kern/blob/v1.5.0/docs/users/cli.md) · [Editor](https://github.com/fabus961/kern/blob/v1.5.0/docs/users/editor.md) · [Design and trust boundary](../decisions/ADR-008-ledger.md)
 
-Ledger keeps an encrypted history of one Kern program. Recording is opt-in. The normal Kern commands and external edits do not write history. Use it when you need to connect a particular proposal, test or restoration to an exact program revision.
+[Kern Ledger](https://github.com/fabus961/kern-ledger) keeps an encrypted history of one Kern program. Recording is opt-in. The normal Kern commands and external edits do not write history. Use it when you need to connect a particular proposal, test or restoration to an exact program revision.
 
 ## Try a review
 
-Use a private working directory on a local disk. Start with a synthetic program. From the project root run the following commands. With the npm package replace `node cli.mjs` with `npx kern` and provide your own copy of the [upload example](../../examples/upload.kern.json).
+Use a private working directory on a local disk. Start with a synthetic program. From the project root run the following commands. In a standalone Ledger checkout, run `npm ci --ignore-scripts` first. With the npm package replace `node cli.mjs` with `npx kern` and provide your own copy of the [upload example](../../examples/upload.kern.json).
 
 ```sh
 node cli.mjs ledger keygen dev.ledger-key
@@ -53,7 +53,7 @@ Treat program literals, initial state and tests as confidential. Even summaries 
 
 ## Move a local editor export to Node
 
-Save the [editor history](editor.md#kern-ledger) and its key separately. Set Unix permissions on both to 600. Run `node cli.mjs ledger import-local own.kledger --dir new-history --key own.ledger-key`. This creates a fresh directory only after checking the entire file. It trusts your own unsigned local export. Never use it to authenticate team submissions. Use `sync` with a trusted public key for that purpose. The editor can also open a small CLI export with the corresponding key.
+Save the [editor history](https://github.com/fabus961/kern/blob/v1.5.0/docs/users/editor.md#kern-ledger) and its key separately. Set Unix permissions on both to 600. Run `node cli.mjs ledger import-local own.kledger --dir new-history --key own.ledger-key`. This creates a fresh directory only after checking the entire file. It trusts your own unsigned local export. Never use it to authenticate team submissions. Use `sync` with a trusted public key for that purpose. The editor can also open a small CLI export with the corresponding key.
 
 ## Immutable retention
 

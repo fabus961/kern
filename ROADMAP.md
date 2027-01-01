@@ -4,6 +4,10 @@
 
 **Current recommendation.** Maintain the local tools. Test whether a team has a recurring rule change that would benefit from a graph, a focused review tool or a simpler configuration. The [research review](docs/decisions/research-review.md) records the pilot cost, a missed boundary defect and alternatives. We have no evidence of a general time, quality or token advantage. The next decision depends on R-04.
 
+## L-18 · Ledger source ownership
+
+[Ledger](https://github.com/fabus961/kern-ledger) owns the history engine, Node adapter, command implementations, Vault, regression tests and operating manuals. Kern [imports a reviewed commit](docs/maintainers/README.md#l-18--import-a-ledger-revision) for the existing distribution. Browser UI, host integration and the published package remain here.
+
 ## Ledger Vault · 1.5.0
 
 [L-13 through L-17](docs/decisions/ADR-009-vault.md) define optional immutable, version-specific retention with local cost review and recovery. No provider or retention period is selected for users.

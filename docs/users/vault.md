@@ -8,7 +8,7 @@ For a disposable rehearsal, see the [isolated storage test and observed sizes](.
 
 ## Price an archive offline
 
-Use a local installation of `kern-graph` 1.5.0 or later before running `npx kern`. In a source checkout substitute `node cli.mjs`. First follow the Ledger guide to export `review.kledger`, sign its exact tip and verify the backup. Set the Unix file permissions to 600. Create `policy.json` with your own destination, date and prices. Use a regular UTF-8 file of at most 8,192 bytes with unique JSON keys. The following **invented rates** illustrate the units only. This example does not provision a bucket.
+Use a local installation of `kern-graph` 1.5.0 or later before running `npx kern`. In a source checkout substitute `node cli.mjs`. In the standalone [Ledger repository](https://github.com/fabus961/kern-ledger), run `npm ci --ignore-scripts` first and use `node cli.mjs` for your working tree. First follow the Ledger guide to export `review.kledger`, sign its exact tip and verify the backup. Set the Unix file permissions to 600. Create `policy.json` with your own destination, date and prices. Use a regular UTF-8 file of at most 8,192 bytes with unique JSON keys. The following **invented rates** illustrate the units only. This example does not provision a bucket.
 
 ```json
 {

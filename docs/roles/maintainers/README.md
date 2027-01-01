@@ -32,3 +32,5 @@ If machine-readable errors change, document affected callers and migration with 
 ## Current responsibilities
 
 **R-12, R-13, R-23, R-27, R-28** · Review scope, evidence, compatibility and disclosed conflicts. The owner makes approval decisions. Record accept, defer or stop with reasons and review triggers. Study launch and publication of findings are separate decisions.
+
+**L-18** · Review [Ledger upstream](https://github.com/fabus961/kern-ledger) first. Use the [import procedure](../../maintainers/README.md#l-18--import-a-ledger-revision) and verify both source revisions with the release owner. Keep public CLI and npm contracts covered by tests.

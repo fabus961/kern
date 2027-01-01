@@ -1,4 +1,5 @@
 // Build an explicit distribution, leaving the development workspace private.
+import {checkLedger} from './ledger-sync.mjs'
 import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
 import {createHash} from 'node:crypto'
@@ -36,6 +37,7 @@ export function publicMarkdown(text,ref){
     (_,path)=>']('+(path.startsWith('docs/assets/')?'https://raw.githubusercontent.com/fabus961/kern/':'https://github.com/fabus961/kern/blob/')+ref+'/'+path+')')
 }
 export function build(buildDir){
+  checkLedger()
   const pkg=publicPackage(source)
   const base=mkdtempSync(join(tmpdir(),'kern-package-'))
   const stage=join(base,'package'), consumer=join(base,'consumer')

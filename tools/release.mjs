@@ -20,7 +20,7 @@ export function checkPaths(entries){
     paths.add(path);
   }
   for(const name of ['LICENSE','README.md','CHANGELOG.md','CONTRIBUTING.md','SECURITY.md','Kern.html',
-    'tools/vault-integration.mjs','docs/users/vault.md','src/vault.mjs','src/vault-cost.mjs','src/vault-cli.mjs','src/ledger.mjs','src/ledger-cli.mjs','src/ledger-core.mjs','web/ledger.js','docs/users/ledger.md',
+    'tools/ledger.lock.json','tools/ledger-sync.mjs','tools/vault-integration.mjs','docs/users/vault.md','src/vault.mjs','src/vault-cost.mjs','src/vault-cli.mjs','src/ledger.mjs','src/ledger-cli.mjs','src/ledger-core.mjs','web/ledger.js','docs/users/ledger.md',
     'src/kern_vm.py','src/client.js','src/client.d.ts','src/modules.mjs','examples/batch.bundle.json',
     'tools/isolation/Dockerfile','tools/isolation/Dockerfile.dockerignore','tools/isolation/batch.mjs',
     'tools/typecheck/package-lock.json','tools/client-check.ts','test/fixtures/kern-1.0.json',
@@ -83,6 +83,7 @@ function prepare(destination){
       {samples:{url:'http://127.0.0.1:4387/samples'}});
     const node=(...args)=>execFileSync(process.execPath,args,{cwd:dir,encoding:'utf8'});
     assert.equal(node('cli.mjs','--version').trim(),pkg.version);
+    node('tools/ledger-sync.mjs','--check');
     node('tools/docs.mjs','--check');
     const tests=completeSuite(node('--test','--test-reporter=tap'));
     const python=execFileSync('python3',['--version'],{cwd:dir,encoding:'utf8'}).trim();

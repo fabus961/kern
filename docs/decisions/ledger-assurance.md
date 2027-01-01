@@ -17,9 +17,9 @@ The [OWASP logging guidance](https://cheatsheetseries.owasp.org/cheatsheets/Logg
 | Diagnostics | CLI errors retain machine-readable codes and omit local paths, private labels and raw input. The embedding application still owns its error and output handling. |
 | Reviewed state | Carry one expected tip through export, signing and retirement. Require exact signature coverage for a signed handoff. The local writer lock covers the archive authorization check and retirement. |
 | Editor code | The generated [script policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/script-src) names the built script by its SHA-256 digest. Inline script attributes and outbound connections remain disabled. The website checks the same digest after adding its navigation. |
-| Browser persistence | Exclude Ledger tabs from Autosave, ask before removing an ordinary backup or exporting unencrypted data and keep the unsaved indicator until acknowledgement. Check failed imports, cancellation and retention of an unrelated tab in [Chromium and Firefox](../../tools/browser/ledger.mjs). |
+| Browser persistence | Exclude Ledger tabs from Autosave, ask before removing an ordinary backup or exporting unencrypted data and keep the unsaved indicator until acknowledgement. Check failed imports, cancellation and retention of an unrelated tab in [Chromium and Firefox](https://github.com/fabus961/kern/blob/v1.5.0/tools/browser/ledger.mjs). |
 
-Keep controls and tests together. Run `node --test test/ledger*.test.mjs`, `npm run bench:ledger` and `node tools/browser/ledger.mjs`. Compare the packed CLI and module with the same revision. Keep operational reports private under [the reporting policy](../../SECURITY.md).
+Keep controls and tests together. Run `node --test test/ledger*.test.mjs`, `npm run bench:ledger` and, from the matching Kern checkout, `node tools/browser/ledger.mjs`. Compare the packed CLI and module with the same revision. Keep operational reports private under [the reporting policy](../../SECURITY.md).
 
 ## Evidence for 1.4.1
 

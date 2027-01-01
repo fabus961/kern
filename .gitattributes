@@ -5,3 +5,21 @@ docs/ai/reference.md linguist-generated=true
 docs/ai/context.json linguist-generated=true
 AI.md linguist-generated=true
 *.jpg binary
+
+# Imported from fabus961/kern-ledger at tools/ledger.lock.json
+docs/decisions/ADR-008-ledger.md linguist-vendored=true
+docs/decisions/ADR-009-vault.md linguist-vendored=true
+docs/decisions/ledger-assurance.md linguist-vendored=true
+docs/users/ledger.md linguist-vendored=true
+docs/users/vault.md linguist-vendored=true
+src/ledger-cli.mjs linguist-vendored=true
+src/ledger-core.mjs linguist-vendored=true
+src/ledger.mjs linguist-vendored=true
+src/vault-cli.mjs linguist-vendored=true
+src/vault-cost.mjs linguist-vendored=true
+src/vault.mjs linguist-vendored=true
+test/ledger-core.test.mjs linguist-vendored=true
+test/ledger.test.mjs linguist-vendored=true
+test/vault.test.mjs linguist-vendored=true
+tools/ledger-bench.mjs linguist-vendored=true
+tools/vault-integration.mjs linguist-vendored=true

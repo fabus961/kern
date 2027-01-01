@@ -25,6 +25,15 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
           package-manager-cache: false
+      - if: matrix.node == 24
+        name: Compare the Ledger snapshot with its upstream Git objects
+        run: |
+          npm run verify:ledger
+          revision=$(node -p "require('./tools/ledger.lock.json').commit")
+          source="$RUNNER_TEMP/ledger-source"
+          git init --bare "$source"
+          git -C "$source" fetch --no-tags --depth=1 https://github.com/fabus961/kern-ledger.git "$revision"
+          npm run verify:ledger -- "$source"
       - run: node --test .github/dependabot-policy.test.mjs
       - run: npm run verify
       - run: git diff --exit-code

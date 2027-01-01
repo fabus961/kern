@@ -78,3 +78,22 @@ Back up open programs, sessions, patches and the previous HTML. Export the works
 Keep sources with tests, state and a working checkout. Install separately and run `node cli.mjs test examples/upload.kern.json` and `npm run demo`. Use mocks first. Language 1, KERN 01, session 1 and existing state 1 stay readable. For instance binding, run `state-check` then `state-migrate` to a **new** version 2 file. On failure stop, restore the prior directory and state copy, and reconcile later writes and external actions individually. Never replay a write automatically.
 
 Research tooling and isolated sessions remain experimental. A package release says nothing about model quality or public execution of untrusted programs.
+
+## L-18 · Import a Ledger revision
+
+The authoritative [Ledger and Vault repository](https://github.com/fabus961/kern-ledger) runs independently against a locked release of the Kern runtime. It owns the files in [the import manifest](../../tools/ledger.lock.json). Keep these paths in the main repository as a checked distribution snapshot. This lets source archives, the offline editor and the npm package work without a submodule, network access or a circular package dependency. The standalone runtime adapter and CLI shell stay upstream. The browser UI and browser integration tests stay here.
+
+1. Make and test changes upstream first. Verify CI, the public commit, format compatibility and the recovery drill for storage changes. In a clean Kern checkout use an adjacent Ledger clone. Inspect its diff and supply the full reviewed commit ID. A branch name is not accepted.
+2. Run the following from the Kern root. The importer reads committed blobs from a fixed file list and refuses to replace a modified snapshot. Review file-list changes in the importer and attributes explicitly.
+
+```sh
+npm run sync:ledger -- ../kern-ledger REVIEWED_COMMIT
+npm run verify:ledger -- ../kern-ledger
+npm run docs:sync
+npm run verify
+npm run package:check
+node tools/browser/ledger.mjs
+```
+
+3. Commit the pin, changed snapshot files, host adaptations and generated outputs together. Follow the feature or fix release policy for actual runtime changes. A repository-only change keeps the current npm version. CI fetches the exact upstream Git objects and compares all files. The ordinary local checks, source archive and package builder check SHA-256 digests offline.
+4. Update the [website](https://github.com/fabus961/kern-website) from that Kern revision. Verify its Ledger source links and cost module. To roll back, reimport the previous reviewed commit, rerun the same checks and verify history compatibility before release. Never roll back operator data automatically.
