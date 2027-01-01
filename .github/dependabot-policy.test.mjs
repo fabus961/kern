@@ -140,11 +140,11 @@ test('Scheduled retry and CI hook merge only a verified repair or a bounded dire
   await assert.rejects(simulate({ outage: true }), /unavailable/)
 })
 
-test('All ecosystems and the independent audit run twice daily including weekends', () => {
+test('Version checks respect the 24-hour minimum and the repair sweep runs twice daily including weekends', () => {
   const read = path => readFileSync(new URL(path, import.meta.url), 'utf8')
   const updates = read('dependabot.yml').split('- package-ecosystem: ').slice(1)
   assert.equal(updates.length, 3)
-  for (const block of updates) assert.match(block, /interval: cron\s+cronjob: "17 5,17 \* \* \*"/)
+  for (const block of updates) assert.match(block, /interval: cron\s+cronjob: "17 5 \* \* \*"/)
   const workflow = read('workflows/dependencies.yml')
   assert.ok(workflow.includes("cron: '17 5,17 * * *'"))
   assert.ok(workflow.includes('npm audit --package-lock-only --include=dev --ignore-scripts'))
